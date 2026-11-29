@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.03269,
       "max_adv": 0.0341,
-      "last_candle_ts": 1795974900,
+      "last_candle_ts": 1795975200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 40.56778295427406,
@@ -96,7 +96,7 @@
       "tp2_reached": false,
       "max_fav": 0.00883,
       "max_adv": 0.00931,
-      "last_candle_ts": 1795974900,
+      "last_candle_ts": 1795975200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 34.40249353557287,
@@ -171,9 +171,9 @@
       "tp2_lock_price": 0.12245678110736759,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 0.11384,
+      "max_fav": 0.11387,
       "max_adv": 0.11044,
-      "last_candle_ts": 1795974900,
+      "last_candle_ts": 1795975200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 53.56807488299893,
@@ -250,7 +250,7 @@
       "tp2_reached": false,
       "max_fav": 1.481277,
       "max_adv": 1.396,
-      "last_candle_ts": 1795974900,
+      "last_candle_ts": 1795975200,
       "score": 2,
       "required_score": 2,
       "rsi_1h": 66.20334077845573,
@@ -325,8 +325,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 152.38,
-      "max_adv": 151.99,
-      "last_candle_ts": 1795974900,
+      "max_adv": 151.63,
+      "last_candle_ts": 1795975200,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 67.44045983178918,
@@ -378,6 +378,84 @@
             "decision": "SKIP",
             "confidence": 85,
             "reason": "과거 동일 전략의 승률과 PF가 저조하여 손실 위험이 큽니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "CFG_USDT": {
+      "strategy_version": 5,
+      "direction": "LONG",
+      "entry_price": 0.05924,
+      "entry_time": "2026-11-29T18:05:27.287759+00:00",
+      "leverage": 6,
+      "risk": 0.0020780049522868115,
+      "atr": 0.0017316707935723429,
+      "tp1": 0.061837506190358514,
+      "tp2": 0.06443501238071703,
+      "tp3": 0.06789835396786172,
+      "stop_loss": 0.05716199504771319,
+      "initial_stop": 0.05716199504771319,
+      "tp1_lock_price": 0.059499750619035854,
+      "tp2_lock_price": 0.061837506190358514,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.05924,
+      "max_adv": 0.05924,
+      "last_candle_ts": 1795975500,
+      "score": 5,
+      "required_score": 2,
+      "rsi_1h": 51.9735258278331,
+      "rsi_15m": 55.12792789447195,
+      "adx_1h": 24.894029762051552,
+      "volume_surge": 1.510017574692443,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 24.9 (+1)",
+        "거래량 급증 1.51배 (+2)",
+        "1H EMA20 기울기 +0.23% (+1)",
+        "15M 캔들 몸통 0.62 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 73,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 40,
+            "reason": "동일 방향 전략 승률이 47% 미만이고 수익률 팩터가 낮아 진입 가치가 부족합니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "최근 동일 방향 전략 승률이 47%로 부진해 진입을 보류한다.",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 롱 전략 수익률 마이너스, PF 0.87로 기대수익이 음수라 진입 가치 없음.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 롱 전략 PF 0.87·평균R 음수로 기대값이 낮아 진입을 보류합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "과거 동일 방향 전략의 승률이 47% 미만이고 손익비가 1 미만으로 누적 손실 위험이 너무 큽니다.",
             "model": "gemini-flash-lite-latest"
           }
         }
