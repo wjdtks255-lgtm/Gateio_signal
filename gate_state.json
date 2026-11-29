@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.03269,
       "max_adv": 0.0341,
-      "last_candle_ts": 1795973700,
+      "last_candle_ts": 1795974000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 40.56778295427406,
@@ -96,7 +96,7 @@
       "tp2_reached": false,
       "max_fav": 0.00891,
       "max_adv": 0.00931,
-      "last_candle_ts": 1795973700,
+      "last_candle_ts": 1795974000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 34.40249353557287,
@@ -173,7 +173,7 @@
       "tp2_reached": false,
       "max_fav": 0.11384,
       "max_adv": 0.11044,
-      "last_candle_ts": 1795973700,
+      "last_candle_ts": 1795974000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 53.56807488299893,
@@ -250,7 +250,7 @@
       "tp2_reached": false,
       "max_fav": 1.456071,
       "max_adv": 1.396,
-      "last_candle_ts": 1795973700,
+      "last_candle_ts": 1795974000,
       "score": 2,
       "required_score": 2,
       "rsi_1h": 66.20334077845573,
@@ -302,6 +302,82 @@
             "decision": "SKIP",
             "confidence": 85,
             "reason": "최근 전략 성과가 승률 48%에 수익 가치가 마이너스로 기대 수익이 부족합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "NVDA_USDT": {
+      "strategy_version": 5,
+      "direction": "LONG",
+      "entry_price": 152.11,
+      "entry_time": "2026-11-29T17:45:33.180435+00:00",
+      "leverage": 50,
+      "risk": 1.2533454096155388,
+      "atr": 1.044454508012949,
+      "tp1": 153.67668176201943,
+      "tp2": 155.24336352403887,
+      "tp3": 157.33227254006476,
+      "stop_loss": 150.85665459038447,
+      "initial_stop": 150.85665459038447,
+      "tp1_lock_price": 152.26666817620196,
+      "tp2_lock_price": 153.67668176201943,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 152.11,
+      "max_adv": 152.11,
+      "last_candle_ts": 1795974300,
+      "score": 3,
+      "required_score": 2,
+      "rsi_1h": 67.44045983178918,
+      "rsi_15m": 66.85626760554564,
+      "adx_1h": 24.02641534120118,
+      "volume_surge": 0.4580295565126165,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 24.0 (+1)",
+        "1H EMA20 기울기 +0.63% (+1)",
+        "15M 캔들 몸통 0.67 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 73,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 35,
+            "reason": "최근 롱 포지션의 승률과 수익률(PF)이 부진하고 RSI가 과열권에 근접하여 진입을 보류합니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "RSI 과열, 거래량 부진, 전략 승률 저조로 진입 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "같은 방향 전략의 평균 수익률과 승률이 부진하여 리스크가 큼.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 90,
+            "reason": "최근 전략 기대수익이 음수이고 RSI 과열·거래량 부진으로 추격 매수 리스크가 큽니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "과거 동일 전략의 승률과 PF가 저조하여 손실 위험이 큽니다.",
             "model": "gemini-flash-lite-latest"
           }
         }
