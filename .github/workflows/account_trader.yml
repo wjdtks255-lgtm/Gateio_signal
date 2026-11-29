@@ -65,6 +65,8 @@ jobs:
           RISK_PCT: ${{ vars.RISK_PCT || '3' }}
           # 잔고별 최대 동시 포지션 (기준:개수). 기본 100 미만 1개 / 100~250 2개 / 250 이상 3개
           POSITION_TIERS: ${{ vars.POSITION_TIERS || '100:2,250:3' }}
+          # 자동매매 최소 거래량 배수 (기본 1.0)
+          STRICT_MIN_VOLUME: ${{ vars.STRICT_MIN_VOLUME || '1.0' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
