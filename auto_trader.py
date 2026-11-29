@@ -50,7 +50,7 @@ RISK_PCT = float(os.getenv("RISK_PCT") or "3")        # 손절 1회당 계좌 �
 # '확실한 시그널' 기준 (bot.py 의 기본 진입 조건을 모두 통과한 뒤 추가로 적용)
 STRICT_MIN_SCORE = int(os.getenv("STRICT_MIN_SCORE", "4"))        # 품질 점수 6점 만점 중
 STRICT_MIN_ADX = float(os.getenv("STRICT_MIN_ADX", "22"))         # 1H 추세 강도
-STRICT_MIN_VOLUME = float(os.getenv("STRICT_MIN_VOLUME", "1.2"))  # 15M 거래량 배수
+STRICT_MIN_VOLUME = float(os.getenv("STRICT_MIN_VOLUME") or "1.0")  # 15M 거래량 배수 (11/29: 1.2 → 1.0)
 # 추격 진입 제외: 이미 과열된 롱 / 이미 과매도된 숏은 진입하지 않음
 # (11/12~11/27 기록: 추격 진입 승률 약 48%, 그 외 약 60%. 11/27 급락 때 손실 대부분이 추격 진입)
 CHASE_LONG_RSI15 = float(os.getenv("CHASE_LONG_RSI15", "62"))     # 롱: 15M RSI 이 값 초과면 제외
@@ -283,6 +283,7 @@ def find_strong_signals(state: Dict[str, Any], now: datetime) -> List[Dict[str, 
     btc = bot.get_hourly_bias("BTC_USDT", now_ts)
     btc_bias = btc["direction"] if btc else "FLAT"
     candidates = []
+    stats = {"cooldown": 0}
     for ticker in raw:
         symbol = str(ticker.get("contract", ""))
         if not symbol.endswith("_USDT") or bot.LEVERAGED_TOKEN_RE.search(symbol):
@@ -301,31 +302,52 @@ def find_strong_signals(state: Dict[str, Any], now: datetime) -> List[Dict[str, 
         else:
             continue
         if in_cooldown(state, symbol, direction, now):
+            stats["cooldown"] += 1
             continue
         candidates.append((volume, symbol, price, change, direction))
 
     candidates.sort(reverse=True)
     strong = []
     start = time.time()
+    stats.update({"candidates": len(candidates), "analyzed": 0, "no_signal": 0, "score": 0,
+                  "adx": 0, "volume": 0, "chasing": 0, "wide_sl": 0})
     for volume, symbol, price, change, direction in candidates[:bot.MAX_CANDIDATES]:
         if time.time() - start > bot.SCAN_BUDGET_SEC:
             break
         try:
+            stats["analyzed"] += 1
             analysis = bot.analyze_signal(symbol, direction, now_ts, price, btc_bias)
-            if not analysis or not is_strong(analysis):
+            if not analysis:
+                stats["no_signal"] += 1   # 기본 진입 조건(추세·눌림 재돌파 등) 미충족
+                continue
+            if not is_strong(analysis):
+                if analysis["score"] < STRICT_MIN_SCORE:
+                    stats["score"] += 1
+                elif analysis["adx"] < STRICT_MIN_ADX:
+                    stats["adx"] += 1
+                else:
+                    stats["volume"] += 1
+                logging.info("below strict filter: %s %s score=%s adx=%.1f vol=%.2f", symbol, direction,
+                             analysis["score"], analysis["adx"], analysis["volume_surge"])
                 continue
             if is_chasing(direction, analysis):
+                stats["chasing"] += 1
                 logging.info("chasing entry skipped: %s %s rsi15=%.1f rsi1h=%.1f",
                              symbol, direction, analysis["rsi15"], analysis["rsi1h"])
                 continue
             sl_pct = analysis["atr"] * bot.ATR_SL / price * 100.0
             if sl_pct > bot.MAX_SL_PCT:
+                stats["wide_sl"] += 1
                 continue
             strong.append({"symbol": symbol, "direction": direction, "price": price, "change": change,
                            "volume": volume, "analysis": analysis, "sl_pct": sl_pct, "btc_bias": btc_bias})
         except Exception:
             logging.exception("analysis failed for %s", symbol)
     strong.sort(key=lambda s: (s["analysis"]["score"], s["analysis"]["volume_surge"]), reverse=True)
+    logging.info("scan summary: 후보 %d (쿨다운 제외 %d) · 분석 %d · 기본조건 미충족 %d · 점수 미달 %d · ADX 미달 %d · "
+                 "거래량 미달 %d · 추격 %d · 손절폭 과다 %d → 통과 %d",
+                 stats["candidates"], stats["cooldown"], stats["analyzed"], stats["no_signal"], stats["score"],
+                 stats["adx"], stats["volume"], stats["chasing"], stats["wide_sl"], len(strong))
     return strong
 
 
@@ -519,6 +541,7 @@ def scan_and_enter(state: Dict[str, Any], now: datetime) -> None:
             notify(f"⚖️ 잔고 {equity:,.2f} USDT → 최대 동시 포지션 {state['limit']}개 → <b>{limit}개</b>")
         state["limit"] = limit
     if len(state["positions"]) >= limit:
+        logging.info("scan skipped: 자리 없음 (%d/%d 포지션)", len(state["positions"]), limit)
         return
     signals = find_strong_signals(state, now)
     if signals:
@@ -528,6 +551,7 @@ def scan_and_enter(state: Dict[str, Any], now: datetime) -> None:
         if len(state["positions"]) >= limit:
             break
         if theme_blocked(state, sig["symbol"], sig["direction"]):
+            logging.info("same-theme skipped: %s %s", sig["symbol"], sig["direction"])
             continue
         if same_direction_count(state, sig["direction"]) >= MAX_SAME_DIRECTION:
             logging.info("same-direction cap: %s %s skipped", sig["symbol"], sig["direction"])
