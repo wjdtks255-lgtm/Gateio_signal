@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.05854,
       "max_adv": 0.05734,
-      "last_candle_ts": 1796051400,
+      "last_candle_ts": 1796051700,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 56.59518379536478,
@@ -94,7 +94,7 @@
       "tp2_reached": false,
       "max_fav": 0.685,
       "max_adv": 0.714,
-      "last_candle_ts": 1796051400,
+      "last_candle_ts": 1796051700,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 36.14521396813274,
@@ -170,7 +170,7 @@
       "tp2_reached": false,
       "max_fav": 0.10657,
       "max_adv": 0.10888,
-      "last_candle_ts": 1796051400,
+      "last_candle_ts": 1796051700,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 40.05157112376163,
@@ -247,7 +247,7 @@
       "tp2_reached": false,
       "max_fav": 0.01236,
       "max_adv": 0.01354,
-      "last_candle_ts": 1796051400,
+      "last_candle_ts": 1796051700,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 32.19862517506799,
@@ -324,7 +324,7 @@
       "tp2_reached": false,
       "max_fav": 92.42,
       "max_adv": 91.52,
-      "last_candle_ts": 1796051400,
+      "last_candle_ts": 1796051700,
       "score": 6,
       "required_score": 3,
       "rsi_1h": 57.924484328154136,
@@ -402,7 +402,7 @@
       "tp2_reached": false,
       "max_fav": 931.52,
       "max_adv": 922.75,
-      "last_candle_ts": 1796051400,
+      "last_candle_ts": 1796051700,
       "score": 5,
       "required_score": 3,
       "rsi_1h": 59.73865630709239,
@@ -454,6 +454,83 @@
             "decision": "SKIP",
             "confidence": 90,
             "reason": "최근 동일 방향 전략 성적이 2전 전패로 매우 부진하여 손실 위험이 큽니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "ONDO_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 0.2726,
+      "entry_time": "2026-11-30T15:20:36.189831+00:00",
+      "leverage": 21,
+      "risk": 0.004354459534988149,
+      "atr": 0.0036287162791567907,
+      "tp1": 0.2671569255812648,
+      "tp2": 0.26171385116252965,
+      "tp3": 0.2544564186042161,
+      "stop_loss": 0.27695445953498815,
+      "initial_stop": 0.27695445953498815,
+      "tp1_lock_price": 0.2720556925581265,
+      "tp2_lock_price": 0.2671569255812648,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.2726,
+      "max_adv": 0.2726,
+      "last_candle_ts": 1796052000,
+      "score": 3,
+      "required_score": 2,
+      "rsi_1h": 41.86037692273693,
+      "rsi_15m": 39.29766704643797,
+      "adx_1h": 20.27510652641796,
+      "volume_surge": 0.6342505246448308,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 20.3 (+1)",
+        "1H EMA20 기울기 -0.38% (+1)",
+        "15M 캔들 몸통 0.57 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 61,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 35,
+            "reason": "거래량이 저조하고 ADX가 낮아 추세 신뢰도가 부족합니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 20,
+            "reason": "RSI가 낮고 ADX가 약해 진입 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "ADX 20.3으로 추세 강도가 약하고 거래량 증가가 없어 신뢰도가 낮음.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "ADX 약추세·거래량 부진·전략 미검증으로 SHORT 진입 신뢰도 낮음",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "거래량이 평균에 못 미치고 ADX가 약해 추세 지속력이 부족하다.",
             "model": "gemini-flash-lite-latest"
           }
         }
