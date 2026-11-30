@@ -438,6 +438,7 @@ def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, lim
         "tp1_reached": False, "tp2_reached": False,
         "sl_id": sl_id, "tp1_id": tp1_id, "tp3_id": tp3_id,
         "score": a["score"],
+        "margin": fill * filled * multiplier / leverage, "equity_at_entry": equity,
     }
     save_state(state)
     notify(
@@ -583,6 +584,20 @@ def replace_stop(symbol: str, info: Dict[str, Any], new_stop: float) -> None:
     info["stop"] = new_stop
 
 
+def realized_pnl(symbol: str, since: datetime) -> Optional[float]:
+    """진입 이후 이 종목의 실현손익 + 수수료 + 펀딩비 합계 (USDT). 조회 실패 시 None."""
+    if DRY_RUN:
+        return None
+    try:
+        rows = gate("GET", f"/futures/{SETTLE}/account_book",
+                    {"contract": symbol, "from": int(since.timestamp()) - 60, "limit": 1000}) or []
+        return sum(bot.safe_float(r.get("change")) for r in rows
+                   if r.get("type") in ("pnl", "fee", "fund"))
+    except GateError:
+        logging.exception("account_book failed for %s", symbol)
+        return None
+
+
 def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reason: str,
                  price: float, now: datetime) -> None:
     cancel_all_triggers(symbol)
@@ -598,9 +613,23 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
                            if (now - bot.parse_iso(x[1], now)).total_seconds() <= 86400]
     del state["positions"][symbol]
     save_state(state)
-    notify(f"⚪ <b>종료</b> {symbol} {bot.dir_tag(info['direction'])} | {final_reason}\n"
-           f"진입 <code>{bot.fmt_price(info['entry_price'])}</code> → 현재가 <code>{bot.fmt_price(price)}</code>"
-           f" ({pct:+.2f}%, 레버리지 미반영)")
+    leverage = int(bot.safe_float(info.get("leverage"))) or 1
+    lines = [f"⚪ <b>종료</b> {symbol} {bot.dir_tag(info['direction'])} | {final_reason}",
+             f"진입 <code>{bot.fmt_price(info['entry_price'])}</code> → 종료 무렵 <code>{bot.fmt_price(price)}</code>"
+             f" (가격 {pct:+.2f}%)",
+             f"레버리지 {leverage}배 반영 <b>{pct * leverage:+.1f}%</b> (증거금 대비, 분할익절 전 기준)"]
+    pnl = realized_pnl(symbol, bot.parse_iso(info.get("entry_time", ""), now))
+    if pnl is not None:
+        margin = bot.safe_float(info.get("margin"))
+        equity = bot.safe_float(info.get("equity_at_entry"))
+        detail = []
+        if margin > 0:
+            detail.append(f"증거금 대비 {pnl / margin * 100:+.1f}%")
+        if equity > 0:
+            detail.append(f"계좌 대비 {pnl / equity * 100:+.2f}%")
+        lines.append(f"💵 실제 손익 <b>{pnl:+,.2f} USDT</b> (수수료·펀딩비 포함"
+                     f"{' · ' + ' · '.join(detail) if detail else ''})")
+    notify("\n".join(lines))
 
 
 def manage(state: Dict[str, Any], now: datetime, triggers: Optional[Dict[str, List[Dict[str, Any]]]] = None) -> None:
