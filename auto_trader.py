@@ -22,7 +22,7 @@ import logging
 import math
 import os
 import time
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlencode
@@ -65,6 +65,7 @@ REQUIRE_AI = os.getenv("REQUIRE_AI") or "0"
 
 LOOP_SECONDS = 60                 # 포지션 관리 주기
 SCAN_EVERY_SECONDS = 300          # 신규 시그널 탐색 주기
+KEY_WARN_DAYS = 80                # IP 제한 없는 API 키는 90일 뒤 꺼짐 → 이 일수부터 하루 한 번 교체 알림
 STOP_UPDATE_MIN_ATR = 0.1         # 트레일링 스탑을 이만큼(ATR 배수) 이상 개선될 때만 주문 교체
 STATE_FILE = Path(os.getenv("AUTO_STATE_FILE", "auto_state.json"))
 
@@ -254,7 +255,8 @@ def is_chasing(direction: str, analysis: Dict[str, Any]) -> bool:
 
 
 def same_direction_count(state: Dict[str, Any], direction: str) -> int:
-    return sum(1 for info in state["positions"].values() if info.get("direction") == direction)
+    own = sum(1 for info in state["positions"].values() if info.get("direction") == direction)
+    return own + sum(1 for d in state.get("foreign", {}).values() if d == direction)
 
 
 def is_strong(analysis: Dict[str, Any]) -> bool:
@@ -288,7 +290,7 @@ def find_strong_signals(state: Dict[str, Any], now: datetime) -> List[Dict[str, 
         symbol = str(ticker.get("contract", ""))
         if not symbol.endswith("_USDT") or bot.LEVERAGED_TOKEN_RE.search(symbol):
             continue
-        if symbol in state["positions"]:
+        if symbol in state["positions"] or symbol in state.get("foreign", {}):
             continue
         price = bot.safe_float(ticker.get("last"))
         change = bot.safe_float(ticker.get("change_percentage"))
@@ -401,7 +403,7 @@ def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, lim
     leverage, _, _ = bot.calculate_reference_leverage(symbol, sl_pct, sig["volume"], sig["change"],
                                                       a.get("atr_ratio", 1.0))
     # 남은 자리 수만큼 가용 증거금을 나눠서, 이 포지션 증거금이 그 몫을 넘지 않게 제한
-    free_slots = max(1, limit - len(state["positions"]))
+    free_slots = max(1, limit - occupied(state))
     max_margin = available * 0.95 / free_slots
     if notional / leverage > max_margin:
         notional = max_margin * leverage
@@ -448,6 +450,131 @@ def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, lim
 
 
 # ───────────────────────────── 관리 ─────────────────────────────
+# ───────────────────────────── 거래소 대조 ─────────────────────────────
+def exchange_positions() -> Dict[str, Dict[str, Any]]:
+    """거래소에 실제로 열려 있는 포지션 (수량 0 제외)."""
+    data = gate("GET", f"/futures/{SETTLE}/positions") or []
+    return {p["contract"]: p for p in data if int(bot.safe_float(p.get("size"))) != 0}
+
+
+def open_triggers() -> Dict[str, List[Dict[str, Any]]]:
+    """열려 있는 조건부 주문 전체를 종목별로."""
+    data = gate("GET", f"/futures/{SETTLE}/price_orders", {"status": "open"}) or []
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    for order in data:
+        out.setdefault((order.get("initial") or {}).get("contract", ""), []).append(order)
+    return out
+
+
+def is_bot_order(order: Dict[str, Any]) -> bool:
+    return str((order.get("initial") or {}).get("text", "")).startswith("t-autobot")
+
+
+def has_stop_order(orders: List[Dict[str, Any]], direction: str, sl_id: int) -> bool:
+    """손절 역할을 하는 전량 종료 조건부 주문이 있는지 (봇 주문 id 또는 같은 방향 규칙)."""
+    stop_rule = 2 if direction == "LONG" else 1
+    for order in orders:
+        if int(bot.safe_float(order.get("id"))) == sl_id:
+            return True
+        if (order.get("initial") or {}).get("close") and \
+                int(bot.safe_float((order.get("trigger") or {}).get("rule"))) == stop_rule:
+            return True
+    return False
+
+
+def occupied(state: Dict[str, Any]) -> int:
+    """자리 수: 봇 포지션 + 봇이 관리하지 않는 포지션."""
+    return len(state["positions"]) + len(state.get("foreign", {}))
+
+
+def adopt_position(state: Dict[str, Any], symbol: str, pos: Dict[str, Any],
+                   orders: List[Dict[str, Any]], now: datetime) -> None:
+    """캐시를 잃어버린 봇 포지션을 거래소 주문 정보로 복구."""
+    size = int(bot.safe_float(pos.get("size")))
+    direction = "LONG" if size > 0 else "SHORT"
+    sign = 1 if size > 0 else -1
+    entry = bot.safe_float(pos.get("entry_price"))
+    contract = get_contract(symbol)
+    tick = str(contract.get("order_price_round", "0"))
+    min_size = int(bot.safe_float(contract.get("order_size_min"), 1.0) or 1)
+    candles = bot.fetch_completed_candles(symbol, "1h", 3600, int(now.timestamp()), limit=60)
+    atr = bot.atr_value(candles, 14) or entry * 0.01
+    stop_rule = 2 if direction == "LONG" else 1
+    sl = tp1 = tp3 = None
+    for order in orders:
+        is_close = bool((order.get("initial") or {}).get("close"))
+        rule = int(bot.safe_float((order.get("trigger") or {}).get("rule")))
+        if is_close and rule == stop_rule:
+            sl = order
+        elif is_close:
+            tp3 = order
+        else:
+            tp1 = order
+    price_of = lambda o: bot.safe_float((o.get("trigger") or {}).get("price"))  # noqa: E731
+    stop = price_of(sl) if sl else entry - sign * atr * bot.ATR_SL
+    state["positions"][symbol] = {
+        "direction": direction, "entry_price": entry, "entry_time": now.isoformat(),
+        "size": abs(size), "leverage": int(bot.safe_float(pos.get("leverage"))), "atr": atr,
+        "risk": abs(entry - stop), "stop": stop,
+        "tp1": price_of(tp1) if tp1 else entry + sign * atr * bot.ATR_TP_MULTS[0],
+        "tp2": entry + sign * atr * bot.ATR_TP_MULTS[1],
+        "tp3": price_of(tp3) if tp3 else entry + sign * atr * bot.ATR_TP_MULTS[2],
+        "tick": tick, "min_size": min_size,
+        "tp1_reached": tp1 is None, "tp2_reached": False,
+        "sl_id": int(sl["id"]) if sl else 0, "tp1_id": int(tp1["id"]) if tp1 else 0,
+        "tp3_id": int(tp3["id"]) if tp3 else 0, "score": 0, "adopted": True,
+    }
+    notify(f"🔁 <b>봇 기록 복구</b> {symbol} {bot.dir_tag(direction)}\n"
+           f"저장된 기록이 없어 거래소 주문으로 다시 관리합니다. 손절 <code>{bot.fmt_price(stop)}</code>"
+           f"{'' if sl else ' (새로 걸 예정)'}\n보유 시간은 지금부터 다시 셉니다.")
+
+
+def reconcile(state: Dict[str, Any], now: datetime) -> Dict[str, List[Dict[str, Any]]]:
+    """거래소 포지션과 봇 기록을 맞춤. 봇 주문이 붙은 포지션은 복구, 아니면 '관리 안 함'으로 표시."""
+    if DRY_RUN:
+        return {}
+    positions = exchange_positions()
+    triggers = open_triggers()
+    foreign: Dict[str, str] = {}
+    for symbol, pos in positions.items():
+        if symbol in state["positions"]:
+            continue
+        mine = [o for o in triggers.get(symbol, []) if is_bot_order(o)]
+        if mine:
+            try:
+                adopt_position(state, symbol, pos, mine, now)
+            except Exception:
+                logging.exception("adopt failed for %s", symbol)
+                foreign[symbol] = "LONG" if bot.safe_float(pos.get("size")) > 0 else "SHORT"
+            continue
+        foreign[symbol] = "LONG" if bot.safe_float(pos.get("size")) > 0 else "SHORT"
+    notified = set(state.get("foreign_notified", []))
+    for symbol, direction in foreign.items():
+        if symbol not in notified:
+            notify(f"👀 <b>봇이 관리하지 않는 포지션</b> {symbol} {bot.dir_tag(direction)}\n"
+                   "이 종목에는 봇이 진입하지 않고, 최대 포지션 수에도 포함합니다.")
+    state["foreign"] = foreign
+    state["foreign_notified"] = sorted(foreign)
+    if foreign:
+        logging.info("foreign positions: %s", foreign)
+    return triggers
+
+
+def key_age_reminder(state: Dict[str, Any], api_key: str, label: str, now: datetime, send_fn) -> None:
+    """같은 키를 KEY_WARN_DAYS 일 이상 쓰면 하루 한 번 교체 알림 (키 값은 저장하지 않고 해시 앞부분만)."""
+    key_id = hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:12]
+    info = state.setdefault("key_age", {})
+    today = now.date().isoformat()
+    if info.get("id") != key_id:
+        info.clear()
+        info.update({"id": key_id, "first_seen": today, "last_warn": ""})
+    age = (now.date() - date.fromisoformat(info["first_seen"])).days
+    if age >= KEY_WARN_DAYS and info.get("last_warn") != today:
+        info["last_warn"] = today
+        send_fn(f"🔑 <b>{label} API 키 교체 필요</b>\n이 키를 쓴 지 {age}일째예요. IP 제한이 없는 키는 90일이 지나면 "
+                "게이트아이오에서 자동으로 꺼집니다. 새 키를 만들어 GitHub Secrets 값을 바꿔 주세요.")
+
+
 def replace_stop(symbol: str, info: Dict[str, Any], new_stop: float) -> None:
     rule = 2 if info["direction"] == "LONG" else 1
     new_id = place_trigger(symbol, new_stop, rule, 0, True, info["tick"])  # 새 스탑을 먼저 걸고
@@ -476,7 +603,7 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
            f" ({pct:+.2f}%, 레버리지 미반영)")
 
 
-def manage(state: Dict[str, Any], now: datetime) -> None:
+def manage(state: Dict[str, Any], now: datetime, triggers: Optional[Dict[str, List[Dict[str, Any]]]] = None) -> None:
     for symbol, info in list(state["positions"].items()):
         try:
             direction = info["direction"]
@@ -492,6 +619,14 @@ def manage(state: Dict[str, Any], now: datetime) -> None:
 
             def beyond(level: float) -> bool:
                 return (price - level) * sign >= 0
+
+            # 손절 주문이 거래소에 없으면(수동 취소 등) 다시 건다
+            if triggers is not None and not DRY_RUN:
+                if not has_stop_order(triggers.get(symbol, []), direction, int(info.get("sl_id") or 0)):
+                    rule = 2 if direction == "LONG" else 1
+                    info["sl_id"] = place_trigger(symbol, info["stop"], rule, 0, True, info["tick"])
+                    notify(f"🛡️ <b>손절 주문 복구</b> {symbol}\n거래소에 손절 주문이 없어 "
+                           f"<code>{bot.fmt_price(info['stop'])}</code>에 다시 걸었습니다.")
 
             # TP1: 분할익절 체결(수량 감소) 또는 가격 도달
             if not info["tp1_reached"] and (size < info["size"] or beyond(info["tp1"])):
@@ -540,15 +675,16 @@ def scan_and_enter(state: Dict[str, Any], now: datetime) -> None:
         if "limit" in state:
             notify(f"⚖️ 잔고 {equity:,.2f} USDT → 최대 동시 포지션 {state['limit']}개 → <b>{limit}개</b>")
         state["limit"] = limit
-    if len(state["positions"]) >= limit:
-        logging.info("scan skipped: 자리 없음 (%d/%d 포지션)", len(state["positions"]), limit)
+    if occupied(state) >= limit:
+        logging.info("scan skipped: 자리 없음 (%d/%d 포지션, 봇 외 %d)", occupied(state), limit,
+                     len(state.get("foreign", {})))
         return
     signals = find_strong_signals(state, now)
     if signals:
         logging.info("strong signals: %s", [(s["symbol"], s["direction"], s["analysis"]["score"]) for s in signals])
     use_ai = ai_required()
     for sig in signals:
-        if len(state["positions"]) >= limit:
+        if occupied(state) >= limit:
             break
         if theme_blocked(state, sig["symbol"], sig["direction"]):
             logging.info("same-theme skipped: %s %s", sig["symbol"], sig["direction"])
@@ -583,7 +719,9 @@ def run_once() -> None:
                f"최대 {max_positions_for(bot.safe_float(account.get('total')))}포지션 ({tiers_text()}) · 건당 위험 {RISK_PCT:g}% · 같은 방향 최대 {MAX_SAME_DIRECTION}개 · 추격 진입 제외 · AI 필터 {'ON' if ai_required() else 'OFF'}")
     now = bot.utcnow()
     try:
-        manage(state, now)
+        key_age_reminder(state, API_KEY, "자동매매(매매용)", now, notify)
+        triggers = reconcile(state, now)
+        manage(state, now, triggers)
         scan_and_enter(state, now)
     finally:
         save_state(state)

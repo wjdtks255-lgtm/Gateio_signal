@@ -314,6 +314,7 @@ def run_once() -> None:
         if not st["started"]:
             logging.error("시작 메시지 전송 실패: ACCOUNT_TELEGRAM_CHAT_ID 와 봇 권한을 확인하세요.")
     try:
+        gt.key_age_reminder(st, gt.API_KEY, "계좌 확인(조회용)", datetime.now(timezone.utc), send)
         process_commands(st, 0)
         check_changes(st)
     finally:
