@@ -6,6 +6,9 @@ on:
     workflows: ["Gateio Signal Bot"]
     types: [completed]
   workflow_dispatch:
+  # 시그널 봇이 멈춰도 포지션 관리가 계속되도록 10분마다 따로 실행 (GitHub 예약 실행은 몇 분 늦을 수 있음)
+  schedule:
+    - cron: '*/10 * * * *'
 
 permissions:
   contents: read
