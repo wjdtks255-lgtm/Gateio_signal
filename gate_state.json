@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.05873,
       "max_adv": 0.0571,
-      "last_candle_ts": 1796071200,
+      "last_candle_ts": 1796071500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 56.59518379536478,
@@ -94,7 +94,7 @@
       "tp2_reached": false,
       "max_fav": 986.0,
       "max_adv": 914.8,
-      "last_candle_ts": 1796071200,
+      "last_candle_ts": 1796071500,
       "score": 5,
       "required_score": 3,
       "rsi_1h": 59.73865630709239,
@@ -162,15 +162,15 @@
       "tp1": 99.55068752308736,
       "tp2": 101.70137504617473,
       "tp3": 104.56895841029122,
-      "stop_loss": 95.67944998153011,
+      "stop_loss": 97.61506875230874,
       "initial_stop": 95.67944998153011,
       "tp1_lock_price": 97.61506875230874,
       "tp2_lock_price": 99.55068752308736,
-      "tp1_reached": false,
+      "tp1_reached": true,
       "tp2_reached": false,
-      "max_fav": 99.5,
+      "max_fav": 100.2,
       "max_adv": 95.9,
-      "last_candle_ts": 1796071200,
+      "last_candle_ts": 1796071500,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 51.73507420949405,
@@ -246,7 +246,7 @@
       "tp2_reached": false,
       "max_fav": 3.372,
       "max_adv": 3.414,
-      "last_candle_ts": 1796071200,
+      "last_candle_ts": 1796071500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 41.5259174721208,
@@ -303,83 +303,6 @@
         }
       }
     },
-    "TAO_USDT": {
-      "strategy_version": 6,
-      "direction": "SHORT",
-      "entry_price": 180.9,
-      "entry_time": "2026-11-30T16:35:37.276544+00:00",
-      "leverage": 22,
-      "risk": 2.702034117558514,
-      "atr": 2.2516950979654284,
-      "tp1": 177.52245735305186,
-      "tp2": 174.14491470610372,
-      "tp3": 169.64152451017287,
-      "stop_loss": 179.61167466090453,
-      "initial_stop": 183.60203411755853,
-      "tp1_lock_price": 180.5622457353052,
-      "tp2_lock_price": 177.52245735305186,
-      "tp1_reached": true,
-      "tp2_reached": false,
-      "max_fav": 176.8,
-      "max_adv": 183.5,
-      "last_candle_ts": 1796071200,
-      "score": 3,
-      "required_score": 2,
-      "rsi_1h": 39.10409909128314,
-      "rsi_15m": 43.10847952620222,
-      "adx_1h": 21.234160681116343,
-      "volume_surge": 0.7732537868515864,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "[필수] BTC 방향 충돌 없음 (FLAT)",
-        "1H ADX 21.2 (+1)",
-        "1H EMA20 기울기 -0.58% (+1)",
-        "15M 캔들 몸통 0.58 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 0,
-        "valid": 5,
-        "total": 5,
-        "avg_confidence": 70,
-        "votes": {
-          "Gemini": {
-            "decision": "SKIP",
-            "confidence": 40,
-            "reason": "거래량이 부족하고 ADX가 낮아 숏 추세 신뢰도가 떨어진다.",
-            "model": "gemini-flash-lite-latest"
-          },
-          "GPT-OSS": {
-            "decision": "SKIP",
-            "confidence": 65,
-            "reason": "RSI 과매도와 거래량 부진으로 진입 위험",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "ADX 21로 추세 강도가 약하고 거래량 증가가 없어 추격 매도 리스크가 큼.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "SKIP",
-            "confidence": 75,
-            "reason": "ADX 21.2로 추세가 약하고 거래량 증가도 없어 진입 근거가 불충분합니다.",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "거래량이 평균에 미달하여 추세 지속 하락을 기대하기 어렵습니다.",
-            "model": "gemini-flash-lite-latest"
-          }
-        }
-      }
-    },
     "TSLA_USDT": {
       "strategy_version": 6,
       "direction": "LONG",
@@ -398,8 +321,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 415.29,
-      "max_adv": 412.13,
-      "last_candle_ts": 1796071200,
+      "max_adv": 412.0,
+      "last_candle_ts": 1796071500,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 60.14600933694202,
@@ -475,7 +398,7 @@
       "tp2_reached": false,
       "max_fav": 378.13,
       "max_adv": 386.5,
-      "last_candle_ts": 1796071200,
+      "last_candle_ts": 1796071500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 37.310506712480716,
@@ -552,7 +475,7 @@
       "tp2_reached": false,
       "max_fav": 48.02,
       "max_adv": 48.46,
-      "last_candle_ts": 1796071200,
+      "last_candle_ts": 1796071500,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 40.157211337533646,
@@ -611,13 +534,13 @@
     }
   },
   "stats": {
-    "wins": 3,
+    "wins": 4,
     "draws": 0,
     "losses": 5,
-    "total": 8,
-    "r_count": 8,
-    "sum_r": -2.79,
-    "win_r": 2.6870000000000003,
+    "total": 9,
+    "r_count": 9,
+    "sum_r": -1.994,
+    "win_r": 3.4830000000000005,
     "loss_r": 5.476999999999999,
     "recent_r": [
       -1.076,
@@ -627,9 +550,10 @@
       -1.162,
       -1.073,
       -1.063,
-      0.998
+      0.998,
+      0.796
     ],
-    "positive_count": 3,
+    "positive_count": 4,
     "directional": {
       "LONG": {
         "total": 4,
@@ -641,13 +565,13 @@
         "pf": 0.2987129601915594
       },
       "SHORT": {
-        "total": 4,
-        "wins": 2,
+        "total": 5,
+        "wins": 3,
         "draws": 0,
         "losses": 2,
-        "win_rate": 50.0,
-        "avg_r": -0.11174999999999996,
-        "pf": 0.7907303370786517
+        "win_rate": 60.0,
+        "avg_r": 0.06980000000000004,
+        "pf": 1.1633895131086143
       }
     },
     "strong": {
@@ -665,10 +589,10 @@
       }
     },
     "strategy_version": 6,
-    "csv_rows": 528,
+    "csv_rows": 529,
     "excluded_other_versions": 520,
     "first_closed_at": "2026-11-30T13:40:32.908923+00:00",
-    "last_closed_at": "2026-11-30T20:10:39.639927+00:00"
+    "last_closed_at": "2026-11-30T20:50:34.107703+00:00"
   },
   "closed_symbols": {
     "AVAX_USDT": {
@@ -684,6 +608,11 @@
     "LITE_USDT": {
       "time": "2026-11-30T20:10:39.639927+00:00",
       "direction": "LONG",
+      "reason": "TRAILING_STOP"
+    },
+    "TAO_USDT": {
+      "time": "2026-11-30T20:50:34.107703+00:00",
+      "direction": "SHORT",
       "reason": "TRAILING_STOP"
     }
   },
