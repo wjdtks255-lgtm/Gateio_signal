@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.03269,
       "max_adv": 0.0342,
-      "last_candle_ts": 1796002200,
+      "last_candle_ts": 1796002500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 40.56778295427406,
@@ -96,7 +96,7 @@
       "tp2_reached": true,
       "max_fav": 0.00822,
       "max_adv": 0.00931,
-      "last_candle_ts": 1796002200,
+      "last_candle_ts": 1796002500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 34.40249353557287,
@@ -173,7 +173,7 @@
       "tp2_reached": false,
       "max_fav": 0.11934,
       "max_adv": 0.11044,
-      "last_candle_ts": 1796002200,
+      "last_candle_ts": 1796002500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 53.56807488299893,
@@ -250,7 +250,7 @@
       "tp2_reached": false,
       "max_fav": 0.36325,
       "max_adv": 0.34272,
-      "last_candle_ts": 1796002200,
+      "last_candle_ts": 1796002500,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 55.68766090585442,
@@ -327,7 +327,7 @@
       "tp2_reached": false,
       "max_fav": 0.024253,
       "max_adv": 0.022895,
-      "last_candle_ts": 1796002200,
+      "last_candle_ts": 1796002500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 62.800997910879865,
@@ -385,81 +385,6 @@
         }
       }
     },
-    "SOXL_USDT": {
-      "strategy_version": 5,
-      "direction": "LONG",
-      "entry_price": 38.8,
-      "entry_time": "2026-11-30T00:45:28.771808+00:00",
-      "leverage": 20,
-      "risk": 0.838289181830457,
-      "atr": 0.6985743181920475,
-      "tp1": 39.84786147728807,
-      "tp2": 40.89572295457614,
-      "tp3": 42.29287159096023,
-      "stop_loss": 37.96171081816954,
-      "initial_stop": 37.96171081816954,
-      "tp1_lock_price": 38.90478614772881,
-      "tp2_lock_price": 39.84786147728807,
-      "tp1_reached": false,
-      "tp2_reached": false,
-      "max_fav": 39.6,
-      "max_adv": 38.32,
-      "last_candle_ts": 1796002200,
-      "score": 3,
-      "required_score": 2,
-      "rsi_1h": 61.84410449089223,
-      "rsi_15m": 56.542473969832606,
-      "adx_1h": 26.621446594696657,
-      "volume_surge": 1.0101108068609026,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "1H ADX 26.6 강한 추세 (+2)",
-        "1H EMA20 기울기 +1.25% (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 0,
-        "valid": 5,
-        "total": 5,
-        "avg_confidence": 84,
-        "votes": {
-          "Gemini": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "최근 롱 포지션 승률이 44%로 부진하고 손익비가 불리합니다.",
-            "model": "gemini-flash-lite-latest"
-          },
-          "GPT-OSS": {
-            "decision": "SKIP",
-            "confidence": 70,
-            "reason": "거래량 부진과 최근 전략 손실률이 높아 진입을 회피합니다.",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 95,
-            "reason": "최근 롱 전략 성과가 부진하고 거래량 증가가 없어 추격 위험이 큼.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "최근 전략 승률 44%·PF 0.77로 기대수익이 음수이며 24시간 7% 급등 추격 부담이 큽니다.",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "동일 방향 최근 승률이 44% 미만이며 평균 손익비가 음수여서 진입이 위험하다.",
-            "model": "gemini-flash-lite-latest"
-          }
-        }
-      }
-    },
     "MSTR_USDT": {
       "strategy_version": 5,
       "direction": "LONG",
@@ -478,8 +403,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 83.17,
-      "max_adv": 81.82,
-      "last_candle_ts": 1796002200,
+      "max_adv": 81.33,
+      "last_candle_ts": 1796002500,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 58.317407897261354,
@@ -539,14 +464,13 @@
   "stats": {
     "wins": 196,
     "draws": 0,
-    "losses": 159,
-    "total": 355,
-    "r_count": 355,
-    "sum_r": 59.490000000000016,
+    "losses": 160,
+    "total": 356,
+    "r_count": 356,
+    "sum_r": 58.44400000000002,
     "win_r": 225.40299999999988,
-    "loss_r": 165.91300000000007,
+    "loss_r": 166.95900000000006,
     "recent_r": [
-      -1.164,
       -1.18,
       -1.073,
       -1.19,
@@ -595,18 +519,19 @@
       -1.029,
       -1.035,
       2.689,
-      -1.104
+      -1.104,
+      -1.046
     ],
     "positive_count": 196,
     "directional": {
       "LONG": {
-        "total": 82,
+        "total": 83,
         "wins": 36,
         "draws": 0,
-        "losses": 46,
-        "win_rate": 43.90243902439025,
-        "avg_r": -0.1418414634146341,
-        "pf": 0.7559076600209866
+        "losses": 47,
+        "win_rate": 43.373493975903614,
+        "avg_r": -0.1527349397590361,
+        "pf": 0.7396706094956467
       },
       "SHORT": {
         "total": 273,
@@ -633,10 +558,10 @@
       }
     },
     "strategy_version": 5,
-    "csv_rows": 502,
+    "csv_rows": 503,
     "excluded_other_versions": 147,
     "first_closed_at": "2026-11-12T13:10:32.016909+00:00",
-    "last_closed_at": "2026-11-30T01:30:37.344338+00:00"
+    "last_closed_at": "2026-11-30T01:40:30.215270+00:00"
   },
   "closed_symbols": {
     "CFG_USDT": {
@@ -656,6 +581,11 @@
     },
     "AAOI_USDT": {
       "time": "2026-11-30T01:30:37.344338+00:00",
+      "direction": "LONG",
+      "reason": "SL"
+    },
+    "SOXL_USDT": {
+      "time": "2026-11-30T01:40:30.215270+00:00",
       "direction": "LONG",
       "reason": "SL"
     }
