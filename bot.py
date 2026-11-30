@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Gate.io USDT Futures Signal Bot - version 5.0 (Quality Score Rework)
+Gate.io USDT Futures Signal Bot - version 6.0 (Chase & Weak-Trend Filters)
 - Telegram signal-only bot; it does NOT place orders.
 - 1h trend (EMA50/EMA200 + RSI + ADX) + 15m pullback/reclaim entry confirmation.
 - Reduced SL (1.2 ATR = -0.8R) & Increased RRR (TP1 1.5 ATR = +1.25R with 50% partial profit lock).
 - 15m EMA21 Trailing Stop after TP1 reach + accurate blended R accounting.
 - Balanced entry thresholds to prevent signal starvation while preserving win rate.
 - v5: quality score counts only optional factors (0~6); mandatory filters are pass/fail only.
+- v6: 1H ADX >= 20, long min score 3, no chasing entries (long 15m RSI <= 62 & 1h RSI <= 64, short 15m RSI >= 38).
 - AI committee (Gemini + Groq) reviews each new signal for reference/logging only (ai_committee.py).
 """
 
@@ -47,7 +48,7 @@ MIN_QUOTE_VOLUME = 200_000.0
 LEVERAGED_TOKEN_RE = re.compile(r"\d+[LS]_USDT$")
 
 # ----------------- Strategy v5 Parameters -----------------
-STRATEGY_VERSION = 5          # v5: 품질 점수 체계 정리 (통계는 v5 거래부터 새로 집계)
+STRATEGY_VERSION = 6          # v6: ADX 20·롱 점수 3·추격 진입 제외 (통계는 v6 거래부터 새로 집계, v5 기록은 CSV에 보존)
 
 # Risk & RRR Structure
 ATR_SL = 1.2                  # 손절 폭 축소 (1.2 ATR)
@@ -62,7 +63,7 @@ SL_COOLDOWN_HOURS = 4         # 손절(SL) 발생 시 동일 방향 쿨다운 (4
 MAX_DAILY_SL_LOCKOUT = 2      # 24시간 내 2회 이상 SL 발생 종목 락아웃
 
 # Filters & Indicators (신호 빈도 정상화 조정)
-ADX_MIN_1H = 17.5             # 1시간 ADX 기준 (20.0 -> 17.5 완화)
+ADX_MIN_1H = 20.0             # 1시간 ADX 기준 (v6: 17.5 -> 20. v5 기록에서 20 미만 26건 승률 42%, -5.4R)
 BODY_RATIO_MIN = 0.32         # 15분봉 캔들 몸통 비율 (0.35 -> 0.32)
 MIN_VOLUME_SURGE = 1.05
 MAX_EMA_DISTANCE_ATR = 1.35   # EMA21 이격 허용치 (1.25 -> 1.35)
@@ -75,11 +76,13 @@ VOLUME_STRONG = 1.5           # 거래량 1.5배 이상 +2 (MIN_VOLUME_SURGE 이
 SLOPE_GOOD_PCT = 0.06         # 1H EMA20 기울기 ±0.06% 이상 +1
 BODY_STRONG = 0.48            # 15M 캔들 몸통 비율 0.48 이상 +1
 MAX_SCORE = 6
-MIN_SCORE_LONG = 2            # 롱 최소 점수 (기존 7/9 와 거의 같은 난이도)
+MIN_SCORE_LONG = 3            # 롱 최소 점수 (v6: 2 -> 3. v5 기록에서 2점 29건 -2.7R)
 MIN_SCORE_SHORT = 2           # 숏 최소 점수 (기존 6/9 보다 조금 엄격, 예전처럼 하려면 1)
-RSI_LONG_15M = (46.0, 68.0)   # 눌림목 직후 반등 구간 포착 (기존 53~67 -> 46~68)
-RSI_SHORT_15M = (32.0, 54.0)  # 되돌림 직후 하락 구간 포착 (기존 32~50 -> 32~54)
-RSI_LONG_1H = (48.0, 70.0)
+# v6 추격 진입 제외: 롱 15M RSI 상한 68 -> 62, 1H 상한 70 -> 64, 숏 15M 하한 32 -> 38
+# (v5 기록 366건: 추격 진입을 빼면 합계 +59.5R -> +67.1R, 최대 낙폭 25.9R -> 17.6R, 기록 전반·후반 모두 개선)
+RSI_LONG_15M = (46.0, 62.0)   # 눌림목 직후 반등 구간 포착
+RSI_SHORT_15M = (38.0, 54.0)  # 되돌림 직후 하락 구간 포착
+RSI_LONG_1H = (48.0, 64.0)
 RSI_SHORT_1H = (30.0, 54.0)
 BTC_FILTER_ENABLED = True
 
