@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.05854,
       "max_adv": 0.05734,
-      "last_candle_ts": 1796039400,
+      "last_candle_ts": 1796039700,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 56.59518379536478,
@@ -94,7 +94,7 @@
       "tp2_reached": false,
       "max_fav": 0.688,
       "max_adv": 0.714,
-      "last_candle_ts": 1796039400,
+      "last_candle_ts": 1796039700,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 36.14521396813274,
@@ -169,8 +169,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 3.558e-06,
-      "max_adv": 3.484e-06,
-      "last_candle_ts": 1796039400,
+      "max_adv": 3.478e-06,
+      "last_candle_ts": 1796039700,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 58.70885501593051,
@@ -228,82 +228,6 @@
         }
       }
     },
-    "SKHY_USDT": {
-      "strategy_version": 5,
-      "direction": "LONG",
-      "entry_price": 125.65,
-      "entry_time": "2026-11-30T06:35:28.726033+00:00",
-      "leverage": 26,
-      "risk": 1.7693224679918058,
-      "atr": 1.4744353899931715,
-      "tp1": 127.86165308498977,
-      "tp2": 130.07330616997953,
-      "tp3": 133.02217694996585,
-      "stop_loss": 127.00853059331743,
-      "initial_stop": 123.8806775320082,
-      "tp1_lock_price": 125.87116530849899,
-      "tp2_lock_price": 127.86165308498977,
-      "tp1_reached": true,
-      "tp2_reached": false,
-      "max_fav": 128.92,
-      "max_adv": 125.42,
-      "last_candle_ts": 1796039400,
-      "score": 4,
-      "required_score": 2,
-      "rsi_1h": 61.24408162494323,
-      "rsi_15m": 53.8486954437877,
-      "adx_1h": 27.566928817634135,
-      "volume_surge": 0.4949405749462547,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "1H ADX 27.6 강한 추세 (+2)",
-        "1H EMA20 기울기 +0.48% (+1)",
-        "15M 캔들 몸통 0.86 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 0,
-        "valid": 5,
-        "total": 5,
-        "avg_confidence": 71,
-        "votes": {
-          "Gemini": {
-            "decision": "SKIP",
-            "confidence": 20,
-            "reason": "최근 동일 방향 전략의 승률과 수익팩터가 저조하여 진입을 기각합니다.",
-            "model": "gemini-flash-lite-latest"
-          },
-          "GPT-OSS": {
-            "decision": "SKIP",
-            "confidence": 65,
-            "reason": "거래량 부진과 최근 전략 승률 저조로 진입 회의적",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 95,
-            "reason": "동일 방향 전략의 평균 손익비가 음수이고 승률이 50% 미만이라 기대수익이 부진함.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "최근 동일 방향 전략 기대수익이 음수이고 거래량 확인이 부족해 SKIP합니다.",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "decision": "SKIP",
-            "confidence": 90,
-            "reason": "과거 동일 방향 전략 승률이 43%로 낮고 손익비가 불리합니다.",
-            "model": "gemini-flash-lite-latest"
-          }
-        }
-      }
-    },
     "PONS_USDT": {
       "strategy_version": 5,
       "direction": "LONG",
@@ -323,7 +247,7 @@
       "tp2_reached": false,
       "max_fav": 0.1223,
       "max_adv": 0.1182,
-      "last_candle_ts": 1796039400,
+      "last_candle_ts": 1796039700,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 64.23741152756324,
@@ -398,7 +322,7 @@
       "tp2_reached": false,
       "max_fav": 38.73,
       "max_adv": 38.33,
-      "last_candle_ts": 1796039400,
+      "last_candle_ts": 1796039700,
       "score": 6,
       "required_score": 2,
       "rsi_1h": 68.07445357671153,
@@ -456,6 +380,83 @@
           }
         }
       }
+    },
+    "ARB_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 0.10823,
+      "entry_time": "2026-11-30T12:00:48.698415+00:00",
+      "leverage": 23,
+      "risk": 0.0015779042182572135,
+      "atr": 0.0013149201818810114,
+      "tp1": 0.1062576197271785,
+      "tp2": 0.10428523945435697,
+      "tp3": 0.10165539909059496,
+      "stop_loss": 0.10980790421825722,
+      "initial_stop": 0.10980790421825722,
+      "tp1_lock_price": 0.10803276197271786,
+      "tp2_lock_price": 0.1062576197271785,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.10823,
+      "max_adv": 0.10823,
+      "last_candle_ts": 1796040000,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 40.05157112376163,
+      "rsi_15m": 43.689544111992845,
+      "adx_1h": 26.406765170785402,
+      "volume_surge": 0.33538022698569225,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 26.4 강한 추세 (+2)",
+        "1H EMA20 기울기 -0.66% (+1)",
+        "15M 캔들 몸통 0.73 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 2,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 77,
+        "votes": {
+          "Gemini": {
+            "decision": "ENTER",
+            "confidence": 75,
+            "reason": "추세 정렬과 ADX 조건이 양호하며 리스크 대비 보상 비율이 적절합니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "RSI가 저조하고 거래량 부진, 최근 실적 없음으로 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "거래량 급증 부재와 24시간 하락세 속 추격 숏 리스크로 진입 가치 부족.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "거래량 증가 미미하고 동일 방향 전략 누적 성과가 없어 신뢰 부족",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "ENTER",
+            "confidence": 85,
+            "reason": "모든 지표가 하방 정렬되었고 결정적인 약점이 없어 진입한다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
     }
   },
   "stats": {
@@ -504,8 +505,8 @@
       }
     },
     "strategy_version": 6,
-    "csv_rows": 515,
-    "excluded_other_versions": 515,
+    "csv_rows": 516,
+    "excluded_other_versions": 516,
     "first_closed_at": "",
     "last_closed_at": ""
   },
@@ -529,6 +530,11 @@
       "time": "2026-11-30T11:55:26.069535+00:00",
       "direction": "LONG",
       "reason": "TP2_PROTECT"
+    },
+    "SKHY_USDT": {
+      "time": "2026-11-30T12:00:48.698415+00:00",
+      "direction": "LONG",
+      "reason": "TRAILING_STOP"
     }
   },
   "fail_count": 0,
