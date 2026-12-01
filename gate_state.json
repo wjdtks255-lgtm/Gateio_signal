@@ -18,8 +18,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 416.14,
-      "max_adv": 411.68,
-      "last_candle_ts": 1796106600,
+      "max_adv": 411.15,
+      "last_candle_ts": 1796106900,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 60.14600933694202,
@@ -94,8 +94,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 15.45,
-      "max_adv": 14.9,
-      "last_candle_ts": 1796106600,
+      "max_adv": 14.85,
+      "last_candle_ts": 1796106900,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 60.537907172469104,
@@ -171,7 +171,7 @@
       "tp2_reached": false,
       "max_fav": 485.96,
       "max_adv": 488.52,
-      "last_candle_ts": 1796106600,
+      "last_candle_ts": 1796106900,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 31.29460936828329,
@@ -246,8 +246,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 98.65,
-      "max_adv": 94.83,
-      "last_candle_ts": 1796106600,
+      "max_adv": 94.24,
+      "last_candle_ts": 1796106900,
       "score": 6,
       "required_score": 3,
       "rsi_1h": 56.813869142341005,
@@ -304,94 +304,17 @@
           }
         }
       }
-    },
-    "AXTI_USDT": {
-      "strategy_version": 6,
-      "direction": "LONG",
-      "entry_price": 38.73,
-      "entry_time": "2026-12-01T04:45:33.498840+00:00",
-      "leverage": 14,
-      "risk": 0.9317687519759333,
-      "atr": 0.7764739599799445,
-      "tp1": 39.89471093996991,
-      "tp2": 41.05942187993983,
-      "tp3": 42.61236979989972,
-      "stop_loss": 37.79823124802407,
-      "initial_stop": 37.79823124802407,
-      "tp1_lock_price": 38.84647109399699,
-      "tp2_lock_price": 39.89471093996991,
-      "tp1_reached": false,
-      "tp2_reached": false,
-      "max_fav": 38.73,
-      "max_adv": 37.81,
-      "last_candle_ts": 1796106600,
-      "score": 4,
-      "required_score": 3,
-      "rsi_1h": 55.737319666594615,
-      "rsi_15m": 55.79134843440243,
-      "adx_1h": 28.236334690766988,
-      "volume_surge": 0.24913765668833426,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "[필수] BTC 방향 충돌 없음 (FLAT)",
-        "1H ADX 28.2 강한 추세 (+2)",
-        "1H EMA20 기울기 +0.31% (+1)",
-        "15M 캔들 몸통 0.77 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "APPROVE",
-        "enter": 4,
-        "valid": 5,
-        "total": 5,
-        "avg_confidence": 76,
-        "votes": {
-          "Gemini": {
-            "decision": "ENTER",
-            "confidence": 85,
-            "reason": "추세 정렬과 ADX 조건이 우수하며 손익비 구조가 적절합니다.",
-            "model": "gemini-flash-lite-latest"
-          },
-          "GPT-OSS": {
-            "decision": "ENTER",
-            "confidence": 70,
-            "reason": "EMA 정렬·ADX 강세·RSI 정상, 진입 가치 있음",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 75,
-            "reason": "거래량 증가 부재와 낮은 평균 수익률(R)로 리스크 대비 수익이 불리함.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "ENTER",
-            "confidence": 65,
-            "reason": "추세 정렬·RSI 양호하나 거래량 증가 미미해 신뢰도는 보통 수준",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "decision": "ENTER",
-            "confidence": 85,
-            "reason": "거래량 증가가 미미하나 모든 기술적 지표와 추세가 완벽히 정렬되어 있다.",
-            "model": "gemini-flash-lite-latest"
-          }
-        }
-      }
     }
   },
   "stats": {
     "wins": 11,
     "draws": 0,
-    "losses": 10,
-    "total": 21,
-    "r_count": 21,
-    "sum_r": -1.292,
+    "losses": 11,
+    "total": 22,
+    "r_count": 22,
+    "sum_r": -2.334,
     "win_r": 9.421,
-    "loss_r": 10.713,
+    "loss_r": 11.754999999999999,
     "recent_r": [
       -1.076,
       -1.103,
@@ -413,18 +336,19 @@
       0.968,
       -1.104,
       -1.028,
-      0.812
+      0.812,
+      -1.042
     ],
     "positive_count": 11,
     "directional": {
       "LONG": {
-        "total": 13,
+        "total": 14,
         "wins": 8,
         "draws": 0,
-        "losses": 5,
-        "win_rate": 61.53846153846154,
-        "avg_r": 0.11938461538461541,
-        "pf": 1.2882615156017831
+        "losses": 6,
+        "win_rate": 57.14285714285714,
+        "avg_r": 0.03642857142857144,
+        "pf": 1.0793650793650795
       },
       "SHORT": {
         "total": 8,
@@ -451,10 +375,10 @@
       }
     },
     "strategy_version": 6,
-    "csv_rows": 542,
+    "csv_rows": 543,
     "excluded_other_versions": 521,
     "first_closed_at": "2026-11-30T13:40:32.908923+00:00",
-    "last_closed_at": "2026-12-01T06:25:26.579781+00:00"
+    "last_closed_at": "2026-12-01T06:40:31.017653+00:00"
   },
   "closed_symbols": {
     "ORCL_USDT": {
@@ -481,6 +405,11 @@
       "time": "2026-12-01T06:25:26.579781+00:00",
       "direction": "LONG",
       "reason": "TRAILING_STOP"
+    },
+    "AXTI_USDT": {
+      "time": "2026-12-01T06:40:31.017653+00:00",
+      "direction": "LONG",
+      "reason": "SL"
     }
   },
   "fail_count": 0,
