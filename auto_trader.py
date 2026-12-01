@@ -66,6 +66,7 @@ REQUIRE_AI = os.getenv("REQUIRE_AI") or "0"
 LOOP_SECONDS = 60                 # 포지션 관리 주기
 SCAN_EVERY_SECONDS = 300          # 신규 시그널 탐색 주기
 REPORT_WEEKDAY_KST = 0            # 주간 리포트 요일 (0 = 월요일)
+MILESTONE_EVERY = int(os.getenv("MILESTONE_EVERY") or "10")  # 자동매매 거래 N건마다 누적 리포트
 REPORT_HOUR_KST = 9               # 주간 리포트 시각 (한국시간, 이 시각 이후 첫 실행 때)
 KST = timezone(timedelta(hours=9))
 KEY_WARN_DAYS = 80                # IP 제한 없는 API 키는 90일 뒤 꺼짐 → 이 일수부터 하루 한 번 교체 알림
@@ -630,6 +631,7 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
         "r": round(pnl / risk_usdt, 3) if pnl is not None and risk_usdt > 0 else None,
     })
     state["history"] = state["history"][-500:]
+    state["trade_count"] = int(state.get("trade_count", 0)) + 1
     save_state(state)
     if pnl is not None:
         margin = bot.safe_float(info.get("margin"))
@@ -642,6 +644,9 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
         lines.append(f"💵 실제 손익 <b>{pnl:+,.2f} USDT</b> (수수료·펀딩비 포함"
                      f"{' · ' + ' · '.join(detail) if detail else ''})")
     notify("\n".join(lines))
+    count = state["trade_count"]
+    if MILESTONE_EVERY > 0 and count % MILESTONE_EVERY == 0:
+        notify(build_report(state, now, days=None, title=f"🏁 <b>자동매매 {count}건 달성 · 누적 리포트</b>"))
 
 
 def manage(state: Dict[str, Any], now: datetime, triggers: Optional[Dict[str, List[Dict[str, Any]]]] = None) -> None:
@@ -796,10 +801,18 @@ def improvement_hints(rows: List[Dict[str, Any]], sig: List[Dict[str, Any]], man
     return hints
 
 
-def build_report(state: Dict[str, Any], now: datetime, days: int = 7) -> str:
-    since = now - timedelta(days=days)
-    hist = [h for h in state.get("history", []) if bot.parse_iso(h["closed_at"], now) >= since]
-    lines = [f"📊 <b>자동매매 리포트</b> (최근 {days}일)"]
+def build_report(state: Dict[str, Any], now: datetime, days: Optional[int] = 7,
+                 title: Optional[str] = None) -> str:
+    """days=None 이면 기록 전체(누적) 리포트."""
+    history = state.get("history", [])
+    if days is None:
+        since = min((bot.parse_iso(h["closed_at"], now) for h in history), default=now) - timedelta(minutes=1)
+        period = f"누적 {len(history)}건, {since.astimezone(KST):%m/%d}부터"
+    else:
+        since = now - timedelta(days=days)
+        period = f"최근 {days}일"
+    hist = [h for h in history if bot.parse_iso(h["closed_at"], now) >= since]
+    lines = [f"{title or '📊 <b>자동매매 리포트</b>'} ({period})"]
     if hist:
         lines.append(f"• 실거래: {_summ(hist, 'pnl')} · {_summ(hist, 'r')}")
     else:
