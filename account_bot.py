@@ -169,12 +169,19 @@ def today_text() -> str:
     )
 
 
+def report_text() -> str:
+    """자동매매 상태 파일(같은 실행 환경에 있음)을 읽어 최근 7일 리포트 생성."""
+    path = Path(os.getenv("AUTO_STATE_FILE", "auto_state.json"))
+    state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return gt.build_report(state, datetime.now(timezone.utc))
+
+
 def handle(text: str) -> None:
     text = (text or "").strip()
     if text.startswith("/"):
         text = text.split()[0].split("@")[0]  # 그룹에서 오는 /balance@봇이름 형태 처리
     if text in ("/start", "/help"):
-        send("🤖 계좌 확인 봇입니다.\n아래 버튼을 누르거나 /balance /positions /today 를 입력하세요.\n"
+        send("🤖 계좌 확인 봇입니다.\n아래 버튼을 누르거나 /balance /positions /today /report 를 입력하세요.\n"
              "포지션 변화·청산 위험·큰 손익 변동은 자동으로 알려 드립니다.")
     elif text in ("💰 잔고", "/balance"):
         send(balance_text())
@@ -182,6 +189,8 @@ def handle(text: str) -> None:
         send(positions_text())
     elif text in ("📅 오늘 손익", "/today"):
         send(today_text())
+    elif text == "/report":
+        send(report_text())
 
 
 # ───────────────────────────── 변화 감시 ─────────────────────────────

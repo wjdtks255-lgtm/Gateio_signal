@@ -22,7 +22,7 @@ import logging
 import math
 import os
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlencode
@@ -65,6 +65,10 @@ REQUIRE_AI = os.getenv("REQUIRE_AI") or "0"
 
 LOOP_SECONDS = 60                 # 포지션 관리 주기
 SCAN_EVERY_SECONDS = 300          # 신규 시그널 탐색 주기
+REPORT_WEEKDAY_KST = 0            # 주간 리포트 요일 (0 = 월요일)
+MILESTONE_EVERY = int(os.getenv("MILESTONE_EVERY") or "10")  # 자동매매 거래 N건마다 누적 리포트
+REPORT_HOUR_KST = 9               # 주간 리포트 시각 (한국시간, 이 시각 이후 첫 실행 때)
+KST = timezone(timedelta(hours=9))
 KEY_WARN_DAYS = 80                # IP 제한 없는 API 키는 90일 뒤 꺼짐 → 이 일수부터 하루 한 번 교체 알림
 STOP_UPDATE_MIN_ATR = 0.1         # 트레일링 스탑을 이만큼(ATR 배수) 이상 개선될 때만 주문 교체
 STATE_FILE = Path(os.getenv("AUTO_STATE_FILE", "auto_state.json"))
@@ -619,6 +623,16 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
              f" (가격 {pct:+.2f}%)",
              f"레버리지 {leverage}배 반영 <b>{pct * leverage:+.1f}%</b> (증거금 대비, 분할익절 전 기준)"]
     pnl = realized_pnl(symbol, bot.parse_iso(info.get("entry_time", ""), now))
+    risk_usdt = bot.safe_float(info.get("equity_at_entry")) * RISK_PCT / 100.0
+    state.setdefault("history", []).append({
+        "closed_at": now.isoformat(), "symbol": symbol, "direction": info["direction"],
+        "reason": final_reason, "entry": info["entry_price"], "exit": price, "leverage": leverage,
+        "pnl": round(pnl, 4) if pnl is not None else None,
+        "r": round(pnl / risk_usdt, 3) if pnl is not None and risk_usdt > 0 else None,
+    })
+    state["history"] = state["history"][-500:]
+    state["trade_count"] = int(state.get("trade_count", 0)) + 1
+    save_state(state)
     if pnl is not None:
         margin = bot.safe_float(info.get("margin"))
         equity = bot.safe_float(info.get("equity_at_entry"))
@@ -630,6 +644,9 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
         lines.append(f"💵 실제 손익 <b>{pnl:+,.2f} USDT</b> (수수료·펀딩비 포함"
                      f"{' · ' + ' · '.join(detail) if detail else ''})")
     notify("\n".join(lines))
+    count = state["trade_count"]
+    if MILESTONE_EVERY > 0 and count % MILESTONE_EVERY == 0:
+        notify(build_report(state, now, days=None, title=f"🏁 <b>자동매매 {count}건 달성 · 누적 리포트</b>"))
 
 
 def manage(state: Dict[str, Any], now: datetime, triggers: Optional[Dict[str, List[Dict[str, Any]]]] = None) -> None:
@@ -733,6 +750,117 @@ def scan_and_enter(state: Dict[str, Any], now: datetime) -> None:
             notify(f"⚠️ {sig['symbol']} 진입 실패: {str(exc)[:200]}")
 
 
+# ───────────────────────────── 주간 리포트 ─────────────────────────────
+def _summ(rows: List[Dict[str, Any]], key: str) -> str:
+    vals = [r[key] for r in rows if r.get(key) is not None]
+    if not vals:
+        return "기록 없음"
+    wins = sum(1 for v in vals if v > 0)
+    unit = "R" if key == "r" else " USDT"
+    return f"{len(vals)}건 · 승률 {wins / len(vals):.0%} · 합계 {sum(vals):+,.2f}{unit}"
+
+
+def signal_bot_eligible(since: datetime) -> List[Dict[str, Any]]:
+    """같은 기간 시그널 봇(가상) 거래 중 자동매매 기준을 통과했을 거래."""
+    out = []
+    for r in bot.read_trade_csv():
+        if bot.parse_iso(str(r.get("closed_at", "")), since) < since:
+            continue
+        if int(bot.safe_float(r.get("strategy_version"))) != bot.STRATEGY_VERSION:
+            continue
+        if (bot.safe_float(r.get("score")) >= STRICT_MIN_SCORE and bot.safe_float(r.get("adx_1h")) >= STRICT_MIN_ADX
+                and bot.safe_float(r.get("volume_surge")) >= STRICT_MIN_VOLUME):
+            out.append(r)
+    return out
+
+
+def improvement_hints(rows: List[Dict[str, Any]], sig: List[Dict[str, Any]], manual_pnl: Optional[float]) -> List[str]:
+    """표본 수를 지키는 규칙 기반 제안. 근거가 약하면 '유지'를 권함."""
+    hints = []
+    rs = [r["r"] for r in rows if r.get("r") is not None]
+    if len(rs) < 10:
+        hints.append(f"실거래 {len(rs)}건으로 표본이 부족해요. 최소 10건(가능하면 30건)까지는 기준을 바꾸지 않는 걸 권해요.")
+    else:
+        for direction in ("LONG", "SHORT"):
+            d = [r["r"] for r in rows if r["direction"] == direction and r.get("r") is not None]
+            if len(d) >= 10 and sum(d) / len(d) < -0.15:
+                hints.append(f"{'롱' if direction == 'LONG' else '숏'} 평균 {sum(d) / len(d):+.2f}R ({len(d)}건) — "
+                             "이 방향 기준 강화를 검토할 만해요.")
+        sl = sum(1 for r in rows if r["reason"] == "SL")
+        if sl / len(rows) > 0.6:
+            hints.append(f"손절 비율 {sl / len(rows):.0%} — 진입 기준이 느슨하거나 장세가 안 맞을 수 있어요.")
+    sig_r = [bot.safe_float(r.get("net_r")) for r in sig]
+    if len(rs) >= 5 and len(sig_r) >= 5:
+        gap = sum(rs) / len(rs) - sum(sig_r) / len(sig_r)
+        if gap < -0.3:
+            hints.append(f"실거래 평균이 가상 기록보다 {gap:+.2f}R 낮아요 — 체결 지연·슬리피지 점검이 필요해요.")
+    if manual_pnl is not None and manual_pnl < 0:
+        hints.append(f"직접 매매 손익이 {manual_pnl:+,.2f} USDT예요. 직접 매매에는 손절을 꼭 함께 걸어 주세요.")
+    if not hints:
+        hints.append("특별히 고칠 점이 보이지 않아요. 지금 기준을 유지하세요.")
+    return hints
+
+
+def build_report(state: Dict[str, Any], now: datetime, days: Optional[int] = 7,
+                 title: Optional[str] = None) -> str:
+    """days=None 이면 기록 전체(누적) 리포트."""
+    history = state.get("history", [])
+    if days is None:
+        since = min((bot.parse_iso(h["closed_at"], now) for h in history), default=now) - timedelta(minutes=1)
+        period = f"누적 {len(history)}건, {since.astimezone(KST):%m/%d}부터"
+    else:
+        since = now - timedelta(days=days)
+        period = f"최근 {days}일"
+    hist = [h for h in history if bot.parse_iso(h["closed_at"], now) >= since]
+    lines = [f"{title or '📊 <b>자동매매 리포트</b>'} ({period})"]
+    if hist:
+        lines.append(f"• 실거래: {_summ(hist, 'pnl')} · {_summ(hist, 'r')}")
+    else:
+        lines.append("• 실거래: 이 기간에 종료된 자동매매 거래가 없어요.")
+    for direction, name in (("LONG", "롱"), ("SHORT", "숏")):
+        sub = [h for h in hist if h["direction"] == direction]
+        if sub:
+            lines.append(f"  - {name}: {_summ(sub, 'pnl')}")
+    reasons: Dict[str, int] = {}
+    for h in hist:
+        reasons[h["reason"]] = reasons.get(h["reason"], 0) + 1
+    if reasons:
+        lines.append("  - 종료 이유: " + ", ".join(f"{k} {v}" for k, v in sorted(reasons.items(), key=lambda x: -x[1])))
+    known = [h for h in hist if h.get("pnl") is not None]
+    if known:
+        best = max(known, key=lambda h: h["pnl"])
+        worst = min(known, key=lambda h: h["pnl"])
+        lines.append(f"  - 최고 {best['symbol']} {best['pnl']:+.2f} / 최저 {worst['symbol']} {worst['pnl']:+.2f} USDT")
+
+    account_total = manual_pnl = None
+    try:
+        rows = gate("GET", f"/futures/{SETTLE}/account_book", {"from": int(since.timestamp()), "limit": 1000}) or []
+        account_total = sum(bot.safe_float(r.get("change")) for r in rows if r.get("type") in ("pnl", "fee", "fund"))
+        manual_pnl = account_total - sum(h["pnl"] for h in known)
+        lines.append(f"• 계좌 전체 순손익: {account_total:+,.2f} USDT (자동매매 외 {manual_pnl:+,.2f})")
+    except Exception:
+        logging.exception("report account_book failed")
+
+    sig = signal_bot_eligible(since)
+    if sig:
+        sig_r = [bot.safe_float(r.get("net_r")) for r in sig]
+        lines.append(f"• 같은 기간 가상 기록(자동매매 기준 통과분): {len(sig_r)}건 · "
+                     f"승률 {sum(1 for v in sig_r if v > 0) / len(sig_r):.0%} · 합계 {sum(sig_r):+.1f}R")
+    lines.append(f"• 설정: 건당 위험 {RISK_PCT:g}% · 점수 {STRICT_MIN_SCORE}+ · ADX {STRICT_MIN_ADX:g}+ · "
+                 f"거래량 {STRICT_MIN_VOLUME:g}배+ · 같은 방향 최대 {MAX_SAME_DIRECTION}개")
+    lines.append("\n💡 <b>개선 방향</b>")
+    lines += [f"• {h}" for h in improvement_hints(hist, sig, manual_pnl)]
+    return "\n".join(lines)
+
+
+def maybe_weekly_report(state: Dict[str, Any], now: datetime) -> None:
+    kst = now.astimezone(KST)
+    week = kst.strftime("%G-W%V")
+    if kst.weekday() == REPORT_WEEKDAY_KST and kst.hour >= REPORT_HOUR_KST and state.get("report_week") != week:
+        state["report_week"] = week
+        notify(build_report(state, now))
+
+
 def run_once() -> None:
     """GitHub Actions 용: 포지션 관리 + 신규 시그널 탐색을 한 번 하고 종료 (약 5분마다 실행)."""
     if not API_KEY or not API_SECRET:
@@ -749,6 +877,7 @@ def run_once() -> None:
     now = bot.utcnow()
     try:
         key_age_reminder(state, API_KEY, "자동매매(매매용)", now, notify)
+        maybe_weekly_report(state, now)
         triggers = reconcile(state, now)
         manage(state, now, triggers)
         scan_and_enter(state, now)
