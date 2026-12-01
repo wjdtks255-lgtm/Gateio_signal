@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.28823,
       "max_adv": 0.29034,
-      "last_candle_ts": 1796167200,
+      "last_candle_ts": 1796167500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 42.86157404368693,
@@ -88,7 +88,7 @@
       "tp1": 2.8754859509867265,
       "tp2": 2.6429719019734526,
       "tp3": 2.3329531699557546,
-      "stop_loss": 2.938965772501374,
+      "stop_loss": 2.9306196956020756,
       "initial_stop": 3.294011239210619,
       "tp1_lock_price": 3.084748595098673,
       "tp2_lock_price": 2.8754859509867265,
@@ -96,7 +96,7 @@
       "tp2_reached": false,
       "max_fav": 2.8302,
       "max_adv": 3.2849,
-      "last_candle_ts": 1796167200,
+      "last_candle_ts": 1796167500,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 34.97604627921871,
@@ -173,7 +173,7 @@
       "tp2_reached": false,
       "max_fav": 7.928,
       "max_adv": 7.572,
-      "last_candle_ts": 1796167200,
+      "last_candle_ts": 1796167500,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 62.48716824093865,
@@ -245,7 +245,7 @@
       "tp2_reached": false,
       "max_fav": 302.27,
       "max_adv": 296.53,
-      "last_candle_ts": 1796167200,
+      "last_candle_ts": 1796167500,
       "score": 6,
       "required_score": 3,
       "rsi_1h": 61.45187867334415,
@@ -322,7 +322,7 @@
       "tp2_reached": false,
       "max_fav": 0.747,
       "max_adv": 0.729,
-      "last_candle_ts": 1796167200,
+      "last_candle_ts": 1796167500,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 57.555668532538974,
@@ -375,6 +375,159 @@
             "decision": "ENTER",
             "confidence": 85,
             "reason": "강한 추세와 우수한 승률을 보여주어 진입을 막을 결정적 약점이 없습니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "WDC_USDT": {
+      "strategy_version": 6,
+      "direction": "LONG",
+      "entry_price": 332.4,
+      "entry_time": "2026-12-01T23:30:41.465827+00:00",
+      "leverage": 27,
+      "risk": 5.898609496754026,
+      "atr": 4.915507913961688,
+      "tp1": 339.7732618709425,
+      "tp2": 347.14652374188506,
+      "tp3": 356.9775395698084,
+      "stop_loss": 326.50139050324594,
+      "initial_stop": 326.50139050324594,
+      "tp1_lock_price": 333.13732618709423,
+      "tp2_lock_price": 339.7732618709425,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 332.4,
+      "max_adv": 332.4,
+      "last_candle_ts": 1796167800,
+      "score": 6,
+      "required_score": 3,
+      "rsi_1h": 54.240398995295884,
+      "rsi_15m": 52.09900980053938,
+      "adx_1h": 32.92325217730865,
+      "volume_surge": 1.9247637764068868,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 32.9 강한 추세 (+2)",
+        "거래량 급증 1.92배 (+2)",
+        "1H EMA20 기울기 +0.88% (+1)",
+        "15M 캔들 몸통 0.67 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "APPROVE",
+        "enter": 4,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 80,
+        "votes": {
+          "Gemini": {
+            "decision": "ENTER",
+            "confidence": 85,
+            "reason": "완벽한 추세 정렬과 거래량 증가를 동반한 정석적인 눌림목 롱 진입 구간입니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "ENTER",
+            "confidence": 70,
+            "reason": "EMA 정렬·강한 ADX·거래량 급증 등 조건 충족, 진입 가치 있음",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "손절 대비 목표가 구조가 취약하고 최근 롱 전략 수익률이 낮아 리스크가 큼.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "ENTER",
+            "confidence": 85,
+            "reason": "필수 조건 모두 통과, RSI 과열 없음, 거래량과 추세 강도 양호, 손익비 적정",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "ENTER",
+            "confidence": 85,
+            "reason": "모든 필수 지표가 충족되었고 결정적인 약점이 없어 진입하기에 충분히 유리합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "TSLA_USDT": {
+      "strategy_version": 6,
+      "direction": "LONG",
+      "entry_price": 423.25,
+      "entry_time": "2026-12-01T23:30:41.465827+00:00",
+      "leverage": 37,
+      "risk": 3.3855558061232873,
+      "atr": 2.8212965051027394,
+      "tp1": 427.4819447576541,
+      "tp2": 431.7138895153082,
+      "tp3": 437.3564825255137,
+      "stop_loss": 419.8644441938767,
+      "initial_stop": 419.8644441938767,
+      "tp1_lock_price": 423.6731944757654,
+      "tp2_lock_price": 427.4819447576541,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 423.25,
+      "max_adv": 423.25,
+      "last_candle_ts": 1796167800,
+      "score": 3,
+      "required_score": 3,
+      "rsi_1h": 61.496062624740134,
+      "rsi_15m": 53.40627300965349,
+      "adx_1h": 44.8165187161383,
+      "volume_surge": 1.0137578317570284,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 44.8 강한 추세 (+2)",
+        "1H EMA20 기울기 +0.64% (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 2,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 72,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 65,
+            "reason": "추세는 강하나 거래량 유입이 없고 캔들 몸통이 작아 돌파 신뢰도 부족.",
+            "model": "gemini-flash-latest"
+          },
+          "GPT-OSS": {
+            "decision": "ENTER",
+            "confidence": 65,
+            "reason": "강한 추세와 ADX, EMA 정렬이 확인돼 진입 가치가 있다.",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "거래량 증가 부재와 낮은 수익률 기대치로 리스크 대비 이점이 부족함.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "거래량 미확인과 낮은 전략 기대값으로 승산이 불확실합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "ENTER",
+            "confidence": 75,
+            "reason": "강한 추세와 정렬된 이평선으로 결정적 약점은 없다.",
             "model": "gemini-flash-lite-latest"
           }
         }
