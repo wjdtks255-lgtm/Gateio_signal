@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 44.85,
       "max_adv": 44.13,
-      "last_candle_ts": 1796250300,
+      "last_candle_ts": 1796250600,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 62.63870846517807,
@@ -95,7 +95,7 @@
       "tp2_reached": false,
       "max_fav": 0.00875,
       "max_adv": 0.00928,
-      "last_candle_ts": 1796250300,
+      "last_candle_ts": 1796250600,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 46.04740696699976,
@@ -171,7 +171,7 @@
       "tp2_reached": false,
       "max_fav": 166.27,
       "max_adv": 169.11,
-      "last_candle_ts": 1796250300,
+      "last_candle_ts": 1796250600,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 39.35891255275744,
@@ -223,6 +223,82 @@
             "decision": "SKIP",
             "confidence": 90,
             "reason": "최근 동일 방향 승률이 31%로 너무 저조하고 손익비도 불리합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "XAU_USDT": {
+      "strategy_version": 6,
+      "direction": "LONG",
+      "entry_price": 3667.51,
+      "entry_time": "2026-12-02T22:35:25.534236+00:00",
+      "leverage": 50,
+      "risk": 18.435961175969194,
+      "atr": 15.363300979974328,
+      "tp1": 3690.554951469962,
+      "tp2": 3713.599902939923,
+      "tp3": 3744.326504899872,
+      "stop_loss": 3649.074038824031,
+      "initial_stop": 3649.074038824031,
+      "tp1_lock_price": 3669.8144951469963,
+      "tp2_lock_price": 3690.554951469962,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 3667.51,
+      "max_adv": 3667.51,
+      "last_candle_ts": 1796250900,
+      "score": 4,
+      "required_score": 3,
+      "rsi_1h": 63.57795481385593,
+      "rsi_15m": 56.29059062507866,
+      "adx_1h": 31.518127764958162,
+      "volume_surge": 0.23558471646300666,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 31.5 강한 추세 (+2)",
+        "1H EMA20 기울기 +0.32% (+1)",
+        "15M 캔들 몸통 0.59 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 73,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 45,
+            "reason": "최근 동일 방향 전략의 승률과 수익비가 부진하여 진입 근거가 부족합니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "거래량 부진과 최근 전략 평균 손실이 우려돼",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "동일 방향 전략의 평균 수익률과 PF가 1 미만으로 기대수익이 마이너스입니다.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "최근 동일 방향 전략 수익因子 0.96과 평균 R이 마이너스여서 진입 가치가 없습니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 롱 포지션 승률 50%에 손익비가 0.96으로 불리합니다.",
             "model": "gemini-flash-lite-latest"
           }
         }
