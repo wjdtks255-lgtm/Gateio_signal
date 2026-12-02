@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.28799,
       "max_adv": 0.29034,
-      "last_candle_ts": 1796179500,
+      "last_candle_ts": 1796179800,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 42.86157404368693,
@@ -96,7 +96,7 @@
       "tp2_reached": false,
       "max_fav": 0.747,
       "max_adv": 0.692,
-      "last_candle_ts": 1796179500,
+      "last_candle_ts": 1796179800,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 57.555668532538974,
@@ -154,162 +154,6 @@
         }
       }
     },
-    "WDC_USDT": {
-      "strategy_version": 6,
-      "direction": "LONG",
-      "entry_price": 332.4,
-      "entry_time": "2026-12-01T23:30:41.465827+00:00",
-      "leverage": 27,
-      "risk": 5.898609496754026,
-      "atr": 4.915507913961688,
-      "tp1": 339.7732618709425,
-      "tp2": 347.14652374188506,
-      "tp3": 356.9775395698084,
-      "stop_loss": 326.50139050324594,
-      "initial_stop": 326.50139050324594,
-      "tp1_lock_price": 333.13732618709423,
-      "tp2_lock_price": 339.7732618709425,
-      "tp1_reached": false,
-      "tp2_reached": false,
-      "max_fav": 335.2,
-      "max_adv": 327.1,
-      "last_candle_ts": 1796179500,
-      "score": 6,
-      "required_score": 3,
-      "rsi_1h": 54.240398995295884,
-      "rsi_15m": 52.09900980053938,
-      "adx_1h": 32.92325217730865,
-      "volume_surge": 1.9247637764068868,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "[필수] BTC 방향 충돌 없음 (FLAT)",
-        "1H ADX 32.9 강한 추세 (+2)",
-        "거래량 급증 1.92배 (+2)",
-        "1H EMA20 기울기 +0.88% (+1)",
-        "15M 캔들 몸통 0.67 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "APPROVE",
-        "enter": 4,
-        "valid": 5,
-        "total": 5,
-        "avg_confidence": 80,
-        "votes": {
-          "Gemini": {
-            "decision": "ENTER",
-            "confidence": 85,
-            "reason": "완벽한 추세 정렬과 거래량 증가를 동반한 정석적인 눌림목 롱 진입 구간입니다.",
-            "model": "gemini-flash-lite-latest"
-          },
-          "GPT-OSS": {
-            "decision": "ENTER",
-            "confidence": 70,
-            "reason": "EMA 정렬·강한 ADX·거래량 급증 등 조건 충족, 진입 가치 있음",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 75,
-            "reason": "손절 대비 목표가 구조가 취약하고 최근 롱 전략 수익률이 낮아 리스크가 큼.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "ENTER",
-            "confidence": 85,
-            "reason": "필수 조건 모두 통과, RSI 과열 없음, 거래량과 추세 강도 양호, 손익비 적정",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "decision": "ENTER",
-            "confidence": 85,
-            "reason": "모든 필수 지표가 충족되었고 결정적인 약점이 없어 진입하기에 충분히 유리합니다.",
-            "model": "gemini-flash-lite-latest"
-          }
-        }
-      }
-    },
-    "DRAM_USDT": {
-      "strategy_version": 6,
-      "direction": "LONG",
-      "entry_price": 42.69,
-      "entry_time": "2026-12-02T00:20:30.647436+00:00",
-      "leverage": 32,
-      "risk": 0.6461817961839718,
-      "atr": 0.5384848301533098,
-      "tp1": 43.49772724522996,
-      "tp2": 44.30545449045993,
-      "tp3": 45.382424150766546,
-      "stop_loss": 42.04381820381602,
-      "initial_stop": 42.04381820381602,
-      "tp1_lock_price": 42.77077272452299,
-      "tp2_lock_price": 43.49772724522996,
-      "tp1_reached": false,
-      "tp2_reached": false,
-      "max_fav": 43.21,
-      "max_adv": 42.08,
-      "last_candle_ts": 1796179500,
-      "score": 5,
-      "required_score": 3,
-      "rsi_1h": 58.0068493464938,
-      "rsi_15m": 59.60853813605088,
-      "adx_1h": 21.506577729877733,
-      "volume_surge": 2.9054585533913038,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "[필수] BTC 방향 충돌 없음 (FLAT)",
-        "1H ADX 21.5 (+1)",
-        "거래량 급증 2.91배 (+2)",
-        "1H EMA20 기울기 +0.70% (+1)",
-        "15M 캔들 몸통 0.68 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "APPROVE",
-        "enter": 4,
-        "valid": 5,
-        "total": 5,
-        "avg_confidence": 75,
-        "votes": {
-          "Gemini": {
-            "decision": "ENTER",
-            "confidence": 82,
-            "reason": "정배열과 거래량 동반 눌림목 진입으로 손익비가 양호합니다.",
-            "model": "gemini-flash-lite-latest"
-          },
-          "GPT-OSS": {
-            "decision": "ENTER",
-            "confidence": 65,
-            "reason": "EMA 정렬·볼륨 급증·RSI 정상, 추세 약함에 주의",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 75,
-            "reason": "ADX 21.5로 추세 강도가 약해 단기 반등 추격의 리스크가 큼.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "ENTER",
-            "confidence": 70,
-            "reason": "필수 조건 통과, RSI 과열 없고 거래량 충분해 진입 허용",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "decision": "ENTER",
-            "confidence": 82,
-            "reason": "거래량 급증과 정배열 추세가 확실하여 약점이 크지 않다.",
-            "model": "gemini-flash-lite-latest"
-          }
-        }
-      }
-    },
     "BNB_USDT": {
       "strategy_version": 6,
       "direction": "LONG",
@@ -329,7 +173,7 @@
       "tp2_reached": false,
       "max_fav": 568.7,
       "max_adv": 563.55,
-      "last_candle_ts": 1796179500,
+      "last_candle_ts": 1796179800,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 57.79399357835078,
@@ -391,12 +235,12 @@
   "stats": {
     "wins": 23,
     "draws": 0,
-    "losses": 21,
-    "total": 44,
-    "r_count": 44,
-    "sum_r": 2.28,
+    "losses": 23,
+    "total": 46,
+    "r_count": 46,
+    "sum_r": 0.1579999999999997,
     "win_r": 24.653999999999993,
-    "loss_r": 22.374,
+    "loss_r": 24.496,
     "recent_r": [
       -1.076,
       -1.103,
@@ -441,18 +285,20 @@
       1.211,
       0.834,
       -1.108,
-      -1.125
+      -1.125,
+      -1.056,
+      -1.066
     ],
     "positive_count": 23,
     "directional": {
       "LONG": {
-        "total": 34,
+        "total": 36,
         "wins": 18,
         "draws": 0,
-        "losses": 16,
-        "win_rate": 52.94117647058824,
-        "avg_r": 0.04052941176470591,
-        "pf": 1.080844822528601
+        "losses": 18,
+        "win_rate": 50.0,
+        "avg_r": -0.020666666666666642,
+        "pf": 0.9611832837689781
       },
       "SHORT": {
         "total": 10,
@@ -466,23 +312,23 @@
     },
     "strong": {
       "all": {
-        "total": 11,
-        "win_rate": 63.63636363636363,
-        "avg_r": 0.37554545454545457,
-        "sum_r": 4.131
+        "total": 13,
+        "win_rate": 53.84615384615385,
+        "avg_r": 0.15453846153846157,
+        "sum_r": 2.0090000000000003
       },
       "since": {
-        "total": 11,
-        "win_rate": 63.63636363636363,
-        "avg_r": 0.37554545454545457,
-        "sum_r": 4.131
+        "total": 13,
+        "win_rate": 53.84615384615385,
+        "avg_r": 0.15453846153846157,
+        "sum_r": 2.0090000000000003
       }
     },
     "strategy_version": 6,
-    "csv_rows": 565,
+    "csv_rows": 567,
     "excluded_other_versions": 521,
     "first_closed_at": "2026-11-30T13:40:32.908923+00:00",
-    "last_closed_at": "2026-12-02T02:30:37.955642+00:00"
+    "last_closed_at": "2026-12-02T02:55:29.096266+00:00"
   },
   "closed_symbols": {
     "PIEVERSE_USDT": {
@@ -502,6 +348,16 @@
     },
     "TSLA_USDT": {
       "time": "2026-12-02T02:30:37.955642+00:00",
+      "direction": "LONG",
+      "reason": "SL"
+    },
+    "WDC_USDT": {
+      "time": "2026-12-02T02:55:29.096266+00:00",
+      "direction": "LONG",
+      "reason": "SL"
+    },
+    "DRAM_USDT": {
+      "time": "2026-12-02T02:55:29.096266+00:00",
       "direction": "LONG",
       "reason": "SL"
     }
