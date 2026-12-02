@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.28799,
       "max_adv": 0.29151,
-      "last_candle_ts": 1796195100,
+      "last_candle_ts": 1796195400,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 42.86157404368693,
@@ -96,7 +96,7 @@
       "tp2_reached": false,
       "max_fav": 569.25,
       "max_adv": 562.6,
-      "last_candle_ts": 1796195100,
+      "last_candle_ts": 1796195400,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 57.79399357835078,
@@ -173,7 +173,7 @@
       "tp2_reached": false,
       "max_fav": 179.9,
       "max_adv": 182.6,
-      "last_candle_ts": 1796195100,
+      "last_candle_ts": 1796195400,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 36.78435700490211,
@@ -249,9 +249,9 @@
       "tp2_lock_price": 5.8547609020723455,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 5.942,
+      "max_fav": 5.936,
       "max_adv": 6.007,
-      "last_candle_ts": 1796195100,
+      "last_candle_ts": 1796195400,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 41.526640081648765,
@@ -328,7 +328,7 @@
       "tp2_reached": false,
       "max_fav": 7.348,
       "max_adv": 7.264,
-      "last_candle_ts": 1796195100,
+      "last_candle_ts": 1796195400,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 55.2642188013026,
@@ -381,6 +381,83 @@
             "decision": "SKIP",
             "confidence": 85,
             "reason": "1H ADX가 21로 추세 강도가 약해 횡보장 가짓수가 높습니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "LINK_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 8.892,
+      "entry_time": "2026-12-02T07:15:41.329065+00:00",
+      "leverage": 32,
+      "risk": 0.09625200096607174,
+      "atr": 0.08021000080505979,
+      "tp1": 8.77168499879241,
+      "tp2": 8.65136999758482,
+      "tp3": 8.4909499959747,
+      "stop_loss": 8.988252000966071,
+      "initial_stop": 8.988252000966071,
+      "tp1_lock_price": 8.87996849987924,
+      "tp2_lock_price": 8.77168499879241,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 8.892,
+      "max_adv": 8.892,
+      "last_candle_ts": 1796195700,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 32.10233420898224,
+      "rsi_15m": 38.72873273857172,
+      "adx_1h": 32.518008613587035,
+      "volume_surge": 0.8237986270022883,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 32.5 강한 추세 (+2)",
+        "1H EMA20 기울기 -0.72% (+1)",
+        "15M 캔들 몸통 0.56 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 71,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 35,
+            "reason": "RSI가 과매도권에 근접하여 숏 추격 진입의 리스크가 큽니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "RSI 과매도와 거래량 부진으로 숏 진입 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 숏 전략 수익률 부진과 거래량 미달로 리스크 대비 기대수익이 낮음.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "RSI 과매도 근처에서 거래량 없이 이미 하락한 뒤 추격 숏이며 최근 동일 방향 전략 성과도 부진합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "1시간 RSI가 32.1로 과매도 근접하여 추가 하락 여력이 부족합니다.",
             "model": "gemini-flash-lite-latest"
           }
         }
