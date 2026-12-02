@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 44.85,
       "max_adv": 44.13,
-      "last_candle_ts": 1796254500,
+      "last_candle_ts": 1796254800,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 62.63870846517807,
@@ -95,7 +95,7 @@
       "tp2_reached": false,
       "max_fav": 165.86,
       "max_adv": 169.11,
-      "last_candle_ts": 1796254500,
+      "last_candle_ts": 1796254800,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 39.35891255275744,
@@ -171,7 +171,7 @@
       "tp2_reached": false,
       "max_fav": 3668.62,
       "max_adv": 3652.51,
-      "last_candle_ts": 1796254500,
+      "last_candle_ts": 1796254800,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 63.57795481385593,
@@ -247,7 +247,7 @@
       "tp2_reached": false,
       "max_fav": 0.0735,
       "max_adv": 0.0749,
-      "last_candle_ts": 1796254500,
+      "last_candle_ts": 1796254800,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 38.41061972203585,
@@ -300,6 +300,84 @@
             "decision": "SKIP",
             "confidence": 90,
             "reason": "최근 동일 방향 승률이 33.3%로 너무 낮고 손익비가 불리합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "H_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 0.00663,
+      "entry_time": "2026-12-02T23:45:30.559482+00:00",
+      "leverage": 2,
+      "risk": 0.00046234079500607166,
+      "atr": 0.0003852839958383931,
+      "tp1": 0.00605207400624241,
+      "tp2": 0.00547414801248482,
+      "tp3": 0.004703580020808035,
+      "stop_loss": 0.007092340795006071,
+      "initial_stop": 0.007092340795006071,
+      "tp1_lock_price": 0.00657220740062424,
+      "tp2_lock_price": 0.00605207400624241,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.00663,
+      "max_adv": 0.00663,
+      "last_candle_ts": 1796255100,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 45.67968595436438,
+      "rsi_15m": 38.89397964241108,
+      "adx_1h": 21.519920170683243,
+      "volume_surge": 1.3724246136479403,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 21.5 (+1)",
+        "거래량 증가 1.37배 (+1)",
+        "1H EMA20 기울기 -1.85% (+1)",
+        "15M 캔들 몸통 0.87 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 88,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 동일 방향 전략의 승률과 수익팩터가 너무 저조하여 진입 가치가 없습니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "RSI 과열이 아니고 ADX 약해 전략 승률도 낮아 진입 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 95,
+            "reason": "최근 숏 전략 승률 33%로 성과 부진하고 ADX 21.5로 추세 강도가 약해 리스크가 큼.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 88,
+            "reason": "이미 24시간 -10% 하락 후 추격 숏이며 ADX 약세, 동일 방향 전략 승률 33%로 부적합합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 90,
+            "reason": "최근 동일 방향 전략 승률이 33%로 너무 저조하여 손실 위험이 큽니다.",
             "model": "gemini-flash-lite-latest"
           }
         }
@@ -409,11 +487,6 @@
     "last_closed_at": "2026-12-02T22:50:31.542491+00:00"
   },
   "closed_symbols": {
-    "WDC_USDT": {
-      "time": "2026-12-02T19:40:37.131477+00:00",
-      "direction": "LONG",
-      "reason": "SL"
-    },
     "MUU_USDT": {
       "time": "2026-12-02T21:00:54.700086+00:00",
       "direction": "LONG",
