@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.28799,
       "max_adv": 0.29034,
-      "last_candle_ts": 1796182500,
+      "last_candle_ts": 1796182800,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 42.86157404368693,
@@ -94,9 +94,9 @@
       "tp2_lock_price": 0.8014992752375245,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 0.787,
+      "max_fav": 0.792,
       "max_adv": 0.692,
-      "last_candle_ts": 1796182500,
+      "last_candle_ts": 1796182800,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 57.555668532538974,
@@ -173,7 +173,7 @@
       "tp2_reached": false,
       "max_fav": 568.7,
       "max_adv": 562.6,
-      "last_candle_ts": 1796182500,
+      "last_candle_ts": 1796182800,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 57.79399357835078,
@@ -250,7 +250,7 @@
       "tp2_reached": false,
       "max_fav": 179.9,
       "max_adv": 181.0,
-      "last_candle_ts": 1796182500,
+      "last_candle_ts": 1796182800,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 36.78435700490211,
@@ -304,6 +304,82 @@
             "decision": "SKIP",
             "confidence": 85,
             "reason": "이미 하락 진행 중인 위치라 숏 추격 진입 시 손익비가 불리합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "PIEVERSE_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 2.8788,
+      "entry_time": "2026-12-02T03:45:34.740640+00:00",
+      "leverage": 6,
+      "risk": 0.15194135400408856,
+      "atr": 0.12661779500340714,
+      "tp1": 2.688873307494889,
+      "tp2": 2.4989466149897788,
+      "tp3": 2.245711024982964,
+      "stop_loss": 3.0307413540040886,
+      "initial_stop": 3.0307413540040886,
+      "tp1_lock_price": 2.859807330749489,
+      "tp2_lock_price": 2.688873307494889,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 2.8788,
+      "max_adv": 2.8788,
+      "last_candle_ts": 1796183100,
+      "score": 3,
+      "required_score": 2,
+      "rsi_1h": 34.904317970809544,
+      "rsi_15m": 47.16824208182205,
+      "adx_1h": 29.833881392038744,
+      "volume_surge": 0.5276262746027982,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 29.8 강한 추세 (+2)",
+        "1H EMA20 기울기 -3.61% (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 75,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 65,
+            "reason": "24시간 동안 이미 크게 하락하여 숏 추격 진입 리스크가 큽니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "RSI 과매도와 거래량 부진으로 진입 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "24시간 급락 후 거래량 미증가 및 RSI 과매도 근접으로 추격 숏 리스크 높음.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "이미 24시간 -9.56% 하락했고 거래량도 없어 숏 추격 진입은 부적절합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "이미 24시간 동안 9.5% 하락하여 과매도 구간에 진입해 추가 하락 여력이 부족하다.",
             "model": "gemini-flash-lite-latest"
           }
         }
