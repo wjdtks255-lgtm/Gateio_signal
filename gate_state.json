@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.12191,
       "max_adv": 0.12372,
-      "last_candle_ts": 1796244600,
+      "last_candle_ts": 1796244900,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 43.055841941575096,
@@ -97,7 +97,7 @@
       "tp2_reached": false,
       "max_fav": 44.85,
       "max_adv": 44.13,
-      "last_candle_ts": 1796244600,
+      "last_candle_ts": 1796244900,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 62.63870846517807,
@@ -173,7 +173,7 @@
       "tp2_reached": false,
       "max_fav": 0.00875,
       "max_adv": 0.00928,
-      "last_candle_ts": 1796244600,
+      "last_candle_ts": 1796244900,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 46.04740696699976,
@@ -247,9 +247,9 @@
       "tp2_lock_price": 165.70482428656996,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 167.82,
+      "max_fav": 166.67,
       "max_adv": 169.11,
-      "last_candle_ts": 1796244600,
+      "last_candle_ts": 1796244900,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 39.35891255275744,
@@ -305,96 +305,18 @@
           }
         }
       }
-    },
-    "MUU_USDT": {
-      "strategy_version": 6,
-      "direction": "LONG",
-      "entry_price": 13.83,
-      "entry_time": "2026-12-02T19:15:19.192397+00:00",
-      "leverage": 10,
-      "risk": 0.5261602354730348,
-      "atr": 0.43846686289419573,
-      "tp1": 14.487700294341293,
-      "tp2": 15.145400588682588,
-      "tp3": 16.022334314470978,
-      "stop_loss": 13.303839764526966,
-      "initial_stop": 13.303839764526966,
-      "tp1_lock_price": 13.895770029434129,
-      "tp2_lock_price": 14.487700294341293,
-      "tp1_reached": false,
-      "tp2_reached": false,
-      "max_fav": 13.83,
-      "max_adv": 13.52,
-      "last_candle_ts": 1796244600,
-      "score": 3,
-      "required_score": 3,
-      "rsi_1h": 57.68489886632734,
-      "rsi_15m": 57.66596365556424,
-      "adx_1h": 24.398245092161194,
-      "volume_surge": 0.2434740198033289,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "[필수] BTC 방향 충돌 없음 (FLAT)",
-        "1H ADX 24.4 (+1)",
-        "1H EMA20 기울기 +2.49% (+1)",
-        "15M 캔들 몸통 0.80 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 0,
-        "valid": 5,
-        "total": 5,
-        "avg_confidence": 70,
-        "votes": {
-          "Gemini": {
-            "decision": "SKIP",
-            "confidence": 45,
-            "reason": "거래량 증가가 미흡하고 손절폭 대비 기대 승률과 수익비가 매력적이지 않습니다.",
-            "model": "gemini-flash-lite-latest"
-          },
-          "GPT-OSS": {
-            "decision": "SKIP",
-            "confidence": 70,
-            "reason": "거래량 부진과 전략 승률 저조로 진입 위험",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "ADX 24.4로 추세 강도가 약하고 거래량 급증 부재, 수익률 대비 리스크가 불리함.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "SKIP",
-            "confidence": 75,
-            "reason": "최근 전략 성과가 미미하고 거래량 확인이 부족해 SKIP합니다.",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "decision": "SKIP",
-            "confidence": 75,
-            "reason": "거래량 증가 폭이 미흡하고 ADX가 약해 추세 지속성이 부족합니다.",
-            "model": "gemini-flash-lite-latest"
-          }
-        }
-      }
     }
   },
   "stats": {
     "wins": 26,
     "draws": 0,
-    "losses": 31,
-    "total": 57,
-    "r_count": 57,
-    "sum_r": -5.382000000000001,
+    "losses": 32,
+    "total": 58,
+    "r_count": 58,
+    "sum_r": -6.408,
     "win_r": 27.711999999999993,
-    "loss_r": 33.093999999999994,
+    "loss_r": 34.12,
     "recent_r": [
-      0.998,
       0.796,
       0.774,
       -1.056,
@@ -443,18 +365,19 @@
       -1.056,
       1.129,
       -1.095,
-      -1.053
+      -1.053,
+      -1.026
     ],
     "positive_count": 26,
     "directional": {
       "LONG": {
-        "total": 41,
+        "total": 42,
         "wins": 21,
         "draws": 0,
-        "losses": 20,
-        "win_rate": 51.21951219512195,
-        "avg_r": 0.004878048780487831,
-        "pf": 1.0093980546026973
+        "losses": 21,
+        "win_rate": 50.0,
+        "avg_r": -0.01966666666666664,
+        "pf": 0.962971264625454
       },
       "SHORT": {
         "total": 16,
@@ -481,10 +404,10 @@
       }
     },
     "strategy_version": 6,
-    "csv_rows": 578,
+    "csv_rows": 579,
     "excluded_other_versions": 521,
     "first_closed_at": "2026-11-30T13:40:32.908923+00:00",
-    "last_closed_at": "2026-12-02T19:40:37.131477+00:00"
+    "last_closed_at": "2026-12-02T21:00:54.700086+00:00"
   },
   "closed_symbols": {
     "LINK_USDT": {
@@ -494,6 +417,11 @@
     },
     "WDC_USDT": {
       "time": "2026-12-02T19:40:37.131477+00:00",
+      "direction": "LONG",
+      "reason": "SL"
+    },
+    "MUU_USDT": {
+      "time": "2026-12-02T21:00:54.700086+00:00",
       "direction": "LONG",
       "reason": "SL"
     }
