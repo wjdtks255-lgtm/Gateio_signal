@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 46.92,
       "max_adv": 45.9,
-      "last_candle_ts": 1796335500,
+      "last_candle_ts": 1796335800,
       "score": 5,
       "required_score": 3,
       "rsi_1h": 62.95242654918185,
@@ -96,7 +96,7 @@
       "tp2_reached": false,
       "max_fav": 3772.64,
       "max_adv": 3737.3,
-      "last_candle_ts": 1796335500,
+      "last_candle_ts": 1796335800,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 63.81611420619705,
@@ -172,7 +172,7 @@
       "tp2_reached": false,
       "max_fav": 0.01134,
       "max_adv": 0.01193,
-      "last_candle_ts": 1796335500,
+      "last_candle_ts": 1796335800,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 36.64151064777877,
@@ -250,7 +250,7 @@
       "tp2_reached": false,
       "max_fav": 143.16,
       "max_adv": 139.26,
-      "last_candle_ts": 1796335500,
+      "last_candle_ts": 1796335800,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 60.6555610957189,
@@ -324,9 +324,9 @@
       "tp2_lock_price": 637.5713824486381,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 621.89,
+      "max_fav": 622.42,
       "max_adv": 618.23,
-      "last_candle_ts": 1796335500,
+      "last_candle_ts": 1796335800,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 58.756456891836116,
@@ -378,6 +378,82 @@
             "decision": "SKIP",
             "confidence": 85,
             "reason": "최근 승률 45% 미만과 BTC 1시간 하락세 역풍이 겹쳐 진입이 위험합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "AAOI_USDT": {
+      "strategy_version": 6,
+      "direction": "LONG",
+      "entry_price": 44.58,
+      "entry_time": "2026-12-03T22:15:38.514788+00:00",
+      "leverage": 15,
+      "risk": 1.0837240875683702,
+      "atr": 0.9031034063069753,
+      "tp1": 45.93465510946046,
+      "tp2": 47.289310218920924,
+      "tp3": 49.095517031534875,
+      "stop_loss": 43.49627591243163,
+      "initial_stop": 43.49627591243163,
+      "tp1_lock_price": 44.715465510946046,
+      "tp2_lock_price": 45.93465510946046,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 44.58,
+      "max_adv": 44.58,
+      "last_candle_ts": 1796336100,
+      "score": 3,
+      "required_score": 3,
+      "rsi_1h": 56.3639508459438,
+      "rsi_15m": 55.14802625409794,
+      "adx_1h": 20.229759327548454,
+      "volume_surge": 0.7513323380279087,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 20.2 (+1)",
+        "1H EMA20 기울기 +0.86% (+1)",
+        "15M 캔들 몸통 0.91 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 86,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "BTC 1시간 방향이 숏이며 동일 전략 승률과 손익비가 부진하여 진입을 보류합니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "BTC와 방향 충돌, 거래량 부진, 전략 승률 저조",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 95,
+            "reason": "BTC 숏 바이어스 충돌, ADX 20.2로 추세 약하고 최근 롱 전략 손실 우위.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "BTC 방향 반대, 거래량 미확보, 최근 전략 PF 0.8 미만으로 진입 부적절.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "비트코인 1시간 하락세 역풍과 낮은 승률 및 PF로 인해 손실 위험이 큽니다.",
             "model": "gemini-flash-lite-latest"
           }
         }
