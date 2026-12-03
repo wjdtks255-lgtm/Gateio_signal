@@ -859,6 +859,20 @@ def maybe_weekly_report(state: Dict[str, Any], now: datetime) -> None:
     if kst.weekday() == REPORT_WEEKDAY_KST and kst.hour >= REPORT_HOUR_KST and state.get("report_week") != week:
         state["report_week"] = week
         notify(build_report(state, now))
+        send_charts(state)
+
+
+def send_charts(state: Dict[str, Any], token: Optional[str] = None, chat_id: Optional[str] = None) -> None:
+    """성적 그래프 앨범 전송 (실패해도 무시)."""
+    if DRY_RUN:
+        return
+    try:
+        import charts
+        charts.send_report_charts(token or bot.TELEGRAM_TOKEN, chat_id or bot.TELEGRAM_CHAT_ID,
+                                  state.get("history", []),
+                                  {"score": STRICT_MIN_SCORE, "adx": STRICT_MIN_ADX, "vol": STRICT_MIN_VOLUME})
+    except Exception:
+        logging.exception("send_charts failed")
 
 
 def run_once() -> None:
