@@ -11,7 +11,7 @@
       "tp1": 45.080621961957384,
       "tp2": 45.781243923914765,
       "tp3": 46.715406539857945,
-      "stop_loss": 44.76393734242526,
+      "stop_loss": 44.84861968868832,
       "initial_stop": 43.8195024304341,
       "tp1_lock_price": 44.45006219619574,
       "tp2_lock_price": 45.080621961957384,
@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 45.75,
       "max_adv": 44.13,
-      "last_candle_ts": 1796265300,
+      "last_candle_ts": 1796265600,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 62.63870846517807,
@@ -95,7 +95,7 @@
       "tp2_reached": false,
       "max_fav": 0.0735,
       "max_adv": 0.0749,
-      "last_candle_ts": 1796265300,
+      "last_candle_ts": 1796265600,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 38.41061972203585,
@@ -172,7 +172,7 @@
       "tp2_reached": false,
       "max_fav": 0.00655,
       "max_adv": 0.00685,
-      "last_candle_ts": 1796265300,
+      "last_candle_ts": 1796265600,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 45.67968595436438,
@@ -250,7 +250,7 @@
       "tp2_reached": false,
       "max_fav": 112.96,
       "max_adv": 111.51,
-      "last_candle_ts": 1796265300,
+      "last_candle_ts": 1796265600,
       "score": 6,
       "required_score": 3,
       "rsi_1h": 59.7885548006259,
@@ -328,7 +328,7 @@
       "tp2_reached": false,
       "max_fav": 50.6,
       "max_adv": 50.2,
-      "last_candle_ts": 1796265300,
+      "last_candle_ts": 1796265600,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 52.19615913154653,
@@ -403,8 +403,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 41.6,
-      "max_adv": 41.72,
-      "last_candle_ts": 1796265300,
+      "max_adv": 41.78,
+      "last_candle_ts": 1796265600,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 33.38235821374249,
@@ -454,6 +454,80 @@
             "decision": "SKIP",
             "confidence": 90,
             "reason": "최근 동일 방향 승률이 36.8%로 저조하고 손익비가 불리합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "XAUT_USDT": {
+      "strategy_version": 6,
+      "direction": "LONG",
+      "entry_price": 3660.9,
+      "entry_time": "2026-12-03T02:45:43.873544+00:00",
+      "leverage": 50,
+      "risk": 17.87489465417482,
+      "atr": 14.895745545145685,
+      "tp1": 3683.2436183177188,
+      "tp2": 3705.587236635437,
+      "tp3": 3735.3787277257284,
+      "stop_loss": 3643.025105345825,
+      "initial_stop": 3643.025105345825,
+      "tp1_lock_price": 3663.134361831772,
+      "tp2_lock_price": 3683.2436183177188,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 3660.9,
+      "max_adv": 3660.9,
+      "last_candle_ts": 1796265900,
+      "score": 5,
+      "required_score": 3,
+      "rsi_1h": 61.2434618946629,
+      "rsi_15m": 60.8950939118806,
+      "adx_1h": 28.529271007936206,
+      "volume_surge": 1.1003290861530672,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 28.5 강한 추세 (+2)",
+        "거래량 증가 1.10배 (+1)",
+        "1H EMA20 기울기 +0.15% (+1)",
+        "15M 캔들 몸통 0.53 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 4,
+        "total": 5,
+        "avg_confidence": 71,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 40,
+            "reason": "최근 동일 방향 전략의 수익성과 승률이 부진하여 진입을 보류합니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "최근 동일 방향 전략 승률·수익률이 저조해 진입 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "error": "429 한도 초과"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 88,
+            "reason": "최근 동일 방향 전략 평균 R이 마이너스이고 수익因子가 0.91로 성과가 부진합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 동일 방향 승률이 48%로 저조하고 수익 환산 계수가 1 미만입니다.",
             "model": "gemini-flash-lite-latest"
           }
         }
