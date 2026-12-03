@@ -1542,10 +1542,10 @@ def maybe_send_daily_report(state: Dict[str, Any], tickers: Dict[str, float],
 
 
 def send_daily_charts() -> None:
-    """하루 1번 리포트 뒤에 성적 그래프(시그널 봇 기록만, 실거래 제외)를 앨범으로 전송."""
+    """하루 1번 리포트 뒤에 시그널 봇 성적 그래프(시그널 기록만)를 앨범으로 전송."""
     try:
         import charts
-        charts.send_report_charts(TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, history=[])
+        charts.send_report_charts(TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, kind="signal")
     except Exception:
         logging.exception("daily charts failed")
 

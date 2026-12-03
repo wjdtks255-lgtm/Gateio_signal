@@ -870,7 +870,8 @@ def send_charts(state: Dict[str, Any], token: Optional[str] = None, chat_id: Opt
         import charts
         charts.send_report_charts(token or bot.TELEGRAM_TOKEN, chat_id or bot.TELEGRAM_CHAT_ID,
                                   state.get("history", []),
-                                  {"score": STRICT_MIN_SCORE, "adx": STRICT_MIN_ADX, "vol": STRICT_MIN_VOLUME})
+                                  {"score": STRICT_MIN_SCORE, "adx": STRICT_MIN_ADX, "vol": STRICT_MIN_VOLUME},
+                                  kind="auto")
     except Exception:
         logging.exception("send_charts failed")
 

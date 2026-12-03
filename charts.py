@@ -10,7 +10,7 @@ import collections
 import json
 import logging
 import tempfile
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -63,13 +63,18 @@ def _signal_rows() -> List[Dict[str, Any]]:
 
 
 def make_charts(out_dir: Path, history: Optional[List[Dict[str, Any]]] = None,
-                strict: Optional[Dict[str, float]] = None) -> List[Path]:
-    """PNG 파일 경로 목록을 돌려줌. strict = 자동매매 기준 {"score","adx","vol"}."""
+                strict: Optional[Dict[str, float]] = None, kind: str = "signal") -> List[Path]:
+    """PNG 파일 경로 목록을 돌려줌.
+    kind="signal": 시그널 봇 가상 기록 그래프 (시그널 채널용)
+    kind="auto"  : 자동매매 실거래 + 자동매매 기준 검증 그래프 (계좌방용)
+    strict = 자동매매 기준 {"score","adx","vol"}."""
     plt = _setup()
     import matplotlib.dates as md
     strict = strict or {"score": 4, "adx": 22, "vol": 1.0}
-    rows = _signal_rows()
     out: List[Path] = []
+    if kind == "auto":
+        _real_charts(plt, md, out_dir, history or [], out)
+    rows = _signal_rows()
     if len(rows) < 2:
         return out
     def chasing(d):  # 자동매매와 같은 추격 진입 기준
@@ -82,8 +87,10 @@ def make_charts(out_dir: Path, history: Optional[List[Dict[str, Any]]] = None,
                 and not chasing(d))
     versions = sorted({d["v"] for d in rows})
     starts = {v: min(d["t"] for d in rows if d["v"] == v) for v in versions}
-    foot = (f"기간 {rows[0]['t']:%m/%d}~{rows[-1]['t']:%m/%d} UTC · 시그널 봇 가상 기록 (R = 거래당 위험 1단위) · "
-            f"자동매매 기준: 점수{strict['score']:g}+ · ADX{strict['adx']:g}+ · 거래량{strict['vol']:.1f}배+ · 추격 제외")
+    foot = f"기간 {rows[0]['t']:%m/%d}~{rows[-1]['t']:%m/%d} UTC · 시그널 봇 가상 기록 (R = 거래당 위험 1단위)"
+    if kind == "auto":
+        foot += (f" · 자동매매 기준: 점수{strict['score']:g}+ · ADX{strict['adx']:g}+ · "
+                 f"거래량{strict['vol']:.1f}배+ · 추격 제외")
 
     def finish(fig, name, title, note=None):
         fig.suptitle(title, x=0.02, ha="left", fontsize=15, color=TXT, fontweight="bold")
@@ -93,10 +100,16 @@ def make_charts(out_dir: Path, history: Optional[List[Dict[str, Any]]] = None,
         plt.close(fig)
         out.append(path)
 
+    comp = versions[-2:]
+    cols = [BLUE, ORANGE][:len(comp)] if len(comp) == 2 else [ORANGE]
+    if kind == "auto":
+        _filter_chart(plt, rows, comp, cols, auto, finish)
+        return out
+
     # 1) 누적 손익 곡선
     fig, ax = plt.subplots(figsize=(9, 5.2))
     fig.subplots_adjust(top=0.86, bottom=0.14, left=0.08, right=0.90)
-    for sel, col, lab in [(lambda d: True, BLUE, "시그널 봇 전체"), (auto, ORANGE, "자동매매 기준 통과분")]:
+    for sel, col, lab in [(lambda d: True, BLUE, "시그널 봇 전체")]:
         xs, ys, c = [], [], 0.0
         for d in rows:
             if sel(d):
@@ -113,9 +126,8 @@ def make_charts(out_dir: Path, history: Optional[List[Dict[str, Any]]] = None,
         ax.text(starts[v], ax.get_ylim()[1], f" v{v} 시작", color="#555", fontsize=10, va="top")
     ax.axhline(0, color="#bbb", lw=1)
     ax.set_ylabel("누적 손익 (R)")
-    ax.legend(loc="upper left", frameon=False)
     ax.xaxis.set_major_formatter(md.DateFormatter("%m/%d"))
-    finish(fig, "1_cumulative.png", f"누적 손익 곡선 (v{versions[0]} → v{versions[-1]})")
+    finish(fig, "1_cumulative.png", f"시그널 봇 누적 손익 (v{versions[0]} → v{versions[-1]})")
 
     # 2) 일별 손익
     daily: "collections.OrderedDict[str, float]" = collections.OrderedDict()
@@ -146,8 +158,6 @@ def make_charts(out_dir: Path, history: Optional[List[Dict[str, Any]]] = None,
     finish(fig, "2_daily.png", "일별 손익")
 
     # 3) 롱·숏 / 자산별 (최근 두 버전 비교)
-    comp = versions[-2:]
-    cols = [BLUE, ORANGE][:len(comp)] if len(comp) == 2 else [ORANGE]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 5.2), gridspec_kw={"width_ratios": [2, 3]})
     fig.subplots_adjust(top=0.80, bottom=0.14, left=0.08, right=0.98, wspace=0.3)
     for ax, key, order, names, ttl in [(a1, "dir", ["LONG", "SHORT"], ["롱", "숏"], "방향"),
@@ -169,7 +179,11 @@ def make_charts(out_dir: Path, history: Optional[List[Dict[str, Any]]] = None,
                loc="upper right", ncol=len(comp), frameon=False, bbox_to_anchor=(0.98, 0.93))
     finish(fig, "3_groups.png", "롱·숏 / 자산별 손익")
 
-    # 4) 자동매매 기준 통과 vs 미달
+    return out
+
+
+def _filter_chart(plt, rows, comp, cols, auto, finish) -> None:
+    """시그널 봇 기록을 자동매매 기준으로 나눠 비교 (자동매매 필터가 효과 있는지)."""
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 5.2))
     fig.subplots_adjust(top=0.80, bottom=0.14, left=0.08, right=0.98, wspace=0.3)
     data = {}
@@ -200,32 +214,95 @@ def make_charts(out_dir: Path, history: Optional[List[Dict[str, Any]]] = None,
     a1.set_ylim(lo - 0.08, hi + 0.08)
     fig.legend([plt.Rectangle((0, 0), 1, 1, color=c) for c in cols], [f"v{v}" for v in comp],
                loc="upper right", ncol=len(comp), frameon=False, bbox_to_anchor=(0.98, 0.93))
-    finish(fig, "4_auto_filter.png", "자동매매 기준 통과 vs 미달")
+    finish(fig, "4_auto_filter.png", "자동매매 기준 검증: 시그널 중 기준 통과 vs 미달")
 
-    # 5) 자동매매 실거래 누적 손익 (USDT)
-    real = sorted([h for h in (history or []) if h.get("pnl") is not None], key=lambda h: h["closed_at"])
-    if len(real) >= 2:
-        fig, ax = plt.subplots(figsize=(9, 5.2))
-        fig.subplots_adjust(top=0.86, bottom=0.14, left=0.09, right=0.90)
-        xs, ys, c = [datetime.fromisoformat(real[0]["closed_at"])], [0.0], 0.0
-        for h in real:
-            c += h["pnl"]
-            xs.append(datetime.fromisoformat(h["closed_at"]))
-            ys.append(c)
-        ax.step(xs, ys, where="post", color=ORANGE, lw=2)
-        ax.plot(xs[1:], ys[1:], "o", color=ORANGE, ms=4)
-        ax.plot([xs[-1]], [ys[-1]], "o", color=ORANGE, ms=6, mec="white", mew=1.5)
-        ax.annotate(f"{ys[-1]:+.2f} USDT", (xs[-1], ys[-1]), xytext=(8, 0), textcoords="offset points",
-                    ha="left", va="center", fontsize=10, color=TXT)
-        ax.axhline(0, color="#bbb", lw=1)
-        ax.set_ylabel("누적 실현손익 (USDT)")
-        locator = md.AutoDateLocator(minticks=3, maxticks=8)
-        ax.xaxis.set_major_locator(locator)
-        ax.xaxis.set_major_formatter(md.ConciseDateFormatter(locator))
-        wins = sum(1 for h in real if h["pnl"] > 0)
-        finish(fig, "5_real.png", f"자동매매 실거래 누적 손익 ({len(real)}건 · 승률 {wins / len(real):.0%})",
-               note="자동매매 실거래 · 게이트아이오 정산 기준 (수수료·펀딩비 포함) · 종료된 거래만")
-    return out
+
+def _real_charts(plt, md, out_dir: Path, history: List[Dict[str, Any]], out: List[Path]) -> None:
+    """자동매매 실거래 그래프: 누적 USDT, 일별 USDT, 롱/숏."""
+    real = sorted([h for h in history if h.get("pnl") is not None], key=lambda h: h["closed_at"])
+    if len(real) < 2:
+        return
+    note = "자동매매 실거래 · 게이트아이오 정산 기준 (수수료·펀딩비 포함) · 종료된 거래만"
+
+    def finish(fig, name, title):
+        fig.suptitle(title, x=0.02, ha="left", fontsize=15, color=TXT, fontweight="bold")
+        fig.text(0.02, 0.01, note, fontsize=8, color="#777")
+        path = out_dir / name
+        fig.savefig(path, dpi=150, facecolor="white")
+        plt.close(fig)
+        out.append(path)
+
+    # 1) 누적 실현손익
+    fig, ax = plt.subplots(figsize=(9, 5.2))
+    fig.subplots_adjust(top=0.86, bottom=0.14, left=0.09, right=0.90)
+    xs, ys, c = [datetime.fromisoformat(real[0]["closed_at"])], [0.0], 0.0
+    for h in real:
+        c += h["pnl"]
+        xs.append(datetime.fromisoformat(h["closed_at"]))
+        ys.append(c)
+    ax.step(xs, ys, where="post", color=ORANGE, lw=2)
+    ax.plot(xs[1:], ys[1:], "o", color=ORANGE, ms=4)
+    ax.plot([xs[-1]], [ys[-1]], "o", color=ORANGE, ms=6, mec="white", mew=1.5)
+    ax.annotate(f"{ys[-1]:+.2f} USDT", (xs[-1], ys[-1]), xytext=(8, 0), textcoords="offset points",
+                ha="left", va="center", fontsize=10, color=TXT)
+    ax.axhline(0, color="#bbb", lw=1)
+    ax.set_ylabel("누적 실현손익 (USDT)")
+    locator = md.AutoDateLocator(minticks=3, maxticks=8)
+    ax.xaxis.set_major_locator(locator)
+    ax.xaxis.set_major_formatter(md.ConciseDateFormatter(locator))
+    wins = sum(1 for h in real if h["pnl"] > 0)
+    finish(fig, "1_real_cumulative.png", f"자동매매 누적 손익 ({len(real)}건 · 승률 {wins / len(real):.0%})")
+
+    # 2) 일별 손익 (KST 기준 날짜)
+    daily: "collections.OrderedDict[str, float]" = collections.OrderedDict()
+    for h in real:
+        key = (datetime.fromisoformat(h["closed_at"]) + timedelta(hours=9)).strftime("%m/%d")
+        daily[key] = daily.get(key, 0.0) + h["pnl"]
+    days, vals = list(daily), list(daily.values())
+    fig, ax = plt.subplots(figsize=(9, 5.2))
+    fig.subplots_adjust(top=0.86, bottom=0.16, left=0.09, right=0.97)
+    ax.bar(range(len(days)), vals, color=[BLUE if v >= 0 else RED for v in vals],
+           width=min(0.75, 0.15 * len(days) + 0.3), edgecolor="white", linewidth=1)
+    ax.axhline(0, color="#888", lw=1)
+    step = max(1, len(days) // 25)
+    ax.set_xticks(range(0, len(days), step))
+    ax.set_xticklabels([days[i] for i in range(0, len(days), step)], rotation=60 if len(days) > 10 else 0, fontsize=9)
+    ax.set_xlim(-0.8, max(len(days), 4) - 0.2)
+    span = max(abs(v) for v in vals) or 1
+    for i, v in enumerate(vals):
+        ax.text(i, v + span * (0.02 if v >= 0 else -0.02), f"{v:+.2f}", ha="center",
+                va="bottom" if v >= 0 else "top", fontsize=8.5, color=TXT)
+    ax.set_ylabel("하루 실현손익 (USDT)")
+    ax.legend([plt.Rectangle((0, 0), 1, 1, color=BLUE), plt.Rectangle((0, 0), 1, 1, color=RED)],
+              ["수익일", "손실일"], loc="upper right", frameon=False)
+    finish(fig, "2_real_daily.png", "자동매매 일별 손익 (한국시간)")
+
+    # 3) 롱 / 숏
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 5.2))
+    fig.subplots_adjust(top=0.84, bottom=0.14, left=0.09, right=0.98, wspace=0.3)
+    groups = [("LONG", "롱"), ("SHORT", "숏")]
+    stats = []
+    for key, _ in groups:
+        ps = [h["pnl"] for h in real if h.get("direction") == key]
+        stats.append((len(ps), sum(ps), sum(p > 0 for p in ps) / len(ps) * 100 if ps else 0.0))
+    for ax, idx, ylab, ttl in [(a1, 1, "합계 (USDT)", "실현손익 합계"), (a2, 2, "승률 (%)", "승률")]:
+        ys = [st[idx] for st in stats]
+        ax.bar(range(2), ys, width=0.55, color=[BLUE if (idx == 2 or y >= 0) else RED for y in ys])
+        for i, (y, st) in enumerate(zip(ys, stats)):
+            label = f"{y:+.2f}" if idx == 1 else f"{y:.0f}%"
+            ax.text(i, y, f"{label}\n{st[0]}건", ha="center", va="top" if (idx == 1 and y < 0) else "bottom",
+                    fontsize=9, color=TXT)
+        ax.set_xticks(range(2))
+        ax.set_xticklabels([g[1] for g in groups])
+        ax.set_title(ttl, fontsize=12, color=TXT)
+        ax.set_ylabel(ylab)
+        ax.axhline(0, color="#888", lw=1)
+    a2.axhline(50, color=GRAY, ls=":", lw=1)
+    a2.set_ylim(0, 110)
+    lo, hi = a1.get_ylim()
+    pad = (hi - lo) * 0.15
+    a1.set_ylim(lo - pad, hi + pad)
+    finish(fig, "3_real_side.png", "자동매매 롱 / 숏 성적")
 
 
 def send_album(token: str, chat_id: str, paths: List[Path], caption: str = "") -> bool:
@@ -253,12 +330,13 @@ def send_album(token: str, chat_id: str, paths: List[Path], caption: str = "") -
 
 
 def send_report_charts(token: str, chat_id: str, history: Optional[List[Dict[str, Any]]] = None,
-                       strict: Optional[Dict[str, float]] = None) -> bool:
+                       strict: Optional[Dict[str, float]] = None, kind: str = "signal") -> bool:
     """그래프를 만들어 전송. 어떤 오류가 나도 False 만 돌려줌."""
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            paths = make_charts(Path(tmp), history, strict)
-            return send_album(token, chat_id, paths, "📈 성적 그래프")
+            paths = make_charts(Path(tmp), history, strict, kind)
+            caption = "📈 자동매매 성적 그래프" if kind == "auto" else "📈 시그널 봇 성적 그래프"
+            return send_album(token, chat_id, paths, caption)
     except Exception:
         logging.exception("report charts failed")
         return False
