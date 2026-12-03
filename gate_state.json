@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 46.92,
       "max_adv": 45.9,
-      "last_candle_ts": 1796322000,
+      "last_candle_ts": 1796322300,
       "score": 5,
       "required_score": 3,
       "rsi_1h": 62.95242654918185,
@@ -94,9 +94,9 @@
       "tp2_lock_price": 0.8497690740182754,
       "tp1_reached": true,
       "tp2_reached": false,
-      "max_fav": 0.8376,
+      "max_fav": 0.8366,
       "max_adv": 0.8705,
-      "last_candle_ts": 1796322000,
+      "last_candle_ts": 1796322300,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 35.16927752790545,
@@ -173,7 +173,7 @@
       "tp2_reached": false,
       "max_fav": 3758.91,
       "max_adv": 3745.97,
-      "last_candle_ts": 1796322000,
+      "last_candle_ts": 1796322300,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 63.81611420619705,
@@ -249,7 +249,7 @@
       "tp2_reached": false,
       "max_fav": 51432.1,
       "max_adv": 52802.9,
-      "last_candle_ts": 1796322000,
+      "last_candle_ts": 1796322300,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 32.559465075430055,
@@ -325,7 +325,7 @@
       "tp2_reached": false,
       "max_fav": 504.15,
       "max_adv": 514.1,
-      "last_candle_ts": 1796322000,
+      "last_candle_ts": 1796322300,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 32.852522494213446,
@@ -401,8 +401,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 0.01173,
-      "max_adv": 0.01184,
-      "last_candle_ts": 1796322000,
+      "max_adv": 0.01191,
+      "last_candle_ts": 1796322300,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 36.64151064777877,
@@ -456,6 +456,79 @@
             "decision": "SKIP",
             "confidence": 85,
             "reason": "이미 1H RSI가 36대로 과매도권에 진입하여 추가 하락 여력이 부족합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "XLM_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 0.11488,
+      "entry_time": "2026-12-03T18:30:52.514491+00:00",
+      "leverage": 13,
+      "risk": 0.0023753329264070513,
+      "atr": 0.0019794441053392095,
+      "tp1": 0.11191083384199119,
+      "tp2": 0.10894166768398236,
+      "tp3": 0.10498277947330395,
+      "stop_loss": 0.11725533292640705,
+      "initial_stop": 0.11725533292640705,
+      "tp1_lock_price": 0.11458308338419912,
+      "tp2_lock_price": 0.11191083384199119,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.11488,
+      "max_adv": 0.11488,
+      "last_candle_ts": 1796322600,
+      "score": 3,
+      "required_score": 2,
+      "rsi_1h": 43.61442527803839,
+      "rsi_15m": 39.26064478641658,
+      "adx_1h": 42.835432853067445,
+      "volume_surge": 0.9479640677558334,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (SHORT)",
+        "1H ADX 42.8 강한 추세 (+2)",
+        "1H EMA20 기울기 -0.26% (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 4,
+        "total": 5,
+        "avg_confidence": 82,
+        "votes": {
+          "Gemini": {
+            "error": "503 서버 혼잡"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "거래량 부진과 최근 전략 승률 저조로 진입 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 숏 전략 수익률 부진과 거래량 부재로 리스크 대비 기대수익이 낮음.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 88,
+            "reason": "24시간 -6% 하락 후 추격 진입이고 거래량 증가 없이 동향 전략 최근 성과도 부진합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 숏 포지션 승률이 41.6%로 저조하고 손익비가 불리합니다.",
             "model": "gemini-flash-lite-latest"
           }
         }
