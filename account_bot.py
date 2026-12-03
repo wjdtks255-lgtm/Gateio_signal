@@ -191,6 +191,9 @@ def handle(text: str) -> None:
         send(today_text())
     elif text == "/report":
         send(report_text())
+        path = Path(os.getenv("AUTO_STATE_FILE", "auto_state.json"))
+        state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        gt.send_charts(state, TOKEN, CHAT_ID)
 
 
 # ───────────────────────────── 변화 감시 ─────────────────────────────
