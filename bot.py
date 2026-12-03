@@ -1537,7 +1537,17 @@ def maybe_send_daily_report(state: Dict[str, Any], tickers: Dict[str, float],
         return False
     send_telegram_message(build_slot_status_message(state, tickers, stats))
     state["last_report_date"] = today
+    send_daily_charts()
     return True
+
+
+def send_daily_charts() -> None:
+    """하루 1번 리포트 뒤에 성적 그래프(시그널 봇 기록만, 실거래 제외)를 앨범으로 전송."""
+    try:
+        import charts
+        charts.send_report_charts(TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, history=[])
+    except Exception:
+        logging.exception("daily charts failed")
 
 
 def run_bot() -> None:
