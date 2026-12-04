@@ -41,16 +41,24 @@ HOST = "https://api.gateio.ws" if LIVE else "https://fx-api-testnet.gateio.ws"
 PREFIX = "/api/v4"
 SETTLE = "usdt"
 
-MAX_POSITIONS = int(os.getenv("MAX_POSITIONS", "3"))   # 절대 상한
+MAX_POSITIONS = int(os.getenv("MAX_POSITIONS") or "2")   # 절대 상한 (12/04: 3 → 2)
 # 잔고(USDT)에 따라 동시 포지션 수를 자동 조절. "기준:개수" 를 쉼표로 구분, 첫 기준 미만은 1개.
-# 기본: 100 미만 1개 / 100~250 미만 2개 / 250 이상 3개 (MAX_POSITIONS 를 넘지 않음)
-POSITION_TIERS = os.getenv("POSITION_TIERS") or "100:2,250:3"
+# 기본: 100 미만 1개 / 100 이상 2개 (MAX_POSITIONS 를 넘지 않음)
+POSITION_TIERS = os.getenv("POSITION_TIERS") or "100:2"
 RISK_PCT = float(os.getenv("RISK_PCT") or "3")        # 손절 1회당 계좌 손실 % (저장소 변수 RISK_PCT 로 조절)
 
 # '확실한 시그널' 기준 (bot.py 의 기본 진입 조건을 모두 통과한 뒤 추가로 적용)
 STRICT_MIN_SCORE = int(os.getenv("STRICT_MIN_SCORE", "4"))        # 품질 점수 6점 만점 중
 STRICT_MIN_ADX = float(os.getenv("STRICT_MIN_ADX", "22"))         # 1H 추세 강도
 STRICT_MIN_VOLUME = float(os.getenv("STRICT_MIN_VOLUME") or "1.0")  # 15M 거래량 배수 (11/29: 1.2 → 1.0)
+# 코인은 거래량이 확실히 터진 것만 (12/04: v6 코인 부진, 거래량 1.5배↑ 코인만 v5·v6 모두 플러스)
+STRICT_MIN_VOLUME_COIN = float(os.getenv("STRICT_MIN_VOLUME_COIN") or "1.5")
+
+
+def min_volume_for(symbol: str) -> float:
+    if bot.get_asset_category(symbol) == "코인":
+        return max(STRICT_MIN_VOLUME, STRICT_MIN_VOLUME_COIN)
+    return STRICT_MIN_VOLUME
 # 추격 진입 제외: 이미 과열된 롱 / 이미 과매도된 숏은 진입하지 않음
 # (11/12~11/27 기록: 추격 진입 승률 약 48%, 그 외 약 60%. 11/27 급락 때 손실 대부분이 추격 진입)
 CHASE_LONG_RSI15 = float(os.getenv("CHASE_LONG_RSI15", "62"))     # 롱: 15M RSI 이 값 초과면 제외
@@ -263,10 +271,10 @@ def same_direction_count(state: Dict[str, Any], direction: str) -> int:
     return own + sum(1 for d in state.get("foreign", {}).values() if d == direction)
 
 
-def is_strong(analysis: Dict[str, Any]) -> bool:
+def is_strong(analysis: Dict[str, Any], symbol: str = "") -> bool:
     return (analysis["score"] >= STRICT_MIN_SCORE
             and analysis["adx"] >= STRICT_MIN_ADX
-            and analysis["volume_surge"] >= STRICT_MIN_VOLUME)
+            and analysis["volume_surge"] >= min_volume_for(symbol))
 
 
 def in_cooldown(state: Dict[str, Any], symbol: str, direction: str, now: datetime) -> bool:
@@ -326,7 +334,7 @@ def find_strong_signals(state: Dict[str, Any], now: datetime) -> List[Dict[str, 
             if not analysis:
                 stats["no_signal"] += 1   # 기본 진입 조건(추세·눌림 재돌파 등) 미충족
                 continue
-            if not is_strong(analysis):
+            if not is_strong(analysis, symbol):
                 if analysis["score"] < STRICT_MIN_SCORE:
                     stats["score"] += 1
                 elif analysis["adx"] < STRICT_MIN_ADX:
@@ -769,7 +777,7 @@ def signal_bot_eligible(since: datetime) -> List[Dict[str, Any]]:
         if int(bot.safe_float(r.get("strategy_version"))) != bot.STRATEGY_VERSION:
             continue
         if (bot.safe_float(r.get("score")) >= STRICT_MIN_SCORE and bot.safe_float(r.get("adx_1h")) >= STRICT_MIN_ADX
-                and bot.safe_float(r.get("volume_surge")) >= STRICT_MIN_VOLUME):
+                and bot.safe_float(r.get("volume_surge")) >= min_volume_for(str(r.get("symbol", "")))):
             out.append(r)
     return out
 
@@ -847,7 +855,7 @@ def build_report(state: Dict[str, Any], now: datetime, days: Optional[int] = 7,
         lines.append(f"• 같은 기간 가상 기록(자동매매 기준 통과분): {len(sig_r)}건 · "
                      f"승률 {sum(1 for v in sig_r if v > 0) / len(sig_r):.0%} · 합계 {sum(sig_r):+.1f}R")
     lines.append(f"• 설정: 건당 위험 {RISK_PCT:g}% · 점수 {STRICT_MIN_SCORE}+ · ADX {STRICT_MIN_ADX:g}+ · "
-                 f"거래량 {STRICT_MIN_VOLUME:g}배+ · 같은 방향 최대 {MAX_SAME_DIRECTION}개")
+                 f"거래량 {STRICT_MIN_VOLUME:g}배+(코인 {max(STRICT_MIN_VOLUME, STRICT_MIN_VOLUME_COIN):g}배+) · 같은 방향 최대 {MAX_SAME_DIRECTION}개")
     lines.append("\n💡 <b>개선 방향</b>")
     lines += [f"• {h}" for h in improvement_hints(hist, sig, manual_pnl)]
     return "\n".join(lines)
@@ -870,7 +878,8 @@ def send_charts(state: Dict[str, Any], token: Optional[str] = None, chat_id: Opt
         import charts
         charts.send_report_charts(token or bot.TELEGRAM_TOKEN, chat_id or bot.TELEGRAM_CHAT_ID,
                                   state.get("history", []),
-                                  {"score": STRICT_MIN_SCORE, "adx": STRICT_MIN_ADX, "vol": STRICT_MIN_VOLUME},
+                                  {"score": STRICT_MIN_SCORE, "adx": STRICT_MIN_ADX, "vol": STRICT_MIN_VOLUME,
+                                   "vol_coin": max(STRICT_MIN_VOLUME, STRICT_MIN_VOLUME_COIN)},
                                   kind="auto")
     except Exception:
         logging.exception("send_charts failed")
