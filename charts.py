@@ -83,14 +83,15 @@ def make_charts(out_dir: Path, history: Optional[List[Dict[str, Any]]] = None,
         return d["rsi15"] < strict.get("chase_short15", 38)
 
     def auto(d):
-        return (d["score"] >= strict["score"] and d["adx"] >= strict["adx"] and d["vol"] >= strict["vol"]
+        need = strict.get("vol_coin", strict["vol"]) if d["cat"] == "코인" else strict["vol"]
+        return (d["score"] >= strict["score"] and d["adx"] >= strict["adx"] and d["vol"] >= need
                 and not chasing(d))
     versions = sorted({d["v"] for d in rows})
     starts = {v: min(d["t"] for d in rows if d["v"] == v) for v in versions}
     foot = f"기간 {rows[0]['t']:%m/%d}~{rows[-1]['t']:%m/%d} UTC · 시그널 봇 가상 기록 (R = 거래당 위험 1단위)"
     if kind == "auto":
         foot += (f" · 자동매매 기준: 점수{strict['score']:g}+ · ADX{strict['adx']:g}+ · "
-                 f"거래량{strict['vol']:.1f}배+ · 추격 제외")
+                 f"거래량{strict['vol']:.1f}배+(코인 {strict.get('vol_coin', strict['vol']):.1f}배+) · 추격 제외")
 
     def finish(fig, name, title, note=None):
         fig.suptitle(title, x=0.02, ha="left", fontsize=15, color=TXT, fontweight="bold")

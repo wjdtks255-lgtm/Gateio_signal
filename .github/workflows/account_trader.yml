@@ -66,10 +66,12 @@ jobs:
           REQUIRE_AI: ${{ vars.REQUIRE_AI || '0' }}
           # 건당 위험 % (손절 1회당 계좌 손실). 바꾸려면 저장소 변수 RISK_PCT 설정
           RISK_PCT: ${{ vars.RISK_PCT || '3' }}
-          # 잔고별 최대 동시 포지션 (기준:개수). 기본 100 미만 1개 / 100~250 2개 / 250 이상 3개
-          POSITION_TIERS: ${{ vars.POSITION_TIERS || '100:2,250:3' }}
-          # 자동매매 최소 거래량 배수 (기본 1.0)
+          # 최대 동시 포지션 상한 (기본 2). 잔고별: 100 미만 1개 / 100 이상 2개
+          MAX_POSITIONS: ${{ vars.MAX_POSITIONS || '2' }}
+          POSITION_TIERS: ${{ vars.POSITION_TIERS || '100:2' }}
+          # 자동매매 최소 거래량 배수 (기본 1.0, 코인은 1.5)
           STRICT_MIN_VOLUME: ${{ vars.STRICT_MIN_VOLUME || '1.0' }}
+          STRICT_MIN_VOLUME_COIN: ${{ vars.STRICT_MIN_VOLUME_COIN || '1.5' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
