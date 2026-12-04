@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 68.32,
       "max_adv": 72.05,
-      "last_candle_ts": 1796383200,
+      "last_candle_ts": 1796383500,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 39.81593181624331,
@@ -91,7 +91,7 @@
       "tp2_reached": false,
       "max_fav": 0.11131,
       "max_adv": 0.11322,
-      "last_candle_ts": 1796383200,
+      "last_candle_ts": 1796383500,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 35.50077424045206,
@@ -164,7 +164,7 @@
       "tp2_reached": false,
       "max_fav": 162.69,
       "max_adv": 163.98,
-      "last_candle_ts": 1796383200,
+      "last_candle_ts": 1796383500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 39.580811954008496,
@@ -240,7 +240,7 @@
       "tp2_reached": false,
       "max_fav": 0.3152,
       "max_adv": 0.3245,
-      "last_candle_ts": 1796383200,
+      "last_candle_ts": 1796383500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 36.17820307863748,
@@ -317,7 +317,7 @@
       "tp2_reached": false,
       "max_fav": 144.24,
       "max_adv": 144.89,
-      "last_candle_ts": 1796383200,
+      "last_candle_ts": 1796383500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 37.13047153140405,
@@ -393,7 +393,7 @@
       "tp2_reached": false,
       "max_fav": 0.003879,
       "max_adv": 0.003911,
-      "last_candle_ts": 1796383200,
+      "last_candle_ts": 1796383500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 39.51337650171826,
@@ -468,9 +468,9 @@
       "tp2_lock_price": 0.28180881473912883,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 0.293,
+      "max_fav": 0.2923,
       "max_adv": 0.2947,
-      "last_candle_ts": 1796383200,
+      "last_candle_ts": 1796383500,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 38.76294203616799,
@@ -524,6 +524,76 @@
             "confidence": 85,
             "reason": "거래량이 평균에 미치지 못하고 1시간 RSI가 과매도권에 인접해 추격 매도 시 손실 위험이 큽니다.",
             "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "BTC_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 51001.0,
+      "entry_time": "2026-12-04T11:30:47.022111+00:00",
+      "leverage": 22,
+      "risk": 1432.43218635205,
+      "atr": 1193.6934886267084,
+      "tp1": 49210.45976705994,
+      "tp2": 47419.91953411987,
+      "tp3": 45032.532556866456,
+      "stop_loss": 52433.43218635205,
+      "initial_stop": 52433.43218635205,
+      "tp1_lock_price": 50821.945976705996,
+      "tp2_lock_price": 49210.45976705994,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 51001.0,
+      "max_adv": 51001.0,
+      "last_candle_ts": 1796383800,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 38.59227777592115,
+      "rsi_15m": 46.40862909047769,
+      "adx_1h": 35.40361164953619,
+      "volume_surge": 0.6521234873611302,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 35.4 강한 추세 (+2)",
+        "1H EMA20 기울기 -1.62% (+1)",
+        "15M 캔들 몸통 0.58 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 3,
+        "total": 5,
+        "avg_confidence": 78,
+        "votes": {
+          "Gemini": {
+            "error": "503 서버 혼잡"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "거래량 부진과 최근 승률이 낮아 진입 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "24시간 급락 후 추격 숏 진입은 리스크가 크고, 최근 동일 방향 전략의 승률과 수익률이 부진합니다.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "거래량 증가 없이 이미 하락한 가격에 숏 진입은 추격 매도 리스크가 크다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "error": "503 서버 혼잡"
           }
         }
       }
