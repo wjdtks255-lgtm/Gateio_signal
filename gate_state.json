@@ -11,7 +11,7 @@
       "tp1": 0.28180881473912883,
       "tp2": 0.2706176294782577,
       "tp3": 0.2556960491304295,
-      "stop_loss": 0.28005153423857726,
+      "stop_loss": 0.2794539589783314,
       "initial_stop": 0.3019529482086969,
       "tp1_lock_price": 0.2918808814739129,
       "tp2_lock_price": 0.28180881473912883,
@@ -19,7 +19,7 @@
       "tp2_reached": true,
       "max_fav": 0.2644,
       "max_adv": 0.3006,
-      "last_candle_ts": 1796417400,
+      "last_candle_ts": 1796417700,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 38.76294203616799,
@@ -88,7 +88,7 @@
       "tp1": 0.8004971762619794,
       "tp2": 0.7769943525239589,
       "tp3": 0.7456572542065981,
-      "stop_loss": 0.786073160459339,
+      "stop_loss": 0.785101752896488,
       "initial_stop": 0.8428022589904164,
       "tp1_lock_price": 0.8216497176261979,
       "tp2_lock_price": 0.8004971762619794,
@@ -96,7 +96,7 @@
       "tp2_reached": true,
       "max_fav": 0.7606,
       "max_adv": 0.8296,
-      "last_candle_ts": 1796417400,
+      "last_candle_ts": 1796417700,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 35.643532286474525,
@@ -165,7 +165,7 @@
       "tp1": 1.7670977539902848,
       "tp2": 1.7141955079805693,
       "tp3": 1.6436591799676157,
-      "stop_loss": 1.7257859338814905,
+      "stop_loss": 1.7235404720441552,
       "initial_stop": 1.8623217968077723,
       "tp1_lock_price": 1.8147097753990284,
       "tp2_lock_price": 1.7670977539902848,
@@ -173,7 +173,7 @@
       "tp2_reached": true,
       "max_fav": 1.664,
       "max_adv": 1.832,
-      "last_candle_ts": 1796417400,
+      "last_candle_ts": 1796417700,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 41.934753377049205,
@@ -247,7 +247,7 @@
       "tp2_reached": true,
       "max_fav": 37.02,
       "max_adv": 39.23,
-      "last_candle_ts": 1796417400,
+      "last_candle_ts": 1796417700,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 39.84712751797467,
@@ -324,7 +324,7 @@
       "tp2_reached": false,
       "max_fav": 160.01,
       "max_adv": 163.99,
-      "last_candle_ts": 1796417400,
+      "last_candle_ts": 1796417700,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 36.99939023258817,
@@ -399,7 +399,7 @@
       "tp2_reached": false,
       "max_fav": 84.2,
       "max_adv": 88.2,
-      "last_candle_ts": 1796417400,
+      "last_candle_ts": 1796417700,
       "score": 2,
       "required_score": 2,
       "rsi_1h": 33.533138943837244,
@@ -455,96 +455,18 @@
           }
         }
       }
-    },
-    "TAO_USDT": {
-      "strategy_version": 6,
-      "direction": "SHORT",
-      "entry_price": 162.3,
-      "entry_time": "2026-12-04T19:45:39.776830+00:00",
-      "leverage": 16,
-      "risk": 4.067795983670246,
-      "atr": 3.3898299863918715,
-      "tp1": 157.2152550204122,
-      "tp2": 152.1305100408244,
-      "tp3": 145.35085006804064,
-      "stop_loss": 161.79152550204122,
-      "initial_stop": 166.36779598367025,
-      "tp1_lock_price": 161.79152550204122,
-      "tp2_lock_price": 157.2152550204122,
-      "tp1_reached": true,
-      "tp2_reached": false,
-      "max_fav": 157.0,
-      "max_adv": 162.3,
-      "last_candle_ts": 1796417400,
-      "score": 3,
-      "required_score": 2,
-      "rsi_1h": 30.000147846664376,
-      "rsi_15m": 39.968206828895454,
-      "adx_1h": 23.680573022126744,
-      "volume_surge": 0.4603569177516553,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "[필수] BTC 방향 충돌 없음 (SHORT)",
-        "1H ADX 23.7 (+1)",
-        "1H EMA20 기울기 -1.71% (+1)",
-        "15M 캔들 몸통 0.63 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 0,
-        "valid": 5,
-        "total": 5,
-        "avg_confidence": 72,
-        "votes": {
-          "Gemini": {
-            "decision": "SKIP",
-            "confidence": 35,
-            "reason": "1시간 RSI가 30으로 과매도 구간이라 숏 추격 진입이 위험합니다.",
-            "model": "gemini-flash-lite-latest"
-          },
-          "GPT-OSS": {
-            "decision": "SKIP",
-            "confidence": 70,
-            "reason": "RSI 과매도와 약한 ADX, 거래량 부진으로 위험",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "RSI 과매도 구간에서 추격 숏 진입은 리스크가 크고, 최근 전략 성과가 부진합니다.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "RSI 30 과매도 구간 숏 진입, ADX 23.7 약추세, 거래량 미확보, 전략 pf 1.00 부진.",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "1시간 RSI가 30.0으로 이미 과매도 구간에 진입해 추가 하락 여력이 제한적이다.",
-            "model": "gemini-flash-lite-latest"
-          }
-        }
-      }
     }
   },
   "stats": {
-    "wins": 49,
+    "wins": 50,
     "draws": 0,
     "losses": 60,
-    "total": 109,
-    "r_count": 109,
-    "sum_r": -9.867,
-    "win_r": 53.989999999999995,
+    "total": 110,
+    "r_count": 110,
+    "sum_r": -9.219000000000001,
+    "win_r": 54.638,
     "loss_r": 63.85699999999999,
     "recent_r": [
-      -1.02,
       -1.199,
       0.898,
       -1.065,
@@ -593,9 +515,10 @@
       0.83,
       1.579,
       1.044,
-      1.992
+      1.992,
+      0.648
     ],
-    "positive_count": 49,
+    "positive_count": 50,
     "directional": {
       "LONG": {
         "total": 60,
@@ -607,13 +530,13 @@
         "pf": 0.682126093449968
       },
       "SHORT": {
-        "total": 49,
-        "wins": 24,
+        "total": 50,
+        "wins": 25,
         "draws": 0,
         "losses": 25,
-        "win_rate": 48.97959183673469,
-        "avg_r": 0.04187755102040815,
-        "pf": 1.0778422669853192
+        "win_rate": 50.0,
+        "avg_r": 0.05399999999999999,
+        "pf": 1.1024240355069987
       }
     },
     "strong": {
@@ -631,10 +554,10 @@
       }
     },
     "strategy_version": 6,
-    "csv_rows": 630,
+    "csv_rows": 631,
     "excluded_other_versions": 521,
     "first_closed_at": "2026-11-30T13:40:32.908923+00:00",
-    "last_closed_at": "2026-12-04T20:30:50.265467+00:00"
+    "last_closed_at": "2026-12-04T21:00:53.271116+00:00"
   },
   "closed_symbols": {
     "PENGU_USDT": {
@@ -656,6 +579,11 @@
       "time": "2026-12-04T20:30:50.265467+00:00",
       "direction": "SHORT",
       "reason": "ROTATE"
+    },
+    "TAO_USDT": {
+      "time": "2026-12-04T21:00:53.271116+00:00",
+      "direction": "SHORT",
+      "reason": "TRAILING_STOP"
     }
   },
   "fail_count": 0,
