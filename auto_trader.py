@@ -858,6 +858,14 @@ def build_report(state: Dict[str, Any], now: datetime, days: Optional[int] = 7,
                  f"거래량 {STRICT_MIN_VOLUME:g}배+(코인 {max(STRICT_MIN_VOLUME, STRICT_MIN_VOLUME_COIN):g}배+) · 같은 방향 최대 {MAX_SAME_DIRECTION}개")
     lines.append("\n💡 <b>개선 방향</b>")
     lines += [f"• {h}" for h in improvement_hints(hist, sig, manual_pnl)]
+    try:
+        import ict_shadow
+        ict = ict_shadow.summary(since)
+        if ict:
+            lines.append("")
+            lines += ict
+    except Exception:
+        logging.exception("ICT summary failed")
     return "\n".join(lines)
 
 
