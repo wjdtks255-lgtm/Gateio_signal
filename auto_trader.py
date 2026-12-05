@@ -8,6 +8,8 @@ Gate.io USDT 선물 자동매매 봇
 - 손절·익절은 거래소 조건부 주문(price_orders)으로 걸어 두므로 봇이 잠시 꺼져도 손절은 거래소에서 실행됨.
 - 관리: TP1 50% 분할익절 → 스탑 본절+0.15ATR → 15M EMA21 트레일링, TP2 도달 시 스탑 +1.5ATR,
         TP3 전량 익절, 18시간 후 수익 중이면 회전 종료, 24시간 타임스탑.
+- 성과 악화 브레이크(BRAKE_MODE): 시그널 봇 최근 30건 평균 R이 -0.1 미만이면 건당 위험 절반,
+  실거래 3연속 손절이면 6시간 신규 진입 중지. 기본은 alert(알림만), on 이어야 실제 적용.
 
 실행 전 필수:
 - Gate.io 선물 계정을 '단방향(one-way) 포지션 모드'로 설정
@@ -70,6 +72,18 @@ MAX_SAME_DIRECTION = int(os.getenv("MAX_SAME_DIRECTION") or "2")
 # 기본값 0: 11/12~11/26 기록에서 AI 반대 거래(188건, +51.2R)가 찬성 거래(78건, +13.9R)보다 성과가 좋았음.
 # AI 판정 기록은 시그널 봇(ai_trades.csv)이 계속 남기므로 나중에 다시 비교 가능.
 REQUIRE_AI = os.getenv("REQUIRE_AI") or "0"
+# 성과 악화 브레이크: 최근 성적이 나빠지면 진입을 줄이거나 쉼
+#   off   = 사용 안 함
+#   alert = 조건만 판단해서 텔레그램으로 알림, 실제 매매는 그대로 (기본값)
+#   on    = 알림 + 실제 적용 (건당 위험 축소 / 신규 진입 일시 중지)
+BRAKE_MODE = (os.getenv("BRAKE_MODE") or "alert").strip().lower()
+BRAKE_WINDOW = int(os.getenv("BRAKE_WINDOW") or "30")          # 시그널 봇 최근 N건으로 평균 R 계산
+BRAKE_MIN_TRADES = int(os.getenv("BRAKE_MIN_TRADES") or "20")  # 이보다 적으면 판단하지 않음 (표본 부족)
+BRAKE_AVG_R = float(os.getenv("BRAKE_AVG_R") or "-0.1")        # 최근 평균 R이 이 값 미만이면 '주의'
+BRAKE_RESUME_R = float(os.getenv("BRAKE_RESUME_R") or "0")     # '주의' 해제는 평균 R이 이 값 이상으로 회복될 때
+BRAKE_RISK_SCALE = float(os.getenv("BRAKE_RISK_SCALE") or "0.5")  # '주의' 때 건당 위험 배수
+BRAKE_SL_STREAK = int(os.getenv("BRAKE_SL_STREAK") or "3")     # 자동매매 실거래 연속 손절 N회면 '중지'
+BRAKE_PAUSE_HOURS = float(os.getenv("BRAKE_PAUSE_HOURS") or "6")  # 연속 손절 뒤 신규 진입 쉬는 시간
 
 LOOP_SECONDS = 60                 # 포지션 관리 주기
 SCAN_EVERY_SECONDS = 300          # 신규 시그널 탐색 주기
@@ -393,7 +407,8 @@ def ai_approves(sig: Dict[str, Any]) -> Tuple[bool, str]:
 
 
 # ───────────────────────────── 진입 ─────────────────────────────
-def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, limit: int = MAX_POSITIONS) -> None:
+def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, limit: int = MAX_POSITIONS,
+                  risk_pct: float = RISK_PCT) -> None:
     symbol, direction, a = sig["symbol"], sig["direction"], sig["analysis"]
     sign = 1 if direction == "LONG" else -1
     contract = get_contract(symbol)
@@ -408,10 +423,10 @@ def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, lim
     available = bot.safe_float(account.get("available"))
     price = get_last_price(symbol) or sig["price"]
 
-    # 수량: 손절 시 계좌의 RISK_PCT% 손실
+    # 수량: 손절 시 계좌의 risk_pct% 손실 (평소 RISK_PCT, 브레이크 '주의' 때는 줄어듦)
     risk_dist = a["atr"] * bot.ATR_SL
     sl_pct = risk_dist / price * 100.0
-    notional = equity * RISK_PCT / 100.0 / (sl_pct / 100.0)
+    notional = equity * risk_pct / 100.0 / (sl_pct / 100.0)
     leverage, _, _ = bot.calculate_reference_leverage(symbol, sl_pct, sig["volume"], sig["change"],
                                                       a.get("atr_ratio", 1.0))
     # 남은 자리 수만큼 가용 증거금을 나눠서, 이 포지션 증거금이 그 몫을 넘지 않게 제한
@@ -451,12 +466,13 @@ def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, lim
         "sl_id": sl_id, "tp1_id": tp1_id, "tp3_id": tp3_id,
         "score": a["score"],
         "margin": fill * filled * multiplier / leverage, "equity_at_entry": equity,
+        "risk_pct": risk_pct,
     }
     save_state(state)
     notify(
         f"🟢 <b>진입</b> {symbol} {bot.dir_tag(direction)}\n"
         f"체결가 <code>{bot.fmt_price(fill)}</code> | 수량 {filled}계약 | {leverage}배 격리\n"
-        f"SL <code>{bot.fmt_price(stop)}</code> (계좌 -{RISK_PCT:g}%)\n"
+        f"SL <code>{bot.fmt_price(stop)}</code> (계좌 -{risk_pct:g}%)\n"
         f"TP1 <code>{bot.fmt_price(tp1)}</code> · TP2 <code>{bot.fmt_price(tp2)}</code> · TP3 <code>{bot.fmt_price(tp3)}</code>\n"
         f"품질 점수 {a['score']}/{bot.MAX_SCORE} · ADX {a['adx']:.1f} · 거래량 {a['volume_surge']:.2f}배"
     )
@@ -631,7 +647,7 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
              f" (가격 {pct:+.2f}%)",
              f"레버리지 {leverage}배 반영 <b>{pct * leverage:+.1f}%</b> (증거금 대비, 분할익절 전 기준)"]
     pnl = realized_pnl(symbol, bot.parse_iso(info.get("entry_time", ""), now))
-    risk_usdt = bot.safe_float(info.get("equity_at_entry")) * RISK_PCT / 100.0
+    risk_usdt = bot.safe_float(info.get("equity_at_entry")) * bot.safe_float(info.get("risk_pct"), RISK_PCT) / 100.0
     state.setdefault("history", []).append({
         "closed_at": now.isoformat(), "symbol": symbol, "direction": info["direction"],
         "reason": final_reason, "entry": info["entry_price"], "exit": price, "leverage": leverage,
@@ -722,7 +738,77 @@ def manage(state: Dict[str, Any], now: datetime, triggers: Optional[Dict[str, Li
             logging.exception("manage failed for %s", symbol)
 
 
+# ───────────────────────────── 성과 악화 브레이크 ─────────────────────────────
+def evaluate_brake(prev_level: str, signal_rows: List[Dict[str, Any]],
+                   history: List[Dict[str, Any]], now: datetime) -> Dict[str, Any]:
+    """최근 성적으로 브레이크 단계를 정한다. normal / caution(위험 축소) / pause(신규 진입 중지).
+
+    - caution: 시그널 봇 최근 BRAKE_WINDOW건 평균 R < BRAKE_AVG_R.
+      한번 걸리면 평균 R이 BRAKE_RESUME_R 이상으로 회복될 때까지 유지 (자주 껐다 켜지지 않게).
+    - pause: 자동매매 실거래가 BRAKE_SL_STREAK번 연속 손절이면, 마지막 손절부터 BRAKE_PAUSE_HOURS 동안.
+    """
+    rows = sorted(signal_rows, key=lambda r: str(r.get("closed_at", "")))[-BRAKE_WINDOW:]
+    avg_r = sum(bot.safe_float(r.get("net_r")) for r in rows) / len(rows) if rows else 0.0
+    level, reasons = "normal", []
+    if len(rows) >= BRAKE_MIN_TRADES:
+        if avg_r < BRAKE_AVG_R or (prev_level in ("caution", "pause") and avg_r < BRAKE_RESUME_R):
+            level = "caution"
+            reasons.append(f"시그널 봇 최근 {len(rows)}건 평균 {avg_r:+.2f}R")
+    pause_until = None
+    recent = history[-BRAKE_SL_STREAK:] if BRAKE_SL_STREAK > 0 else []
+    if len(recent) == BRAKE_SL_STREAK and all(h.get("reason") == "SL" for h in recent):
+        until = bot.parse_iso(str(recent[-1].get("closed_at", "")), now) + timedelta(hours=BRAKE_PAUSE_HOURS)
+        if now < until:
+            level, pause_until = "pause", until
+            reasons.append(f"실거래 {BRAKE_SL_STREAK}연속 손절")
+    return {"level": level, "avg_r": round(avg_r, 3), "n": len(rows), "reasons": reasons,
+            "pause_until": pause_until.isoformat() if pause_until else None}
+
+
+BRAKE_LABEL = {"normal": "정상", "caution": "주의 (위험 축소)", "pause": "중지 (신규 진입 쉼)"}
+
+
+def update_brake(state: Dict[str, Any], now: datetime) -> Dict[str, Any]:
+    """브레이크 단계를 계산하고, 단계가 바뀌면 텔레그램으로 알린다."""
+    if BRAKE_MODE == "off":
+        return {"level": "normal"}
+    prev = state.get("brake", {}).get("level", "normal")
+    try:
+        result = evaluate_brake(prev, bot.read_trade_csv(), state.get("history", []), now)
+    except Exception:
+        logging.exception("brake evaluation failed")
+        return {"level": "normal"}
+    prev_since = state.get("brake", {}).get("since")
+    since = prev_since if result["level"] == prev and prev_since else now.isoformat()
+    state["brake"] = {"level": result["level"], "since": since, "avg_r": result["avg_r"]}
+    if result["level"] != prev:
+        applied = BRAKE_MODE == "on"
+        lines = [f"🚦 <b>브레이크 {BRAKE_LABEL[prev]} → {BRAKE_LABEL[result['level']]}</b>"]
+        if result["reasons"]:
+            lines.append("근거: " + " · ".join(result["reasons"]))
+        else:
+            lines.append(f"시그널 봇 최근 {result['n']}건 평균 {result['avg_r']:+.2f}R 로 회복")
+        if result["level"] == "caution":
+            lines.append(f"조치: 건당 위험 {RISK_PCT:g}% → {RISK_PCT * BRAKE_RISK_SCALE:g}%")
+        elif result["level"] == "pause":
+            lines.append(f"조치: {bot.parse_iso(result['pause_until'], now).astimezone(KST):%m/%d %H:%M} (KST)까지 신규 진입 중지")
+        else:
+            lines.append(f"조치: 건당 위험 {RISK_PCT:g}%로 정상 매매")
+        if not applied:
+            lines.append("ℹ️ 알림 모드라 실제 매매에는 적용하지 않았어요. 적용하려면 저장소 변수 BRAKE_MODE 를 on 으로.")
+        notify("\n".join(lines))
+    return result
+
+
 def scan_and_enter(state: Dict[str, Any], now: datetime) -> None:
+    brake = update_brake(state, now)
+    risk_pct = RISK_PCT
+    if BRAKE_MODE == "on":
+        if brake["level"] == "pause":
+            logging.info("scan skipped: 브레이크 중지 (%s까지)", brake.get("pause_until"))
+            return
+        if brake["level"] == "caution":
+            risk_pct = RISK_PCT * BRAKE_RISK_SCALE
     equity = bot.safe_float(get_account().get("total"))
     limit = max_positions_for(equity)
     if state.get("limit") != limit:
@@ -752,7 +838,7 @@ def scan_and_enter(state: Dict[str, Any], now: datetime) -> None:
                 logging.info("AI not approved: %s %s", sig["symbol"], sig["direction"])
                 continue
         try:
-            open_position(state, sig, now, limit)
+            open_position(state, sig, now, limit, risk_pct)
         except Exception as exc:
             logging.exception("entry failed for %s", sig["symbol"])
             notify(f"⚠️ {sig['symbol']} 진입 실패: {str(exc)[:200]}")
@@ -905,7 +991,7 @@ def run_once() -> None:
             notify("⚠️ 양방향(dual) 포지션 모드입니다. 단방향(one-way) 모드로 바꿔야 자동매매가 동작합니다.")
             raise SystemExit("dual mode")
         notify(f"🤖 자동매매 시작 (약 5분마다 확인) | 잔고 {bot.safe_float(account.get('total')):.2f} USDT | "
-               f"최대 {max_positions_for(bot.safe_float(account.get('total')))}포지션 ({tiers_text()}) · 건당 위험 {RISK_PCT:g}% · 같은 방향 최대 {MAX_SAME_DIRECTION}개 · 추격 진입 제외 · AI 필터 {'ON' if ai_required() else 'OFF'}")
+               f"최대 {max_positions_for(bot.safe_float(account.get('total')))}포지션 ({tiers_text()}) · 건당 위험 {RISK_PCT:g}% · 같은 방향 최대 {MAX_SAME_DIRECTION}개 · 추격 진입 제외 · AI 필터 {'ON' if ai_required() else 'OFF'} · 브레이크 {BRAKE_MODE}")
     now = bot.utcnow()
     try:
         key_age_reminder(state, API_KEY, "자동매매(매매용)", now, notify)
@@ -926,7 +1012,7 @@ def main() -> None:
     mode = "실거래" if LIVE else "테스트넷"
     logging.info("auto trader start: %s, equity %s USDT, dry_run=%s", mode, account.get("total"), DRY_RUN)
     notify(f"🤖 자동매매 시작 | 잔고 {bot.safe_float(account.get('total')):.2f} USDT | "
-           f"최대 {max_positions_for(bot.safe_float(account.get('total')))}포지션 ({tiers_text()}) · 건당 위험 {RISK_PCT:g}% · 같은 방향 최대 {MAX_SAME_DIRECTION}개 · 추격 진입 제외 · AI 필터 {'ON' if ai_required() else 'OFF'}")
+           f"최대 {max_positions_for(bot.safe_float(account.get('total')))}포지션 ({tiers_text()}) · 건당 위험 {RISK_PCT:g}% · 같은 방향 최대 {MAX_SAME_DIRECTION}개 · 추격 진입 제외 · AI 필터 {'ON' if ai_required() else 'OFF'} · 브레이크 {BRAKE_MODE}")
 
     state = load_state()
     last_scan = 0.0
