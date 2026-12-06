@@ -189,16 +189,19 @@ function render() {
   }
   $("groups").innerHTML = g;
 
+  const WHY = { SL: "손절", TRAILING_STOP: "추적 익절", TP2_PROTECT: "2차 후 보호", TP1_PROTECT: "1차 후 보호",
+    PROFIT_LOCK: "수익 잠금", TP3: "3차 목표", ROTATE: "회전 종료", TIME_STOP: "시간 종료", TP2: "2차 목표", BE: "본절" };
+  const why = x => WHY[x] || x || "–";
   let rs = `<tr><th>종료 이유</th><th>시그널</th><th>ICT</th></tr>`;
   const reasons = [...new Set([...a, ...b].map(r => r.x))];
   const cnt = (rows, x) => rows.filter(r => r.x === x).length;
-  reasons.sort((p, q) => cnt(a, q) + cnt(b, q) - cnt(a, p) - cnt(b, p)).forEach(x => { rs += `<tr><td>${x || "–"}</td><td>${cnt(a, x)}</td><td>${cnt(b, x)}</td></tr>`; });
+  reasons.sort((p, q) => cnt(a, q) + cnt(b, q) - cnt(a, p) - cnt(b, p)).forEach(x => { rs += `<tr><td>${why(x)}</td><td>${cnt(a, x)}</td><td>${cnt(b, x)}</td></tr>`; });
   $("reasons").innerHTML = rs;
 
   const recent = [...a.map(r => ({ ...r, k: "시그널" })), ...b.map(r => ({ ...r, k: "ICT" + (r.g === "A" ? " A" : "") }))]
     .sort((p, q) => q.t.localeCompare(p.t)).slice(0, 30);
   $("recent").innerHTML = `<tr><th>종료 (UTC)</th><th>종목</th><th>방향</th><th>R</th><th>전략</th><th>이유</th></tr>` +
-    recent.map(r => `<tr><td>${r.t.slice(5, 16).replace("T", " ")}</td><td>${r.s}</td><td>${r.d === "L" ? "롱" : "숏"}</td><td class="${cls(r.r)}">${fmtR(r.r, 2)}</td><td><span class="tag">${r.k}</span></td><td>${r.x}</td></tr>`).join("");
+    recent.map(r => `<tr><td>${r.t.slice(5, 16).replace("T", " ")}</td><td>${r.s}</td><td>${r.d === "L" ? "롱" : "숏"}</td><td class="${cls(r.r)}">${fmtR(r.r, 2)}</td><td><span class="tag">${r.k}</span></td><td>${why(r.x)}</td></tr>`).join("");
 }
 
 function seg(id, cb) {
