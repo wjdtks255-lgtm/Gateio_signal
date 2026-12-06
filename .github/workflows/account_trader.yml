@@ -91,6 +91,26 @@ jobs:
           ACCOUNT_TELEGRAM_CHAT_ID: ${{ secrets.ACCOUNT_TELEGRAM_CHAT_ID }}
         run: python -u account_bot.py
 
+      # 주간 자동 점검용: 하루 한 번(UTC 03시대 = 한국 12시대) 실거래 기록을 R 배수만 아티팩트로 올림 (금액 없음)
+      - name: Export auto-trade review
+        id: review
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ "$(date -u +%H)" = "03" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python export_auto_review.py auto_review.json && echo "export=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload auto-trade review
+        if: always() && steps.review.outputs.export == '1'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: auto-review
+          path: auto_review.json
+          retention-days: 8
+          overwrite: true
+
       - name: Save bot state
         if: always() && hashFiles('account_state.json', 'auto_state.json') != ''
         uses: actions/cache/save@v4

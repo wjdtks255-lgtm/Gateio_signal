@@ -651,6 +651,8 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
     state.setdefault("history", []).append({
         "closed_at": now.isoformat(), "symbol": symbol, "direction": info["direction"],
         "reason": final_reason, "entry": info["entry_price"], "exit": price, "leverage": leverage,
+        "entry_time": info.get("entry_time"), "score": info.get("score"),
+        "tp1": bool(info.get("tp1_reached")), "tp2": bool(info.get("tp2_reached")),
         "pnl": round(pnl, 4) if pnl is not None else None,
         "r": round(pnl / risk_usdt, 3) if pnl is not None and risk_usdt > 0 else None,
     })
