@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.7057,
       "max_adv": 0.7506,
-      "last_candle_ts": 1796528100,
+      "last_candle_ts": 1796528400,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 36.10239560423494,
@@ -96,8 +96,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 0.25355,
-      "max_adv": 0.25767,
-      "last_candle_ts": 1796528100,
+      "max_adv": 0.25777,
+      "last_candle_ts": 1796528400,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 33.38716833297316,
@@ -173,8 +173,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 0.672,
-      "max_adv": 0.693,
-      "last_candle_ts": 1796528100,
+      "max_adv": 0.694,
+      "last_candle_ts": 1796528400,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 41.75536121421078,
@@ -226,6 +226,162 @@
             "decision": "ENTER",
             "confidence": 85,
             "reason": "강한 추세와 BTC 방향성 일치로 숏 진입 조건이 충분히 충족되었습니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "FET_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 0.0947,
+      "entry_time": "2026-12-06T03:45:39.964165+00:00",
+      "leverage": 15,
+      "risk": 0.0034349456074393107,
+      "atr": 0.0028624546728660922,
+      "tp1": 0.09040631799070087,
+      "tp2": 0.08611263598140173,
+      "tp3": 0.08038772663566954,
+      "stop_loss": 0.09813494560743932,
+      "initial_stop": 0.09813494560743932,
+      "tp1_lock_price": 0.0942706317990701,
+      "tp2_lock_price": 0.09040631799070087,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.0947,
+      "max_adv": 0.0947,
+      "last_candle_ts": 1796528700,
+      "score": 5,
+      "required_score": 2,
+      "rsi_1h": 42.13672385950403,
+      "rsi_15m": 49.44922899089948,
+      "adx_1h": 31.994023473693755,
+      "volume_surge": 1.2325774129515645,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (SHORT)",
+        "1H ADX 32.0 강한 추세 (+2)",
+        "거래량 증가 1.23배 (+1)",
+        "1H EMA20 기울기 -0.88% (+1)",
+        "15M 캔들 몸통 0.82 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "APPROVE",
+        "enter": 5,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 76,
+        "votes": {
+          "Gemini": {
+            "decision": "ENTER",
+            "confidence": 78,
+            "reason": "BTC 방향과 일치하며 적정 RSI와 강한 하락 추세 속 손익비가 양호함.",
+            "model": "gemini-flash-latest"
+          },
+          "GPT-OSS": {
+            "decision": "ENTER",
+            "confidence": 78,
+            "reason": "강한 추세와 BTC와 일치, 보상비율 양호해 진입 가능",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "ENTER",
+            "confidence": 75,
+            "reason": "강한 추세와 양호한 리스크 구조가 확인되어 진입을 승인합니다.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "ENTER",
+            "confidence": 65,
+            "reason": "추세·BTC 방향 일치, RSI 과열 없으나 전략 평균 R이 낮아 신뢰도 제한",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "ENTER",
+            "confidence": 85,
+            "reason": "지표 조건과 추세 정렬이 완벽하여 치명적인 약점이 없습니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "KAITO_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 0.1102,
+      "entry_time": "2026-12-06T03:45:39.964165+00:00",
+      "leverage": 9,
+      "risk": 0.004016057222503702,
+      "atr": 0.0033467143520864184,
+      "tp1": 0.10517992847187038,
+      "tp2": 0.10015985694374074,
+      "tp3": 0.09346642823956791,
+      "stop_loss": 0.1142160572225037,
+      "initial_stop": 0.1142160572225037,
+      "tp1_lock_price": 0.10969799284718704,
+      "tp2_lock_price": 0.10517992847187038,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.1102,
+      "max_adv": 0.1102,
+      "last_candle_ts": 1796528700,
+      "score": 5,
+      "required_score": 2,
+      "rsi_1h": 38.34606097338849,
+      "rsi_15m": 45.422477994701076,
+      "adx_1h": 35.80631858792751,
+      "volume_surge": 1.2153154688382684,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (SHORT)",
+        "1H ADX 35.8 강한 추세 (+2)",
+        "거래량 증가 1.22배 (+1)",
+        "1H EMA20 기울기 -1.52% (+1)",
+        "15M 캔들 몸통 0.86 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "APPROVE",
+        "enter": 4,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 78,
+        "votes": {
+          "Gemini": {
+            "decision": "ENTER",
+            "confidence": 82,
+            "reason": "BTC 하락세 일치, ADX 추세 강도 및 손익비 구조 우수",
+            "model": "gemini-flash-latest"
+          },
+          "GPT-OSS": {
+            "decision": "ENTER",
+            "confidence": 70,
+            "reason": "강한 하락 추세와 ADX, BTC와 일치, 리스크-보상 비율 양호",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "ENTER",
+            "confidence": 75,
+            "reason": "강한 하락 추세와 양호한 리스크 구조가 확인되어 진입 가치가 있음",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "이미 24시간 -6.85% 하락 후 숏 추격 진입은 반등 리스크가 크고 거래량 확인이 약합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "ENTER",
+            "confidence": 85,
+            "reason": "1시간봉 ADX가 매우 강하고 비트코인과 방향이 일치하여 추세 추종에 무리가 없습니다.",
             "model": "gemini-flash-lite-latest"
           }
         }
