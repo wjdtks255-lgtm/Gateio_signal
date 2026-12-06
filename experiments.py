@@ -17,6 +17,7 @@ ctx 는 dict: symbol, direction, category, price, analysis(bot.analyze_signal �
 check 안에서 캔들이 더 필요하면 bot.fetch_completed_candles 등을 써도 된다(예외는 자동으로 '판단 불가').
 """
 import csv
+import html
 import json
 import logging
 from dataclasses import dataclass
@@ -83,10 +84,11 @@ def message_block(result: Dict[str, Any]) -> str:
     if result["auto_ok"] is True:
         lines.append("🤖 자동봇 진입 기준: ✅ 통과")
     elif result["auto_ok"] is False:
-        lines.append(f"🤖 자동봇 진입 기준: ❌ 미달 ({result['auto_why']})")
+        lines.append(f"🤖 자동봇 진입 기준: ❌ 미달 ({html.escape(result['auto_why'])})")
     for t in result["tags"]:
         mark = "✅" if t["ok"] is True else "❌" if t["ok"] is False else "➖"
-        lines.append(f"🧪 실험 · {t['name']}: {mark}" + (f" ({t['detail']})" if t["detail"] else ""))
+        lines.append(f"🧪 실험 · {html.escape(t['name'])}: {mark}"
+                     + (f" ({html.escape(t['detail'])})" if t["detail"] else ""))
     return "\n".join(lines)
 
 

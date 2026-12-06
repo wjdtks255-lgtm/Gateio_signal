@@ -15,6 +15,7 @@ Gate.io USDT Futures Signal Bot - version 6.0 (Chase & Weak-Trend Filters)
 import csv
 import json
 import logging
+import html
 import math
 import os
 import re
@@ -240,6 +241,12 @@ def send_telegram_message(message: str) -> bool:
     }
     try:
         response = SESSION.post(url, json=payload, timeout=12)
+        if response.status_code == 400 and "parse entities" in response.text:
+            # HTML 형식 오류로 시그널이 통째로 사라지지 않도록 태그를 벗겨 한 번 더 보낸다
+            logging.error("Telegram HTML parse failed, resending as plain text: %s", response.text[:300])
+            payload.pop("parse_mode")
+            payload["text"] = html.unescape(re.sub(r"</?[a-zA-Z][^<>]*>", "", message))[:4000]
+            response = SESSION.post(url, json=payload, timeout=12)
         if response.status_code != 200:
             logging.error("Telegram send failed: %s %s", response.status_code, response.text[:300])
             return False
