@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게이트 봇 성적</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --border:#e3e6eb; --text:#16181d; --muted:#5e6673; --grid:#eceef2;
+  --s1:#257de0; --s2:#f47230; --pos:#1f9d61; --neg:#d6404a; --chip:#eef1f5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --surface:#171a20; --border:#2a2f38; --text:#e9ecf1; --muted:#9aa3b2; --grid:#242932;
+    --s1:#4b97ec; --s2:#f6894f; --pos:#3fbf82; --neg:#ef6a72; --chip:#222731;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#171a20; --border:#2a2f38; --text:#e9ecf1; --muted:#9aa3b2; --grid:#242932;
+  --s1:#4b97ec; --s2:#f6894f; --pos:#3fbf82; --neg:#ef6a72; --chip:#222731;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:14px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:16px}
+h1{font-size:22px;margin:0;font-weight:700}
+.sub{color:var(--muted);font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.seg{display:inline-flex;background:var(--chip);border-radius:8px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;min-width:0}
+.card h2{font-size:14px;margin:0 0 12px;font-weight:700;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat .k{color:var(--muted);font-size:12px}
+.stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:12px;margin-top:10px}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+.chart{position:relative;height:280px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:12px}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;background:var(--chip);color:var(--muted)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:-4px 0 8px}
+@media (max-width:720px){.kpis,.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat .v{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>게이트 봇 성적</h1>
+      <div class="sub">시그널 봇 가상 기록 · 새 전략(ICT 스윕) 기록 모드 · 수수료 포함 R 기준</div>
+    </div>
+    <div class="sub" id="updated"></div>
+  </header>
+
+  <div class="filters">
+    <div class="seg" id="period">
+      <button data-v="7">7일</button><button data-v="14">14일</button><button data-v="30" class="on">30일</button><button data-v="0">전체</button>
+    </div>
+    <div class="seg" id="ver">
+      <button data-v="cur" class="on">현재 버전</button><button data-v="all">v5 이후 전체</button>
+    </div>
+  </div>
+
+  <div class="grid kpis">
+    <div class="card"><h2><span class="dot" style="background:var(--s1)"></span><span id="t1">시그널 봇</span></h2><div class="stats" id="k1"></div><div class="note" id="n1"></div></div>
+    <div class="card"><h2><span class="dot" style="background:var(--s2)"></span>새 전략 · ICT 스윕 1H (가상)</h2><div class="stats" id="k2"></div><div class="note" id="n2"></div></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h2>누적 손익 (R)</h2>
+    <div class="legend"><span><span class="dot" style="background:var(--s1)"></span> 시그널 봇</span><span><span class="dot" style="background:var(--s2)"></span> ICT 스윕</span></div>
+    <div class="chart"><canvas id="cum" aria-label="누적 손익 곡선"></canvas></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h2>일별 손익 (R, UTC 기준)</h2>
+    <div class="legend"><span><span class="dot" style="background:var(--s1)"></span> 시그널 봇</span><span><span class="dot" style="background:var(--s2)"></span> ICT 스윕</span></div>
+    <div class="chart"><canvas id="daily" aria-label="일별 손익 막대"></canvas></div>
+  </div>
+
+  <div class="grid two" style="margin-top:12px">
+    <div class="card"><h2>구분별 성적</h2><div class="scroll"><table id="groups"></table></div></div>
+    <div class="card"><h2>종료 이유</h2><div class="scroll"><table id="reasons"></table></div></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h2>최근 거래</h2>
+    <div class="scroll"><table id="recent"></table></div>
+  </div>
+  <div class="note">실제 계좌 잔고·실거래 손익은 이 페이지에 표시하지 않아요. 1R = 손절 1회 손실 크기.</div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let period = 30, ver = "cur";
+let charts = {};
+
+function fmtR(x, d = 1) { return (x >= 0 ? "+" : "") + x.toFixed(d) + "R"; }
+function cls(x) { return x > 0 ? "pos" : x < 0 ? "neg" : ""; }
+function since() { return period ? new Date(Date.now() - period * 86400000) : new Date(0); }
+function sig() { return DATA.signal.filter(r => new Date(r.t) >= since() && (ver === "all" || r.v === DATA.version)); }
+function ict() { return DATA.ict.filter(r => new Date(r.t) >= since()); }
+
+function summary(rows) {
+  const n = rows.length, rs = rows.map(r => r.r);
+  const w = rs.filter(x => x > 0).length, sum = rs.reduce((a, b) => a + b, 0);
+  const gp = rs.filter(x => x > 0).reduce((a, b) => a + b, 0), gl = -rs.filter(x => x < 0).reduce((a, b) => a + b, 0);
+  return { n, win: n ? w / n : 0, sum, avg: n ? sum / n : 0, pf: gl ? gp / gl : null };
+}
+function statsHtml(s) {
+  const cell = (k, v, c = "") => `<div class="stat"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`;
+  if (!s.n) return cell("거래", "0건") + cell("승률", "–") + cell("합계", "–");
+  return cell("거래", s.n + "건") + cell("승률", Math.round(s.win * 100) + "%") + cell("합계", fmtR(s.sum), cls(s.sum)) +
+         cell("거래당 평균", fmtR(s.avg, 2), cls(s.avg)) + cell("PF", s.pf ? s.pf.toFixed(2) : "–") + cell("", "");
+}
+
+function render() {
+  const a = sig(), b = ict();
+  $("t1").textContent = ver === "cur" ? `시그널 봇 v${DATA.version}` : "시그널 봇 v5~";
+  const sa = summary(a), sb = summary(b);
+  $("k1").innerHTML = statsHtml(sa);
+  $("k2").innerHTML = statsHtml(sb);
+  $("n1").textContent = "15분봉 추세 눌림목 전략 · 자동매매는 이 중 기준 통과분만 진입";
+  const ga = summary(b.filter(r => r.g === "A"));
+  $("n2").textContent = `A급(4H 오더블록 자리) ${ga.n}건 ${ga.n ? fmtR(ga.sum) : ""} · 진행 중 가상 거래 ${DATA.ict_open}개` +
+    (DATA.ict.length ? "" : " · 아직 종료된 거래가 없어요");
+
+  // 누적 곡선
+  const line = (rows) => { let c = 0; return rows.map(r => ({ x: new Date(r.t).getTime(), y: +(c += r.r).toFixed(3), r })); };
+  const grid = css("--grid"), muted = css("--muted");
+  const baseOpts = {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    interaction: { mode: "nearest", intersect: false },
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: grid }, ticks: { color: muted, callback: v => v + "R" }, border: { display: false } },
+    },
+  };
+  const ds = (label, pts, color) => ({ label, data: pts, borderColor: color, backgroundColor: color, borderWidth: 2,
+    pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 8, tension: 0, stepped: false });
+  charts.cum && charts.cum.destroy();
+  charts.cum = new Chart($("cum"), {
+    type: "line",
+    data: { datasets: [ds("시그널 봇", line(a), css("--s1")), ds("ICT 스윕", line(b), css("--s2"))] },
+    options: { ...baseOpts, parsing: false,
+      scales: { ...baseOpts.scales, x: { type: "linear", grid: { display: false }, border: { color: grid },
+        ticks: { color: muted, maxTicksLimit: 7, callback: v => { const d = new Date(v); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate(); } } } },
+      plugins: { ...baseOpts.plugins, tooltip: { callbacks: {
+        title: it => { const r = it[0].raw.r; return `${r.s} ${r.d === "L" ? "롱" : "숏"} · ${r.t.slice(5, 16).replace("T", " ")}`; },
+        label: it => `${it.dataset.label}: 이번 ${fmtR(it.raw.r.r, 2)} · 누적 ${fmtR(it.raw.y)}` } } } },
+  });
+
+  // 일별
+  const days = {};
+  a.forEach(r => { const k = r.t.slice(0, 10); (days[k] = days[k] || [0, 0])[0] += r.r; });
+  b.forEach(r => { const k = r.t.slice(0, 10); (days[k] = days[k] || [0, 0])[1] += r.r; });
+  const keys = Object.keys(days).sort();
+  charts.daily && charts.daily.destroy();
+  charts.daily = new Chart($("daily"), {
+    type: "bar",
+    data: { labels: keys.map(k => k.slice(5).replace("-", "/")), datasets: [
+      { label: "시그널 봇", data: keys.map(k => +days[k][0].toFixed(2)), backgroundColor: css("--s1"), borderRadius: 4, borderSkipped: "start" },
+      { label: "ICT 스윕", data: keys.map(k => +days[k][1].toFixed(2)), backgroundColor: css("--s2"), borderRadius: 4, borderSkipped: "start" }] },
+    options: { ...baseOpts, scales: { ...baseOpts.scales, x: { grid: { display: false }, ticks: { color: muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } } },
+      plugins: { ...baseOpts.plugins, tooltip: { callbacks: { label: it => `${it.dataset.label}: ${fmtR(it.raw, 2)}` } } } },
+  });
+
+  // 구분별
+  const gRow = (name, rows) => { const s = summary(rows); return `<tr><td>${name}</td><td>${s.n}</td><td>${s.n ? Math.round(s.win * 100) + "%" : "–"}</td><td class="${cls(s.sum)}">${s.n ? fmtR(s.sum) : "–"}</td><td class="${cls(s.avg)}">${s.n ? fmtR(s.avg, 2) : "–"}</td></tr>`; };
+  let g = `<tr><th>구분</th><th>건수</th><th>승률</th><th>합계</th><th>평균</th></tr>`;
+  for (const [tag, rows] of [["시그널", a], ["ICT", b]]) {
+    g += gRow(`${tag} · 롱`, rows.filter(r => r.d === "L")) + gRow(`${tag} · 숏`, rows.filter(r => r.d === "S"));
+    for (const c of ["코인", "주식", "원자재"]) { const sub = rows.filter(r => r.c === c); if (sub.length) g += gRow(`${tag} · ${c}`, sub); }
+  }
+  $("groups").innerHTML = g;
+
+  let rs = `<tr><th>종료 이유</th><th>시그널</th><th>ICT</th></tr>`;
+  const reasons = [...new Set([...a, ...b].map(r => r.x))];
+  const cnt = (rows, x) => rows.filter(r => r.x === x).length;
+  reasons.sort((p, q) => cnt(a, q) + cnt(b, q) - cnt(a, p) - cnt(b, p)).forEach(x => { rs += `<tr><td>${x || "–"}</td><td>${cnt(a, x)}</td><td>${cnt(b, x)}</td></tr>`; });
+  $("reasons").innerHTML = rs;
+
+  const recent = [...a.map(r => ({ ...r, k: "시그널" })), ...b.map(r => ({ ...r, k: "ICT" + (r.g === "A" ? " A" : "") }))]
+    .sort((p, q) => q.t.localeCompare(p.t)).slice(0, 30);
+  $("recent").innerHTML = `<tr><th>종료 (UTC)</th><th>전략</th><th>종목</th><th>방향</th><th>이유</th><th>R</th></tr>` +
+    recent.map(r => `<tr><td>${r.t.slice(5, 16).replace("T", " ")}</td><td><span class="tag">${r.k}</span></td><td>${r.s}</td><td>${r.d === "L" ? "롱" : "숏"}</td><td>${r.x}</td><td class="${cls(r.r)}">${fmtR(r.r, 2)}</td></tr>`).join("");
+}
+
+function seg(id, cb) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    [...$(id).children].forEach(x => x.classList.toggle("on", x === b)); cb(b.dataset.v); render();
+    try { localStorage.setItem("gb_" + id, b.dataset.v); } catch (_) {}
+  });
+  try { const v = localStorage.getItem("gb_" + id); const b = v && $(id).querySelector(`[data-v="${v}"]`); if (b) b.click(); } catch (_) {}
+}
+$("updated").textContent = "업데이트 " + DATA.generated.slice(0, 16).replace("T", " ") + " UTC";
+seg("period", v => period = +v);
+seg("ver", v => ver = v);
+render();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+</script>
+</body>
+</html>
