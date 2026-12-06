@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.7057,
       "max_adv": 0.7506,
-      "last_candle_ts": 1796529900,
+      "last_candle_ts": 1796530200,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 36.10239560423494,
@@ -97,7 +97,7 @@
       "tp2_reached": false,
       "max_fav": 0.25355,
       "max_adv": 0.25777,
-      "last_candle_ts": 1796529900,
+      "last_candle_ts": 1796530200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 33.38716833297316,
@@ -173,8 +173,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 0.672,
-      "max_adv": 0.697,
-      "last_candle_ts": 1796529900,
+      "max_adv": 0.698,
+      "last_candle_ts": 1796530200,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 41.75536121421078,
@@ -248,9 +248,9 @@
       "tp2_lock_price": 0.09040631799070087,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 0.0941,
+      "max_fav": 0.0937,
       "max_adv": 0.0947,
-      "last_candle_ts": 1796529900,
+      "last_candle_ts": 1796530200,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 42.13672385950403,
@@ -326,9 +326,9 @@
       "tp2_lock_price": 0.10517992847187038,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 0.1092,
+      "max_fav": 0.1089,
       "max_adv": 0.1102,
-      "last_candle_ts": 1796529900,
+      "last_candle_ts": 1796530200,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 38.34606097338849,
@@ -382,6 +382,80 @@
             "decision": "ENTER",
             "confidence": 85,
             "reason": "1시간봉 ADX가 매우 강하고 비트코인과 방향이 일치하여 추세 추종에 무리가 없습니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "ETHFI_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 0.3656,
+      "entry_time": "2026-12-06T04:15:37.805223+00:00",
+      "leverage": 12,
+      "risk": 0.013057432472457785,
+      "atr": 0.010881193727048155,
+      "tp1": 0.3492782094094278,
+      "tp2": 0.3329564188188555,
+      "tp3": 0.3111940313647592,
+      "stop_loss": 0.37865743247245776,
+      "initial_stop": 0.37865743247245776,
+      "tp1_lock_price": 0.36396782094094277,
+      "tp2_lock_price": 0.3492782094094278,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.3656,
+      "max_adv": 0.3656,
+      "last_candle_ts": 1796530500,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 45.34529733928349,
+      "rsi_15m": 41.23242829719161,
+      "adx_1h": 30.548571109891586,
+      "volume_surge": 0.8475287449401369,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 30.5 강한 추세 (+2)",
+        "1H EMA20 기울기 -0.35% (+1)",
+        "15M 캔들 몸통 0.77 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 1,
+        "valid": 4,
+        "total": 5,
+        "avg_confidence": 68,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 62,
+            "reason": "하락 추세는 양호하나 거래량 뒷받침이 부족해 반등 위험이 큼",
+            "model": "gemini-flash-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 55,
+            "reason": "거래량 상승이 없고 RSI가 과열되지 않아 진입을 회피합니다.",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "error": "429 한도 초과"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "거래량 증가 없이 약한 재돌파 신호로 추세 신뢰도가 부족합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "ENTER",
+            "confidence": 75,
+            "reason": "추세와 지표가 모두 정렬되어 있어 결정적 약점이 없습니다.",
             "model": "gemini-flash-lite-latest"
           }
         }
