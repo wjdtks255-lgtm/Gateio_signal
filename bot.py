@@ -1457,12 +1457,23 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
             ) if ai_committee else ""
 
             reasons_text = "\n".join(f"• {reason}" for reason in analysis["reasons"])
+            exp_block = ""
+            try:
+                import experiments
+                exp_result = experiments.evaluate({
+                    "symbol": symbol, "direction": direction, "category": category, "price": price,
+                    "analysis": analysis, "btc_bias": btc_bias, "now_ts": now_ts})
+                experiments.record(entry_time, symbol, direction, exp_result)
+                exp_block = experiments.message_block(exp_result) + "\n\n"
+            except Exception:
+                logging.exception("experiments failed for %s", symbol)
             strong_tag = (f"⭐ <b>강한 신호</b> (거래량 {analysis['volume_surge']:.1f}배)\n"
                           if analysis["volume_surge"] >= STRONG_VOLUME_SURGE else "")
             message = (
                 f"🛡️ <b>신규 시그널 (v{STRATEGY_VERSION}) | 품질 점수 {analysis['score']}/{MAX_SCORE} (기준 {analysis['required_score']})</b> | {dir_tag(direction)}\n"
                 f"<a href='{chart_link(symbol)}'>[{category}] {symbol}</a>\n"
                 f"{strong_tag}\n"
+                f"{exp_block}"
                 f"진입가 <code>{fmt_price(price)}</code> | 권장 레버리지 <code>{leverage}배</code>"
                 f" (격리, 최대 안전 {max_leverage}배{' · ' + ', '.join(lev_reasons) if lev_reasons else ''})\n"
                 f"📐 계좌 {RISK_PER_TRADE_PCT:g}% 위험 기준 포지션 <code>계좌의 {position_pct:.0f}%</code>"
