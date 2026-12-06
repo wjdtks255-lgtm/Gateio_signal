@@ -176,7 +176,8 @@ function render() {
       { label: "시그널 봇", data: keys.map(k => +days[k][0].toFixed(2)), backgroundColor: css("--s1"), borderRadius: 4, borderSkipped: "start" },
       { label: "ICT 스윕", data: keys.map(k => +days[k][1].toFixed(2)), backgroundColor: css("--s2"), borderRadius: 4, borderSkipped: "start" }] },
     options: { ...baseOpts, scales: { ...baseOpts.scales, x: { grid: { display: false }, ticks: { color: muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } } },
-      plugins: { ...baseOpts.plugins, tooltip: { callbacks: { label: it => `${it.dataset.label}: ${fmtR(it.raw, 2)}` } } } },
+      interaction: { mode: "index", intersect: false },
+      plugins: { ...baseOpts.plugins, tooltip: { filter: it => it.raw !== 0, callbacks: { label: it => `${it.dataset.label}: ${fmtR(it.raw, 2)}` } } } },
   });
 
   // 구분별
@@ -196,8 +197,8 @@ function render() {
 
   const recent = [...a.map(r => ({ ...r, k: "시그널" })), ...b.map(r => ({ ...r, k: "ICT" + (r.g === "A" ? " A" : "") }))]
     .sort((p, q) => q.t.localeCompare(p.t)).slice(0, 30);
-  $("recent").innerHTML = `<tr><th>종료 (UTC)</th><th>전략</th><th>종목</th><th>방향</th><th>이유</th><th>R</th></tr>` +
-    recent.map(r => `<tr><td>${r.t.slice(5, 16).replace("T", " ")}</td><td><span class="tag">${r.k}</span></td><td>${r.s}</td><td>${r.d === "L" ? "롱" : "숏"}</td><td>${r.x}</td><td class="${cls(r.r)}">${fmtR(r.r, 2)}</td></tr>`).join("");
+  $("recent").innerHTML = `<tr><th>종료 (UTC)</th><th>종목</th><th>방향</th><th>R</th><th>전략</th><th>이유</th></tr>` +
+    recent.map(r => `<tr><td>${r.t.slice(5, 16).replace("T", " ")}</td><td>${r.s}</td><td>${r.d === "L" ? "롱" : "숏"}</td><td class="${cls(r.r)}">${fmtR(r.r, 2)}</td><td><span class="tag">${r.k}</span></td><td>${r.x}</td></tr>`).join("");
 }
 
 function seg(id, cb) {
