@@ -43,3 +43,10 @@
    - 단독 전략 실험은 별도 기록 파일(ict_shadow.py · ict_trades.csv 같은 방식)로.
    - 시그널 봇 기본 진입 로직(기본 트랙)은 기준선이므로 함부로 바꾸지 않는다.
 3. **자동봇 적용** (실거래): 실험 트랙이 새 데이터로 30건 이상 쌓이고, 자동매매 조건 부분집합 대비 거래당 R 이 확실히 좋을 때 auto_trader.py 에 반영 PR.
+
+## 2026-12-06 · 실험 트랙 등록 방법 확정 (PR #23)
+
+- 시그널 봇 실험 트랙은 **experiments.py 의 EXPERIMENTS 리스트에 등록**한다(사용법은 파일 맨 위 설명). 새 시그널마다 메시지에 "🧭 매매법 / 🤖 자동봇 기준 통과 여부 / 🧪 실험별 ✅❌" 가 표시되고 experiments.csv 에 기록된다(진입 시각+종목으로 trades.csv 와 연결).
+- **trades.csv 에 열을 추가하지 말 것**: read_trade_csv 가 열 개수로 형식을 구분해서, 열이 늘면 그 줄을 버린다. 추가 기록이 필요하면 experiments.csv(tags JSON)나 별도 파일로.
+- 새 단독 전략은 지금처럼 별도 기록 파일(ict_shadow.py 방식). 시그널 봇 기본 매매법 설명을 바꾸면 experiments.py 의 STRATEGY_NAME/DESC 도 같이.
+- PR #23 이 merge 되기 전이면 이 방식은 아직 main 에 없음 → 먼저 merge 여부 확인.
