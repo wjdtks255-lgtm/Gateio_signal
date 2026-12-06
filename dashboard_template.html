@@ -10,17 +10,17 @@
 <style>
 :root{
   --bg:#f6f7f9; --surface:#ffffff; --border:#e3e6eb; --text:#16181d; --muted:#5e6673; --grid:#eceef2;
-  --s1:#257de0; --s2:#f47230; --pos:#1f9d61; --neg:#d6404a; --chip:#eef1f5;
+  --s1:#257de0; --s2:#f47230; --s3:#7b55d4; --pos:#1f9d61; --neg:#d6404a; --chip:#eef1f5;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0f1115; --surface:#171a20; --border:#2a2f38; --text:#e9ecf1; --muted:#9aa3b2; --grid:#242932;
-    --s1:#4b97ec; --s2:#f6894f; --pos:#3fbf82; --neg:#ef6a72; --chip:#222731;
+    --s1:#4b97ec; --s2:#f6894f; --s3:#a083ea; --pos:#3fbf82; --neg:#ef6a72; --chip:#222731;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0f1115; --surface:#171a20; --border:#2a2f38; --text:#e9ecf1; --muted:#9aa3b2; --grid:#242932;
-  --s1:#4b97ec; --s2:#f6894f; --pos:#3fbf82; --neg:#ef6a72; --chip:#222731;
+  --s1:#4b97ec; --s2:#f6894f; --s3:#a083ea; --pos:#3fbf82; --neg:#ef6a72; --chip:#222731;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:14px;line-height:1.5}
@@ -59,7 +59,7 @@ th:first-child,td:first-child{text-align:left}
   <header>
     <div>
       <h1>게이트 봇 성적</h1>
-      <div class="sub">시그널 봇 가상 기록 · 새 전략(ICT 스윕) 기록 모드 · 수수료 포함 R 기준</div>
+      <div class="sub">자동매매 실계좌 · 시그널 봇 가상 기록 · 새 전략(ICT 스윕) 기록 모드 · R = 수수료 포함, 손절 1회 크기</div>
     </div>
     <div class="sub" id="updated"></div>
   </header>
@@ -72,6 +72,20 @@ th:first-child,td:first-child{text-align:left}
       <button data-v="cur" class="on">현재 버전</button><button data-v="all">v5 이후 전체</button>
     </div>
   </div>
+
+  <section id="autoSec" hidden>
+    <div class="card"><h2><span class="dot" style="background:var(--s3)"></span>자동매매 · 실계좌</h2><div class="stats" id="k3"></div><div class="note" id="n3"></div></div>
+    <div class="card" style="margin-top:12px">
+      <h2>계좌 잔고 (USDT)</h2>
+      <div class="chart" id="eqWrap"><canvas id="eq" aria-label="계좌 잔고 추이"></canvas></div>
+      <div class="note" id="eqNote"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>자동매매 거래</h2>
+      <div class="scroll"><table id="autoTbl"></table></div>
+    </div>
+    <h2 style="font-size:15px;margin:24px 0 10px">전략 기록 (가상)</h2>
+  </section>
 
   <div class="grid kpis">
     <div class="card"><h2><span class="dot" style="background:var(--s1)"></span><span id="t1">시그널 봇</span></h2><div class="stats" id="k1"></div><div class="note" id="n1"></div></div>
@@ -99,7 +113,7 @@ th:first-child,td:first-child{text-align:left}
     <h2>최근 거래</h2>
     <div class="scroll"><table id="recent"></table></div>
   </div>
-  <div class="note">실제 계좌 잔고·실거래 손익은 이 페이지에 표시하지 않아요. 1R = 손절 1회 손실 크기.</div>
+  <div class="note">1R = 손절 1회 손실 크기. 계좌 잔고는 수동 거래를 포함한 전체 잔고, 자동매매 손익은 봇이 연 거래만.</div>
 </div>
 
 <script>
@@ -128,7 +142,60 @@ function statsHtml(s) {
          cell("거래당 평균", fmtR(s.avg, 2), cls(s.avg)) + cell("PF", s.pf ? s.pf.toFixed(2) : "–") + cell("", "");
 }
 
+const usd = (x, d = 2) => (x >= 0 ? "+" : "") + x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const WHY_ = { SL: "손절", TRAILING_STOP: "추적 익절", TP2_PROTECT: "2차 후 보호", TP1_PROTECT: "1차 후 보호",
+  PROFIT_LOCK: "수익 잠금", TP3: "3차 목표", ROTATE: "회전 종료", TIME_STOP: "시간 종료", TP2: "2차 목표", BE: "본절" };
+const kst = t => { const d = new Date(new Date(t).getTime() + 9 * 3600000); return d.toISOString().slice(5, 16).replace("T", " "); };
+
+function renderAuto() {
+  const A = DATA.auto;
+  if (!A) return;
+  $("autoSec").hidden = false;
+  const rows = A.history.filter(r => new Date(r.t) >= since());
+  const withR = rows.filter(r => r.r !== null);
+  const s = summary(withR);
+  const pnl = rows.reduce((t, r) => t + (r.p || 0), 0);
+  const eq = A.equity.filter(e => new Date(e[0]) >= since());
+  const last = A.equity.length ? A.equity[A.equity.length - 1][1] : null;
+  const cell = (k, v, c = "") => `<div class="stat"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`;
+  $("k3").innerHTML = cell("현재 잔고", last === null ? "–" : last.toLocaleString("en-US", { maximumFractionDigits: 2 })) +
+    cell("자동매매 손익", rows.length ? usd(pnl) : "–", cls(pnl)) + cell("거래", rows.length + "건") +
+    cell("승률", s.n ? Math.round(s.win * 100) + "%" : "–") + cell("합계", s.n ? fmtR(s.sum) : "–", cls(s.sum)) +
+    cell("거래당 평균", s.n ? fmtR(s.avg, 2) : "–", cls(s.avg));
+  const open = A.open.map(o => `${o.s} ${o.d === "L" ? "롱" : "숏"}${o.tp1 ? "(1차 익절 후)" : ""}`).join(", ");
+  const brake = { normal: "정상", caution: "주의", pause: "중지" }[A.brake] || "";
+  $("n3").textContent = `보유 중: ${open || "없음"}` + (brake ? ` · 브레이크 ${brake}` : "") + " · 잔고·손익 단위 USDT";
+
+  charts.eq && charts.eq.destroy();
+  if (eq.length < 2) {
+    $("eqWrap").style.display = "none";
+    $("eqNote").textContent = "잔고 기록이 쌓이는 중이에요 (1시간에 한 번 기록).";
+  } else {
+    $("eqWrap").style.display = "";
+    $("eqNote").textContent = "1시간마다 기록 · 수동 거래와 입출금도 반영된 계좌 전체 잔고 (미실현 손익 포함)";
+    const grid = css("--grid"), muted = css("--muted");
+    charts.eq = new Chart($("eq"), {
+      type: "line",
+      data: { datasets: [{ label: "잔고", data: eq.map(e => ({ x: new Date(e[0]).getTime(), y: e[1] })), borderColor: css("--s3"),
+        backgroundColor: css("--s3"), borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 8, tension: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false,
+        interaction: { mode: "nearest", intersect: false }, plugins: { legend: { display: false },
+          tooltip: { callbacks: { title: it => kst(it[0].raw.x) + " (한국)", label: it => `잔고 ${it.raw.y.toLocaleString("en-US")} USDT` } } },
+        scales: { y: { grid: { color: grid }, ticks: { color: muted }, border: { display: false } },
+          x: { type: "linear", min: new Date(eq[0][0]).getTime(), max: new Date(eq[eq.length - 1][0]).getTime(),
+            grid: { display: false }, border: { color: grid },
+            ticks: { color: muted, maxTicksLimit: 7, callback: v => kst(v).slice(0, 5).replace("-", "/") } } } },
+    });
+  }
+  const rec = [...rows].reverse();
+  $("autoTbl").innerHTML = `<tr><th>종료 (한국)</th><th>종목</th><th>방향</th><th>R</th><th>손익</th><th>이유</th></tr>` +
+    (rec.length ? rec.map(r => `<tr><td>${kst(r.t)}</td><td>${r.s}</td><td>${r.d === "L" ? "롱" : "숏"}</td>` +
+      `<td class="${cls(r.r || 0)}">${r.r === null ? "–" : fmtR(r.r, 2)}</td><td class="${cls(r.p || 0)}">${r.p === null ? "–" : usd(r.p)}</td>` +
+      `<td>${WHY_[r.x] || r.x || "–"}</td></tr>`).join("") : `<tr><td colspan="6">이 기간 거래 없음</td></tr>`);
+}
+
 function render() {
+  renderAuto();
   const a = sig(), b = ict();
   $("t1").textContent = ver === "cur" ? `시그널 봇 v${DATA.version}` : "시그널 봇 v5~";
   const sa = summary(a), sb = summary(b);

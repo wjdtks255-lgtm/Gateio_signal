@@ -981,6 +981,24 @@ def send_charts(state: Dict[str, Any], token: Optional[str] = None, chat_id: Opt
         logging.exception("send_charts failed")
 
 
+def log_equity(state: Dict[str, Any], now: datetime) -> None:
+    """대시보드용 잔고 기록: 1시간에 한 번 (수동 거래 포함 계좌 전체 잔고). 최근 90일만 보관."""
+    log = state.setdefault("equity_log", [])
+    if log and (now - bot.parse_iso(log[-1][0], now)).total_seconds() < 3600:
+        return
+    try:
+        acc = get_account()
+    except Exception:
+        logging.exception("equity log failed")
+        return
+    total = bot.safe_float(acc.get("total"))
+    upnl = bot.safe_float(acc.get("unrealised_pnl"))
+    if total <= 0 and upnl == 0:
+        return
+    log.append([now.isoformat(), round(total + upnl, 4)])
+    state["equity_log"] = log[-24 * 90:]
+
+
 def run_once() -> None:
     """GitHub Actions 용: 포지션 관리 + 신규 시그널 탐색을 한 번 하고 종료 (약 5분마다 실행)."""
     if not API_KEY or not API_SECRET:
@@ -1001,6 +1019,7 @@ def run_once() -> None:
         triggers = reconcile(state, now)
         manage(state, now, triggers)
         scan_and_enter(state, now)
+        log_equity(state, now)
     finally:
         save_state(state)
 

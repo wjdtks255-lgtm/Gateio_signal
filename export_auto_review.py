@@ -1,8 +1,8 @@
-"""자동매매 실거래 기록을 주간 자동 점검용으로 내보낸다 (금액 정보 없이 R 배수만).
+"""자동매매 실거래 기록을 주간 자동 점검용으로 내보낸다.
 
-auto_state.json 은 잔고 노출을 막으려고 Actions 캐시에만 있으므로,
-매일 한 번 이 파일을 만들어 워크플로 아티팩트(auto-review)로 올린다.
-USDT 손익·잔고·증거금·수량은 넣지 않는다.
+auto_state.json 은 Actions 캐시에만 있으므로, 매일 한 번 이 파일을 만들어
+워크플로 아티팩트(auto-review)로 올린다. 실거래 손익(USDT)과 잔고 기록을 포함한다
+(사용자가 공개해도 된다고 함, 2026-12-06). API 키 등 비밀값은 상태 파일에 없다.
 사용: python export_auto_review.py [출력=auto_review.json]
 """
 import json
@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 KEEP = ("closed_at", "symbol", "direction", "reason", "entry", "exit", "leverage",
-        "entry_time", "score", "tp1", "tp2", "r")
+        "entry_time", "score", "tp1", "tp2", "r", "pnl")
 OPEN_KEEP = ("direction", "entry_price", "entry_time", "stop", "tp1", "tp2", "tp3",
              "tp1_reached", "tp2_reached", "score", "leverage")
 
@@ -27,6 +27,7 @@ def main():
         "trade_count": st.get("trade_count", 0),
         "brake": {k: v for k, v in (st.get("brake") or {}).items() if k in ("level", "since", "avg_r")},
         "history": [{k: h.get(k) for k in KEEP} for h in st.get("history", [])],
+        "equity_log": st.get("equity_log", []),
         "open": {s: {k: p.get(k) for k in OPEN_KEEP} for s, p in (st.get("positions") or {}).items()},
     }
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

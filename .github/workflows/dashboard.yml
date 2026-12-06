@@ -1,6 +1,6 @@
 name: Dashboard
 
-# 공개 성적 대시보드 (시그널 봇 가상 기록 + 새 전략 기록 모드만, 계좌 정보 없음)
+# 공개 성적 대시보드 (자동매매 실계좌 + 시그널 봇 가상 기록 + 새 전략 기록 모드)
 # 처음 한 번: 저장소 Settings → Pages → Source 를 "GitHub Actions" 로 바꿔야 배포됨
 on:
   schedule:
@@ -35,6 +35,15 @@ jobs:
           python-version: '3.10'
           cache: 'pip'
       - run: pip install -r requirements.txt
+      # 자동매매 상태는 Actions 캐시에만 있음 → 읽기만 (저장하지 않음)
+      - name: Restore auto-trader state
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            account_state.json
+            auto_state.json
+          key: bot-state-dashboard-${{ github.run_id }}
+          restore-keys: bot-state-
       - run: python dashboard.py site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

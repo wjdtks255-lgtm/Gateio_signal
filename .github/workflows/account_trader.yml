@@ -91,7 +91,7 @@ jobs:
           ACCOUNT_TELEGRAM_CHAT_ID: ${{ secrets.ACCOUNT_TELEGRAM_CHAT_ID }}
         run: python -u account_bot.py
 
-      # 주간 자동 점검용: 하루 한 번(UTC 03시대 = 한국 12시대) 실거래 기록을 R 배수만 아티팩트로 올림 (금액 없음)
+      # 주간 자동 점검용: 하루 한 번(UTC 03시대 = 한국 12시대) 실거래 기록(손익·잔고 포함)을 아티팩트로 올림
       - name: Export auto-trade review
         id: review
         if: always()
