@@ -11,7 +11,7 @@
       "tp1": 346.17650633400194,
       "tp2": 342.2830126680039,
       "tp3": 337.0916877800065,
-      "stop_loss": 344.3212839953863,
+      "stop_loss": 344.0556676949294,
       "initial_stop": 353.1847949327984,
       "tp1_lock_price": 349.6806506334002,
       "tp2_lock_price": 346.17650633400194,
@@ -19,7 +19,7 @@
       "tp2_reached": true,
       "max_fav": 337.92,
       "max_adv": 350.34,
-      "last_candle_ts": 1796664000,
+      "last_candle_ts": 1796664300,
       "score": 6,
       "required_score": 2,
       "rsi_1h": 35.41357304063389,
@@ -96,7 +96,7 @@
       "tp2_reached": false,
       "max_fav": 3.386,
       "max_adv": 3.407,
-      "last_candle_ts": 1796664000,
+      "last_candle_ts": 1796664300,
       "score": 6,
       "required_score": 2,
       "rsi_1h": 31.62919168927111,
@@ -167,7 +167,7 @@
       "tp2_reached": false,
       "max_fav": 0.2261,
       "max_adv": 0.2295,
-      "last_candle_ts": 1796664000,
+      "last_candle_ts": 1796664300,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 47.08032926538767,
@@ -241,7 +241,7 @@
       "tp2_reached": false,
       "max_fav": 45.47,
       "max_adv": 46.31,
-      "last_candle_ts": 1796664000,
+      "last_candle_ts": 1796664300,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 48.77563362017697,
@@ -318,7 +318,7 @@
       "tp2_reached": false,
       "max_fav": 2.7362,
       "max_adv": 2.772,
-      "last_candle_ts": 1796664000,
+      "last_candle_ts": 1796664300,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 43.39275962611715,
@@ -387,9 +387,9 @@
       "tp2_lock_price": 126.44410263147124,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 129.23,
+      "max_fav": 128.68,
       "max_adv": 129.83,
-      "last_candle_ts": 1796664000,
+      "last_candle_ts": 1796664300,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 40.93209195944356,
@@ -437,6 +437,149 @@
           },
           "반론위원": {
             "error": "503 서버 혼잡"
+          }
+        }
+      }
+    },
+    "KORU_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 6.951,
+      "entry_time": "2026-12-07T17:30:53.038610+00:00",
+      "leverage": 4,
+      "risk": 0.2622296777743254,
+      "atr": 0.2185247314786045,
+      "tp1": 6.623212902782093,
+      "tp2": 6.295425805564186,
+      "tp3": 5.858376342606977,
+      "stop_loss": 7.213229677774325,
+      "initial_stop": 7.213229677774325,
+      "tp1_lock_price": 6.9182212902782085,
+      "tp2_lock_price": 6.623212902782093,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 6.951,
+      "max_adv": 6.951,
+      "last_candle_ts": 1796664600,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 39.58558718520854,
+      "rsi_15m": 42.22310202646726,
+      "adx_1h": 32.30960243150781,
+      "volume_surge": 0.34719198262825685,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 32.3 강한 추세 (+2)",
+        "1H EMA20 기울기 -2.10% (+1)",
+        "15M 캔들 몸통 0.94 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 3,
+        "total": 5,
+        "avg_confidence": 82,
+        "votes": {
+          "Gemini": {
+            "error": "503 서버 혼잡"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "RSI 과매도와 거래량 부진 등 위험 요인 다수",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "24시간 급락 후 거래량 미증가로 추격 숏 리스크 높음",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "이미 24시간 -11% 급락 후 숏 추격이며 거래량 증가도 없어 반등 위험이 큽니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "error": "503 서버 혼잡"
+          }
+        }
+      }
+    },
+    "ARM_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 153.88,
+      "entry_time": "2026-12-07T17:30:53.038610+00:00",
+      "leverage": 12,
+      "risk": 2.3481114962519567,
+      "atr": 1.956759580209964,
+      "tp1": 150.94486062968505,
+      "tp2": 148.0097212593701,
+      "tp3": 144.0962020989502,
+      "stop_loss": 156.22811149625196,
+      "initial_stop": 156.22811149625196,
+      "tp1_lock_price": 153.5864860629685,
+      "tp2_lock_price": 150.94486062968505,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 153.88,
+      "max_adv": 153.88,
+      "last_candle_ts": 1796664600,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 30.00661567688485,
+      "rsi_15m": 38.01819458128411,
+      "adx_1h": 37.3367975647708,
+      "volume_surge": 0.876906490287333,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 37.3 강한 추세 (+2)",
+        "1H EMA20 기울기 -1.34% (+1)",
+        "15M 캔들 몸통 1.00 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 4,
+        "total": 5,
+        "avg_confidence": 72,
+        "votes": {
+          "Gemini": {
+            "error": "503 서버 혼잡"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 30,
+            "reason": "RSI 과매도와 거래량 부진으로 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "24시간 급락 후 RSI 30 과매도 구간에서 숏 추격 진입은 리스크가 큼",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 88,
+            "reason": "24시간 -6% 하락 후 RSI 30 과매도 구간 숏 진입은 추격 매매다",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "1시간 RSI가 30으로 과매도 구간에 진입해 추가 하락 여력이 부족합니다.",
+            "model": "gemini-flash-lite-latest"
           }
         }
       }
