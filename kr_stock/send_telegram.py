@@ -3,8 +3,8 @@
 사용법: python kr_stock/send_telegram.py 파일1.md [파일2.md ...]
 
 환경변수
-  KR_STOCK_TELEGRAM_TOKEN / KR_STOCK_TELEGRAM_CHAT_ID  (우선)
-  GATE_TELEGRAM_TOKEN / GATE_TELEGRAM_CHAT_ID          (없으면 이것 사용)
+  KR_STOCK_TELEGRAM_TOKEN / KR_STOCK_TELEGRAM_CHAT_ID  (주식 전용, 필수)
+  코인 선물 봇(GATE_*)으로는 절대 보내지 않는다. 값이 없으면 발송하지 않고 종료한다.
 """
 import html
 import os
@@ -16,8 +16,8 @@ import requests
 
 LIMIT = 3800  # 텔레그램 한 메시지 최대 4096자, 태그 여유분 확보
 
-TOKEN = (os.getenv("KR_STOCK_TELEGRAM_TOKEN") or os.getenv("GATE_TELEGRAM_TOKEN") or "").strip()
-CHAT_ID = (os.getenv("KR_STOCK_TELEGRAM_CHAT_ID") or os.getenv("GATE_TELEGRAM_CHAT_ID") or "").strip()
+TOKEN = os.getenv("KR_STOCK_TELEGRAM_TOKEN", "").strip()
+CHAT_ID = os.getenv("KR_STOCK_TELEGRAM_CHAT_ID", "").strip()
 
 LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
 BOLD = re.compile(r"\*\*(.+?)\*\*")
@@ -100,7 +100,8 @@ def send(text: str) -> None:
 
 def main(paths):
     if not TOKEN or not CHAT_ID:
-        sys.exit("텔레그램 토큰/채팅 ID 환경변수가 없습니다.")
+        print("KR_STOCK_TELEGRAM_TOKEN / KR_STOCK_TELEGRAM_CHAT_ID 가 없어 발송하지 않습니다.")
+        return
     for p in paths:
         with open(p, encoding="utf-8") as f:
             send(to_html(f.read()))

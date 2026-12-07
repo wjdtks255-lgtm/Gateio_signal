@@ -9,7 +9,9 @@
 
 | 이름 | 설명 |
 |---|---|
-| `KR_STOCK_TELEGRAM_TOKEN` | 주식 알림용 봇 토큰 (없으면 `GATE_TELEGRAM_TOKEN` 사용) |
-| `KR_STOCK_TELEGRAM_CHAT_ID` | 받을 채팅·그룹·채널 ID (없으면 `GATE_TELEGRAM_CHAT_ID` 사용) |
+| `KR_STOCK_TELEGRAM_TOKEN` | 주식 알림 전용 봇 토큰 (필수) |
+| `KR_STOCK_TELEGRAM_CHAT_ID` | 받을 채팅·그룹·채널 ID (필수) |
+
+두 값이 없으면 발송하지 않습니다. 코인 선물 봇(`GATE_*`)으로는 보내지 않습니다.
 
 ※ 정보 제공용이며 투자 권유가 아닙니다.

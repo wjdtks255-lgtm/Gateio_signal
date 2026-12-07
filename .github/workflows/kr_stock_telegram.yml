@@ -58,8 +58,6 @@ jobs:
         env:
           KR_STOCK_TELEGRAM_TOKEN: ${{ secrets.KR_STOCK_TELEGRAM_TOKEN }}
           KR_STOCK_TELEGRAM_CHAT_ID: ${{ secrets.KR_STOCK_TELEGRAM_CHAT_ID }}
-          GATE_TELEGRAM_TOKEN: ${{ secrets.GATE_TELEGRAM_TOKEN }}
-          GATE_TELEGRAM_CHAT_ID: ${{ secrets.GATE_TELEGRAM_CHAT_ID }}
         run: |
           if [ -s files.txt ]; then
             xargs -d '\n' python kr_stock/send_telegram.py < files.txt
