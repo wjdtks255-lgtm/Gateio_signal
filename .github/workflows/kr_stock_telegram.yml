@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       file:
-        description: '다시 보낼 리포트 파일 경로 (예: kr_stock/reports/2026-12-07/1037_장중점검.md)'
+        description: '다시 보낼 리포트 파일 경로 (예: kr_stock/reports/2026-12-07/1037_intraday.md)'
         required: true
 
 permissions:
@@ -46,9 +46,9 @@ jobs:
           if [ -n "$INPUT_FILE" ]; then
             echo "$INPUT_FILE" > files.txt
           elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-            git show --name-only --diff-filter=A --pretty=format: "$AFTER" -- 'kr_stock/reports/*.md' > files.txt
+            git -c core.quotePath=false show --name-only --diff-filter=A --pretty=format: "$AFTER" -- 'kr_stock/reports/*.md' > files.txt
           else
-            git diff --name-only --diff-filter=A "$BEFORE" "$AFTER" -- 'kr_stock/reports/*.md' > files.txt
+            git -c core.quotePath=false diff --name-only --diff-filter=A "$BEFORE" "$AFTER" -- 'kr_stock/reports/*.md' > files.txt
           fi
           sed -i '/^$/d' files.txt
           sort -o files.txt files.txt
