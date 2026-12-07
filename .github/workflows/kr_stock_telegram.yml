@@ -1,0 +1,66 @@
+name: KR Stock Report to Telegram
+
+# kr_stock/reports/ 에 새 리포트 파일이 올라오면 텔레그램으로 보낸다.
+on:
+  push:
+    branches:
+      - main
+      - claude/stock-morning-briefing-signals-ev46gr
+    paths:
+      - 'kr_stock/reports/**.md'
+  workflow_dispatch:
+    inputs:
+      file:
+        description: '다시 보낼 리포트 파일 경로 (예: kr_stock/reports/2026-12-07/1037_intraday.md)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kr-stock-telegram
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - run: pip install requests
+
+      - name: Find new report files
+        id: files
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          INPUT_FILE: ${{ github.event.inputs.file }}
+        run: |
+          if [ -n "$INPUT_FILE" ]; then
+            echo "$INPUT_FILE" > files.txt
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            git -c core.quotePath=false show --name-only --diff-filter=AR --pretty=format: "$AFTER" -- 'kr_stock/reports/*.md' > files.txt
+          else
+            git -c core.quotePath=false diff --name-only --diff-filter=AR "$BEFORE" "$AFTER" -- 'kr_stock/reports/*.md' > files.txt
+          fi
+          sed -i '/^$/d' files.txt
+          sort -o files.txt files.txt
+          cat files.txt
+
+      - name: Send to Telegram
+        env:
+          KR_STOCK_TELEGRAM_TOKEN: ${{ secrets.KR_STOCK_TELEGRAM_TOKEN }}
+          KR_STOCK_TELEGRAM_CHAT_ID: ${{ secrets.KR_STOCK_TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -s files.txt ]; then
+            xargs -d '\n' python kr_stock/send_telegram.py < files.txt
+          else
+            echo "보낼 새 리포트 없음"
+          fi
