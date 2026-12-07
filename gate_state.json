@@ -11,7 +11,7 @@
       "tp1": 346.17650633400194,
       "tp2": 342.2830126680039,
       "tp3": 337.0916877800065,
-      "stop_loss": 344.9613287919918,
+      "stop_loss": 344.7132994809783,
       "initial_stop": 353.1847949327984,
       "tp1_lock_price": 349.6806506334002,
       "tp2_lock_price": 346.17650633400194,
@@ -19,7 +19,7 @@
       "tp2_reached": true,
       "max_fav": 337.92,
       "max_adv": 350.34,
-      "last_candle_ts": 1796660400,
+      "last_candle_ts": 1796660700,
       "score": 6,
       "required_score": 2,
       "rsi_1h": 35.41357304063389,
@@ -94,9 +94,9 @@
       "tp2_lock_price": 3.3668910237912817,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 3.393,
+      "max_fav": 3.386,
       "max_adv": 3.403,
-      "last_candle_ts": 1796660400,
+      "last_candle_ts": 1796660700,
       "score": 6,
       "required_score": 2,
       "rsi_1h": 31.62919168927111,
@@ -165,9 +165,9 @@
       "tp2_lock_price": 0.22331805160991278,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 0.2281,
+      "max_fav": 0.227,
       "max_adv": 0.2295,
-      "last_candle_ts": 1796660400,
+      "last_candle_ts": 1796660700,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 47.08032926538767,
@@ -239,7 +239,7 @@
       "tp2_lock_price": 44.0151131283921,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 45.97,
+      "max_fav": 45.78,
       "max_adv": 45.97,
       "last_candle_ts": 1796660700,
       "score": 4,
@@ -295,6 +295,77 @@
             "confidence": 75,
             "reason": "거래량이 다소 부족하나 추세와 지표가 명확해 진입 가능합니다.",
             "model": "gemini-flash-lite-latest"
+          }
+        }
+      }
+    },
+    "NEAR_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 2.7501,
+      "entry_time": "2026-12-07T16:30:47.850315+00:00",
+      "leverage": 16,
+      "risk": 0.07119074445362321,
+      "atr": 0.05932562037801935,
+      "tp1": 2.661111569432971,
+      "tp2": 2.5721231388659422,
+      "tp3": 2.4534718981099033,
+      "stop_loss": 2.8212907444536235,
+      "initial_stop": 2.8212907444536235,
+      "tp1_lock_price": 2.7412011569432972,
+      "tp2_lock_price": 2.661111569432971,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 2.7501,
+      "max_adv": 2.7501,
+      "last_candle_ts": 1796661000,
+      "score": 3,
+      "required_score": 2,
+      "rsi_1h": 43.39275962611715,
+      "rsi_15m": 40.47546010730445,
+      "adx_1h": 20.930373192964016,
+      "volume_surge": 0.28855959931531305,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 20.9 (+1)",
+        "1H EMA20 기울기 -1.21% (+1)",
+        "15M 캔들 몸통 0.73 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 3,
+        "total": 5,
+        "avg_confidence": 81,
+        "votes": {
+          "Gemini": {
+            "error": "503 서버 혼잡"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "RSI 과매도와 약한 ADX, 거래량 부진으로 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "ADX 20.9로 추세 강도가 약하고 거래량 증가가 없어 추격 매도 리스크가 큼.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 88,
+            "reason": "이미 24시간 -8.36% 하락 후 추격 진입이며 ADX 약세·거래량 부족으로 SKIP합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "error": "503 서버 혼잡"
           }
         }
       }
