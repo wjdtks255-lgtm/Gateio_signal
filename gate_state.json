@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.0885,
       "max_adv": 0.0919,
-      "last_candle_ts": 1796766600,
+      "last_candle_ts": 1796766900,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 42.40152638556632,
@@ -98,7 +98,7 @@
       "tp2_reached": false,
       "max_fav": 0.05857,
       "max_adv": 0.0609,
-      "last_candle_ts": 1796766600,
+      "last_candle_ts": 1796766900,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 41.59210552902666,
@@ -177,7 +177,7 @@
       "tp2_reached": false,
       "max_fav": 3.787e-06,
       "max_adv": 3.703e-06,
-      "last_candle_ts": 1796766600,
+      "last_candle_ts": 1796766900,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 59.06193368098551,
@@ -251,8 +251,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 11.14,
-      "max_adv": 11.3,
-      "last_candle_ts": 1796766600,
+      "max_adv": 11.31,
+      "last_candle_ts": 1796766900,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 35.611756079679026,
@@ -330,8 +330,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 664.48,
-      "max_adv": 669.12,
-      "last_candle_ts": 1796766600,
+      "max_adv": 669.34,
+      "last_candle_ts": 1796766900,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 35.60440690742203,
@@ -403,9 +403,9 @@
       "tp2_lock_price": 183.27522846021012,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 187.3,
+      "max_fav": 187.2,
       "max_adv": 188.4,
-      "last_candle_ts": 1796766600,
+      "last_candle_ts": 1796766900,
       "score": 6,
       "required_score": 2,
       "rsi_1h": 36.36381720092926,
@@ -464,6 +464,84 @@
         }
       },
       "msg_id": 5292
+    },
+    "TIA_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 0.2469,
+      "entry_time": "2026-12-08T22:00:56.519996+00:00",
+      "leverage": 29,
+      "risk": 0.004295265453936508,
+      "atr": 0.0035793878782804235,
+      "tp1": 0.24153091818257938,
+      "tp2": 0.23616183636515875,
+      "tp3": 0.2290030606085979,
+      "stop_loss": 0.2511952654539365,
+      "initial_stop": 0.2511952654539365,
+      "tp1_lock_price": 0.24636309181825794,
+      "tp2_lock_price": 0.24153091818257938,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.2469,
+      "max_adv": 0.2469,
+      "last_candle_ts": 1796767200,
+      "score": 3,
+      "required_score": 2,
+      "rsi_1h": 43.79301460712015,
+      "rsi_15m": 43.3883953737866,
+      "adx_1h": 21.278201167217365,
+      "volume_surge": 0.17717877422102585,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 21.3 (+1)",
+        "1H EMA20 기울기 -0.26% (+1)",
+        "15M 캔들 몸통 0.87 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 2,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 74,
+        "votes": {
+          "Gemini": {
+            "decision": "ENTER",
+            "confidence": 75,
+            "reason": "지표 정렬과 손익비가 양호하고 승률과 PF가 기준을 충족함",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 65,
+            "reason": "RSI가 과열되지 않아 숏 진입 근거가 약함",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "ADX 21로 추세 약하고 거래량 급증 부재, 최근 숏 승률 46.8%로 기대수익 낮음.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "ADX 약세·거래량 부진·숏 전략 승률 낮아 SKIP",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "ENTER",
+            "confidence": 75,
+            "reason": "ADX가 낮지만 필수 조건과 숏 통계가 양호하여 진입합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      },
+      "msg_id": 5295
     }
   },
   "stats": {
@@ -590,28 +668,26 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-08T21:55:34.654470+00:00",
+    "time": "2026-12-08T22:00:56.519996+00:00",
     "btc": "FLAT",
-    "movers": 164,
+    "movers": 162,
     "analyzed": 57,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
       "1H 추세 불일치": 49,
       "1H RSI 범위 밖": 4,
-      "15M 캔들 몸통 약함": 2,
-      "15M EMA 정렬 안 됨": 2
+      "15M EMA 정렬 안 됨": 3
     }
   },
   "scan_agg": {
-    "since": "2026-12-08T21:55:34.654470+00:00",
+    "since": "2026-12-08T22:00:56.519996+00:00",
     "runs": 1,
     "analyzed": 57,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
       "1H 추세 불일치": 49,
       "1H RSI 범위 밖": 4,
-      "15M 캔들 몸통 약함": 2,
-      "15M EMA 정렬 안 됨": 2
+      "15M EMA 정렬 안 됨": 3
     },
     "btc": {
       "FLAT": 1
