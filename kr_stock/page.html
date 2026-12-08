@@ -213,9 +213,9 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .note{color:var(--muted);font-size:12px;margin-top:28px;line-height:1.7}
 .skeleton{height:120px;border-radius:var(--radius);background:linear-gradient(90deg,var(--surface) 0%,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
-.nickbg{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.nickbg{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;overflow-y:auto}
 .nickbg.on{display:flex}
-.nickbox{background:var(--surface);border-radius:16px;padding:22px 20px 18px;width:100%;max-width:360px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.nickbox{margin:auto;background:var(--surface);border-radius:16px;padding:22px 20px 18px;width:100%;max-width:360px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .nickbox h3{margin:0 0 6px;font-size:17px}
 .nickbox p{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--sub)}
 .nickbox input{display:block;margin-top:8px;width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px}
@@ -225,6 +225,13 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .nickbox .ok{background:var(--text);color:var(--surface)} .nickbox .skip{background:none;color:var(--muted)}
 .nickbox small{display:block;margin-top:12px;font-size:11px;line-height:1.6;color:var(--muted)}
 .hello{font-size:12px;color:var(--sub);font-weight:600}
+html.locked main{display:none}
+html.locked .nickbg{background:var(--bg)}
+.nickbox .brand{display:none;text-align:center;margin:0 0 14px}
+html.locked .nickbox .brand{display:block}
+.nickbox .brand img{width:52px;height:52px;border-radius:12px}
+.nickbox .brand b{display:block;margin-top:8px;font-size:16px}
+.nickbox .brand span{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
 .nickbox .showpw{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--sub);cursor:pointer;user-select:none}
 .nickbox .showpw input{display:inline-block;width:16px;height:16px;margin:0;padding:0;border:0;accent-color:var(--text)}
 .nickbox .actabs{display:flex;background:var(--surface2);border-radius:10px;padding:3px;margin-bottom:12px}
@@ -234,6 +241,7 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .nickbox .linkbtn{display:block;width:100%;margin-top:10px;border:0;background:none;color:var(--down);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 0}
 .nickbox .code{font-size:30px;font-weight:800;letter-spacing:6px;text-align:center;margin:8px 0 4px}
 </style>
+<script>try{if(!localStorage.getItem("kr_token"))document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
 </head>
 <body>
 <main>
@@ -350,7 +358,7 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
         <li>설치하면 홈 화면 아이콘으로 바로 열리고, 인터넷이 끊겨도 마지막으로 불러온 기록을 볼 수 있습니다.</li>
         <li>기록은 열 때마다 최신으로 불러옵니다. 화면이 예전 그대로라면 앱을 완전히 닫았다가 다시 열어 주세요.</li>
         <li>알림은 앱이 아니라 텔레그램 채널로 받습니다. 채널에 들어와 알림을 켜 두시면 됩니다.</li>
-        <li id="nicknote" style="display:none">처음 열 때 아이디·비밀번호·닉네임으로 회원가입할 수 있습니다(건너뛰어도 이용에는 지장이 없습니다). 같은 아이디와 비밀번호로 휴대폰·PC 어디서든 로그인하면 같은 계정으로 이어지고, 페이지에는 닉네임으로 표시됩니다. 닉네임은 바꿀 수 없으며, 닉네임·이메일·접속 시각은 이용 현황 파악과 비밀번호 찾기에만 쓰고 운영자만 확인합니다. 비밀번호를 잊으면 로그인 창의 '비밀번호를 잊으셨나요?'에서 등록한 이메일로 인증번호를 받아 새로 정할 수 있습니다. 이메일을 등록하지 않았거나 아이디를 잊으면 문의해 주세요.</li>
+        <li id="nicknote" style="display:none">이 페이지와 앱은 회원만 이용할 수 있습니다. 처음 열 때 아이디·비밀번호·닉네임으로 회원가입하고, 다음부터는 로그인해 주세요. 같은 아이디와 비밀번호로 휴대폰·PC 어디서든 로그인하면 같은 계정으로 이어지고, 페이지에는 닉네임으로 표시됩니다. 닉네임은 바꿀 수 없으며, 닉네임·이메일·접속 시각은 이용 현황 파악과 비밀번호 찾기에만 쓰고 운영자만 확인합니다. 비밀번호를 잊으면 로그인 창의 '비밀번호를 잊으셨나요?'에서 등록한 이메일로 인증번호를 받아 새로 정할 수 있습니다. 이메일을 등록하지 않았거나 아이디를 잊으면 문의해 주세요.</li>
       </ul></div>
     </details>
     <details id="rules">
@@ -439,6 +447,7 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 </main>
 <div class="nickbg" id="nickbg" role="dialog" aria-modal="true" aria-label="로그인">
   <div class="nickbox">
+    <div class="brand"><img src="apple-touch-icon.png" alt="" onerror="this.remove()"><b>국내주식 시그널 매매기록</b><span>회원만 이용할 수 있습니다. 가입 또는 로그인해 주세요.</span></div>
     <div class="actabs" id="actabs"><button data-m="login" aria-pressed="true">로그인</button><button data-m="signup" aria-pressed="false">회원가입</button></div>
     <p id="acnote"></p>
     <input id="aclogin" maxlength="20" autocomplete="username" autocapitalize="off" placeholder="아이디 (영문·숫자 4~20자)">
@@ -815,7 +824,7 @@ document.addEventListener("click", e => {
 // 닉네임(운영자 전용 이용 현황). NICK_API 가 비어 있으면 동작하지 않는다.
 const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJtmWxQATNnsMW9F8VzC4oKgcnoVER2VeWRyfdiZTGRHXRgMw/exec";
 (function account(){
-  if (!NICK_API) return;
+  if (!NICK_API){ document.documentElement.classList.remove("locked"); return; }
   $("nicknote").style.display = "";
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -849,15 +858,14 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     $("hello").style.display = "";
     if (!hasMail) $("mailbtn").onclick = () => open("email");
     $("logout").onclick = async () => {
-      const t = get("kr_token"); del("kr_token"); del("kr_nick"); hello("");
+      const t = get("kr_token"); del("kr_token"); del("kr_nick"); hello(""); lock();
       try { await call({action: "logout", token: t}); } catch (e) {}
       open("login");
     };
   };
-  const showLoginBtn = () => {
-    $("hello").innerHTML = `<button id="loginbtn" style="padding:0">로그인</button>`; $("hello").style.display = "";
-    $("loginbtn").onclick = () => open("login");
-  };
+  // 로그인 전에는 페이지 내용을 가리고 가입·로그인 창만 보여 준다
+  const lock = () => { document.documentElement.classList.add("locked"); scrollTo(0, 0); };
+  const gate = () => { lock(); open(get("kr_member") ? "login" : "signup"); };
   // 모드별로 보이는 칸: login, signup, reset(인증번호 받기), reset2(인증번호·새 비밀번호), email(로그인한 계정에 이메일 등록)
   const MODES = {
     login:  {f: ["aclogin", "acpw", "acshowl", "acforgot"], ok: "로그인", note: "가입한 아이디와 비밀번호를 입력해 주세요."},
@@ -880,16 +888,18 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     $("acforgot").textContent = m === "login" ? "비밀번호를 잊으셨나요?" : "로그인으로 돌아가기";
     $("acnote").textContent = note || M.note;
     $("acok").textContent = M.ok;
+    $("acskip").style.display = m === "email" ? "" : "none";   // 로그인 전에는 닫을 수 없다
   }
   function open(m){ setMode(m); $("nickbg").classList.add("on"); setTimeout(() => $(m === "email" ? "acmail" : "aclogin").focus(), 50); }
   const close = () => $("nickbg").classList.remove("on");
 
   document.querySelectorAll("#actabs button").forEach(b => b.onclick = () => setMode(b.dataset.m));
-  $("acskip").onclick = () => { set("kr_nick_skip", "1"); close(); if (!get("kr_token")) showLoginBtn(); };
+  $("acskip").onclick = () => { if (mode === "email") close(); };
   $("acforgot").onclick = () => setMode(mode === "login" ? "reset" : "login");
   const okMail = m => m.length <= 254 && /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(m);
   const done = r => {
-    set("kr_token", r.token); set("kr_nick", r.nick); del("kr_nick_skip");
+    set("kr_token", r.token); set("kr_nick", r.nick); set("kr_member", "1"); del("kr_nick_skip");
+    document.documentElement.classList.remove("locked");
     $("acpw").value = $("acpw2").value = $("accode").value = ""; $("acshow").checked = false; $("acpw").type = $("acpw2").type = "password";
     hasMail = !!r.mail; hello(r.nick); close();
   };
@@ -950,9 +960,9 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
   if (token) hello(nick);
   call({action: "visit", token}).then(r => {
     if (r.ok && r.nick){ if (r.nick !== nick){ set("kr_nick", r.nick); } hasMail = r.mail !== false; hello(r.nick); }
-    else if (r.ok && r.expired){ del("kr_token"); del("kr_nick"); hello(""); open("login"); }   // 계정이 지워졌거나 로그아웃됨
-    else if (!token){ get("kr_nick_skip") ? showLoginBtn() : open("signup"); }
-  }).catch(() => { if (!token){ get("kr_nick_skip") ? showLoginBtn() : open("signup"); } });
+    else if (r.ok && r.expired){ del("kr_token"); del("kr_nick"); hello(""); set("kr_member", "1"); gate(); }   // 계정이 지워졌거나 로그아웃됨
+  }).catch(() => {});
+  if (!token) gate();
 })();
 if (CONTACT_ID){ const c = $("contactlink"); c.href = "https://t.me/" + CONTACT_ID; c.textContent = "@" + CONTACT_ID; $("contact").style.display = ""; }
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderSummary, 150); });
