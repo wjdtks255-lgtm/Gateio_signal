@@ -15,6 +15,8 @@
  *  - 닉네임 바꾸기: accounts 의 닉네임 칸을 고친다(로그인한 기기에도 다음 접속 때 반영).
  *  - 계정 지우기: accounts 에서 그 줄을 지운다(모든 기기에서 로그아웃).
  *  - 비밀번호 초기화: 비밀번호 칸을 비운다(다음 로그인 때 입력한 비밀번호가 새 비밀번호가 된다).
+ * 아이디·비밀번호 저장: 비밀번호 대신 기기별 '저장 로그인 키'(sessions 시트의 r_ 로 시작하는 토큰)를 기기에 둔다.
+ *  - 로그아웃해도 남고, 비밀번호 찾기로 비밀번호를 바꾸면 모두 지워진다. 운영자가 그 줄을 지워도 무효가 된다.
  * 비밀번호 찾기: 등록한 이메일로 6자리 인증번호(10분 유효)를 보낸다. 같은 아이디는 10분에 1번, 하루 3번까지.
  *  - 메일은 이 스크립트를 배포한 구글 계정의 Gmail 로 나간다(개인 계정은 하루 100통 한도).
  *  - 이 기능 때문에 처음 배포·새 버전 배포 때 '메일 보내기' 권한을 허용해야 한다.
@@ -218,8 +220,8 @@ function doPost(e) {
     };
     const byCol = (c, v) => rows.findIndex((r, i) => i > 0 && String(r[c]).toLowerCase() === v.toLowerCase());
     const byId = id => rows.findIndex((r, i) => i > 0 && r[0] === id);
-    const newSession = accId => {
-      const token = rand_(40);
+    const newSession = (accId, prefix) => {
+      const token = (prefix || "") + rand_(40);
       ses.appendRow([token, accId, dev, now]);
       return token;
     };
@@ -234,7 +236,8 @@ function doPost(e) {
       if (!LOGIN_RE.test(login)) return out_({ ok: false, reason: "bad_login" });
       if (req.action === "signup" && !NICK_RE.test(nick)) return out_({ ok: false, reason: "invalid" });
       if (req.action === "signup" && mail && (mail.length > 254 || !MAIL_RE.test(mail))) return out_({ ok: false, reason: "bad_mail" });
-      if (pw.length < 4 || pw.length > 30) return out_({ ok: false, reason: "pw_len" });
+      const rtoken = req.action === "login" ? String(req.rtoken || "") : "";
+      if (!rtoken && (pw.length < 4 || pw.length > 30)) return out_({ ok: false, reason: "pw_len" });
       const cache = CacheService.getScriptCache();
       const failKey = "fail_" + login.toLowerCase();
       const fails = Number(cache.get(failKey) || 0);
@@ -247,11 +250,14 @@ function doPost(e) {
         acc.appendRow([id, login, nick, hash_(rand_(16), pw), now, now, 1, kind + "·" + app, mail]);
         cache.remove("accs");   // 채팅 참여자 목록에 바로 보이게
         visit(nick);
-        return out_({ ok: true, nick: nick, token: newSession(id), mail: !!mail });
+        return out_({ ok: true, nick: nick, token: newSession(id), mail: !!mail, rtoken: req.remember ? newSession(id, "r_") : "" });
       }
       if (i < 0) return out_({ ok: false, reason: "no_account" });
       const stored = String(rows[i][3] || "");
-      if (!stored) {
+      if (rtoken) {   // 저장된 로그인 키로 로그인
+        const ok = /^r_/.test(rtoken) && ses.getDataRange().getValues().some((r, k) => k > 0 && r[0] === rtoken && r[1] === rows[i][0]);
+        if (!ok) return out_({ ok: false, reason: "saved_expired" });
+      } else if (!stored) {
         acc.getRange(i + 1, 4).setValue(hash_(rand_(16), pw));   // 운영자가 초기화한 계정: 새 비밀번호로 저장
       } else if (hash_(stored.split(":")[0], pw) !== stored) {
         cache.put(failKey, String(fails + 1), LOCK_SEC);
@@ -260,7 +266,8 @@ function doPost(e) {
       cache.remove(failKey);
       touch(i);
       visit(rows[i][2]);
-      return out_({ ok: true, nick: String(rows[i][2]), token: newSession(rows[i][0]), mail: !!mailOf(i) });
+      return out_({ ok: true, nick: String(rows[i][2]), token: newSession(rows[i][0]), mail: !!mailOf(i),
+        rtoken: rtoken || (req.remember ? newSession(rows[i][0], "r_") : "") });
     }
 
     // 비밀번호 찾기 1단계: 등록한 이메일로 인증번호 보내기
