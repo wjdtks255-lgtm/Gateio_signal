@@ -18,6 +18,10 @@
  * 비밀번호 찾기: 등록한 이메일로 6자리 인증번호(10분 유효)를 보낸다. 같은 아이디는 10분에 1번, 하루 3번까지.
  *  - 메일은 이 스크립트를 배포한 구글 계정의 Gmail 로 나간다(개인 계정은 하루 100통 한도).
  *  - 이 기능 때문에 처음 배포·새 버전 배포 때 '메일 보내기' 권한을 허용해야 한다.
+ * 채팅(전체·1:1): chat 시트에 모든 메시지를 남기고, 최근 메시지·접속 여부는 캐시로 빠르게 주고받는다.
+ *  - chat: 시각, 보낸 사람 ID, 보낸 닉네임, 받는 사람 ID(비어 있으면 전체 채팅), 받는 닉네임, 내용, 메시지 ID
+ *  - 메시지 지우기: chat 시트에서 그 줄을 지운다(5분 안에 모든 화면에서 사라진다).
+ *  - 접속: 웹·앱을 열어 둔 사람은 '접속 중'으로 표시된다(닫으면 약 1분 뒤 미접속).
  * 비밀번호는 계정마다 다른 값을 섞어 암호화(SHA-256)해 저장하므로 운영자도 원래 비밀번호를 볼 수 없다.
  */
 const NICK_RE = /^[가-힣a-zA-Z0-9_]{2,12}$/;
@@ -66,7 +70,134 @@ function mailCount_(accId, add) {
   return n;
 }
 
+// ───────── 채팅 ─────────
+const CHAT_KEEP = 60;        // 캐시에 두는 대화방별 최근 메시지 수
+const CHAT_TTL = 300;        // 캐시 유지 시간(초). 시트에서 지운 메시지는 이 시간 안에 사라진다
+const ON_SEC = 50;           // 마지막 확인 뒤 이 시간(초)까지 '접속 중'
+const MSG_MAX = 300;         // 메시지 최대 글자 수
+const chatSheet_ = () => sheet_("chat", ["시각", "보낸 사람 ID", "보낸 닉네임", "받는 사람 ID", "받는 닉네임", "내용", "메시지 ID"]);
+const roomKey_ = (a, b) => b ? "c_dm_" + [a, b].sort().join("_") : "c_all";
+const row2msg_ = r => ({ i: String(r[6]), t: new Date(r[0]).getTime(), f: String(r[1]), n: String(r[2]), x: String(r[5]) });
+
+// 로그인 토큰 → 계정 {id, nick} (캐시 10분)
+function who_(cache, token) {
+  if (!token) return null;
+  const hit = cache.get("tok_" + token);
+  if (hit) return JSON.parse(hit);
+  const s = sheet_("sessions", ["로그인 토큰", "계정 ID", "기기 ID", "로그인 시각"]).getDataRange().getValues();
+  const row = s.find((r, k) => k > 0 && r[0] === token);
+  if (!row) return null;
+  const u = accounts_(cache).find(a => a.id === row[1]) || accounts_(cache, true).find(a => a.id === row[1]);
+  if (!u) return null;
+  cache.put("tok_" + token, JSON.stringify(u), 600);
+  return u;
+}
+// 전체 계정 목록 [{id, nick}] (캐시 5분)
+function accounts_(cache, fresh) {
+  const hit = !fresh && cache.get("accs");
+  if (hit) return JSON.parse(hit);
+  const rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("accounts").getDataRange().getValues();
+  const list = rows.slice(1).filter(r => r[0]).map(r => ({ id: String(r[0]), nick: String(r[2]) }));
+  cache.put("accs", JSON.stringify(list), CHAT_TTL);
+  return list;
+}
+// 캐시 값 {b: 만든 시각, v: 값}. 만든 지 CHAT_TTL 이 지나면 시트에서 다시 만든다(시트에서 지운 메시지 반영).
+// 다시 만들 때는 메시지 보내기와 겹치지 않도록 잠근다(locked: 이미 잠근 상태).
+function cached_(cache, key, build, locked) {
+  const read = () => { const h = JSON.parse(cache.get(key) || "null"); return h && Date.now() - h.b < CHAT_TTL * 1000 ? h : null; };
+  let h = read();
+  if (h) return h.v;
+  const lock = locked ? null : LockService.getScriptLock();
+  if (lock) lock.waitLock(10000);
+  try {
+    h = read();
+    if (h) return h.v;
+    const v = build(chatSheet_().getDataRange().getValues().slice(1));
+    cache.put(key, JSON.stringify({ b: Date.now(), v: v }), CHAT_TTL * 2);
+    return v;
+  } finally {
+    if (lock) lock.releaseLock();
+  }
+}
+function save_(cache, key, v) {   // 만든 시각은 그대로 두고 값만 바꾼다(잠근 상태에서만)
+  const h = JSON.parse(cache.get(key) || "null");
+  cache.put(key, JSON.stringify({ b: h ? h.b : Date.now(), v: v }), CHAT_TTL * 2);
+}
+// 대화방 최근 메시지
+function room_(cache, a, b, locked) {
+  return cached_(cache, roomKey_(a, b), rows => rows
+    .filter(r => b ? (String(r[3]) && [String(r[1]), String(r[3])].sort().join() === [a, b].sort().join()) : !String(r[3]))
+    .slice(-CHAT_KEEP).map(row2msg_), locked);
+}
+// 나에게 온 1:1 대화: {상대 ID: 마지막 메시지 시각}
+function inbox_(cache, me, locked) {
+  return cached_(cache, "c_in_" + me, rows => {
+    const box = {};
+    rows.forEach(r => { if (String(r[3]) === me) box[String(r[1])] = Math.max(box[String(r[1])] || 0, new Date(r[0]).getTime()); });
+    return box;
+  }, locked);
+}
+
+function chat_(req) {
+  const cache = CacheService.getScriptCache();
+  const me = who_(cache, req.token);
+  if (!me) return { ok: false, reason: "expired" };
+  cache.put("on_" + me.id, "1", ON_SEC);
+  const peer = String(req.peer || "");
+
+  if (req.action === "chat_send") {
+    const text = String(req.text || "").replace(/\s+$/, "").slice(0, MSG_MAX);
+    if (!text.trim()) return { ok: false, reason: "empty" };
+    if (cache.get("rl_" + me.id)) return { ok: false, reason: "slow" };
+    cache.put("rl_" + me.id, "1", 1);
+    const to = peer ? accounts_(cache).find(a => a.id === peer) : null;
+    if (peer && !to) return { ok: false, reason: "no_user" };
+    if (peer === me.id) return { ok: false, reason: "no_user" };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const now = new Date();
+      const msg = { i: now.getTime().toString(36) + rand_(4), t: now.getTime(), f: me.id, n: me.nick, x: text };
+      chatSheet_().appendRow([now, me.id, me.nick, to ? to.id : "", to ? to.nick : "", text, msg.i]);
+      const list = room_(cache, me.id, peer, true).filter(m => m.i !== msg.i).concat([msg]).slice(-CHAT_KEEP);
+      save_(cache, roomKey_(me.id, peer), list);
+      if (to) {
+        const box = inbox_(cache, to.id, true);
+        box[me.id] = msg.t;
+        save_(cache, "c_in_" + to.id, box);
+      }
+      return { ok: true, msg: msg };
+    } finally {
+      lock.releaseLock();
+    }
+  }
+
+  // chat_poll: 접속 표시 + 참여자 목록 + 새 메시지
+  const users = accounts_(cache);
+  const on = cache.getAll(users.map(u => "on_" + u.id));
+  const out = {
+    ok: true, me: me,
+    users: users.map(u => ({ id: u.id, nick: u.nick, on: !!on["on_" + u.id] })),
+    inbox: inbox_(cache, me.id),
+  };
+  const all = room_(cache, "", "");
+  out.allLast = all.length ? all[all.length - 1].t : 0;
+  out.allFrom = all.length ? all[all.length - 1].f : "";
+  if (req.room === "all") out.msgs = all.filter(m => m.t >= Number(req.since || 0));
+  else if (req.room === "dm" && peer) out.msgs = room_(cache, me.id, peer).filter(m => m.t >= Number(req.since || 0));
+  if (out.msgs && !req.since) out.full = true;   // 처음 열 때는 최근 메시지 전체
+  return out;
+}
+
 function doPost(e) {
+  if (e && e.postData) {
+    try {
+      const q = JSON.parse(e.postData.contents || "{}");
+      if (q.action === "chat_poll" || q.action === "chat_send") return out_(chat_(q));
+    } catch (err) {
+      return out_({ ok: false, reason: "error" });
+    }
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -114,6 +245,7 @@ function doPost(e) {
         if (byCol(2, nick) > 0) return out_({ ok: false, reason: "taken" });
         const id = rand_(12);
         acc.appendRow([id, login, nick, hash_(rand_(16), pw), now, now, 1, kind + "·" + app, mail]);
+        cache.remove("accs");   // 채팅 참여자 목록에 바로 보이게
         visit(nick);
         return out_({ ok: true, nick: nick, token: newSession(id), mail: !!mail });
       }
