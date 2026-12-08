@@ -1,0 +1,43 @@
+name: KR stock records
+
+# 매매기록 페이지용 보조 데이터(현재가, 지수 비교값, 원문 리포트 링크)를 장중 매시 갱신
+# signals.json 만 바꾸므로 텔레그램 발송(reports/**.md)은 일어나지 않는다
+on:
+  schedule:
+    - cron: '52 0-7 * * 1-5'   # 한국시간 09:52 ~ 16:52 평일
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kr-stock-records
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BRANCH: claude/stock-morning-briefing-signals-ev46gr
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python3 kr_stock/update_records.py
+      - name: Commit if changed
+        run: |
+          git diff --quiet kr_stock/signals.json && { echo "no change"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kr_stock/signals.json
+          git commit -q -m "Update KR stock records"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
