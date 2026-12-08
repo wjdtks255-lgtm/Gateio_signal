@@ -798,7 +798,7 @@ document.addEventListener("click", e => {
   if (e.target.closest('a[href="#reports"]')) $("repwrap").open = true;
 });
 // 닉네임(운영자 전용 이용 현황). NICK_API 가 비어 있으면 동작하지 않는다.
-const NICK_API = "";
+const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJtmWxQATNnsMW9F8VzC4oKgcnoVER2VeWRyfdiZTGRHXRgMw/exec";
 (function nickname(){
   if (!NICK_API) return;
   $("nicknote").style.display = "";
