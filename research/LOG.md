@@ -118,3 +118,9 @@
 - 1H ZLSMA(32) **반대편** 진입(깊은 눌림) +0.200R vs 같은편 -0.023R. 앞/뒤 절반 모두 반대편 우세(+0.335/+0.056 vs +0.099/-0.132). 자동기준 +0.572 vs -0.186.
 - ZLSMA 기울기 일치는 차이 없음.
 → ② 실험 트랙 `zl1h_pullback` 추가 (experiments.py). 새 거래 30건 쌓이면 판정.
+
+## 2026-12-08 (2) 모든 매매법 1차 테스트 — research/STRATEGY_BOOK.md 에 정리
+- 단독(classics.py): 유명 매매법 10종 + 사용자 지표 11변형, 30코인 1h/15m. 시그널 봇을 넘는 것 없음. 결과 results/standalone.csv.
+- 필터(lab.py): 실제 시그널 526건 · 조건 34개 · 조합 15개. 좋은점 4(1H ZLSMA 반대편, 15M HMA15 같은편, BTC 4H 같은 방향, 1H 슈퍼트렌드), 피할점 2(15M ZLSMA 반대편, 1H MACD 이미 증가). 결과 results/filters.csv.
+- ② 실험 트랙 추가: m15_resume, h1_supertrend, h1_macd_pullback, btc_h4_same (+ 기존 zl1h_pullback).
+- 다음: 연구 세션마다 lab.py 재실행해 같은 조건이 계속 통과하는지 누적 확인. 실험 트랙 30건 쌓이면 ③ 판정.

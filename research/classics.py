@@ -1,0 +1,288 @@
+"""유명 매매법 단독 백테스트 (IDEAS 10~23 의 (나)) + 공용 지표 함수.
+
+aegis.py 의 데이터(30개 코인, 1h=1년 / 15m=100일)·거래 엔진·70/30 분할을 그대로 쓴다.
+원본 규칙 그대로(파라미터 튜닝 없음) — 변형 수를 늘리면 과최적화 위험.
+사용: python research/classics.py run 1h [이름...]   (결과는 results/standalone.csv 에 누적)
+"""
+import csv
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent))
+import aegis as A  # noqa: E402
+from aegis import NA, Trade, atr, ema, highest, lowest, rma, rsi, simulate, sma, stdev  # noqa: E402
+
+RESULTS = Path(__file__).parent / "results"
+
+
+# ───────────────────────────── 공용 지표 ─────────────────────────────
+def supertrend(d, n=10, m=3.0):
+    """Pine ta.supertrend 방향: +1 상승 / -1 하락."""
+    h, l, c = d["h"], d["l"], d["c"]
+    a = atr(d, n); hl2 = (h + l) / 2
+    out = np.full(len(c), NA); up_p = dn_p = NA; dirn = 1
+    for i in range(len(c)):
+        if math.isnan(a[i]):
+            continue
+        up = hl2[i] - m * a[i]; dn = hl2[i] + m * a[i]
+        if not math.isnan(up_p) and c[i - 1] > up_p:
+            up = max(up, up_p)
+        if not math.isnan(dn_p) and c[i - 1] < dn_p:
+            dn = min(dn, dn_p)
+        if not math.isnan(dn_p):
+            if dirn == -1 and c[i] > dn_p:
+                dirn = 1
+            elif dirn == 1 and c[i] < up_p:
+                dirn = -1
+        up_p, dn_p = up, dn
+        out[i] = dirn
+    return out
+
+
+def macd(c, f=12, s=26, g=9):
+    line = ema(c, f) - ema(c, s)
+    sig = ema(line, g)
+    return line, sig, line - sig
+
+
+def dmi(d, n=14):
+    h, l = d["h"], d["l"]
+    upm = np.diff(h, prepend=NA); dnm = -np.diff(l, prepend=NA)
+    pdm = np.where((upm > dnm) & (upm > 0), upm, 0.0); mdm = np.where((dnm > upm) & (dnm > 0), dnm, 0.0)
+    pdm[0] = mdm[0] = NA
+    t = A.tr(d).astype(float); t[0] = NA
+    tr_ = rma(t, n)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        dip = 100 * rma(pdm, n) / tr_; dim = 100 * rma(mdm, n) / tr_
+        dx = 100 * np.abs(dip - dim) / (dip + dim)
+    return rma(dx, n), dip, dim
+
+
+def bbands(c, n=20, k=2.0):
+    mid = sma(c, n); sd = stdev(c, n)
+    return mid, mid + k * sd, mid - k * sd
+
+
+# ───────────────────────────── 매매법 ─────────────────────────────
+def s_turtle(d, tf, n_in=20, n_out=10):
+    """터틀/돈치안: 직전 20봉 고점 돌파 롱(저점 이탈 숏), 반대 10봉 이탈 청산, 손절 2ATR."""
+    h, l, c = d["h"], d["l"], d["c"]
+    hi = np.roll(highest(h, n_in), 1); lo = np.roll(lowest(l, n_in), 1)
+    xo_lo = np.roll(lowest(l, n_out), 1); xo_hi = np.roll(highest(h, n_out), 1)
+    a = atr(d, 20)
+    sig = np.zeros(len(c), dtype=int)
+    sig[c > hi] = 1; sig[c < lo] = -1
+    sig[np.isnan(hi) | np.isnan(a)] = 0
+
+    def make(i, s):
+        return Trade(i, s, c[i], c[i] - s * 2 * a[i],
+                     exit_sig=lambda j, s: (c[j] < xo_lo[j]) if s > 0 else (c[j] > xo_hi[j]))
+    return simulate(d, sig, make)
+
+
+def s_rsi2(d, tf):
+    """래리 코너스 RSI(2): 200SMA 위에서 RSI2<10 롱 / 아래에서 >90 숏, 5SMA 넘으면 청산. 손절 3ATR, 20봉 타임아웃."""
+    c = d["c"]; r2 = rsi(c, 2); s200 = sma(c, 200); s5 = sma(c, 5); a = atr(d, 14)
+    sig = np.zeros(len(c), dtype=int)
+    sig[(c > s200) & (r2 < 10)] = 1; sig[(c < s200) & (r2 > 90)] = -1
+
+    def make(i, s):
+        return Trade(i, s, c[i], c[i] - s * 3 * a[i], timeout=20,
+                     exit_sig=lambda j, s: (c[j] > s5[j]) if s > 0 else (c[j] < s5[j]))
+    return simulate(d, sig, make)
+
+
+def s_bb_squeeze(d, tf):
+    """볼린저 스퀴즈 돌파: 밴드폭이 최근 120봉 최저 근처(하위 10%)였다가 밴드 밖 마감 → 돌파 방향. 중심선 이탈 청산, 손절 반대 밴드."""
+    c = d["c"]; mid, up, lo = bbands(c)
+    w = (up - lo) / mid
+    wlo = lowest(w, 120); whi = highest(w, 120)
+    squeezed = np.roll((w - wlo) <= 0.1 * (whi - wlo), 1)
+    sig = np.zeros(len(c), dtype=int)
+    sig[squeezed & (c > up)] = 1; sig[squeezed & (c < lo)] = -1
+
+    def make(i, s):
+        return Trade(i, s, c[i], lo[i] if s > 0 else up[i],
+                     exit_sig=lambda j, s: (c[j] < mid[j]) if s > 0 else (c[j] > mid[j]))
+    return simulate(d, sig, make)
+
+
+def s_bb_revert(d, tf):
+    """볼린저 평균회귀: ADX<20(박스권)에서 밴드 밖 마감 후 안으로 복귀 → 반대 방향, 중심선 익절, 손절 1.5ATR."""
+    c = d["c"]; mid, up, lo = bbands(c); adx, _, _ = dmi(d); a = atr(d, 14)
+    pc = np.roll(c, 1); pup = np.roll(up, 1); plo = np.roll(lo, 1)
+    rng = adx < 20
+    sig = np.zeros(len(c), dtype=int)
+    sig[rng & (pc < plo) & (c > lo)] = 1; sig[rng & (pc > pup) & (c < up)] = -1
+
+    def make(i, s):
+        return Trade(i, s, c[i], c[i] - s * 1.5 * a[i], tps=[(mid[i], 1.0, None)], timeout=48)
+    return simulate(d, sig, make)
+
+
+def s_macd_trend(d, tf):
+    """MACD 교차 + 200EMA 추세: 200EMA 위에서 0선 아래 골든크로스 롱(반대 숏). 반대 교차 청산, 손절 2ATR."""
+    c = d["c"]; line, sg, _ = macd(c); e200 = ema(c, 200); a = atr(d, 14)
+    up = (line > sg) & (np.roll(line, 1) <= np.roll(sg, 1)); dn = (line < sg) & (np.roll(line, 1) >= np.roll(sg, 1))
+    sig = np.zeros(len(c), dtype=int)
+    sig[up & (c > e200) & (line < 0)] = 1; sig[dn & (c < e200) & (line > 0)] = -1
+
+    def make(i, s):
+        return Trade(i, s, c[i], c[i] - s * 2 * a[i],
+                     exit_sig=lambda j, s: (line[j] < sg[j]) if s > 0 else (line[j] > sg[j]))
+    return simulate(d, sig, make)
+
+
+def s_supertrend(d, tf):
+    """슈퍼트렌드(10,3) 전환 진입, 반대 전환 청산(=스톱 앤 리버스), 초기 손절 3ATR."""
+    c = d["c"]; st = supertrend(d); a = atr(d, 10)
+    sig = np.zeros(len(c), dtype=int)
+    flip = (st != np.roll(st, 1)) & ~np.isnan(np.roll(st, 1))
+    sig[flip & (st == 1)] = 1; sig[flip & (st == -1)] = -1
+
+    def make(i, s):
+        return Trade(i, s, c[i], c[i] - s * 3 * a[i], exit_sig=lambda j, s: st[j] != s)
+    return simulate(d, sig, make)
+
+
+def s_holy_grail(d, tf):
+    """린다 라쉬키 홀리그레일: ADX>30 추세에서 EMA20 첫 터치 후 직전봉 고점 돌파 진입. 손절 눌림 저점, 익절 2R."""
+    h, l, c = d["h"], d["l"], d["c"]
+    adx, dip, dim = dmi(d); e20 = ema(c, 20)
+    sig = np.zeros(len(c), dtype=int); stops = np.full(len(c), NA)
+    armed = 0; low_since = NA; high_since = NA
+    for i in range(1, len(c)):
+        if math.isnan(adx[i]) or math.isnan(e20[i]):
+            continue
+        trend = 1 if dip[i] > dim[i] else -1
+        if adx[i] < 30:
+            armed = 0; continue
+        if armed == 0 and ((trend == 1 and l[i] <= e20[i]) or (trend == -1 and h[i] >= e20[i])):
+            armed = trend; low_since = l[i]; high_since = h[i]; continue
+        if armed:
+            low_since = min(low_since, l[i]); high_since = max(high_since, h[i])
+            if armed == 1 and c[i] > h[i - 1]:
+                sig[i] = 1; stops[i] = low_since; armed = 0
+            elif armed == -1 and c[i] < l[i - 1]:
+                sig[i] = -1; stops[i] = high_since; armed = 0
+
+    def make(i, s):
+        rk = abs(c[i] - stops[i])
+        return Trade(i, s, c[i], stops[i], tps=[(c[i] + s * 2 * rk, 1.0, None)], timeout=96)
+    return simulate(d, sig, make)
+
+
+def s_vol_breakout(d, tf):
+    """래리 윌리엄스 변동성 돌파(일봉 기준): 오늘 시가 + 전일 범위×0.5 돌파 롱(하향 숏), 그날 마지막 봉 종가 청산. 손절 = 시가."""
+    t, o, h, l, c = d["t"], d["o"], d["h"], d["l"], d["c"]
+    day = t // 86400
+    sig = np.zeros(len(c), dtype=int); stopv = np.full(len(c), NA)
+    last_of_day = np.r_[day[1:] != day[:-1], True]
+    cur, dopen, prng, dh, dl, used = None, NA, NA, NA, NA, False
+    for i in range(len(c)):
+        if day[i] != cur:
+            if cur is not None:
+                prng = dh - dl
+            cur, dopen, dh, dl, used = day[i], o[i], h[i], l[i], False
+        else:
+            dh, dl = max(dh, h[i]), min(dl, l[i])
+        if math.isnan(prng) or used:
+            continue
+        if c[i] > dopen + 0.5 * prng:
+            sig[i] = 1; stopv[i] = dopen; used = True
+        elif c[i] < dopen - 0.5 * prng:
+            sig[i] = -1; stopv[i] = dopen; used = True
+
+    def make(i, s):
+        return Trade(i, s, c[i], stopv[i], exit_sig=lambda j, s: bool(last_of_day[j]))
+    return simulate(d, sig, make)
+
+
+def s_fvg(d, tf):
+    """ICT FVG 되돌림: 강세 FVG(3봉 전 고점 < 현재 저점) 생성 후 20봉 안에 갭 상단까지 되돌림 → 롱. 손절 갭 하단-0.5ATR, 익절 2R. 숏 반대.
+    추세 확인: 50EMA 방향 일치."""
+    h, l, c = d["h"], d["l"], d["c"]; a = atr(d, 14); e50 = ema(c, 50)
+    sig = np.zeros(len(c), dtype=int); stops = np.full(len(c), NA)
+    gaps = []  # (만료, 방향, 상단, 하단)
+    for i in range(2, len(c)):
+        gaps = [g for g in gaps if g[0] >= i]
+        hit = None
+        for g in gaps:
+            _, s, top, bot = g
+            if s == 1 and l[i] <= top and c[i] > bot and c[i] > e50[i]:
+                hit = (1, bot - 0.5 * a[i], g); break
+            if s == -1 and h[i] >= bot and c[i] < top and c[i] < e50[i]:
+                hit = (-1, top + 0.5 * a[i], g); break
+        if hit and not math.isnan(a[i]):
+            sig[i] = hit[0]; stops[i] = hit[1]; gaps.remove(hit[2])
+        if l[i] > h[i - 2] and (l[i] - h[i - 2]) > 0.3 * (a[i] if not math.isnan(a[i]) else 0):
+            gaps.append((i + 20, 1, l[i], h[i - 2]))
+        if h[i] < l[i - 2] and (l[i - 2] - h[i]) > 0.3 * (a[i] if not math.isnan(a[i]) else 0):
+            gaps.append((i + 20, -1, l[i - 2], h[i]))
+
+    def make(i, s):
+        rk = abs(c[i] - stops[i])
+        return Trade(i, s, c[i], stops[i], tps=[(c[i] + s * 2 * rk, 1.0, None)], timeout=96)
+    return simulate(d, sig, make)
+
+
+def s_ema_cross(d, tf):
+    """골든/데드 크로스 기준선: EMA20/50 교차, 반대 교차 청산, 손절 2.5ATR."""
+    c = d["c"]; f = ema(c, 20); s_ = ema(c, 50); a = atr(d, 14)
+    up = (f > s_) & (np.roll(f, 1) <= np.roll(s_, 1)); dn = (f < s_) & (np.roll(f, 1) >= np.roll(s_, 1))
+    sig = np.zeros(len(c), dtype=int); sig[up] = 1; sig[dn] = -1
+
+    def make(i, s):
+        return Trade(i, s, c[i], c[i] - s * 2.5 * a[i], exit_sig=lambda j, s: (f[j] < s_[j]) if s > 0 else (f[j] > s_[j]))
+    return simulate(d, sig, make)
+
+
+CLASSICS = {
+    "EMA_CROSS": s_ema_cross,
+    "TURTLE20": s_turtle,
+    "RSI2": s_rsi2,
+    "BB_SQUEEZE": s_bb_squeeze,
+    "BB_REVERT": s_bb_revert,
+    "MACD_TREND": s_macd_trend,
+    "SUPERTREND": s_supertrend,
+    "HOLY_GRAIL": s_holy_grail,
+    "VOL_BREAKOUT": s_vol_breakout,
+    "ICT_FVG": s_fvg,
+}
+
+
+def save(tf, results, cut):
+    """전략별 요약을 results/standalone.csv 에 누적 (같은 날짜·tf·전략은 덮어씀)."""
+    RESULTS.mkdir(exist_ok=True)
+    p = RESULTS / "standalone.csv"
+    today = time.strftime("%Y-%m-%d")
+    fields = ["date", "tf", "name", "n", "avg_r", "win", "pf", "front_avg", "back_avg", "long_avg", "short_avg"]
+    old = [r for r in csv.DictReader(p.open())] if p.exists() else []
+    old = [r for r in old if not (r["date"] == today and r["tf"] == tf and r["name"] in results)]
+
+    def av(x):
+        return round(float(np.mean(x)), 4) if len(x) else ""
+    for name, trs in results.items():
+        rs = np.array([t[3] for t in trs]) if trs else np.array([])
+        g = rs[rs > 0].sum() if len(rs) else 0; ls = -rs[rs < 0].sum() if len(rs) else 0
+        old.append({"date": today, "tf": tf, "name": name, "n": len(rs), "avg_r": av(rs),
+                    "win": round(float(np.mean(rs > 0)), 3) if len(rs) else "", "pf": round(g / ls, 3) if ls else "",
+                    "front_avg": av([t[3] for t in trs if t[1] < cut]), "back_avg": av([t[3] for t in trs if t[1] >= cut]),
+                    "long_avg": av([t[3] for t in trs if t[2] > 0]), "short_avg": av([t[3] for t in trs if t[2] < 0])})
+    with p.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(old)
+
+
+if __name__ == "__main__":
+    tf = sys.argv[2] if len(sys.argv) > 2 else "1h"
+    only = sys.argv[3:] or None
+    allx = dict(A.STRATS); allx.update(CLASSICS)
+    A.STRATS.clear(); A.STRATS.update(allx if (only or "all" in sys.argv[1]) else CLASSICS)
+    res = A.run(tf, only)
+    data = [A.load(tf, s) for s in A.SYMS]
+    t_all = np.concatenate([d["t"] for d in data if d is not None and len(d["c"]) > 1200])
+    save(tf, res, np.quantile(t_all, 0.7))
