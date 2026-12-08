@@ -66,7 +66,7 @@ h2{font-size:16px;margin:28px 0 10px}
   <div class="list" id="list"></div>
 
   <div class="note">
-    진입가는 시그널의 진입 구간 중간값 기준입니다. 청산 종목은 목표가·손절가 도달 가격으로, 보유 종목은 최근 확인 가격으로 수익률을 계산합니다. 수수료와 세금은 반영하지 않았습니다.<br>
+    진입가는 시그널의 진입 구간 중간값 기준입니다. 청산 종목은 목표가·손절가 도달 가격으로, 보유 종목은 최근 확인 가격으로 수익률을 계산합니다. 수수료와 세금은 반영하지 않았습니다. 진입 구간에 닿기 전에 손절가를 먼저 이탈한 시그널은 무효로 표시하고 통계에서 제외합니다.<br>
     본 페이지는 과거 시그널 결과의 기록이며 투자 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다.
   </div>
 </main>
@@ -81,7 +81,7 @@ const pct = r => r == null ? "-" : (r > 0 ? "+" : "") + r.toFixed(2) + "%";
 const cls = r => r == null || Math.abs(r) < 0.005 ? "flat" : r > 0 ? "pos" : "neg";
 const STATUS = {
   closed_t2: ["2차 목표 도달", "ok"], closed_t1: ["1차 목표 청산", "ok"],
-  closed_stop: ["손절", "bad"], closed_expired: ["기간 만료 청산", ""], closed: ["청산", ""],
+  closed_stop: ["손절", "bad"], closed_void: ["무효 (진입 전 손절가 이탈)", ""], closed_expired: ["기간 만료 청산", ""], closed: ["청산", ""],
 };
 
 function lastPrice(s){
@@ -101,9 +101,11 @@ function normalize(s, closed){
     exit = lastPrice(s);
     label = "보유 중";
   }
+  const voided = s.status === "closed_void";
+  if (voided) exit = null;
   const ret = exit ? (exit / entry - 1) * 100 : null;
   const t1hit = hits(s).some(a => a.startsWith("t1_hit") || a.startsWith("t2_hit")) || ["closed_t1","closed_t2"].includes(s.status);
-  return {...s, closed, entryMid: entry, exitPx: exit, ret, label, tone, t1hit};
+  return {...s, closed, voided, entryMid: entry, exitPx: exit, ret, label, tone, t1hit};
 }
 
 function render(rows, filter){
@@ -114,7 +116,7 @@ function render(rows, filter){
     <article class="card">
       <div class="top">
         <div class="name">${r.name}<span class="code">${r.code} · ${r.market || ""}</span></div>
-        <div class="ret ${cls(r.ret)}">${pct(r.ret)}</div>
+        <div class="ret ${cls(r.ret)}">${r.voided ? "제외" : pct(r.ret)}</div>
       </div>
       <div style="margin-top:6px">
         <span class="chip ${r.tone}">${r.label}</span>
@@ -132,7 +134,9 @@ function render(rows, filter){
     </article>`).join("");
 }
 
-function stats(rows){
+function stats(all){
+  const rows = all.filter(r => !r.voided);
+  const voids = all.length - rows.length;
   const closed = rows.filter(r => r.closed);
   const rets = rows.map(r => r.ret).filter(r => r != null);
   const cRets = closed.map(r => r.ret).filter(r => r != null);
@@ -140,7 +144,7 @@ function stats(rows){
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   const best = rows.reduce((b, r) => r.ret != null && (!b || r.ret > b.ret) ? r : b, null);
   const items = [
-    ["누적 시그널", rows.length + "건"],
+    ["누적 시그널", all.length + "건" + (voids ? ` (무효 ${voids})` : "")],
     ["보유 / 청산", `${rows.length - closed.length} / ${closed.length}`],
     ["청산 승률", closed.length ? Math.round(wins / closed.length * 100) + "%" : "-"],
     ["청산 평균 수익률", pct(avg(cRets)), cls(avg(cRets))],
