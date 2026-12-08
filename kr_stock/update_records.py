@@ -179,7 +179,8 @@ def main():
                 close(s, act, closed, "closed_expired", int(cur), "종가 베팅: 다음 거래일 오전 10시 이후 가격으로 정리", now)
             continue
         hold_days = HOLD[typ]
-        cur, lo, hi = num(x["closePrice"]), num(x.get("lowPrice") or x["closePrice"]), num(x.get("highPrice") or x["closePrice"])
+        px = lambda k: x[k] if x.get(k) not in (None, "", "-") else x["closePrice"]
+        cur, lo, hi = num(x["closePrice"]), num(px("lowPrice")), num(px("highPrice"))
         # 장중 시그널의 당일 고가·저가는 시그널 이전 움직임이 섞여 있으므로 쓰지 않는다
         intraday_sig = s["signal_date"] == today and (s.get("signal_time") or "00:00") >= "09:00"
         sig_day = intraday_sig
