@@ -241,6 +241,47 @@ def s_ema_cross(d, tf):
     return simulate(d, sig, make)
 
 
+def cci(d, n=20):
+    tp = (d["h"] + d["l"] + d["c"]) / 3
+    m = sma(tp, n)
+    md = np.full(len(tp), NA)
+    for i in range(n - 1, len(tp)):
+        md[i] = np.mean(np.abs(tp[i - n + 1:i + 1] - m[i]))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return (tp - m) / (0.015 * md)
+
+
+def s_bb_cci_revert(d, tf):
+    """볼밴+CCI 반전(흔한 유튜브 방식): 직전 봉이 하단밴드 밖 + CCI<-100 이었다가 CCI 가 -100 위로 복귀하면 롱(숏 반대).
+    익절 중심선(절반)→상단밴드, 손절 최근 3봉 저점 - 0.5ATR."""
+    h, l, c = d["h"], d["l"], d["c"]; mid, up, lo = bbands(c); cc = cci(d); a = atr(d, 14)
+    pc, pcc = np.roll(c, 1), np.roll(cc, 1)
+    out_lo = np.roll((l < lo), 1) | np.roll((l < lo), 2); out_up = np.roll((h > up), 1) | np.roll((h > up), 2)
+    sig = np.zeros(len(c), dtype=int)
+    sig[out_lo & (pcc < -100) & (cc >= -100)] = 1
+    sig[out_up & (pcc > 100) & (cc <= 100)] = -1
+    lo3, hi3 = lowest(l, 3), highest(h, 3)
+
+    def make(i, s):
+        stp = lo3[i] - 0.5 * a[i] if s > 0 else hi3[i] + 0.5 * a[i]
+        return Trade(i, s, c[i], stp, tps=[(mid[i], 0.5, c[i]), (up[i] if s > 0 else lo[i], 0.5, None)], timeout=48)
+    return simulate(d, sig, make)
+
+
+def s_bb_cci_trend(d, tf):
+    """볼밴+CCI 추세: CCI 가 +100 을 상향 돌파하고 종가가 상단밴드 위(밴드 확장) → 롱(숏 반대). CCI 가 0 아래로 내려가면 청산, 손절 중심선."""
+    c = d["c"]; mid, up, lo = bbands(c); cc = cci(d)
+    pcc = np.roll(cc, 1)
+    w = up - lo; expand = w > np.roll(w, 1)
+    sig = np.zeros(len(c), dtype=int)
+    sig[(pcc < 100) & (cc >= 100) & (c > up) & expand] = 1
+    sig[(pcc > -100) & (cc <= -100) & (c < lo) & expand] = -1
+
+    def make(i, s):
+        return Trade(i, s, c[i], mid[i], exit_sig=lambda j, s: (cc[j] < 0) if s > 0 else (cc[j] > 0))
+    return simulate(d, sig, make)
+
+
 CLASSICS = {
     "EMA_CROSS": s_ema_cross,
     "TURTLE20": s_turtle,
@@ -252,6 +293,8 @@ CLASSICS = {
     "HOLY_GRAIL": s_holy_grail,
     "VOL_BREAKOUT": s_vol_breakout,
     "ICT_FVG": s_fvg,
+    "BB_CCI_REVERT": s_bb_cci_revert,
+    "BB_CCI_TREND": s_bb_cci_trend,
 }
 
 

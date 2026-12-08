@@ -77,6 +77,7 @@ def ind(d, tf):
     o["hh50"] = A.highest(h, 50); o["ll50"] = A.lowest(l, 50)
     o["vsma"] = A.sma(d["v"], 20); o["v"] = d["v"]
     o["h"], o["l"] = h, l
+    o["cci"] = K.cci(d)
     return o
 
 
@@ -114,6 +115,12 @@ def conds(s, I, t_entry):
         out[f"{p}_rsi50"] = ok((r - 50) * s > 0) if not math.isnan(r) else None
         out[f"{p}_rsi_extreme"] = ok((r > 70) if s > 0 else (r < 30)) if not math.isnan(r) else None
         out[f"{p}_hma15"] = ok((c - g(tf, "hma")) * s > 0) if not math.isnan(g(tf, "hma")) else None
+        cc = g(tf, "cci")
+        if not math.isnan(cc):
+            out[f"{p}_cci_side"] = bool(cc * s > 0)
+            out[f"{p}_cci_extreme"] = bool(cc * s > 100)
+            past = [g(tf, "cci", k) * s for k in range(1, 7)]
+            out[f"{p}_cci_recovered"] = bool((not any(math.isnan(v) for v in past)) and min(past) < -100 and cc * s > -100)
         out[f"{p}_zlsma_other"] = ok((c - g(tf, "zl")) * s < 0) if not math.isnan(g(tf, "zl")) else None
     # 1H 전용
     c = g("1h", "c")
