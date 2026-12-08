@@ -122,6 +122,15 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .month b{font-weight:700}
 .month span{color:var(--sub)}
 .empty{color:var(--muted);padding:24px;text-align:center}
+.upd{padding:6px 16px}
+.upd .u{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--border)}
+.upd .u:first-child{border-top:0}
+.upd .ud{font-size:12px;color:var(--muted);padding-top:1px}
+.upd .ut{font-size:14px;font-weight:600}
+.upd ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.65;color:var(--sub)}
+.upd .new{display:inline-block;font-size:10px;font-weight:700;color:var(--up);background:var(--up-soft);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.upd a{color:var(--down);word-break:break-all}
+.upd .more{display:block;width:100%;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;padding:10px 0 8px;cursor:pointer;border-top:1px solid var(--border)}
 .guide{display:flex;flex-direction:column;gap:8px}
 .guide details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
 .guide summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center}
@@ -190,6 +199,9 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
   <h2>월별 성적</h2>
   <section class="card" id="months"></section>
 
+  <h2>업데이트 내역 <small id="upcount"></small></h2>
+  <section class="card upd" id="updates"><div class="skeleton"></div></section>
+
   <h2>운영 안내</h2>
   <section class="guide">
     <details id="rules">
@@ -246,13 +258,6 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
         <li>공시: 금융감독원 전자공시시스템(DART)</li>
         <li>뉴스·증권사 의견: 언론 보도 (각 리포트에 출처 링크)</li>
         <li>이 페이지의 가격은 평일 장중 매시 자동으로 갱신됩니다. 맨 위의 '가격 기준' 시각을 확인해 주세요.</li>
-      </ul></div>
-    </details>
-    <details>
-      <summary>변경 이력</summary>
-      <div class="body"><ul>
-        <li><b>2026-12-08</b> 진입 전 손절가 이탈 시그널을 '무효'로 분리해 통계에서 제외, 지수 비교·수수료 반영·운영 안내 추가</li>
-        <li><b>2026-12-07</b> 시그널 기록 시작</li>
       </ul></div>
     </details>
     <details>
@@ -464,6 +469,27 @@ function renderMonths(rows){
 }
 
 function renderAll(){ renderSummary(); renderList(); }
+
+const UPD_SOURCES = SOURCES.map(u => u.replace("signals.json", "updates.json"));
+const linkify = t => esc(t).replace(/https?:\/\/[^\s)]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+let UPD = [], updAll = false;
+function renderUpdates(){
+  if (!UPD.length){ $("updates").innerHTML = '<div class="empty">업데이트 내역을 불러오지 못했습니다.</div>'; return; }
+  const list = updAll ? UPD : UPD.slice(0, 3);
+  $("upcount").textContent = `${UPD.length}건`;
+  $("updates").innerHTML = list.map(u => `<div class="u"><div class="ud num">${u.date.slice(2).replace(/-/g, ".")}</div><div>
+    <div class="ut">${esc(u.title)}${u === UPD[0] && (Date.now() - new Date(u.date)) < 7 * 864e5 ? '<span class="new">NEW</span>' : ""}</div>
+    <ul>${u.items.map(i => `<li>${linkify(i)}</li>`).join("")}</ul></div></div>`).join("")
+    + (UPD.length > 3 ? `<button class="more" id="updmore">${updAll ? "접기" : `이전 내역 ${UPD.length - 3}건 더 보기`}</button>` : "");
+  const m = $("updmore"); if (m) m.onclick = () => { updAll = !updAll; renderUpdates(); };
+}
+(async () => {
+  for (const url of UPD_SOURCES){
+    try { const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"}); if (r.ok){ UPD = await r.json(); break; } } catch (e) {}
+  }
+  UPD.sort((x, y) => (y.date + (y.time || "")).localeCompare(x.date + (x.time || "")));
+  renderUpdates();
+})();
 
 async function load(){
   for (const url of SOURCES){
