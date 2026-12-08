@@ -2,123 +2,214 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>국내주식 시그널 매매기록</title>
+<meta name="description" content="국내주식 매수 시그널의 전체 매매기록과 수익률 통계">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#16181d">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="주식 시그널">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
-  --bg:#f6f7f9; --surface:#ffffff; --border:#e3e6eb; --text:#16181d; --muted:#5e6673;
-  --up:#d6293b; --down:#1f63d6; --ok:#13804b; --chip:#eef1f5;
+  --bg:#f5f6f8; --surface:#ffffff; --surface2:#f0f2f5; --border:#e6e8ec; --text:#111318; --sub:#4b5260; --muted:#8a919e;
+  --up:#e5263b; --up-soft:rgba(229,38,59,.10); --down:#2463eb; --down-soft:rgba(36,99,235,.10);
+  --ok:#0f9d63; --ok-soft:rgba(15,157,99,.12); --warn:#b26b00; --warn-soft:rgba(178,107,0,.12);
+  --bench:#a0a6b1; --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.04);
+  --radius:16px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0f1115; --surface:#171a20; --border:#2a2f38; --text:#e9ecf1; --muted:#9aa3b2;
-    --up:#ff6b78; --down:#6ea2ff; --ok:#3ecf8e; --chip:#222731;
+    --bg:#0c0d10; --surface:#15171c; --surface2:#1c1f26; --border:#262a33; --text:#eef0f4; --sub:#b4bac6; --muted:#7c8390;
+    --up:#ff5a6a; --up-soft:rgba(255,90,106,.14); --down:#5b8cff; --down-soft:rgba(91,140,255,.14);
+    --ok:#34d399; --ok-soft:rgba(52,211,153,.14); --warn:#f5b545; --warn-soft:rgba(245,181,69,.14);
+    --bench:#5d6470; --shadow:none;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0f1115; --surface:#171a20; --border:#2a2f38; --text:#e9ecf1; --muted:#9aa3b2;
-  --up:#ff6b78; --down:#6ea2ff; --ok:#3ecf8e; --chip:#222731;
+  --bg:#0c0d10; --surface:#15171c; --surface2:#1c1f26; --border:#262a33; --text:#eef0f4; --sub:#b4bac6; --muted:#7c8390;
+  --up:#ff5a6a; --up-soft:rgba(255,90,106,.14); --down:#5b8cff; --down-soft:rgba(91,140,255,.14);
+  --ok:#34d399; --ok-soft:rgba(52,211,153,.14); --warn:#f5b545; --warn-soft:rgba(245,181,69,.14);
+  --bench:#5d6470; --shadow:none;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:14px;line-height:1.55}
-main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:22px;margin:0 0 4px}
-h2{font-size:16px;margin:28px 0 10px}
-.sub{color:var(--muted);font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:18px}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
-.stat .k{color:var(--muted);font-size:12px}
-.stat .v{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
-.filters{display:flex;gap:6px;flex-wrap:wrap}
-.filters button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
-.filters button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
-.list{display:grid;gap:10px;margin-top:12px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.name{font-weight:700;font-size:16px}
-.code{color:var(--muted);font-size:12px;margin-left:6px;font-weight:400}
-.ret{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
-.pos{color:var(--up)} .neg{color:var(--down)} .flat{color:var(--muted)}
-.chip{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 8px;font-size:12px;margin-right:6px}
-.chip.ok{color:var(--ok)} .chip.bad{color:var(--down)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 12px;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
-.grid span{color:var(--muted);margin-right:4px}
-.why{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
-.note{color:var(--muted);font-size:12px;margin-top:28px;border-top:1px solid var(--border);padding-top:12px}
-.empty{color:var(--muted);padding:20px 0}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
-.chart svg{display:block;width:100%;height:auto}
-.chart .axis{stroke:var(--border)} .chart .zero{stroke:var(--muted);stroke-dasharray:3 3}
-.chart text{fill:var(--muted);font-size:12px;font-family:inherit}
-.chart .line{fill:none;stroke:var(--up);stroke-width:2.2}
-.chart .line.neg{stroke:var(--down)}
-.months{display:grid;gap:8px}
-.month{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Noto Sans KR",sans-serif;font-size:14px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+main{max-width:960px;margin:0 auto;padding:20px 16px calc(48px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:36px;height:36px;border-radius:10px}
+.brand h1{font-size:17px;margin:0;font-weight:700}
+.brand .sub{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:none;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.tg{background:#229ED9;border-color:#229ED9;color:#fff}
+.hint{display:none;margin:0 0 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--sub)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.hero{padding:20px;display:grid;grid-template-columns:1fr 1.2fr;gap:20px;align-items:center}
+@media (max-width:720px){.hero{grid-template-columns:1fr}}
+.label{font-size:12px;color:var(--muted);font-weight:500}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin-top:4px}
+.vs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;font-size:13px;color:var(--sub)}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+.pill.up{background:var(--up-soft);color:var(--up)} .pill.down{background:var(--down-soft);color:var(--down)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.flat{background:var(--surface2);color:var(--sub)}
+.sample{margin-top:14px;font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:8px 10px}
+.chartbox{min-height:200px}
+.chartbox svg{display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+.toggle{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:14px 2px 8px;font-size:12px;color:var(--muted)}
+.switch{position:relative;width:36px;height:20px;border-radius:999px;background:var(--border);border:0;cursor:pointer;padding:0;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.switch[aria-checked="true"]{background:var(--text)} .switch[aria-checked="true"]::after{transform:translateX(16px)}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+@media (max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--surface);padding:14px 16px}
+.kpi .v{font-size:20px;font-weight:700;margin-top:3px}
+.kpi .d{font-size:11px;color:var(--muted);margin-top:2px}
+
+h2{font-size:15px;font-weight:700;margin:28px 2px 10px;display:flex;align-items:baseline;justify-content:space-between}
+h2 small{font-size:12px;font-weight:500;color:var(--muted)}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.seg{display:flex;background:var(--surface2);border-radius:999px;padding:3px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.seg button{border:0;background:none;color:var(--sub);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.search{flex:1;min-width:140px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px}
+select.sort{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px}
+
+.list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (max-width:720px){.list{grid-template-columns:1fr}}
+.item{padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.name{font-size:16px;font-weight:700}
+.meta{font-size:12px;color:var(--muted);margin-top:2px}
+.ret{text-align:right;flex:none}
+.ret .p{font-size:20px;font-weight:800}
+.ret .r{font-size:12px;color:var(--muted)}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--sub)}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px}
+.prices div{background:var(--surface2);border-radius:10px;padding:8px 10px}
+.prices b{display:block;font-size:14px;color:var(--text);font-weight:700;margin-top:1px}
+.prices span{color:var(--muted)}
+
+.track{position:relative;height:44px;margin:2px 12px 0}
+.track .bar{position:absolute;top:14px;left:0;right:0;height:6px;border-radius:999px;background:linear-gradient(90deg,var(--down-soft) 0%,var(--down-soft) var(--e),var(--up-soft) var(--e),var(--up-soft) 100%)}
+.track .tick{position:absolute;top:10px;width:2px;height:14px;background:var(--muted);opacity:.5;transform:translateX(-1px)}
+.track .tl{position:absolute;top:28px;font-size:10px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.track .dot{position:absolute;top:9px;width:16px;height:16px;border-radius:50%;border:3px solid var(--surface);transform:translateX(-50%);box-shadow:0 0 0 1px var(--border)}
+.dist{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+
+.why{margin:0;padding-left:16px;color:var(--sub);font-size:13px}
+.why li{margin:1px 0}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--border);padding-top:10px;margin-top:auto}
+.link{font-size:12px;color:var(--sub);text-decoration:none;font-weight:600}
+.link:hover{color:var(--text)}
+
+.month{display:grid;grid-template-columns:1fr auto auto auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--border);font-size:13px}
+.month:first-child{border-top:0}
 .month b{font-weight:700}
-.link{display:inline-block;margin-top:10px;font-size:13px;color:var(--text);text-decoration:underline;text-underline-offset:3px}
-.install{display:none;margin-top:14px;margin-right:6px;background:var(--text);color:var(--bg);border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
-.ioshint{display:none;margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px}
-.tg{display:none;margin-top:14px;background:#229ED9;color:#fff;text-decoration:none;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
+.month span{color:var(--sub)}
+.empty{color:var(--muted);padding:24px;text-align:center}
+.note{color:var(--muted);font-size:12px;margin-top:28px;line-height:1.7}
+.skeleton{height:120px;border-radius:var(--radius);background:linear-gradient(90deg,var(--surface) 0%,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
 <main>
-  <h1>국내주식 시그널 매매기록</h1>
-  <div class="sub" id="updated">불러오는 중…</div>
+  <header>
+    <div class="brand">
+      <img src="icon-192.png" alt="">
+      <div><h1>국내주식 시그널 매매기록</h1><div class="sub" id="updated">불러오는 중…</div></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="install">앱으로 설치</button>
+      <a class="btn tg" id="tg" target="_blank" rel="noopener">텔레그램 채널</a>
+    </div>
+  </header>
+  <div class="hint" id="ioshint">📱 앱으로 쓰려면 Safari 아래쪽 <b>공유 버튼</b>을 누른 뒤 <b>홈 화면에 추가</b>를 선택하세요.</div>
 
-  <button class="install" id="install">앱으로 설치</button>
-  <a class="tg" id="tg" target="_blank" rel="noopener">텔레그램 채널에서 시그널 받기</a>
+  <section class="card hero">
+    <div>
+      <div class="label">누적 수익률 <span id="costlabel"></span></div>
+      <div class="big num" id="total">–</div>
+      <div class="vs" id="vs"></div>
+      <div id="sample"></div>
+    </div>
+    <div>
+      <div class="chartbox" id="chart"><div class="skeleton"></div></div>
+      <div class="legend"><span><i style="background:var(--up)"></i>시그널 누적</span><span><i style="background:var(--bench)"></i>같은 기간 지수</span></div>
+    </div>
+  </section>
 
-  <div class="ioshint" id="ioshint">📱 앱으로 쓰려면 Safari 아래쪽 <b>공유 버튼</b>을 누른 뒤 <b>홈 화면에 추가</b>를 선택하세요.</div>
+  <div class="toggle"><span>수수료·세금 반영 (왕복 약 0.23%)</span><button class="switch" id="cost" role="switch" aria-checked="true" aria-label="수수료·세금 반영"></button></div>
 
-  <div class="stats" id="stats"></div>
+  <section class="kpis" id="kpis"></section>
 
-  <h2>누적 수익률</h2>
-  <div class="panel chart" id="chart"></div>
-  <div class="sub" style="margin-top:6px">시그널을 발송 순서대로 같은 금액씩 따라갔다고 가정한 수익률 합계입니다. 보유 중인 종목은 최근 가격으로 평가합니다.</div>
+  <h2>전체 기록 <small id="count"></small></h2>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="상태">
+      <button data-f="all" aria-pressed="true">전체</button>
+      <button data-f="open" aria-pressed="false">보유 중</button>
+      <button data-f="win" aria-pressed="false">목표 도달</button>
+      <button data-f="stop" aria-pressed="false">손절</button>
+      <button data-f="void" aria-pressed="false">무효</button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="종목명·코드 검색">
+    <select class="sort" id="sort" aria-label="정렬">
+      <option value="new">최신순</option>
+      <option value="ret">수익률 높은순</option>
+      <option value="low">수익률 낮은순</option>
+    </select>
+  </div>
+  <div class="list" id="list"><div class="skeleton"></div><div class="skeleton"></div></div>
 
   <h2>월별 성적</h2>
-  <div class="panel months" id="months"></div>
-
-  <h2>전체 기록</h2>
-  <div class="filters" role="group" aria-label="필터">
-    <button data-f="all" aria-pressed="true">전체</button>
-    <button data-f="open" aria-pressed="false">보유 중</button>
-    <button data-f="closed" aria-pressed="false">청산 완료</button>
-  </div>
-  <div class="list" id="list"></div>
+  <section class="card" id="months"></section>
 
   <div class="note">
-    진입가는 시그널의 진입 구간 중간값 기준입니다. 청산 종목은 목표가·손절가 도달 가격으로, 보유 종목은 최근 확인 가격으로 수익률을 계산합니다. 수수료와 세금은 반영하지 않았습니다. 진입 구간에 닿기 전에 손절가를 먼저 이탈한 시그널은 무효로 표시하고 통계에서 제외합니다.<br>
-    본 페이지는 과거 시그널 결과의 기록이며 투자 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다.
+    진입가는 시그널의 진입 구간 중간값입니다. 청산 종목은 목표가·손절가 도달 가격, 보유 종목은 최근 확인 가격으로 계산합니다.
+    지수 비교는 시그널 전일 종가부터 청산일 종가(보유 중이면 최근 지수)까지의 변화이며, 종목이 속한 시장(코스피·코스닥)의 지수를 씁니다.
+    R은 감수한 손실 폭(진입가−손절가) 대비 손익 배수입니다. 진입 구간에 닿기 전에 손절가를 먼저 이탈한 시그널은 무효로 표시하고 통계에서 제외합니다.<br>
+    본 페이지는 과거 시그널 결과의 기록이며 투자 권유가 아닙니다. 과거 성적이 미래 수익을 보장하지 않으며, 투자 판단과 책임은 본인에게 있습니다.
   </div>
 </main>
 <script>
 const REPO = "wjdtks255-lgtm/Gateio_signal";
-const TELEGRAM_URL = "https://t.me/+k7Y-PdwIrRM4ZWE1";  // 채널 링크 (비어 있으면 버튼 숨김)
 const BRANCH = "claude/stock-morning-briefing-signals-ev46gr";
-const reportUrl = r => r.report_url || `https://github.com/${REPO}/tree/${BRANCH}/kr_stock/reports/${r.signal_date}`;
-const days = (a, b) => Math.max(0, Math.round((new Date(b.slice(0, 10)) - new Date(a.slice(0, 10))) / 864e5));
+const TELEGRAM_URL = "https://t.me/+k7Y-PdwIrRM4ZWE1";
+const COST = 0.23;          // 왕복 수수료+매도 거래세(%)
+const MIN_SAMPLE = 30;
 const SOURCES = [
-  `https://raw.githubusercontent.com/${REPO}/claude/stock-morning-briefing-signals-ev46gr/kr_stock/signals.json`,
+  `https://raw.githubusercontent.com/${REPO}/${BRANCH}/kr_stock/signals.json`,
   `https://raw.githubusercontent.com/${REPO}/main/kr_stock/signals.json`,
 ];
-const won = n => n == null ? "-" : Math.round(n).toLocaleString("ko-KR") + "원";
-const pct = r => r == null ? "-" : (r > 0 ? "+" : "") + r.toFixed(2) + "%";
-const cls = r => r == null || Math.abs(r) < 0.005 ? "flat" : r > 0 ? "pos" : "neg";
+const $ = id => document.getElementById(id);
+const won = n => n == null ? "–" : Math.round(n).toLocaleString("ko-KR");
+const pct = (r, d = 2) => r == null || isNaN(r) ? "–" : (r > 0 ? "+" : "") + r.toFixed(d) + "%";
+const tone = r => r == null || Math.abs(r) < 0.005 ? "flat" : r > 0 ? "up" : "down";
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const days = (a, b) => Math.max(0, Math.round((new Date(b.slice(0, 10)) - new Date(a.slice(0, 10))) / 864e5));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let useCost = true;
+try { useCost = localStorage.getItem("kr_cost") !== "0"; } catch (e) {}
+
 const STATUS = {
-  closed_t2: ["2차 목표 도달", "ok"], closed_t1: ["1차 목표 청산", "ok"],
-  closed_stop: ["손절", "bad"], closed_void: ["무효 (진입 전 손절가 이탈)", ""], closed_expired: ["기간 만료 청산", ""], closed: ["청산", ""],
+  open: ["보유 중", "flat"], closed_t2: ["2차 목표 도달", "ok"], closed_t1: ["1차 목표 청산", "ok"],
+  closed_stop: ["손절", "down"], closed_void: ["무효 · 진입 전 손절가 이탈", "warn"],
+  closed_expired: ["기간 만료 청산", "flat"], closed: ["청산", "flat"],
 };
 
 function lastPrice(s){
@@ -126,122 +217,177 @@ function lastPrice(s){
   const m = /([\d,]{4,})/.exec(s.last_check || "");
   return m ? +m[1].replace(/,/g, "") : null;
 }
-function hits(s){ return (s.alerts || []).map(a => String(a)); }
 
 function normalize(s, closed){
   const entry = (s.entry[0] + s.entry[1]) / 2;
-  let exit = null, label, tone = "";
-  if (closed){
-    exit = s.exit_price ?? (s.status === "closed_t2" ? s.t2 : s.status === "closed_stop" ? s.stop : s.status === "closed_t1" ? s.t1 : null);
-    [label, tone] = STATUS[s.status] || STATUS.closed;
-  } else {
-    exit = lastPrice(s);
-    label = "보유 중";
-  }
   const voided = s.status === "closed_void";
+  let exit = closed
+    ? (s.exit_price ?? ({closed_t2: s.t2, closed_stop: s.stop, closed_t1: s.t1})[s.status] ?? null)
+    : lastPrice(s);
   if (voided) exit = null;
-  const ret = exit ? (exit / entry - 1) * 100 : null;
-  const t1hit = hits(s).some(a => a.startsWith("t1_hit") || a.startsWith("t2_hit")) || ["closed_t1","closed_t2"].includes(s.status);
-  return {...s, closed, voided, entryMid: entry, exitPx: exit, ret, label, tone, t1hit};
+  const gross = exit ? (exit / entry - 1) * 100 : null;
+  const risk = entry - s.stop;
+  const benchEnd = closed ? s.bench_exit : s.bench_last;
+  const bench = s.bench_base && benchEnd ? (benchEnd / s.bench_base - 1) * 100 : null;
+  const t1hit = ["closed_t1", "closed_t2"].includes(s.status) || (s.alerts || []).some(a => /^t[12]_hit/.test(a));
+  const [label, cls] = STATUS[closed ? s.status : "open"] || STATUS.closed;
+  return {...s, closed, voided, entryMid: entry, exitPx: exit, gross, risk, bench, t1hit, label, cls,
+          key: s.signal_date + " " + (s.signal_time || "08:47")};
 }
+const net = r => r.gross == null ? null : r.gross - (useCost ? COST : 0);
+const rmul = r => r.gross == null || r.risk <= 0 ? null : (r.exitPx - r.entryMid - (useCost ? r.entryMid * COST / 100 : 0)) / r.risk;
 
-function render(rows, filter){
-  const list = document.getElementById("list");
-  const shown = rows.filter(r => filter === "all" || (filter === "open" ? !r.closed : r.closed));
-  if (!shown.length){ list.innerHTML = '<div class="empty">해당하는 기록이 없습니다.</div>'; return; }
-  list.innerHTML = shown.map(r => `
-    <article class="card">
-      <div class="top">
-        <div class="name">${r.name}<span class="code">${r.code} · ${r.market || ""}</span></div>
-        <div class="ret ${cls(r.ret)}">${r.voided ? "제외" : pct(r.ret)}</div>
-      </div>
-      <div style="margin-top:6px">
-        <span class="chip ${r.tone}">${r.label}</span>
-        ${r.t1hit && !r.closed ? '<span class="chip ok">1차 목표 도달</span>' : ""}
-        <span class="sub">시그널 ${r.signal_date}${r.signal_time ? " " + r.signal_time : ""}${r.closed_at ? " · 청산 " + r.closed_at : ""}</span>
-      </div>
-      <div class="grid">
-        <div><span>진입</span>${won(r.entryMid)}</div>
-        <div><span>${r.closed ? "청산" : "현재"}</span>${won(r.exitPx)}</div>
-        <div><span>손절</span>${won(r.stop)}</div>
-        <div><span>1차 목표</span>${won(r.t1)}</div>
-        <div><span>2차 목표</span>${won(r.t2)}</div>
-      </div>
-      ${(r.reasons || []).length ? `<ul class="why">${r.reasons.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
-      <a class="link" href="${reportUrl(r)}" target="_blank" rel="noopener">${r.report_url ? "발송 당시 원문 리포트 보기" : "발송 당일 리포트 목록 보기"}</a>
-    </article>`).join("");
-}
+let ROWS = [], FILTER = "all";
 
-function stats(all){
-  const rows = all.filter(r => !r.voided);
-  const voids = all.length - rows.length;
+function renderSummary(){
+  const all = ROWS, rows = all.filter(r => !r.voided);
   const closed = rows.filter(r => r.closed);
-  const rets = rows.map(r => r.ret).filter(r => r != null);
-  const cRets = closed.map(r => r.ret).filter(r => r != null);
-  const wins = closed.filter(r => r.ret > 0).length;
-  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-  const rate = (n, d) => d ? Math.round(n / d * 100) + "%" : "-";
-  const t1 = rows.filter(r => r.t1hit).length;
-  const stops = closed.filter(r => r.status === "closed_stop").length;
+  const seq = rows.filter(r => net(r) != null).sort((a, b) => a.key.localeCompare(b.key));
+  const total = seq.reduce((s, r) => s + net(r), 0);
+  const bseq = seq.filter(r => r.bench != null);
+  const btotal = bseq.reduce((s, r) => s + r.bench, 0);
+  $("costlabel").textContent = useCost ? "· 비용 반영" : "· 비용 미반영";
+  $("total").textContent = seq.length ? pct(total) : "–";
+  $("total").className = "big num " + tone(total);
+  const alpha = total - btotal;
+  $("vs").innerHTML = bseq.length
+    ? `<span>같은 기간 지수 <b class="num ${tone(btotal)}">${pct(btotal)}</b></span><span class="pill ${alpha >= 0 ? "up" : "down"} num">지수 대비 ${pct(alpha)}p</span>`
+    : "";
+  $("sample").innerHTML = rows.length < MIN_SAMPLE
+    ? `<div class="sample">기록 ${rows.length}건으로 아직 표본이 적습니다. 통계는 ${MIN_SAMPLE}건 이상 쌓인 뒤부터 의미가 커집니다.</div>` : "";
+
+  const cr = closed.map(net).filter(v => v != null);
+  const wins = cr.filter(v => v > 0), losses = cr.filter(v => v <= 0);
+  const aw = avg(wins), al = avg(losses);
+  const payoff = aw != null && al != null && al < 0 ? (aw / -al).toFixed(2) : wins.length && !losses.length ? "손실 없음" : "–";
+  const rs = seq.map(rmul).filter(v => v != null);
+  let peak = 0, c = 0, mdd = 0;
+  seq.forEach(r => { c += net(r); peak = Math.max(peak, c); mdd = Math.min(mdd, c - peak); });
   const hold = avg(closed.filter(r => r.closed_at).map(r => days(r.signal_date, r.closed_at)));
-  const items = [
-    ["누적 시그널", all.length + "건" + (voids ? ` (무효 ${voids})` : "")],
-    ["보유 / 청산", `${rows.length - closed.length} / ${closed.length}`],
-    ["청산 승률", rate(wins, closed.length)],
-    ["청산 평균 수익률", pct(avg(cRets)), cls(avg(cRets))],
-    ["전체 평균 (평가 포함)", pct(avg(rets)), cls(avg(rets))],
-    ["1차 목표 도달률", rate(t1, rows.length)],
-    ["손절률", rate(stops, closed.length)],
-    ["평균 보유 기간", hold == null ? "-" : hold < 0.5 ? "당일" : hold.toFixed(1) + "일"],
+  const stops = closed.filter(r => r.status === "closed_stop").length;
+  const ex = avg(seq.map(net)), ar = avg(rs);
+  const k = [
+    ["누적 시그널", `${all.length}건`, all.length - rows.length ? `무효 ${all.length - rows.length}건 별도` : `보유 ${rows.length - closed.length} · 청산 ${closed.length}`],
+    ["청산 승률", closed.length ? Math.round(wins.length / closed.length * 100) + "%" : "–", `청산 ${closed.length}건 기준`],
+    ["기대값", pct(ex), "시그널 1건당 평균 수익률", tone(ex)],
+    ["평균 R", ar != null ? (ar > 0 ? "+" : "") + ar.toFixed(2) + "R" : "–", "감수한 손실 폭 대비", tone(ar)],
+    ["손익비", payoff, "평균 수익 ÷ 평균 손실"],
+    ["최대 낙폭", seq.length ? pct(mdd) : "–", "누적 수익률 고점 대비", mdd < 0 ? "down" : ""],
+    ["1차 목표 도달률", rows.length ? Math.round(rows.filter(r => r.t1hit).length / rows.length * 100) + "%" : "–", `손절률 ${closed.length ? Math.round(stops / closed.length * 100) : 0}%`],
+    ["평균 보유 기간", hold == null ? "–" : hold < 0.5 ? "당일" : hold.toFixed(1) + "일", "청산 종목 기준"],
   ];
-  document.getElementById("stats").innerHTML = items.map(([k, v, c]) =>
-    `<div class="stat"><div class="k">${k}</div><div class="v ${c || ""}">${v}</div></div>`).join("");
-  chart(rows);
-  months(rows);
+  $("kpis").innerHTML = k.map(([l, v, d, t]) =>
+    `<div class="kpi"><div class="label">${l}</div><div class="v num ${t || ""}">${v}</div><div class="d">${d}</div></div>`).join("");
+  drawChart(seq);
+  renderMonths(rows);
 }
 
-function chart(rows){
-  const seq = rows.filter(r => r.ret != null)
-    .sort((a, b) => (a.signal_date + (a.signal_time || "")).localeCompare(b.signal_date + (b.signal_time || "")));
-  const el = document.getElementById("chart");
+function niceStep(raw){ const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+
+function drawChart(seq){
+  const el = $("chart");
   if (!seq.length){ el.innerHTML = '<div class="empty">기록이 쌓이면 표시됩니다.</div>'; return; }
-  let c = 0; const pts = [0, ...seq.map(r => (c += r.ret))];
-  const W = 420, H = 190, L = 44, R = 12, T = 12, B = 26;
-  const lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), span = (hi - lo) || 1;
-  const x = i => L + (W - L - R) * (pts.length === 1 ? 0 : i / (pts.length - 1));
-  const y = v => T + (H - T - B) * (1 - (v - lo) / span);
-  const d = pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
-  const last = pts[pts.length - 1];
-  const ticks = [hi, (hi + lo) / 2, lo];
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="누적 수익률 ${pct(last)}">
-    ${ticks.map(v => `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(1)}%</text>`).join("")}
-    <line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>
-    <line class="zero" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>
-    <path class="line ${last < 0 ? "neg" : ""}" d="${d}"/>
-    <circle cx="${x(pts.length - 1)}" cy="${y(last)}" r="4" fill="${last < 0 ? "var(--down)" : "var(--up)"}"/>
-    <text x="${L}" y="${H - 8}">시작</text>
-    <text x="${W - R}" y="${H - 8}" text-anchor="end">${seq.length}번째 시그널 · 누적 ${pct(last)}</text>
+  const W = Math.max(260, el.clientWidth), H = 200, L = 46, R = 12, T = 14, B = 28;
+  let a = 0, b = 0;
+  const s1 = [0, ...seq.map(r => (a += net(r)))];
+  const s2 = [0, ...seq.map(r => (b += r.bench ?? 0))];
+  const all = [...s1, ...s2], lo = Math.min(0, ...all), hi = Math.max(0, ...all);
+  const pad = (hi - lo) * 0.12 || 1, y0 = lo - pad, y1 = hi + pad;
+  const n = s1.length - 1 || 1;
+  const x = i => L + (W - L - R) * i / n;
+  const y = v => T + (H - T - B) * (1 - (v - y0) / (y1 - y0));
+  const path = s => s.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const last = s1[s1.length - 1], col = last >= 0 ? "var(--up)" : "var(--down)";
+  const step = niceStep((y1 - y0) / 4);
+  const ticks = []; for (let t = Math.ceil(y0 / step) * step; t <= y1 + 1e-9; t += step) ticks.push(+t.toFixed(6));
+  const base = y(Math.max(y0, Math.min(0, y1)));
+  const area = path(s1) + `L${x(n).toFixed(1)},${base}L${x(0)},${base}Z`;
+  const fmtD = k => k.slice(5, 10).replace("-", "/");
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="누적 수익률 그래프">
+    <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".18"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--border)" ${Math.abs(t) < 1e-9 ? "" : 'stroke-dasharray="2 4"'}/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${t > 0 ? "+" : ""}${+t.toFixed(1)}%</text>`).join("")}
+    <path d="${area}" fill="url(#g)"/>
+    <path d="${path(s2)}" fill="none" stroke="var(--bench)" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <path d="${path(s1)}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(n)}" cy="${y(last)}" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/>
+    <text x="${L}" y="${H - 8}" font-size="11" fill="var(--muted)">${fmtD(seq[0].key)}</text>
+    <text x="${W - R}" y="${H - 8}" font-size="11" fill="var(--muted)" text-anchor="end">${fmtD(seq[seq.length - 1].key)} · ${seq.length}건</text>
   </svg>`;
 }
 
-function months(rows){
+function track(r){
+  const cur = r.exitPx;
+  const lo = Math.min(r.stop, cur ?? r.stop), hi = Math.max(r.t2, cur ?? r.t2);
+  const pos = v => ((v - lo) / (hi - lo) * 100).toFixed(1) + "%";
+  const col = cur && cur >= r.entryMid ? "var(--up)" : "var(--down)";
+  const dist = !r.closed && cur
+    ? `<div class="dist num"><span>손절가까지 <b class="down">${pct((r.stop / cur - 1) * 100, 1)}</b></span><span>${cur < r.t1 ? `1차 목표까지 <b class="up">${pct((r.t1 / cur - 1) * 100, 1)}</b>` : `2차 목표까지 <b class="up">${pct((r.t2 / cur - 1) * 100, 1)}</b>`}</span></div>`
+    : "";
+  return `<div class="track" style="--e:${pos(r.entryMid)}">
+      <div class="bar"></div>
+      ${[["손절", r.stop], ["진입", r.entryMid], ["1차", r.t1], ["2차", r.t2]].map(([l, v]) =>
+        `<div class="tick" style="left:${pos(v)}"></div><div class="tl num" style="left:${pos(v)}">${l}</div>`).join("")}
+      ${cur ? `<div class="dot" style="left:${pos(cur)};background:${col}" title="${r.closed ? "청산" : "현재"} ${won(cur)}원"></div>` : ""}
+    </div>${dist}`;
+}
+
+function renderList(){
+  const q = $("q").value.trim().toLowerCase();
+  const sort = $("sort").value;
+  let rows = ROWS.filter(r => ({
+    all: true, open: !r.closed, win: r.t1hit, stop: r.status === "closed_stop", void: r.voided,
+  })[FILTER]).filter(r => !q || r.name.toLowerCase().includes(q) || r.code.includes(q));
+  rows.sort(sort === "ret" ? (a, b) => (net(b) ?? -1e9) - (net(a) ?? -1e9)
+          : sort === "low" ? (a, b) => (net(a) ?? 1e9) - (net(b) ?? 1e9)
+          : (a, b) => b.key.localeCompare(a.key));
+  $("count").textContent = `${rows.length}건`;
+  if (!rows.length){ $("list").innerHTML = '<div class="card empty" style="grid-column:1/-1">해당하는 기록이 없습니다.</div>'; return; }
+  $("list").innerHTML = rows.map(r => {
+    const n = net(r), rm = rmul(r);
+    const sub = [rm != null ? (rm > 0 ? "+" : "") + rm.toFixed(2) + "R" : "", r.bench != null && !r.voided ? `지수 ${pct(r.bench, 1)}` : ""].filter(Boolean).join(" · ");
+    return `<article class="card item">
+      <div class="row">
+        <div>
+          <div class="name">${esc(r.name)}</div>
+          <div class="meta num">${r.code} · ${esc(r.market || "")} · 시그널 ${r.key.slice(5).replace("-", "/")}${r.closed_at ? " → 청산 " + r.closed_at.slice(5, 16).replace("-", "/") : ""}</div>
+        </div>
+        <div class="ret">
+          <div class="p num ${r.voided ? "flat" : tone(n)}">${r.voided ? "제외" : pct(n)}</div>
+          <div class="r num">${sub}</div>
+        </div>
+      </div>
+      <div><span class="pill ${r.cls}">${r.label}</span>${r.t1hit && !r.closed ? ' <span class="pill ok">1차 목표 도달</span>' : ""}</div>
+      <div class="prices">
+        <div><span>진입</span><b class="num">${won(r.entryMid)}</b></div>
+        <div><span>${r.closed ? "청산" : "현재"}</span><b class="num">${won(r.exitPx)}</b></div>
+        <div><span>손절</span><b class="num">${won(r.stop)}</b></div>
+      </div>
+      ${r.voided ? "" : track(r)}
+      ${(r.reasons || []).length ? `<ul class="why">${r.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <div class="foot">
+        <span class="meta num">목표 ${won(r.t1)} / ${won(r.t2)}</span>
+        <a class="link" href="${r.report_url || `https://github.com/${REPO}/tree/${BRANCH}/kr_stock/reports/${r.signal_date}`}" target="_blank" rel="noopener">${r.report_url ? "발송 원문 보기 →" : "당일 리포트 →"}</a>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function renderMonths(rows){
   const g = {};
   rows.forEach(r => (g[r.signal_date.slice(0, 7)] ||= []).push(r));
-  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-  document.getElementById("months").innerHTML = Object.keys(g).sort().reverse().map(m => {
-    const a = g[m], cl = a.filter(r => r.closed), w = cl.filter(r => r.ret > 0).length;
-    const av = avg(a.map(r => r.ret).filter(v => v != null));
+  $("months").innerHTML = Object.keys(g).sort().reverse().map(m => {
+    const a = g[m], cl = a.filter(r => r.closed), w = cl.filter(r => net(r) > 0).length;
+    const av = avg(a.map(net).filter(v => v != null));
     const [yy, mm] = m.split("-");
-    return `<div class="month"><b>${yy}년 ${+mm}월</b><span>시그널 ${a.length}건 · 청산 승률 ${cl.length ? Math.round(w / cl.length * 100) + "%" : "-"} · 평균 <span class="${cls(av)}">${pct(av)}</span></span></div>`;
+    return `<div class="month num"><b>${yy}년 ${+mm}월</b><span>${a.length}건</span><span>승률 ${cl.length ? Math.round(w / cl.length * 100) + "%" : "–"}</span><b class="${tone(av)}">${pct(av)}</b></div>`;
   }).join("") || '<div class="empty">기록이 없습니다.</div>';
 }
 
+function renderAll(){ renderSummary(); renderList(); }
+
 async function load(){
   for (const url of SOURCES){
-    try {
-      const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"});
-      if (r.ok) return r.json();
-    } catch (e) {}
+    try { const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"}); if (r.ok) return r.json(); } catch (e) {}
   }
   throw new Error("load failed");
 }
@@ -250,33 +396,34 @@ async function load(){
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 let deferred = null;
-addEventListener("beforeinstallprompt", e => {
-  e.preventDefault(); deferred = e;
-  document.getElementById("install").style.display = "inline-block";
-});
-document.getElementById("install").onclick = async () => {
-  if (!deferred) return;
-  deferred.prompt(); await deferred.userChoice; deferred = null;
-  document.getElementById("install").style.display = "none";
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("install").style.display = "inline-flex"; });
+$("install").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("install").style.display = "none"; };
+if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) $("ioshint").style.display = "block";
+if (TELEGRAM_URL){ $("tg").href = TELEGRAM_URL; $("tg").style.display = "inline-flex"; }
+
+$("cost").setAttribute("aria-checked", useCost);
+$("cost").onclick = () => {
+  useCost = !useCost; $("cost").setAttribute("aria-checked", useCost);
+  try { localStorage.setItem("kr_cost", useCost ? "1" : "0"); } catch (e) {}
+  renderAll();
 };
-if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) document.getElementById("ioshint").style.display = "block";
-if (TELEGRAM_URL){ const t = document.getElementById("tg"); t.href = TELEGRAM_URL; t.style.display = "inline-block"; }
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  FILTER = b.dataset.f;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderList();
+});
+$("q").oninput = renderList;
+$("sort").onchange = renderList;
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderSummary, 150); });
+
 load().then(d => {
-  const rows = [
-    ...(d.active || []).map(s => normalize(s, false)),
-    ...(d.closed || []).map(s => normalize(s, true)),
-  ].sort((a, b) => (b.signal_date + (b.signal_time || "")).localeCompare(a.signal_date + (a.signal_time || "")));
-  document.getElementById("updated").textContent = `기록 ${rows.length}건 · 페이지를 열 때마다 최신 기록을 불러옵니다`;
-  stats(rows);
-  let f = "all";
-  render(rows, f);
-  document.querySelectorAll(".filters button").forEach(b => b.onclick = () => {
-    f = b.dataset.f;
-    document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
-    render(rows, f);
-  });
+  ROWS = [...(d.active || []).map(s => normalize(s, false)), ...(d.closed || []).map(s => normalize(s, true))];
+  const lc = (d.active || []).map(s => (s.last_check || "").slice(0, 16)).sort().pop();
+  $("updated").textContent = lc ? `가격 기준 ${lc.slice(5).replace("-", "/")}` : `기록 ${ROWS.length}건`;
+  renderAll();
 }).catch(() => {
-  document.getElementById("updated").textContent = "기록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.";
+  $("updated").textContent = "기록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.";
+  $("list").innerHTML = ""; $("chart").innerHTML = "";
 });
 </script>
 </body>
