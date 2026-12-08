@@ -6,6 +6,11 @@ on:
   schedule:
     # 20분마다 (앱은 보유 포지션 가격을 거래소에서 실시간으로 따로 받음)
     - cron: '7,27,47 * * * *'
+  # 예약 실행은 GitHub 사정으로 자주 건너뛰어짐 → 자동매매(약 5분마다)가 끝날 때마다 확인해서
+  # 포지션·기록이 바뀌었으면 바로 다시 배포 (안 바뀌었으면 30분에 한 번만)
+  workflow_run:
+    workflows: ["Account Bot & Auto Trader"]
+    types: [completed]
   workflow_dispatch:
   push:
     branches: [main]
@@ -16,12 +21,67 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+      fp: ${{ steps.fp.outputs.fp }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            trades.csv
+            gate_state.json
+          sparse-checkout-cone-mode: false
+      - name: Restore auto-trader state
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            account_state.json
+            auto_state.json
+          key: bot-state-gate-${{ github.run_id }}
+          restore-keys: bot-state-
+      # 화면에 보이는 것(보유·수동 포지션·종료 기록·시그널 보유)이 바뀌었는지 지문으로 비교. 30분 단위 시간도 포함
+      - id: fp
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import hashlib, json, os, time
+          def load(p):
+              try:
+                  return json.load(open(p, encoding="utf-8"))
+              except Exception:
+                  return {}
+          a, g = load("auto_state.json"), load("gate_state.json")
+          pos = {k: [v.get("stop"), v.get("tp1_reached"), v.get("tp2_reached")] for k, v in (a.get("positions") or {}).items()}
+          parts = [pos, sorted((a.get("foreign") or {}).items()), len(a.get("history") or []),
+                   sorted((g.get("active_slots") or {}).keys()),
+                   os.path.getsize("trades.csv") if os.path.exists("trades.csv") else 0, int(time.time() // 1800)]
+          print("fp=" + hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:16])
+          PY
+      - id: seen
+        uses: actions/cache/restore@v4
+        with:
+          path: .dash_fp
+          key: dash-fp-${{ steps.fp.outputs.fp }}
+          lookup-only: true
+      - id: decide
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_run" ] && [ "${{ steps.seen.outputs.cache-hit }}" = "true" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
   deploy:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    # 변화 확인(gate)은 동시에 여러 개 돌아도 되고, 배포만 한 번에 하나(최신 우선)
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment:
@@ -63,3 +123,12 @@ jobs:
         uses: actions/deploy-pages@v4
       - id: deployment
         run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
+      # 같은 내용으로 다시 배포하지 않도록 이번 지문 기록
+      - if: steps.deploy1.outcome == 'success' || steps.deploy2.outcome == 'success'
+        run: echo "${{ needs.gate.outputs.fp }}" > .dash_fp
+      - if: steps.deploy1.outcome == 'success' || steps.deploy2.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .dash_fp
+          key: dash-fp-${{ needs.gate.outputs.fp }}
