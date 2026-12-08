@@ -241,7 +241,10 @@ html.locked .nickbox .brand{display:block}
 .hello button{border:0;background:none;color:var(--down);font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:0 0 0 6px}
 .nickbox .linkbtn{display:block;width:100%;margin-top:10px;border:0;background:none;color:var(--down);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 0}
 .nickbox .code{font-size:30px;font-weight:800;letter-spacing:6px;text-align:center;margin:8px 0 4px}
-.adm{display:inline-block;margin-left:4px;padding:0 5px;border-radius:5px;background:#f59e0b;color:#fff;font-size:10px;font-weight:700;line-height:16px;vertical-align:1px}
+.adm{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px 1px 5px;border-radius:999px;background:linear-gradient(135deg,#fcd34d,#f59e0b 55%,#d97706);color:#fff;font-size:10.5px;font-weight:800;line-height:16px;vertical-align:1px;letter-spacing:.2px;box-shadow:0 1px 3px rgba(217,119,6,.45),inset 0 1px 0 rgba(255,255,255,.45);text-shadow:0 1px 1px rgba(146,64,14,.35);white-space:nowrap}
+.adm svg{width:12px;height:12px;flex:none;filter:drop-shadow(0 1px 0 rgba(146,64,14,.35))}
+.hello .admnick,.msg .who.isadm,.cuser .nm.isadm,.am .nm.isadm{color:#d97706}
+.msg.fromadm .bub{border-color:#f59e0b;box-shadow:0 0 0 1px rgba(245,158,11,.25)}
 .btn.admb{background:#f59e0b;border-color:#f59e0b;color:#fff}
 .msg .del{border:0;background:none;color:var(--muted);font:inherit;font-size:10px;cursor:pointer;padding:0 2px;text-decoration:underline}
 .am-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -561,6 +564,7 @@ const pct = (r, d = 2) => r == null || isNaN(r) ? "–" : (r > 0 ? "+" : "") + r
 const tone = r => r == null || Math.abs(r) < 0.005 ? "flat" : r > 0 ? "up" : "down";
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const days = (a, b) => Math.max(0, Math.round((new Date(b.slice(0, 10)) - new Date(a.slice(0, 10))) / 864e5));
+const ADM = `<span class="adm" title="운영자"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 18h18l-1.6-9.2-4.9 4.1L12 5.5 9.5 12.9 4.6 8.8z"/><rect x="3" y="19.2" width="18" height="2.3" rx="1"/></svg>운영자</span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 let useCost = true;
 try { useCost = localStorage.getItem("kr_cost") !== "0"; } catch (e) {}
@@ -938,7 +942,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
   const hello = n => {
     $("adminbtn").style.display = n && isAdm ? "inline-flex" : "";
     if (!n){ $("hello").style.display = "none"; return; }
-    $("hello").innerHTML = `${esc(n)}님${isAdm ? `<span class="adm">운영자</span>` : ""}${hasMail ? "" : `<button id="mailbtn">이메일 등록</button>`}<button id="logout">로그아웃</button>`;
+    $("hello").innerHTML = `<span class="${isAdm ? "admnick" : ""}">${esc(n)}</span>님${isAdm ? ADM : ""}${hasMail ? "" : `<button id="mailbtn">이메일 등록</button>`}<button id="logout">로그아웃</button>`;
     $("hello").style.display = "";
     if (!hasMail) $("mailbtn").onclick = () => open("email");
     $("logout").onclick = async () => {
@@ -1088,8 +1092,8 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
         const dd = day(m.t);
         if (dd !== lastDay){ html += `<div class="cday">${dd}</div>`; lastDay = dd; }
         const mine = me && m.f === me.id;
-        const adm = admOf(m.f) ? `<span class="adm">운영자</span>` : "";
-        html += `<div class="msg${mine ? " me" : ""}">${!mine && view === "all" ? `<div class="who" data-id="${esc(m.f)}">${esc(m.n)}${adm}</div>` : ""}<div class="row"><div class="bub">${esc(m.x)}</div><span class="tm">${hm(m.t)}${isAdm ? `<br><button class="del" data-i="${esc(m.i)}">삭제</button>` : ""}</span></div></div>`;
+        const adm = admOf(m.f) ? ADM : "";
+        html += `<div class="msg${mine ? " me" : ""}${adm ? " fromadm" : ""}">${!mine && view === "all" ? `<div class="who${adm ? " isadm" : ""}" data-id="${esc(m.f)}">${esc(m.n)}${adm}</div>` : ""}<div class="row"><div class="bub">${esc(m.x)}</div><span class="tm">${hm(m.t)}${isAdm ? `<br><button class="del" data-i="${esc(m.i)}">삭제</button>` : ""}</span></div></div>`;
       });
       b.innerHTML = html;
       if (stick) b.scrollTop = b.scrollHeight;
@@ -1104,7 +1108,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
       if (!users.length){ b.innerHTML = `<div class="cempty">불러오는 중…</div>`; return; }
       const others = users.filter(u => !me || u.id !== me.id)
         .sort((a, c) => (un.includes(c.id) - un.includes(a.id)) || (c.on - a.on) || a.nick.localeCompare(c.nick, "ko"));
-      const row = (u, self) => `<button class="cuser" data-id="${esc(u.id)}"${self ? " disabled" : ""}><i class="dot${u.on ? " on" : ""}"></i><span><span class="nm">${esc(u.nick)}${u.adm ? `<span class="adm">운영자</span>` : ""}${self ? " (나)" : ""}</span><br><span class="st${u.on ? " on" : ""}">${u.on ? "접속 중" : "미접속"}</span></span>${un.includes(u.id) ? `<span class="ub">새 메시지</span>` : ""}${self ? "" : `<span class="go">1:1 대화</span>`}</button>`;
+      const row = (u, self) => `<button class="cuser" data-id="${esc(u.id)}"${self ? " disabled" : ""}><i class="dot${u.on ? " on" : ""}"></i><span><span class="nm${u.adm ? " isadm" : ""}">${esc(u.nick)}${u.adm ? ADM : ""}${self ? " (나)" : ""}</span><br><span class="st${u.on ? " on" : ""}">${u.on ? "접속 중" : "미접속"}</span></span>${un.includes(u.id) ? `<span class="ub">새 메시지</span>` : ""}${self ? "" : `<span class="go">1:1 대화</span>`}</button>`;
       const on = others.filter(u => u.on), off = others.filter(u => !u.on);
       const mine = me && users.find(u => u.id === me.id);
       b.innerHTML = (mine ? row({...mine, on: true}, true) : "")
@@ -1116,7 +1120,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
       $("ctabs").style.display = view === "dm" ? "none" : "";
       $("cback").style.display = view === "dm" ? "" : "none";
       $("cinput").style.display = view === "users" ? "none" : "";
-      $("ctitle").innerHTML = view === "dm" ? `${esc(peer.nick)}${peer.adm ? `<span class="adm">운영자</span>` : ""}님과 1:1 대화` : "채팅";
+      $("ctitle").innerHTML = view === "dm" ? `${esc(peer.nick)}${peer.adm ? ADM : ""}님과 1:1 대화` : "채팅";
       document.querySelectorAll("#ctabs button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === view));
       view === "users" ? renderUsers() : renderMsgs(stick);
       if (isOpen() && view !== "users") markRead();
@@ -1192,10 +1196,10 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
       b.innerHTML = `<div class="am-stats"><div><b>${ms.length}</b><span>전체 회원</span></div><div><b>${on}</b><span>지금 접속</span></div><div><b>${data.today}</b><span>오늘 방문</span></div></div>
         <input class="am-search" id="amq" placeholder="닉네임·아이디 검색" value="${esc(q)}">`
         + list.map(m => {
-          const tags = (m.adm ? `<span class="adm">운영자</span>` : "") + (m.st === "채팅금지" ? `<span class="tag mute">채팅 금지</span>` : "") + (m.st === "차단" ? `<span class="tag block">차단</span>` : "");
+          const tags = (m.adm ? ADM : "") + (m.st === "채팅금지" ? `<span class="tag mute">채팅 금지</span>` : "") + (m.st === "차단" ? `<span class="tag block">차단</span>` : "");
           const ops = m.adm ? "" : m.st === "차단" ? `<button data-st="">차단 해제</button>`
             : (m.st === "채팅금지" ? `<button data-st="">채팅 허용</button>` : `<button class="warn" data-st="채팅금지">채팅 금지</button>`) + `<button class="warn" data-st="차단">이용 차단</button>`;
-          return `<div class="am" data-id="${esc(m.id)}" data-nick="${esc(m.nick)}"><div class="top"><i class="dot${m.on ? " on" : ""}"></i><span class="nm">${esc(m.nick)}</span>${tags}</div>
+          return `<div class="am" data-id="${esc(m.id)}" data-nick="${esc(m.nick)}"><div class="top"><i class="dot${m.on ? " on" : ""}"></i><span class="nm${m.adm ? " isadm" : ""}">${esc(m.nick)}</span>${tags}</div>
             <div class="meta">아이디 ${esc(m.login)} · ${m.on ? "접속 중" : "마지막 접속 " + ago(m.last)}<br>가입 ${ymd(m.joined)} · 접속 ${m.count}회 · 이메일 ${m.mail ? "등록" : "미등록"}${m.dev ? " · " + esc(m.dev) : ""}</div>
             ${ops ? `<div class="ops">${ops}</div>` : ""}</div>`;
         }).join("");
