@@ -160,10 +160,19 @@ def slots_from_state(st):
     return out
 
 
+def load_updates():
+    """업데이트 기록 (updates.json, 최신순). 기능을 바꿀 때마다 맨 위에 한 항목씩 추가한다."""
+    p = Path(__file__).with_name("updates.json")
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
 def main():
     data = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "version": bot.STRATEGY_VERSION, "signal": signal_rows(), "ict": ict_rows(), "ict_open": ict_open(),
-            "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan()}
+            "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates()}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("dashboard_template.html").read_text(encoding="utf-8")
     html = html.replace("/*__DATA__*/null", blob)
