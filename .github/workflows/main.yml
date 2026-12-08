@@ -61,7 +61,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # 아직 생성되지 않은 파일이 있어도 실패하지 않도록 있는 파일만 추가
-          for f in gate_state.json trades.csv trades_audit.csv ai_trades.csv ict_state.json ict_trades.csv experiments.csv; do
+          for f in gate_state.json trades.csv trades_audit.csv ai_trades.csv ict_state.json ict_trades.csv experiments.csv signal_features.csv; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           if ! git diff --cached --quiet; then

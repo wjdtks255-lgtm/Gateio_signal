@@ -33,6 +33,26 @@ def auto_pass(r):
         return None
 
 
+def trade_detail(r):
+    """상세 화면용: 진입·종료가, 손절 폭(risk), 보유시간, 최대 유리/불리. 계산 못 하면 빈 값."""
+    f = bot.safe_float
+    entry, exitp = f(r.get("entry_price")), f(r.get("exit_price"))
+    risk = None
+    if r.get("exit_reason") == "SL" and entry and exitp and entry != exitp:
+        risk = abs(entry - exitp)
+    else:
+        fee_r = f(r.get("gross_r")) - f(r.get("net_r"))  # 수수료 R = 0.001 × 진입가 / risk
+        if fee_r > 0.005 and entry:
+            risk = bot.FEE_ROUNDTRIP * entry / fee_r
+    out = {"sym": r["symbol"], "en": float(f"{entry:.6g}") or None, "ex": float(f"{exitp:.6g}") or None,
+           "rk": float(f"{risk:.6g}") if risk else None,
+           "h": round(f(r.get("holding_hours")), 2) if r.get("holding_hours") not in (None, "") else None}
+    if r.get("mfe_r") not in (None, ""):
+        out["mf"] = round(f(r.get("mfe_r")), 2)
+        out["ma"] = round(f(r.get("mae_r")), 2)
+    return out
+
+
 def signal_rows():
     rows = []
     for r in bot.read_trade_csv():
@@ -43,7 +63,8 @@ def signal_rows():
                      "d": "L" if r["direction"] == "LONG" else "S", "c": r.get("category", ""),
                      "r": round(float(r["net_r"]), 3), "x": r.get("exit_reason", ""), "v": v,
                      "e": str(r.get("entry_time", ""))[:19] + "Z", "a": auto_pass(r),
-                     "sc": int(bot.safe_float(r.get("score"))) if r.get("score") else None})
+                     "sc": int(bot.safe_float(r.get("score"))) if r.get("score") else None,
+                     **trade_detail(r)})
     rows.sort(key=lambda x: x["t"])
     return rows
 

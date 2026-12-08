@@ -67,6 +67,7 @@ CHASE_LONG_RSI15 = float(os.getenv("CHASE_LONG_RSI15", "62"))     # 롱: 15M RSI
 CHASE_LONG_RSI1H = float(os.getenv("CHASE_LONG_RSI1H", "64"))     # 롱: 1H RSI 이 값 초과면 제외
 CHASE_SHORT_RSI15 = float(os.getenv("CHASE_SHORT_RSI15", "38"))   # 숏: 15M RSI 이 값 미만이면 제외
 # 같은 방향(롱/숏) 동시 보유 상한: 시장 전체가 한쪽으로 움직일 때 한꺼번에 손절되는 것 방지
+COUNT_FOREIGN_SLOTS = (os.getenv("COUNT_FOREIGN_SLOTS") or "0") == "1"
 MAX_SAME_DIRECTION = int(os.getenv("MAX_SAME_DIRECTION") or "2")
 # AI 위원회 찬성(APPROVE)을 필수로 할지: 0 = 사용 안 함(기본), 1 = 항상 필수, auto = AI 키가 있으면 필수
 # 기본값 0: 11/12~11/26 기록에서 AI 반대 거래(188건, +51.2R)가 찬성 거래(78건, +13.9R)보다 성과가 좋았음.
@@ -512,8 +513,11 @@ def has_stop_order(orders: List[Dict[str, Any]], direction: str, sl_id: int) -> 
 
 
 def occupied(state: Dict[str, Any]) -> int:
-    """자리 수: 봇 포지션 + 봇이 관리하지 않는 포지션."""
-    return len(state["positions"]) + len(state.get("foreign", {}))
+    """자리 수: 봇 포지션만 센다 (12/08 사용자 결정: 수동 포지션은 자리에서 제외).
+    COUNT_FOREIGN_SLOTS=1 이면 예전처럼 수동 포지션도 자리로 센다.
+    수동 포지션의 증거금은 가용 증거금(available)에서 이미 빠지고, 같은 방향 한도에는 계속 포함된다."""
+    own = len(state["positions"])
+    return own + len(state.get("foreign", {})) if COUNT_FOREIGN_SLOTS else own
 
 
 def adopt_position(state: Dict[str, Any], symbol: str, pos: Dict[str, Any],
