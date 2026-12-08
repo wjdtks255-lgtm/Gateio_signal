@@ -110,6 +110,18 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .pager button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .pager button:disabled{opacity:.35;cursor:default}
 #updTag{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none}#updTag button{flex:none}
+.kpis .k .t .q{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--chip);color:var(--faint);font-size:10px;margin-left:3px;cursor:pointer;vertical-align:1px}
+#tip{position:fixed;z-index:60;max-width:260px;background:var(--text);color:var(--surface);font-size:12px;line-height:1.5;padding:8px 10px;border-radius:10px;box-shadow:var(--shadow);pointer-events:none}
+.warnbox{background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn);font-size:12px;border-radius:12px;padding:9px 12px}
+.mon{width:100%;border-collapse:collapse;font-size:13px}.mon td,.mon th{padding:8px 4px;border-top:1px solid var(--border);text-align:right;white-space:nowrap}
+.mon th{color:var(--muted);font-weight:500;font-size:12px;border-top:0}.mon td:first-child,.mon th:first-child{text-align:left}
+.qbox{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:8px}
+.upd .new{display:inline-block;font-size:10px;font-weight:700;color:var(--neg);margin-left:6px;vertical-align:2px}
+.guide details{border-top:1px solid var(--border)}.guide details:first-of-type{border-top:0}
+.guide summary{list-style:none;cursor:pointer;padding:13px 2px;font-size:14px;font-weight:600;display:flex;align-items:center}
+.guide summary::-webkit-details-marker{display:none}.guide summary::after{content:"+";margin-left:auto;color:var(--muted);font-weight:400}
+.guide details[open] summary::after{content:"−"}
+.guide .gb{padding:0 2px 14px;font-size:13px;line-height:1.7;color:var(--ink)}.guide .gb ul{margin:0;padding-left:18px}.guide .gb b{color:var(--text)}
 .pager .pi{font-size:12px;color:var(--muted);width:100%;text-align:center}
 .scan{border-top:1px solid var(--grid);margin-top:10px;padding-top:10px;font-size:12.5px;color:var(--muted)}
 .scan:empty{display:none}
@@ -288,6 +300,7 @@ tr:last-child td{border-bottom:0}
         </div>
       </div>
       <div class="kpis six" id="autoKpi"></div>
+      <div class="warnbox" id="autoWarn" hidden></div>
       <div class="grid g2">
         <div class="card"><div class="cal-h"><b id="calT1"></b><span class="sp"></span>
           <button class="icon-btn" data-cal="a" data-step="-1" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -299,6 +312,7 @@ tr:last-child td{border-bottom:0}
         <h2>거래 내역 <span class="sub"><span class="seg" id="aflt"><button data-v="all" class="on">전체</button><button data-v="w">수익</button><button data-v="l">손실</button></span></span></h2>
         <div class="tlist" id="autoList"></div>
       </div>
+      <div class="card"><h2>월별 성적 <span class="sub">자동매매 실거래 · R</span></h2><div class="scroll" id="autoMon"></div></div>
     </div>
   </section>
 
@@ -319,6 +333,7 @@ tr:last-child td{border-bottom:0}
       </div>
     </div>
     <div class="kpis six" id="sigKpi"></div>
+    <div class="warnbox" id="sigWarn" hidden></div>
     <div class="grid g2">
       <div class="card"><div class="cal-h"><b id="calT2"></b><span class="sp"></span>
         <button class="icon-btn" data-cal="s" data-step="-1" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -328,8 +343,10 @@ tr:last-child td{border-bottom:0}
     </div>
     <div class="card">
       <h2>최근 종료 <span class="sub"><span class="seg" id="sflt"><button data-v="all" class="on">전체</button><button data-v="a">자동봇 기준</button></span></span></h2>
+      <input class="qbox" id="sigQ" type="search" placeholder="종목 검색 (예: BTC, ETH)" autocomplete="off">
       <div class="tlist" id="sigList"></div>
     </div>
+    <div class="card"><h2>월별 성적 <span class="sub">시그널 봇 · 기간 선택과 무관</span></h2><div class="scroll" id="sigMon"></div></div>
   </section>
 
   <!-- 연구 -->
@@ -364,7 +381,7 @@ tr:last-child td{border-bottom:0}
       <h2>종료 이유 <span class="sub">시그널 봇 · 선택 기간</span></h2>
       <div class="scroll"><table id="reasons"></table></div>
     </div>
-    <div class="foot">국내주식 시그널은 <a href="kr/">여기</a> · R = 손절 1회 손실 크기, 수수료 포함</div>
+    <div class="foot">국내주식 시그널은 <a href="kr/">여기</a> · R = 손절 1회 손실 크기, 수수료 포함 · <a href="?tab=upd#guide">이용 안내</a></div>
   </section>
 
   <!-- 업데이트 기록 -->
@@ -374,6 +391,47 @@ tr:last-child td{border-bottom:0}
       <div class="seg" id="updTag" style="margin-bottom:12px"></div>
       <div id="updList"></div>
       <nav class="pager" id="updPager" aria-label="페이지"></nav>
+    </div>
+    <div class="card guide" id="guide">
+      <h2>이용 안내</h2>
+      <details><summary>게이트봇은 어떤 곳인가요</summary><div class="gb">
+        Gate.io 선물 매매 봇 두 개의 성적을 <b>숨김없이 그대로</b> 공개하는 곳이에요.
+        <ul><li><b>시그널 봇</b>: 조건에 맞는 자리를 찾아 텔레그램으로 알려 주고, 결과를 가상으로 기록해요. 새 매매법 실험장이기도 해요.</li>
+        <li><b>자동매매</b>: 시그널 중 더 엄격한 기준을 통과한 것만 실제 계좌로 주문해요.</li></ul></div></details>
+      <details><summary>화면 보는 법</summary><div class="gb"><ul>
+        <li><b>자동매매</b>: 실계좌 잔고, 보유 포지션(실시간 가격), 일별 손익 캘린더, 거래 내역, 월별 성적.</li>
+        <li><b>시그널 봇</b>: 누적 손익 그래프, 지금 가상 보유 중인 시그널, 마지막 시장 스캔, 종료된 시그널(누르면 차트 상세), 월별 성적.</li>
+        <li><b>연구</b>: 매매법을 어떻게 다듬고 있는지, 자동봇 기준이 실제로 효과가 있는지.</li>
+        <li><b>업데이트</b>: 바뀐 내용과 이 안내.</li>
+        <li>숫자 옆 <b>?</b> 를 누르면 뜻이 나와요. 위쪽 기간(24시간·7일·30일·전체)을 바꾸면 통계가 그 기간 기준으로 바뀌어요.</li></ul></div></details>
+      <details><summary>매매 원칙 · 집계 기준</summary><div class="gb"><ul>
+        <li>손절은 진입가에서 ATR(평균 변동폭)의 1.2배. 1차 목표에서 절반을 익절하고, 나머지는 손절을 진입가 위로 올린 뒤 EMA21 을 따라가며 정리해요.</li>
+        <li>성적은 <b>R</b> 로 셉니다. 1R = 손절 한 번 맞았을 때의 손실 크기. 그래서 종목·레버리지가 달라도 공정하게 비교돼요.</li>
+        <li>모든 기록에 거래 수수료(왕복 약 0.1%)를 반영해요.</li>
+        <li>시그널 봇은 가상 기록이라 실제 체결가와 조금 다를 수 있어요. 자동매매 탭은 거래소 실제 체결 기준이에요.</li></ul></div></details>
+      <details><summary>시그널은 어떻게 고르나요</summary><div class="gb"><ul>
+        <li>1시간봉 이동평균(EMA20·50·200)이 한 방향으로 정렬된 종목에서, 15분봉이 EMA21 까지 눌렸다가 다시 추세 방향으로 돌아설 때.</li>
+        <li>추세 강도(ADX)·거래량·점수 기준을 넘어야 하고, 이미 너무 많이 달린 자리(추격)는 제외해요.</li>
+        <li>메시지의 🏁 <b>통합 매매법</b> 점수는 지금까지 연구로 찾은 좋은 점(+1)·피할 점(-1)을 합친 값이에요. 새 데이터로 검증 중이에요.</li></ul></div></details>
+      <details><summary>매매법은 어떻게 바뀌나요</summary><div class="gb"><ul>
+        <li>① 과거 데이터 백테스트(앞 70%로 고르고 뒤 30%로 확인) → ② 시그널 봇에서 실시간 실험 30건 이상 → ③ 기존보다 확실히 좋을 때만 자동매매에 적용.</li>
+        <li>수많은 지표·매매법을 시험해서 단독으로 안 되는 건 버리고, 성적을 올려 주는 조건만 가져와요. 결과는 업데이트 기록에 남겨요.</li></ul></div></details>
+      <details><summary>용어 풀이</summary><div class="gb"><ul>
+        <li><b>R</b>: 손절 1번의 손실 크기를 1로 둔 단위. +2R = 손절 두 번만큼 벌었다는 뜻.</li>
+        <li><b>승률</b>: 수익으로 끝난 거래의 비율. 승률이 낮아도 이길 때 크게 벌면 이익이에요.</li>
+        <li><b>거래당 평균(기대값)</b>: 한 번 거래할 때 평균적으로 얻는 R.</li>
+        <li><b>PF</b>: 이익 합 ÷ 손실 합. 1 이상이면 이익.</li>
+        <li><b>최대 낙폭</b>: 가장 높았던 지점에서 가장 많이 떨어진 폭.</li>
+        <li><b>ATR</b>: 최근 봉들의 평균 움직임 크기. 손절·목표 거리를 정할 때 써요.</li>
+        <li><b>롱/숏</b>: 오르면 이익 / 내리면 이익. <b>레버리지</b>: 증거금의 몇 배로 거래하는지.</li>
+        <li><b>자동봇 기준</b>: 시그널 중 자동매매가 실제로 들어가는 더 엄격한 조건.</li></ul></div></details>
+      <details><summary>실행 주기 · 데이터 출처</summary><div class="gb"><ul>
+        <li>봇은 약 5분마다 자동으로 돌아가요(GitHub Actions). 이 화면의 기록은 5분마다, 보유 포지션 가격은 15초마다 새로 받아요.</li>
+        <li>가격·캔들은 Gate.io 공개 API 에서 받아요.</li></ul></div></details>
+      <details><summary>유의 사항</summary><div class="gb"><ul>
+        <li>여기 있는 정보는 투자 권유가 아니에요. 매매 판단과 결과의 책임은 본인에게 있어요.</li>
+        <li>과거 성적이 앞으로의 수익을 보장하지 않아요. 레버리지 거래는 원금보다 크게 잃을 수 있어요.</li></ul></div></details>
+      <details><summary>문의</summary><div class="gb">문의처는 <a href="kr/">국내주식 매매기록 페이지</a>의 '문의' 항목과 같아요.</div></details>
     </div>
   </section>
 </main>
@@ -425,7 +483,21 @@ function summary(rs) {
   const gp = rs.filter(x => x > 0).reduce((a, b) => a + b, 0), gl = -rs.filter(x => x < 0).reduce((a, b) => a + b, 0);
   return { n, win: n ? w / n : 0, sum, avg: n ? sum / n : 0, pf: gl ? gp / gl : (gp ? Infinity : null) };
 }
-const kpi = (t, v, c = "", s = "") => `<div class="k"><div class="t">${t}</div><div class="v num ${c}">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
+const HELP = {
+  "실현 손익": "자동봇이 잡았다가 정리한 거래의 실제 손익(USDT). 수수료 포함, 직접 잡은 포지션은 제외.",
+  "거래 · 승률": "정리된 거래 수와 그중 수익으로 끝난 비율.",
+  "종료 거래": "끝난 시그널 수와 그중 수익으로 끝난 비율(승률).",
+  "합계": "모든 거래의 R 을 더한 값. 1R = 손절 1번 맞았을 때의 손실 크기.",
+  "거래당 평균": "기대값. 한 번 거래할 때 평균적으로 얻는 R. 플러스가 계속되면 길게 볼수록 이겨요.",
+  "PF": "이익 합 ÷ 손실 합. 1보다 크면 번 돈이 잃은 돈보다 많아요.",
+  "최대 낙폭": "누적 손익이 가장 높았던 지점에서 가장 많이 떨어졌던 폭.",
+  "최근 20건": "가장 최근에 끝난 20건의 R 합계. 요즘 흐름을 봐요.",
+  "자동봇 기준분": "시그널 중 자동봇 진입 기준(점수·ADX·거래량·추격 제외)을 통과한 것만의 거래당 평균.",
+  "통과 · 평균": "자동봇 기준을 통과한 시그널의 거래당 평균 R.",
+  "미달 · 평균": "자동봇 기준에 못 미친 시그널의 거래당 평균 R.",
+  "차이": "통과 평균 − 미달 평균. 클수록 자동봇 기준이 좋은 시그널을 잘 골라요.",
+};
+const kpi = (t, v, c = "", s = "") => `<div class="k"><div class="t">${t}${HELP[t] ? `<span class="q" data-h="${esc(HELP[t])}" role="button" aria-label="설명">?</span>` : ""}</div><div class="v num ${c}">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
 const pf = x => x == null ? "–" : x === Infinity ? "∞" : x.toFixed(2);
 
 // ── 차트 공통 ──
@@ -470,7 +542,8 @@ function posCard(p, auto) {
     <div class="track"><div class="fill" style="left:${at(fillFrom)};width:calc(${at(fillTo)} - ${at(fillFrom)});background:${r >= 0 ? "var(--pos)" : "var(--neg)"}"></div>${ticks}
       ${r == null ? "" : `<div class="mk" style="left:${at(r)}"></div>`}</div>
     <div class="meta"><span>진입 <span class="num">${fPx(p.e)}</span> → 현재 <span class="num ${cls(pct)}">${fPx(px)}</span> <span class="num ${cls(pct)}">(${fP(pct)})</span></span>
-      <span>${held(p.t)} 보유${p.sc != null ? ` · 점수 ${esc(p.sc)}` : ""}${ai}</span></div>${reasons}</div>`;
+      <span>${held(p.t)} 보유${p.sc != null ? ` · 점수 ${esc(p.sc)}` : ""}${ai}</span></div>
+    ${px ? `<div class="meta"><span>손절까지 <span class="num neg">${fP((p.sl - px) / px * 100 * sign)}</span></span>${p.tp[0] && !p.tp1 ? `<span>1차 목표까지 <span class="num pos">${fP((p.tp[0] - px) / px * 100 * sign)}</span></span>` : p.tp[1] && !p.tp2 ? `<span>2차 목표까지 <span class="num pos">${fP((p.tp[1] - px) / px * 100 * sign)}</span></span>` : ""}</div>` : ""}${reasons}</div>`;
 }
 
 // ── 자동매매 ──
@@ -526,6 +599,8 @@ function renderAuto() {
   $("autoKpi").innerHTML = kpi("실현 손익", fU(pnl), cls(pnl), "USDT · 봇 거래만") + kpi("거래 · 승률", `${s.n} · ${s.n ? Math.round(s.win * 100) + "%" : "–"}`) +
     kpi("합계", fR(s.sum, 1), cls(s.sum)) + kpi("거래당 평균", fR(s.avg), cls(s.avg)) + kpi("PF", pf(s.pf), "", "이익 합 ÷ 손실 합") +
     kpi("최대 낙폭", eq.length > 1 ? fP(mdd * 100) : "–", mdd < 0 ? "neg" : "", streak ? `현재 ${streak}연${sk > 0 ? "승" : "패"}` : "");
+  smallWarn("autoWarn", s.n);
+  monthly("autoMon", A.history.filter(h => h.r != null));
 
   // 분석 막대
   const groups = [["롱", r => r.d === "L"], ["숏", r => r.d === "S"], ["코인", r => r.c === "코인"], ["주식", r => r.c === "주식"], ["원자재", r => r.c === "원자재"],
@@ -602,7 +677,10 @@ function renderSignal() {
   calS = calS || monthOf(DATA.signal.length ? DATA.signal[DATA.signal.length - 1].t : new Date().toISOString());
   calendar("cal2", "calT2", calS, days, v => fR(v, 1).replace("R", ""));
 
-  const list = [...a].reverse().filter(r => sflt === "all" || r.a === 1);
+  smallWarn("sigWarn", s.n);
+  monthly("sigMon", DATA.signal.filter(r => ver === "all" || r.v === DATA.version));
+  const sq = ($("sigQ").value || "").trim().toUpperCase();
+  const list = [...a].reverse().filter(r => (sflt === "all" || r.a === 1) && (!sq || r.s.toUpperCase().includes(sq)));
   sigCur = list;
   $("sigList").innerHTML = list.length ? list.slice(0, sigShow).map((r, i) => trow(r, `${why(r.x)}${r.sc != null ? ` · 점수 ${r.sc}` : ""}${r.a === 1 ? " · 자동봇 기준 ✓" : ""}`, r.r, r.c || "", i)).join("") +
     (list.length > sigShow ? `<button class="more" data-more="s">더 보기 (${list.length - sigShow}건)</button>` : "") : `<div class="empty">이 기간 종료된 시그널이 없어요</div>`;
@@ -734,6 +812,7 @@ document.addEventListener("click", e => {
   const c = e.target.closest("[data-cal]"); if (c) { const o = c.dataset.cal === "a" ? calA : calS, st = +c.dataset.step;
     let mm = o.m + st, yy = o.y; if (mm < 1) { mm = 12; yy--; } if (mm > 12) { mm = 1; yy++; } o.m = mm; o.y = yy; render(); }
 });
+$("sigQ").addEventListener("input", () => { sigShow = 20; render(); });
 $("refresh").addEventListener("click", async () => { $("refresh").classList.add("spin"); await Promise.all([pollData(true), pollSlots()]); await pollPrices(); $("refresh").classList.remove("spin"); });
 const THEMES = ["auto", "light", "dark"];
 function applyTheme(t) { if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); }
@@ -754,8 +833,8 @@ function renderUpd() {
   updPage = Math.min(Math.max(1, updPage), pages);
   $("updCount").textContent = `${list.length}건`;
   const cur = list.slice((updPage - 1) * UPD_PER, updPage * UPD_PER);
-  $("updList").innerHTML = cur.length ? cur.map(u => `<div class="upd"><div class="ud">${esc(u.date.slice(2).replace(/-/g, "."))}</div><div>
-      <b>${esc(u.title)}${u.tag ? `<span class="tg">${esc(u.tag)}</span>` : ""}</b>
+  $("updList").innerHTML = cur.length ? cur.map(u => `<div class="upd"><div class="ud">${esc(u.date.slice(2).replace(/-/g, "."))}${u.time ? `<br>${esc(u.time)}` : ""}</div><div>
+      <b>${esc(u.title)}${u.tag ? `<span class="tg">${esc(u.tag)}</span>` : ""}${(Date.now() - new Date(u.date + "T23:59:59+09:00")) < 2 * 86400000 ? '<span class="new">NEW</span>' : ""}</b>
       <ul>${(u.items || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")
     : '<div class="empty">기록이 없어요.</div>';
   // 페이지 번호: 처음·이전 · 주변 5개 · 다음·끝
@@ -769,6 +848,31 @@ function renderUpd() {
 $("updPager").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (!b || b.disabled) return;
   updPage = +b.dataset.p; renderUpd(); $("v-upd").scrollIntoView({ block: "start" }); });
 $("updTag").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; updTag = b.dataset.v; updPage = 1; renderUpd(); });
+
+// ── ? 설명 말풍선 ──
+const tipEl = document.createElement("div"); tipEl.id = "tip"; tipEl.hidden = true; document.body.appendChild(tipEl);
+document.addEventListener("click", e => {
+  const q = e.target.closest(".q[data-h]");
+  if (!q) { tipEl.hidden = true; return; }
+  tipEl.textContent = q.dataset.h; tipEl.hidden = false;
+  const b = q.getBoundingClientRect(), w = Math.min(260, innerWidth - 24);
+  tipEl.style.left = Math.max(12, Math.min(innerWidth - w - 12, b.left - w / 2)) + "px";
+  tipEl.style.top = (b.bottom + 8) + "px";
+});
+addEventListener("scroll", () => tipEl.hidden = true, { passive: true });
+
+// ── 월별 성적 ──
+function monthly(id, rows) {   // rows: [{t, r}] 시간순
+  const m = {};
+  rows.forEach(x => { const k = kDay(x.t).slice(0, 7); (m[k] = m[k] || []).push(x.r); });
+  const ks = Object.keys(m).sort().reverse();
+  $(id).innerHTML = ks.length ? `<table class="mon"><tr><th>월</th><th>거래</th><th>승률</th><th>합계</th><th>거래당</th></tr>` + ks.map(k => {
+    const v = summary(m[k]); return `<tr><td>${k.slice(0, 4)}년 ${+k.slice(5)}월</td><td class="num">${v.n}</td><td class="num">${Math.round(v.win * 100)}%</td>
+      <td class="num ${cls(v.sum)}">${fR(v.sum, 1)}</td><td class="num ${cls(v.avg)}">${fR(v.avg)}</td></tr>`; }).join("") + "</table>"
+    : '<div class="empty">아직 기록이 없어요</div>';
+}
+const smallWarn = (id, n) => { const el = $(id); if (!el) return; el.hidden = n >= 30 || n === 0;
+  el.textContent = `기록 ${n}건으로 아직 표본이 적어요. 통계는 30건 이상 쌓인 뒤부터 믿을 만해져요.`; };
 
 // ── 시작 ──
 const q = new URLSearchParams(location.search);
