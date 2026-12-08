@@ -213,6 +213,18 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .note{color:var(--muted);font-size:12px;margin-top:28px;line-height:1.7}
 .skeleton{height:120px;border-radius:var(--radius);background:linear-gradient(90deg,var(--surface) 0%,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
+.nickbg{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.nickbg.on{display:flex}
+.nickbox{background:var(--surface);border-radius:16px;padding:22px 20px 18px;width:100%;max-width:360px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.nickbox h3{margin:0 0 6px;font-size:17px}
+.nickbox p{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--sub)}
+.nickbox input{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px}
+.nickbox .err{min-height:18px;font-size:12px;color:var(--up);margin:6px 0 4px}
+.nickbox .acts{display:flex;gap:8px;justify-content:flex-end}
+.nickbox button{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.nickbox .ok{background:var(--text);color:var(--surface)} .nickbox .skip{background:none;color:var(--muted)}
+.nickbox small{display:block;margin-top:12px;font-size:11px;line-height:1.6;color:var(--muted)}
+.hello{font-size:12px;color:var(--sub);font-weight:600}
 </style>
 </head>
 <body>
@@ -220,7 +232,7 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
   <header>
     <div class="brand">
       <img src="icon-192.png" alt="">
-      <div><h1>국내주식 시그널 매매기록</h1><div class="sub" id="updated">불러오는 중…</div></div>
+      <div><h1>국내주식 시그널 매매기록</h1><div class="sub" id="updated">불러오는 중…</div><div class="hello" id="hello" style="display:none"></div></div>
     </div>
     <div class="actions">
       <button class="btn" id="install">앱으로 설치</button>
@@ -330,6 +342,7 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
         <li>설치하면 홈 화면 아이콘으로 바로 열리고, 인터넷이 끊겨도 마지막으로 불러온 기록을 볼 수 있습니다.</li>
         <li>기록은 열 때마다 최신으로 불러옵니다. 화면이 예전 그대로라면 앱을 완전히 닫았다가 다시 열어 주세요.</li>
         <li>알림은 앱이 아니라 텔레그램 채널로 받습니다. 채널에 들어와 알림을 켜 두시면 됩니다.</li>
+        <li id="nicknote" style="display:none">처음 열 때 닉네임을 정할 수 있습니다. 한 번 정한 닉네임은 바꿀 수 없고, 닉네임과 접속 시각은 이용 현황 파악에만 쓰며 운영자만 확인합니다. 브라우저 기록을 지우거나 다른 기기에서 열면 닉네임을 다시 정해야 하며, 같은 닉네임을 이어 쓰려면 문의해 주세요.</li>
       </ul></div>
     </details>
     <details id="rules">
@@ -416,6 +429,16 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
     </details>
   </section>
 </main>
+<div class="nickbg" id="nickbg" role="dialog" aria-modal="true" aria-labelledby="nickh">
+  <div class="nickbox">
+    <h3 id="nickh">닉네임을 정해 주세요</h3>
+    <p>한 번 정한 닉네임은 바꿀 수 없습니다. 한글·영문·숫자 2~12자로 입력해 주세요.</p>
+    <input id="nickin" maxlength="12" autocomplete="nickname" placeholder="예: 산이">
+    <div class="err" id="nickerr"></div>
+    <div class="acts"><button class="skip" id="nickskip">다음에 하기</button><button class="ok" id="nickok">확인</button></div>
+    <small>닉네임과 접속 시각은 이용 현황 파악에만 쓰며, 운영자만 확인합니다. 다른 이용자에게는 보이지 않습니다.</small>
+  </div>
+</div>
 <script>
 const REPO = "wjdtks255-lgtm/Gateio_signal";
 const BRANCH = "claude/stock-morning-briefing-signals-ev46gr";
@@ -774,6 +797,42 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-open]"); if (o){ $(o.dataset.open).open = true; }
   if (e.target.closest('a[href="#reports"]')) $("repwrap").open = true;
 });
+// 닉네임(운영자 전용 이용 현황). NICK_API 가 비어 있으면 동작하지 않는다.
+const NICK_API = "";
+(function nickname(){
+  if (!NICK_API) return;
+  $("nicknote").style.display = "";
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  let id = get("kr_uid");
+  if (!id){ id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).toLowerCase(); set("kr_uid", id); }
+  const meta = {id, app: !!standalone, dev: /iphone|ipad|ipod/i.test(navigator.userAgent) ? "아이폰" : /android/i.test(navigator.userAgent) ? "안드로이드" : "PC"};
+  const call = body => fetch(NICK_API, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({...meta, ...body})}).then(r => r.json());
+  const hello = n => { if (n){ $("hello").textContent = `${n}님`; $("hello").style.display = ""; } };
+  const ask = () => {
+    $("nickbg").classList.add("on"); setTimeout(() => $("nickin").focus(), 50);
+    $("nickskip").onclick = () => { set("kr_nick_skip", "1"); $("nickbg").classList.remove("on"); };
+    const submit = async () => {
+      const v = $("nickin").value.trim();
+      if (!/^[가-힣a-zA-Z0-9_]{2,12}$/.test(v)){ $("nickerr").textContent = "한글·영문·숫자 2~12자로 입력해 주세요."; return; }
+      $("nickok").disabled = true; $("nickerr").textContent = "";
+      try {
+        const r = await call({action: "register", nick: v});
+        if (r.ok && r.nick){ set("kr_nick", r.nick); hello(r.nick); $("nickbg").classList.remove("on"); }
+        else $("nickerr").textContent = r.reason === "taken" ? "이미 다른 분이 쓰는 닉네임입니다." : "닉네임을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+      } catch (e) { $("nickerr").textContent = "연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요."; }
+      $("nickok").disabled = false;
+    };
+    $("nickok").onclick = submit;
+    $("nickin").onkeydown = e => { if (e.key === "Enter") submit(); };
+  };
+  const nick = get("kr_nick");
+  hello(nick);
+  call({action: "visit"}).then(r => {
+    if (r.ok && r.nick){ if (r.nick !== nick){ set("kr_nick", r.nick); hello(r.nick); } }
+    else if (!nick && !get("kr_nick_skip")) ask();
+  }).catch(() => { if (!nick && !get("kr_nick_skip")) ask(); });
+})();
 if (CONTACT_ID){ const c = $("contactlink"); c.href = "https://t.me/" + CONTACT_ID; c.textContent = "@" + CONTACT_ID; $("contact").style.display = ""; }
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderSummary, 150); });
 
