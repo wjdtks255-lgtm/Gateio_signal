@@ -48,6 +48,17 @@ h2{font-size:16px;margin:28px 0 10px}
 .why{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
 .note{color:var(--muted);font-size:12px;margin-top:28px;border-top:1px solid var(--border);padding-top:12px}
 .empty{color:var(--muted);padding:20px 0}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.chart svg{display:block;width:100%;height:auto}
+.chart .axis{stroke:var(--border)} .chart .zero{stroke:var(--muted);stroke-dasharray:3 3}
+.chart text{fill:var(--muted);font-size:12px;font-family:inherit}
+.chart .line{fill:none;stroke:var(--up);stroke-width:2.2}
+.chart .line.neg{stroke:var(--down)}
+.months{display:grid;gap:8px}
+.month{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.month b{font-weight:700}
+.link{display:inline-block;margin-top:10px;font-size:13px;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.tg{display:none;margin-top:14px;background:#229ED9;color:#fff;text-decoration:none;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
@@ -55,7 +66,16 @@ h2{font-size:16px;margin:28px 0 10px}
   <h1>국내주식 시그널 매매기록</h1>
   <div class="sub" id="updated">불러오는 중…</div>
 
+  <a class="tg" id="tg" target="_blank" rel="noopener">텔레그램 채널에서 시그널 받기</a>
+
   <div class="stats" id="stats"></div>
+
+  <h2>누적 수익률</h2>
+  <div class="panel chart" id="chart"></div>
+  <div class="sub" style="margin-top:6px">시그널을 발송 순서대로 같은 금액씩 따라갔다고 가정한 수익률 합계입니다. 보유 중인 종목은 최근 가격으로 평가합니다.</div>
+
+  <h2>월별 성적</h2>
+  <div class="panel months" id="months"></div>
 
   <h2>전체 기록</h2>
   <div class="filters" role="group" aria-label="필터">
@@ -72,6 +92,10 @@ h2{font-size:16px;margin:28px 0 10px}
 </main>
 <script>
 const REPO = "wjdtks255-lgtm/Gateio_signal";
+const TELEGRAM_URL = "";  // 채널 링크 (비어 있으면 버튼 숨김)
+const BRANCH = "claude/stock-morning-briefing-signals-ev46gr";
+const reportUrl = r => r.report_url || `https://github.com/${REPO}/tree/${BRANCH}/kr_stock/reports/${r.signal_date}`;
+const days = (a, b) => Math.max(0, Math.round((new Date(b.slice(0, 10)) - new Date(a.slice(0, 10))) / 864e5));
 const SOURCES = [
   `https://raw.githubusercontent.com/${REPO}/claude/stock-morning-briefing-signals-ev46gr/kr_stock/signals.json`,
   `https://raw.githubusercontent.com/${REPO}/main/kr_stock/signals.json`,
@@ -131,6 +155,7 @@ function render(rows, filter){
         <div><span>2차 목표</span>${won(r.t2)}</div>
       </div>
       ${(r.reasons || []).length ? `<ul class="why">${r.reasons.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
+      <a class="link" href="${reportUrl(r)}" target="_blank" rel="noopener">${r.report_url ? "발송 당시 원문 리포트 보기" : "발송 당일 리포트 목록 보기"}</a>
     </article>`).join("");
 }
 
@@ -142,17 +167,60 @@ function stats(all){
   const cRets = closed.map(r => r.ret).filter(r => r != null);
   const wins = closed.filter(r => r.ret > 0).length;
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-  const best = rows.reduce((b, r) => r.ret != null && (!b || r.ret > b.ret) ? r : b, null);
+  const rate = (n, d) => d ? Math.round(n / d * 100) + "%" : "-";
+  const t1 = rows.filter(r => r.t1hit).length;
+  const stops = closed.filter(r => r.status === "closed_stop").length;
+  const hold = avg(closed.filter(r => r.closed_at).map(r => days(r.signal_date, r.closed_at)));
   const items = [
     ["누적 시그널", all.length + "건" + (voids ? ` (무효 ${voids})` : "")],
     ["보유 / 청산", `${rows.length - closed.length} / ${closed.length}`],
-    ["청산 승률", closed.length ? Math.round(wins / closed.length * 100) + "%" : "-"],
+    ["청산 승률", rate(wins, closed.length)],
     ["청산 평균 수익률", pct(avg(cRets)), cls(avg(cRets))],
     ["전체 평균 (평가 포함)", pct(avg(rets)), cls(avg(rets))],
-    ["최고 종목", best ? `${best.name} ${pct(best.ret)}` : "-"],
+    ["1차 목표 도달률", rate(t1, rows.length)],
+    ["손절률", rate(stops, closed.length)],
+    ["평균 보유 기간", hold == null ? "-" : hold < 0.5 ? "당일" : hold.toFixed(1) + "일"],
   ];
   document.getElementById("stats").innerHTML = items.map(([k, v, c]) =>
-    `<div class="stat"><div class="k">${k}</div><div class="v ${c || ""}" style="${k === "최고 종목" ? "font-size:15px" : ""}">${v}</div></div>`).join("");
+    `<div class="stat"><div class="k">${k}</div><div class="v ${c || ""}">${v}</div></div>`).join("");
+  chart(rows);
+  months(rows);
+}
+
+function chart(rows){
+  const seq = rows.filter(r => r.ret != null)
+    .sort((a, b) => (a.signal_date + (a.signal_time || "")).localeCompare(b.signal_date + (b.signal_time || "")));
+  const el = document.getElementById("chart");
+  if (!seq.length){ el.innerHTML = '<div class="empty">기록이 쌓이면 표시됩니다.</div>'; return; }
+  let c = 0; const pts = [0, ...seq.map(r => (c += r.ret))];
+  const W = 420, H = 190, L = 44, R = 12, T = 12, B = 26;
+  const lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), span = (hi - lo) || 1;
+  const x = i => L + (W - L - R) * (pts.length === 1 ? 0 : i / (pts.length - 1));
+  const y = v => T + (H - T - B) * (1 - (v - lo) / span);
+  const d = pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const last = pts[pts.length - 1];
+  const ticks = [hi, (hi + lo) / 2, lo];
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="누적 수익률 ${pct(last)}">
+    ${ticks.map(v => `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(1)}%</text>`).join("")}
+    <line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>
+    <line class="zero" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>
+    <path class="line ${last < 0 ? "neg" : ""}" d="${d}"/>
+    <circle cx="${x(pts.length - 1)}" cy="${y(last)}" r="4" fill="${last < 0 ? "var(--down)" : "var(--up)"}"/>
+    <text x="${L}" y="${H - 8}">시작</text>
+    <text x="${W - R}" y="${H - 8}" text-anchor="end">${seq.length}번째 시그널 · 누적 ${pct(last)}</text>
+  </svg>`;
+}
+
+function months(rows){
+  const g = {};
+  rows.forEach(r => (g[r.signal_date.slice(0, 7)] ||= []).push(r));
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  document.getElementById("months").innerHTML = Object.keys(g).sort().reverse().map(m => {
+    const a = g[m], cl = a.filter(r => r.closed), w = cl.filter(r => r.ret > 0).length;
+    const av = avg(a.map(r => r.ret).filter(v => v != null));
+    const [yy, mm] = m.split("-");
+    return `<div class="month"><b>${yy}년 ${+mm}월</b><span>시그널 ${a.length}건 · 청산 승률 ${cl.length ? Math.round(w / cl.length * 100) + "%" : "-"} · 평균 <span class="${cls(av)}">${pct(av)}</span></span></div>`;
+  }).join("") || '<div class="empty">기록이 없습니다.</div>';
 }
 
 async function load(){
@@ -165,6 +233,7 @@ async function load(){
   throw new Error("load failed");
 }
 
+if (TELEGRAM_URL){ const t = document.getElementById("tg"); t.href = TELEGRAM_URL; t.style.display = "inline-block"; }
 load().then(d => {
   const rows = [
     ...(d.active || []).map(s => normalize(s, false)),
