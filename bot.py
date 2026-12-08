@@ -18,6 +18,7 @@ import logging
 import html
 import math
 import os
+import collections
 import re
 import time
 from datetime import datetime, timedelta, timezone
@@ -100,6 +101,7 @@ RISK_PER_TRADE_PCT = 1.0      # 포지션 크기 안내용: 손절 1회에 계�
 # 권장 레버리지 = 최대 안전 레버리지 × 종목 상황 감산 (해당하는 것끼리 곱함)
 LEV_LOW_LIQUIDITY = ((2_000_000, 0.5, "거래대금 적음"), (10_000_000, 0.75, "거래대금 보통"))  # 24h USDT 미만이면
 LEV_BIG_MOVE = ((10.0, 0.6, "24h 급등락"), (5.0, 0.8, "24h 큰 변동"))                         # |24h 변동%| 이상이면
+SIGNAL_CHART_ENABLED = os.getenv("SIGNAL_CHART_ENABLED", "1") == "1"
 STRONG_VOLUME_SURGE = 1.5     # 거래량 이 배수 이상이면 ⭐ 강한 신호 표시 (진입 규칙과 무관, 표시·집계용)
 STRONG_SINCE = "2026-11-23"   # ⭐ 표시를 시작한 날(UTC). 이후 거래만 따로 집계해 실전 검증
 LEV_ATR_EXPANSION = (1.5, 0.7, "변동성 급증")                                                  # 1H ATR 이 하루 전의 몇 배 이상이면
@@ -228,17 +230,21 @@ def r_move(direction: str, entry: float, price: float, risk: float) -> float:
     return (entry - price) / risk
 
 
-def send_telegram_message(message: str) -> bool:
+def send_telegram(message: str, reply_to: Optional[int] = None) -> Optional[int]:
+    """메시지를 보내고 message_id 를 돌려준다(실패 시 None). reply_to 가 있으면 그 메시지에 답장."""
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
         logging.warning("Telegram credentials are missing; message was not sent.")
-        return False
+        return None
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    payload = {
+    payload: Dict[str, Any] = {
         "chat_id": TELEGRAM_CHAT_ID,
         "text": message[:4000],
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
     }
+    if reply_to:
+        # 원래 시그널이 지워졌어도 알림은 그대로 나가게 한다
+        payload["reply_parameters"] = {"message_id": int(reply_to), "allow_sending_without_reply": True}
     try:
         response = SESSION.post(url, json=payload, timeout=12)
         if response.status_code == 400 and "parse entities" in response.text:
@@ -249,11 +255,18 @@ def send_telegram_message(message: str) -> bool:
             response = SESSION.post(url, json=payload, timeout=12)
         if response.status_code != 200:
             logging.error("Telegram send failed: %s %s", response.status_code, response.text[:300])
-            return False
-        return True
+            return None
+        try:
+            return int(response.json()["result"]["message_id"])
+        except (ValueError, KeyError, TypeError):
+            return 0
     except requests.RequestException as exc:
         logging.error("Telegram request failed: %s", exc)
-        return False
+        return None
+
+
+def send_telegram_message(message: str) -> bool:
+    return send_telegram(message) is not None
 
 # ───────────────────────────── State and CSV ──────────────────────────────
 def default_state() -> Dict[str, Any]:
@@ -823,41 +836,50 @@ def get_hourly_bias(symbol: str, now_ts: int) -> Optional[Dict[str, Any]]:
     }
 
 
+SCAN_FUNNEL: "collections.Counter[str]" = collections.Counter()
+
+
+def _reject(stage: str) -> None:
+    """탈락 단계를 세기만 한다 (판단 로직에는 영향 없음 — 시장 스캐너 표시용)."""
+    SCAN_FUNNEL[stage] += 1
+    return None
+
+
 def analyze_signal(symbol: str, direction: str, now_ts: int,
                    current_price: float, btc_bias: str) -> Optional[Dict[str, Any]]:
     hourly = get_hourly_bias(symbol, now_ts)
     if not hourly or hourly["direction"] != direction:
-        return None
+        return _reject("1H 추세 불일치")
 
     h1_candles = hourly["candles"]
     h1_rsi = hourly["rsi"]
     if direction == "LONG":
         if not (RSI_LONG_1H[0] <= h1_rsi <= RSI_LONG_1H[1]):
-            return None
+            return _reject("1H RSI 범위 밖")
     else:
         if not (RSI_SHORT_1H[0] <= h1_rsi <= RSI_SHORT_1H[1]):
-            return None
+            return _reject("1H RSI 범위 밖")
 
     category = get_asset_category(symbol)
     if BTC_FILTER_ENABLED and category == "코인" and symbol != "BTC_USDT":
         if btc_bias not in ("FLAT", direction):
-            return None
+            return _reject("BTC 방향 충돌")
 
     m15 = fetch_completed_candles(symbol, "15m", 900, now_ts, limit=100)
     if len(m15) < 45:
-        return None
+        return _reject("15M 데이터 부족")
     closes = [candle["c"] for candle in m15]
     ema9_series = ema_series(closes, 9)
     ema21_series = ema_series(closes, 21)
     ema9_now = ema9_series[-1]
     ema21_now = ema21_series[-1]
     if not math.isfinite(ema9_now) or not math.isfinite(ema21_now):
-        return None
+        return _reject("15M 데이터 부족")
 
     atr15 = atr_value(m15, 14)
     rsi15 = rsi_wilder(closes, 14)
     if atr15 is None or atr15 <= 0 or rsi15 is None:
-        return None
+        return _reject("15M 데이터 부족")
 
     last = m15[-1]
     previous = m15[-2]
@@ -867,9 +889,9 @@ def analyze_signal(symbol: str, direction: str, now_ts: int,
     ema_distance_atr = abs(current_price - ema21_now) / atr15
 
     if ema_distance_atr > MAX_EMA_DISTANCE_ATR:
-        return None
+        return _reject("EMA21에서 너무 멂(추격)")
     if body_ratio < BODY_RATIO_MIN:
-        return None
+        return _reject("15M 캔들 몸통 약함")
 
     pullback_bars = m15[-6:-1]
     pullback_seen = False
@@ -886,30 +908,30 @@ def analyze_signal(symbol: str, direction: str, now_ts: int,
 
     if direction == "LONG":
         if not (ema9_now > ema21_now and last["c"] > ema9_now > ema21_now):
-            return None
+            return _reject("15M EMA 정렬 안 됨")
         if not (last["c"] > last["o"] and close_pos >= 0.58):
-            return None
+            return _reject("15M 마감 약함")
         if not (RSI_LONG_15M[0] <= rsi15 <= RSI_LONG_15M[1]):
-            return None
+            return _reject("15M RSI 범위 밖")
         if not pullback_seen:
-            return None
+            return _reject("눌림 없음")
         if current_price <= ema9_now:
-            return None
+            return _reject("현재가 EMA9 반대편")
         if last["c"] <= previous["c"]:
-            return None
+            return _reject("직전봉 대비 후퇴")
     else:
         if not (ema9_now < ema21_now and last["c"] < ema9_now < ema21_now):
-            return None
+            return _reject("15M EMA 정렬 안 됨")
         if not (last["c"] < last["o"] and close_pos <= 0.42):
-            return None
+            return _reject("15M 마감 약함")
         if not (RSI_SHORT_15M[0] <= rsi15 <= RSI_SHORT_15M[1]):
-            return None
+            return _reject("15M RSI 범위 밖")
         if not pullback_seen:
-            return None
+            return _reject("눌림 없음")
         if current_price >= ema9_now:
-            return None
+            return _reject("현재가 EMA9 반대편")
         if last["c"] >= previous["c"]:
-            return None
+            return _reject("직전봉 대비 후퇴")
 
     # 필수 조건은 여기까지 오면 이미 통과한 것이므로 근거로만 표시하고 점수에는 넣지 않음
     reasons: List[str] = [
@@ -943,11 +965,11 @@ def analyze_signal(symbol: str, direction: str, now_ts: int,
 
     required_score = MIN_SCORE_LONG if direction == "LONG" else MIN_SCORE_SHORT
     if score < required_score:
-        return None
+        return _reject("점수 미달")
 
     atr1h = atr_value(h1_candles, 14)
     if atr1h is None or atr1h <= 0:
-        return None
+        return _reject("15M 데이터 부족")
     atr1h_day_ago = atr_value(h1_candles[:-24], 14)
     atr_ratio = atr1h / atr1h_day_ago if atr1h_day_ago else 1.0
 
@@ -1179,7 +1201,8 @@ def build_event_message(symbol: str, info: Dict[str, Any], event: str) -> str:
         f"{title} | {dir_tag(direction)}\n"
         f"<a href='{chart_link(symbol)}'>[{get_asset_category(symbol)}] {symbol}</a>\n\n"
         f"진입 <code>{fmt_price(entry)}</code> → 목표 <code>{fmt_price(target)}</code>\n"
-        f"가격 변동 <code>{pct:+.2f}%</code> ({leverage:g}배 참고값: <code>{pct * leverage:+.1f}%</code>)\n"
+        f"가격 변동 <code>{pct:+.2f}%</code> · <code>{r_move(direction, entry, target, safe_float(info.get('risk'))):+.1f}R</code>"
+        f" ({leverage:g}배 참고값: <code>{pct * leverage:+.1f}%</code>)\n"
         f"🔒 {detail}"
     )
 
@@ -1206,14 +1229,24 @@ def build_close_message(symbol: str, info: Dict[str, Any], trade: Dict[str, Any]
         f"가격 변동 <code>{price_pct:+.2f}%</code> ({leverage:g}배 참고값: <code>{price_pct * leverage:+.1f}%</code>)\n"
         f"순손익 <code>{trade['net_r']:+.2f}R</code> | 결과 <b>{result_label}</b>\n"
         f"보유 <code>{fmt_hours(trade['hours'])}</code>"
+        f"{_close_extra(info, trade)}"
     )
+
+
+def _close_extra(info: Dict[str, Any], trade: Dict[str, Any]) -> str:
+    try:
+        import signal_pro
+        return signal_pro.close_extra(info, trade)
+    except Exception:
+        logging.exception("close extra failed")
+        return ""
 
 
 def manage_positions(state: Dict[str, Any], tickers: Dict[str, float], now: datetime) -> bool:
     active = state["active_slots"]
     now_ts = int(now.timestamp())
     changed = False
-    alerts: List[str] = []
+    alerts: List[Tuple[str, Optional[int]]] = []
 
     for symbol, info in list(active.items()):
         try:
@@ -1227,9 +1260,9 @@ def manage_positions(state: Dict[str, Any], tickers: Dict[str, float], now: date
                 info["missing_ticker_count"] = int(info.get("missing_ticker_count", 0)) + 1
                 if (info["missing_ticker_count"] >= MISSING_TICKER_ALERT_AFTER
                         and not info.get("missing_ticker_alerted")):
-                    alerts.append(
-                        f"⚠️ <b>시세 조회 지연</b>\n<code>{symbol}</code> 시세가 연속 조회되지 않습니다."
-                    )
+                    alerts.append((
+                        f"⚠️ <b>시세 조회 지연</b>\n<code>{symbol}</code> 시세가 연속 조회되지 않습니다.",
+                        info.get("msg_id")))
                     info["missing_ticker_alerted"] = True
                 changed = True
                 continue
@@ -1248,7 +1281,7 @@ def manage_positions(state: Dict[str, Any], tickers: Dict[str, float], now: date
             for candle in fetch_completed_5m(symbol, next_candle_from, now_ts):
                 events, close_event = step_position(info, candle["h"], candle["l"], ema21_15m)
                 for event in events:
-                    alerts.append(build_event_message(symbol, info, event))
+                    alerts.append((build_event_message(symbol, info, event), info.get("msg_id")))
                     changed = True
                 info["last_candle_ts"] = candle["t"]
                 if close_event:
@@ -1258,14 +1291,14 @@ def manage_positions(state: Dict[str, Any], tickers: Dict[str, float], now: date
             if not close_event:
                 events, close_event = step_position(info, current_price, current_price, ema21_15m)
                 for event in events:
-                    alerts.append(build_event_message(symbol, info, event))
+                    alerts.append((build_event_message(symbol, info, event), info.get("msg_id")))
                     changed = True
 
             if close_event:
                 kind, exit_price = close_event
                 reason = stop_reason(info) if kind == "STOP" else "TP3"
                 trade = finalize_trade(state, symbol, info, reason, exit_price, now)
-                alerts.append(build_close_message(symbol, info, trade))
+                alerts.append((build_close_message(symbol, info, trade), info.get("msg_id")))
                 changed = True
                 continue
 
@@ -1273,19 +1306,19 @@ def manage_positions(state: Dict[str, Any], tickers: Dict[str, float], now: date
             holding_hours = (now - entry_dt).total_seconds() / 3600.0
             if holding_hours >= TIME_STOP_HOURS:
                 trade = finalize_trade(state, symbol, info, "TIME_STOP", current_price, now)
-                alerts.append(build_close_message(symbol, info, trade))
+                alerts.append((build_close_message(symbol, info, trade), info.get("msg_id")))
                 changed = True
             elif holding_hours >= ROTATE_HOURS:
                 profit_pct = pct_move(info["direction"], entry, current_price)
                 if profit_pct >= ROTATE_MIN_PROFIT_PCT:
                     trade = finalize_trade(state, symbol, info, "ROTATE", current_price, now)
-                    alerts.append(build_close_message(symbol, info, trade))
+                    alerts.append((build_close_message(symbol, info, trade), info.get("msg_id")))
                     changed = True
         except Exception:
             logging.exception("Position manager failed for %s", symbol)
 
-    for alert in alerts:
-        send_telegram_message(alert)
+    for alert, reply_to in alerts:
+        send_telegram(alert, reply_to)
     return changed
 
 # ───────────────────────────── New signal scan ───────────────────────────
@@ -1297,6 +1330,25 @@ def check_daily_sl_count(symbol: str, history_records: List[Dict[str, Any]], now
             if (now - closed_at).total_seconds() <= 86400:
                 count += 1
     return count
+
+
+def record_scan(state: Dict[str, Any], now: datetime, btc_bias: str,
+                movers: int, analyzed: int, qualified: int) -> None:
+    """마지막 스캔 결과와 리포트 이후 누적 탈락 사유를 상태에 남긴다 (표시 전용)."""
+    try:
+        funnel = dict(SCAN_FUNNEL.most_common())
+        state["last_scan"] = {"time": now.isoformat(), "btc": btc_bias, "movers": movers,
+                              "analyzed": analyzed, "qualified": qualified, "funnel": funnel}
+        agg = state.setdefault("scan_agg", {"since": now.isoformat(), "runs": 0, "analyzed": 0,
+                                            "qualified": 0, "funnel": {}, "btc": {}})
+        agg["runs"] += 1
+        agg["analyzed"] += analyzed
+        agg["qualified"] += qualified
+        for key, value in funnel.items():
+            agg["funnel"][key] = agg["funnel"].get(key, 0) + value
+        agg["btc"][btc_bias] = agg["btc"].get(btc_bias, 0) + 1
+    except Exception:
+        logging.exception("record scan failed")
 
 
 def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]],
@@ -1350,6 +1402,8 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
 
     candidates.sort(key=lambda item: item[0], reverse=True)
     qualified: List[Dict[str, Any]] = []
+    SCAN_FUNNEL.clear()
+    analyzed = 0
     for volume, symbol, price, change, direction in candidates[:MAX_CANDIDATES]:
         if time.time() - start_time > SCAN_BUDGET_SEC:
             logging.info("Scan budget exceeded; remaining candidates deferred.")
@@ -1359,6 +1413,7 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
             if theme and count_theme_slots(active, theme, theme_sign) >= MAX_PER_THEME:
                 continue
 
+            analyzed += 1
             analysis = analyze_signal(symbol, direction, now_ts, price, btc_bias)
             if not analysis:
                 continue
@@ -1389,6 +1444,7 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
         except Exception:
             logging.exception("Candidate analysis failed for %s", symbol)
 
+    record_scan(state, now, btc_bias, len(candidates), analyzed, len(qualified))
     qualified.sort(
         key=lambda item: (item["analysis"]["score"], item["volume"]),
         reverse=True,
@@ -1463,40 +1519,44 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
                 active[symbol], symbol, category, change, btc_bias, analysis, state, start_time
             ) if ai_committee else ""
 
-            reasons_text = "\n".join(f"• {reason}" for reason in analysis["reasons"])
             exp_block = ""
+            exp_result = None
             try:
                 import experiments
                 exp_result = experiments.evaluate({
                     "symbol": symbol, "direction": direction, "category": category, "price": price,
                     "analysis": analysis, "btc_bias": btc_bias, "now_ts": now_ts})
                 experiments.record(entry_time, symbol, direction, exp_result)
-                exp_block = experiments.message_block(exp_result) + "\n\n"
+                exp_block = experiments.message_block(exp_result)
             except Exception:
                 logging.exception("experiments failed for %s", symbol)
-            strong_tag = (f"⭐ <b>강한 신호</b> (거래량 {analysis['volume_surge']:.1f}배)\n"
-                          if analysis["volume_surge"] >= STRONG_VOLUME_SURGE else "")
-            message = (
-                f"🛡️ <b>신규 시그널 (v{STRATEGY_VERSION}) | 품질 점수 {analysis['score']}/{MAX_SCORE} (기준 {analysis['required_score']})</b> | {dir_tag(direction)}\n"
-                f"<a href='{chart_link(symbol)}'>[{category}] {symbol}</a>\n"
-                f"{strong_tag}\n"
-                f"{exp_block}"
-                f"진입가 <code>{fmt_price(price)}</code> | 권장 레버리지 <code>{leverage}배</code>"
-                f" (격리, 최대 안전 {max_leverage}배{' · ' + ', '.join(lev_reasons) if lev_reasons else ''})\n"
-                f"📐 계좌 {RISK_PER_TRADE_PCT:g}% 위험 기준 포지션 <code>계좌의 {position_pct:.0f}%</code>"
-                f" → {leverage}배면 증거금 <code>계좌의 {position_pct / leverage:.1f}%</code>\n"
-                f"🎯 TP1 <code>{fmt_price(tp1)} ({target_pct(tp1):+.2f}%)</code> [50% 분할익절]\n"
-                f"🎯 TP2 <code>{fmt_price(tp2)} ({target_pct(tp2):+.2f}%)</code>\n"
-                f"🏆 TP3 <code>{fmt_price(tp3)} ({target_pct(tp3):+.2f}%)</code>\n"
-                f"🛑 SL <code>{fmt_price(stop)} ({target_pct(stop):+.2f}%)</code>\n\n"
-                f"📌 <b>진입 근거</b>\n{reasons_text}\n"
-                f"• 1H ADX <code>{analysis['adx']:.1f}</code> / 1H RSI <code>{analysis['rsi1h']:.1f}</code>\n"
-                f"• 15M RSI <code>{analysis['rsi15']:.1f}</code> / 거래량 <code>{analysis['volume_surge']:.2f}배</code>\n"
-                f"• EMA21 거리 <code>{analysis['ema_distance_atr']:.2f} ATR</code>"
-                f"{ai_block}\n\n"
-                "⚠️ 시그널·가상 추적 전용입니다. 자동 주문과 부분청산은 실행하지 않습니다."
-            )
-            send_telegram_message(message)
+            strong = analysis["volume_surge"] >= STRONG_VOLUME_SURGE
+            try:
+                import signal_pro
+                message = signal_pro.signal_card(
+                    symbol, category, direction, price, stop, [tp1, tp2, tp3], risk, analysis,
+                    leverage, max_leverage, lev_reasons, position_pct, exp_result, exp_block, ai_block,
+                    strong, STRATEGY_VERSION, MAX_SCORE)
+            except Exception:
+                logging.exception("signal card failed for %s; using plain card", symbol)
+                signal_pro = None
+                message = (
+                    f"🛡️ <b>신규 시그널 (v{STRATEGY_VERSION}) | 점수 {analysis['score']}/{MAX_SCORE}</b> | {dir_tag(direction)}\n"
+                    f"<a href='{chart_link(symbol)}'>[{category}] {symbol}</a>\n\n"
+                    f"{exp_block}\n\n"
+                    f"진입가 <code>{fmt_price(price)}</code> | 권장 레버리지 <code>{leverage}배</code>\n"
+                    f"🎯 TP1 <code>{fmt_price(tp1)} ({target_pct(tp1):+.2f}%)</code>\n"
+                    f"🎯 TP2 <code>{fmt_price(tp2)} ({target_pct(tp2):+.2f}%)</code>\n"
+                    f"🏆 TP3 <code>{fmt_price(tp3)} ({target_pct(tp3):+.2f}%)</code>\n"
+                    f"🛑 SL <code>{fmt_price(stop)} ({target_pct(stop):+.2f}%)</code>"
+                    f"{ai_block}\n\n"
+                    "⚠️ 시그널·가상 추적 전용입니다."
+                )
+            msg_id = send_telegram(message)
+            if msg_id:
+                active[symbol]["msg_id"] = msg_id
+            if signal_pro and SIGNAL_CHART_ENABLED:
+                signal_pro.send_signal_chart(symbol, active[symbol], msg_id)
             logging.info("New signal v%s: %s %s score=%s/%s", STRATEGY_VERSION, symbol, direction, analysis["score"], MAX_SCORE)
         except Exception:
             logging.exception("Candidate activation failed for %s", symbol)
@@ -1535,7 +1595,7 @@ def build_slot_status_message(state: Dict[str, Any], tickers: Dict[str, float],
         lines.append(
             f"{icon} {dir_tag(direction)} <b>[{get_asset_category(symbol)}]</b> "
             f"<a href='{chart_link(symbol)}'>{symbol}</a>\n"
-            f"   <code>{pct:+.2f}% ({leverage:g}배 참고값 {pct * leverage:+.1f}%) | 보유 {holding}</code>\n"
+            f"   <code>{r_move(direction, entry, price, safe_float(info.get('risk'))):+.2f}R · {pct:+.2f}% ({leverage:g}배 {pct * leverage:+.1f}%) | 보유 {holding}</code>\n"
             f"   <code>{status}</code>"
         )
     lines.append("\n" + build_stats_line(stats))
@@ -1553,8 +1613,26 @@ def maybe_send_daily_report(state: Dict[str, Any], tickers: Dict[str, float],
     today = now.strftime("%Y-%m-%d")
     if now.hour < DAILY_REPORT_HOUR_UTC or state.get("last_report_date") == today:
         return False
-    send_telegram_message(build_slot_status_message(state, tickers, stats))
+    report = build_slot_status_message(state, tickers, stats)
+    try:
+        import signal_pro
+        scanner = signal_pro.scanner_block(state)
+        report = (f"🌅 <b>일일 리포트</b>\n{signal_pro.period_summary_line()}\n\n{report}"
+                  + (f"\n\n{scanner}" if scanner else ""))
+        state["scan_agg"] = {"since": now.isoformat(), "runs": 0, "analyzed": 0,
+                             "qualified": 0, "funnel": {}, "btc": {}}
+    except Exception:
+        logging.exception("period summary failed")
+    send_telegram_message(report)
     state["last_report_date"] = today
+    if now.weekday() == 0:
+        try:
+            import signal_pro
+            weekly = signal_pro.weekly_report()
+            if weekly:
+                send_telegram_message(weekly)
+        except Exception:
+            logging.exception("weekly report failed")
     send_daily_charts()
     return True
 

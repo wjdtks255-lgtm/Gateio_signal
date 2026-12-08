@@ -112,6 +112,14 @@ def signal_slots():
     return slots_from_state(st)
 
 
+def signal_scan():
+    """시그널 봇 마지막 스캔 결과 (왜 시그널이 없는지 표시용)."""
+    try:
+        return json.loads(Path("gate_state.json").read_text(encoding="utf-8")).get("last_scan")
+    except (OSError, ValueError):
+        return None
+
+
 def slots_from_state(st):
     out = []
     for sym, p in (st.get("active_slots") or {}).items():
@@ -130,7 +138,7 @@ def slots_from_state(st):
 def main():
     data = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "version": bot.STRATEGY_VERSION, "signal": signal_rows(), "ict": ict_rows(), "ict_open": ict_open(),
-            "auto": auto_data(), "slots": signal_slots()}
+            "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan()}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("dashboard_template.html").read_text(encoding="utf-8")
     html = html.replace("/*__DATA__*/null", blob)
