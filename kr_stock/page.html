@@ -122,6 +122,17 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .month b{font-weight:700}
 .month span{color:var(--sub)}
 .empty{color:var(--muted);padding:24px;text-align:center}
+.guide{display:flex;flex-direction:column;gap:8px}
+.guide details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.guide summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"＋";color:var(--muted);font-weight:400}
+.guide details[open] summary::after{content:"－"}
+.guide .body{padding:0 16px 14px;font-size:13px;line-height:1.7;color:var(--sub)}
+.guide .body ul{margin:0;padding-left:18px}
+.guide .body li{margin:3px 0}
+.guide .body b{color:var(--text)}
+.kpi .label .q{display:inline-flex;width:15px;height:15px;border-radius:50%;background:var(--surface2);color:var(--muted);font-size:10px;align-items:center;justify-content:center;margin-left:4px;text-decoration:none;vertical-align:1px}
 .note{color:var(--muted);font-size:12px;margin-top:28px;line-height:1.7}
 .skeleton{height:120px;border-radius:var(--radius);background:linear-gradient(90deg,var(--surface) 0%,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
@@ -179,12 +190,81 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
   <h2>월별 성적</h2>
   <section class="card" id="months"></section>
 
-  <div class="note">
-    진입가는 시그널의 진입 구간 중간값입니다. 청산 종목은 목표가·손절가 도달 가격, 보유 종목은 최근 확인 가격으로 계산합니다.
-    지수 비교는 시그널 전일 종가부터 청산일 종가(보유 중이면 최근 지수)까지의 변화이며, 종목이 속한 시장(코스피·코스닥)의 지수를 씁니다.
-    R은 감수한 손실 폭(진입가−손절가) 대비 손익 배수입니다. 진입 구간에 닿기 전에 손절가를 먼저 이탈한 시그널은 무효로 표시하고 통계에서 제외합니다.<br>
-    본 페이지는 과거 시그널 결과의 기록이며 투자 권유가 아닙니다. 과거 성적이 미래 수익을 보장하지 않으며, 투자 판단과 책임은 본인에게 있습니다.
-  </div>
+  <h2>운영 안내</h2>
+  <section class="guide">
+    <details id="rules">
+      <summary>매매 원칙 · 집계 기준</summary>
+      <div class="body"><ul>
+        <li><b>진입가</b>는 시그널에 적힌 진입 구간의 중간값으로 계산합니다.</li>
+        <li><b>손절가</b>를 장중에 이탈하면 그 시점에 손절로 종료합니다.</li>
+        <li><b>1차 목표가</b>는 감수한 손실 폭의 2배, <b>2차 목표가</b>는 3배 또는 주요 저항 가격입니다.</li>
+        <li>2차 목표가에 도달하거나 시그널 근거가 사라지면 종료합니다.</li>
+        <li>진입 구간에 닿기 전에 손절가를 먼저 이탈하면(시가 갭 하락 등) <b>무효</b>로 처리하고 통계에서 제외합니다.</li>
+        <li>수익률에는 수수료와 매도 거래세(왕복 약 0.23%)를 반영합니다. 위의 스위치로 끄고 볼 수 있습니다.</li>
+        <li>보유 중인 종목은 최근 확인 가격으로 평가합니다.</li>
+        <li>지수 비교는 시그널 전날 종가부터 종료일 종가(보유 중이면 최근 지수)까지 같은 시장(코스피·코스닥) 지수의 변화입니다.</li>
+        <li>한 번 낸 시그널은 고치거나 지우지 않습니다. 각 기록의 <b>원문</b> 링크는 발송 당시 그대로 고정된 사본이며, 수정할 수 없는 기록으로 남습니다.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>종목 선정 방식</summary>
+      <div class="body"><ul>
+        <li>오늘 주가가 오르고 있고, 외국인이나 기관이 사들이는 종목을 우선 봅니다.</li>
+        <li>미국 같은 업종 주가 흐름, 오늘 새로 나온 호재(공시·수주·실적·정책), 증권사 목표주가, 업종 전체 흐름을 함께 확인합니다.</li>
+        <li>이 중 여러 근거가 겹치는 종목만 올립니다.</li>
+        <li>이미 크게 급등했거나 상한가인 종목, 최근 목표주가가 내려간 종목, 악재 공시가 있는 종목은 제외합니다.</li>
+        <li>매수 후보만 올리며, 관망·주의 종목은 올리지 않습니다.</li>
+      </ul></div>
+    </details>
+    <details id="glossary">
+      <summary>용어 풀이</summary>
+      <div class="body"><ul>
+        <li><b>청산 승률</b>: 종료된 시그널 가운데 수익으로 끝난 비율입니다.</li>
+        <li><b>기대값</b>: 시그널 1건을 따랐을 때 평균적으로 기대할 수 있는 수익률입니다. 0보다 커야 길게 봤을 때 남는 방식입니다.</li>
+        <li><b>R</b>: 진입가에서 손절가까지의 거리(감수한 손실 폭)를 1로 놓은 단위입니다. +2R은 감수한 손실 폭의 2배만큼 벌었다는 뜻입니다.</li>
+        <li><b>손익비</b>: 이긴 거래의 평균 수익을 진 거래의 평균 손실로 나눈 값입니다. 1보다 크면 이길 때 더 크게 법니다.</li>
+        <li><b>최대 낙폭</b>: 누적 수익률이 가장 높았던 시점에서 가장 크게 떨어졌던 폭입니다. 버텨야 했던 최악의 구간을 보여 줍니다.</li>
+        <li><b>1차 목표 도달률</b>: 시그널 가운데 1차 목표가에 닿은 비율입니다.</li>
+        <li><b>무효</b>: 진입 구간에 닿기 전에 손절가를 먼저 이탈해 매수할 기회가 없었던 시그널입니다.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>발송 일정 (평일, 한국시간)</summary>
+      <div class="body"><ul>
+        <li><b>07:39</b> 모닝 브리핑: 밤사이 해외 시장과 오늘 볼 일정</li>
+        <li><b>08:47</b> 장 시작 전 매수 후보</li>
+        <li><b>09:37 ~ 14:37</b> 매시 장중 점검: 목표가·조건 깨짐 알림, 장중 이슈, 기업 뉴스, 새 매수 후보 (알릴 내용이 있을 때만)</li>
+        <li><b>금요일 16:17</b> 주간 결산: 한 주 시그널 결과와 통계</li>
+        <li>휴장일에는 발송하지 않습니다.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>데이터 출처 · 갱신</summary>
+      <div class="body"><ul>
+        <li>현재가·지수: 네이버 증권 시세</li>
+        <li>종목 기본 정보: 한국거래소(KRX) 정보데이터</li>
+        <li>공시: 금융감독원 전자공시시스템(DART)</li>
+        <li>뉴스·증권사 의견: 언론 보도 (각 리포트에 출처 링크)</li>
+        <li>이 페이지의 가격은 평일 장중 매시 자동으로 갱신됩니다. 맨 위의 '가격 기준' 시각을 확인해 주세요.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>변경 이력</summary>
+      <div class="body"><ul>
+        <li><b>2026-12-08</b> 진입 전 손절가 이탈 시그널을 '무효'로 분리해 통계에서 제외, 지수 비교·수수료 반영·운영 안내 추가</li>
+        <li><b>2026-12-07</b> 시그널 기록 시작</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>유의 사항</summary>
+      <div class="body"><ul>
+        <li>이 페이지와 텔레그램 채널의 내용은 정보 제공용이며 투자 권유가 아닙니다.</li>
+        <li>과거 성적이 미래 수익을 보장하지 않습니다.</li>
+        <li>기록된 가격은 계산 기준 가격이며, 실제로 사고판 가격과 다를 수 있습니다.</li>
+        <li>투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.</li>
+      </ul></div>
+    </details>
+  </section>
 </main>
 <script>
 const REPO = "wjdtks255-lgtm/Gateio_signal";
@@ -277,7 +357,7 @@ function renderSummary(){
     ["평균 보유 기간", hold == null ? "–" : hold < 0.5 ? "당일" : hold.toFixed(1) + "일", "청산 종목 기준"],
   ];
   $("kpis").innerHTML = k.map(([l, v, d, t]) =>
-    `<div class="kpi"><div class="label">${l}</div><div class="v num ${t || ""}">${v}</div><div class="d">${d}</div></div>`).join("");
+    `<div class="kpi"><div class="label">${l}<a class="q" href="#glossary" aria-label="용어 풀이">?</a></div><div class="v num ${t || ""}">${v}</div><div class="d">${d}</div></div>`).join("");
   drawChart(seq);
   renderMonths(rows);
 }
@@ -414,6 +494,7 @@ document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
 });
 $("q").oninput = renderList;
 $("sort").onchange = renderList;
+document.addEventListener("click", e => { const a = e.target.closest('a[href="#glossary"]'); if (a){ $("glossary").open = true; } });
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderSummary, 150); });
 
 load().then(d => {
