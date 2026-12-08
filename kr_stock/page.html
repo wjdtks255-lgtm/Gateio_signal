@@ -167,6 +167,11 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .upd ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.65;color:var(--sub)}
 .upd .new{display:inline-block;font-size:10px;font-weight:700;color:var(--up);background:var(--up-soft);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .upd a{color:var(--down);word-break:break-all}
+.upd .ud .tm{display:block;margin-top:2px;font-size:11px}
+.upd .pager{display:flex;justify-content:center;align-items:center;gap:4px;padding:10px 0 8px;border-top:1px solid var(--border)}
+.upd .pager button{min-width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--sub);font:inherit;font-size:13px;cursor:pointer}
+.upd .pager button.on{background:var(--surface2);color:var(--text);font-weight:700}
+.upd .pager button:disabled{opacity:.35;cursor:default}
 .upd .more{display:block;width:100%;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;padding:10px 0 8px;cursor:pointer;border-top:1px solid var(--border)}
 .intro{padding:16px 18px;margin-bottom:14px}
 .intro p{margin:0;font-size:14px;line-height:1.7;color:var(--sub)}
@@ -568,16 +573,25 @@ function renderAll(){ renderSummary(); renderList(); }
 
 const UPD_SOURCES = SOURCES.map(u => u.replace("signals.json", "updates.json"));
 const linkify = t => esc(t).replace(/https?:\/\/[^\s)]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
-let UPD = [], updAll = false;
-function renderUpdates(){
+let UPD = [], updPage = 0;
+const UPD_PER = 5;
+function renderUpdates(scroll){
   if (!UPD.length){ $("updates").innerHTML = '<div class="empty">업데이트 내역을 불러오지 못했습니다.</div>'; return; }
-  const list = updAll ? UPD : UPD.slice(0, 3);
+  const pages = Math.ceil(UPD.length / UPD_PER);
+  updPage = Math.min(Math.max(updPage, 0), pages - 1);
+  const list = UPD.slice(updPage * UPD_PER, updPage * UPD_PER + UPD_PER);
   $("upcount").textContent = `${UPD.length}건`;
-  $("updates").innerHTML = list.map(u => `<div class="u"><div class="ud num">${u.date.slice(2).replace(/-/g, ".")}</div><div>
+  let pager = "";
+  if (pages > 1){
+    pager = `<div class="pager"><button data-p="${updPage - 1}" ${updPage === 0 ? "disabled" : ""} aria-label="이전 페이지">‹</button>`
+      + Array.from({length: pages}, (_, i) => `<button data-p="${i}" class="${i === updPage ? "on" : ""}">${i + 1}</button>`).join("")
+      + `<button data-p="${updPage + 1}" ${updPage === pages - 1 ? "disabled" : ""} aria-label="다음 페이지">›</button></div>`;
+  }
+  $("updates").innerHTML = list.map(u => `<div class="u"><div class="ud num">${u.date.slice(2).replace(/-/g, ".")}${u.time ? `<span class="tm">${esc(u.time)}</span>` : ""}</div><div>
     <div class="ut">${esc(u.title)}${u === UPD[0] && (Date.now() - new Date(u.date)) < 7 * 864e5 ? '<span class="new">NEW</span>' : ""}</div>
-    <ul>${u.items.map(i => `<li>${linkify(i)}</li>`).join("")}</ul></div></div>`).join("")
-    + (UPD.length > 3 ? `<button class="more" id="updmore">${updAll ? "접기" : `이전 내역 ${UPD.length - 3}건 더 보기`}</button>` : "");
-  const m = $("updmore"); if (m) m.onclick = () => { updAll = !updAll; renderUpdates(); };
+    <ul>${u.items.map(i => `<li>${linkify(i)}</li>`).join("")}</ul></div></div>`).join("") + pager;
+  $("updates").querySelectorAll(".pager button").forEach(btn => btn.onclick = () => { updPage = +btn.dataset.p; renderUpdates(true); });
+  if (scroll) $("updates-h").scrollIntoView({behavior: "smooth", block: "start"});
 }
 (async () => {
   for (const url of UPD_SOURCES){
