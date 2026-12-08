@@ -3,7 +3,7 @@
 진입가·손절폭(1.2ATR)은 그대로 (위험 증가 없음). 바꾸는 것: TP1 위치/비율, TP1 후 추적 방식, TP2 잠금.
 기준(base)은 현재 봇과 같은 규칙: TP1 1.25R 50% → 본절+0.15ATR → 15M EMA21 추적, TP2 +1.5ATR 잠금, TP3 4.17R,
 18h 후 +0.5% 이상이면 정리, 24h 시간 청산. 같은 봉 안에서는 손절 먼저(보수적).
-사용(저장소 루트에서): python /home/user/rlog/research/exit_replay.py [auto]
+사용(저장소 루트에서): python /home/user/rlog/research/exit_replay.py [auto] [since=2026-12-09]
 """
 import json, sys, time
 from pathlib import Path
@@ -157,6 +157,8 @@ def main():
             if int(bot.safe_float(r.get("strategy_version"))) >= 5 and r.get("exit_price")]
     if only_auto:
         rows = [r for r in rows if dashboard.auto_pass(r) == 1]
+    since = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("since=")), "")
+    rows = [r for r in rows if r["entry_time"] >= since]
     rows.sort(key=lambda r: r["entry_time"])
     prepared = []
     for r in rows:
