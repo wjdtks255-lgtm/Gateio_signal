@@ -240,6 +240,49 @@ html.locked .nickbox .brand{display:block}
 .hello button{border:0;background:none;color:var(--down);font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:0 0 0 6px}
 .nickbox .linkbtn{display:block;width:100%;margin-top:10px;border:0;background:none;color:var(--down);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 0}
 .nickbox .code{font-size:30px;font-weight:800;letter-spacing:6px;text-align:center;margin:8px 0 4px}
+/* 채팅 */
+#chatbtn .ccnt{display:none;min-width:8px;height:16px;line-height:16px;padding:0 5px;border-radius:999px;background:var(--up);color:#fff;font-size:10px;font-weight:700;text-align:center;box-sizing:border-box}
+#chatbtn .ccnt.on{display:inline-block}
+.chatbg{position:fixed;inset:0;z-index:40;display:none;justify-content:flex-end;background:rgba(10,12,16,.35)}
+.chatbg.on{display:flex}
+.chat{width:100%;max-width:420px;height:100%;background:var(--surface);display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.18)}
+@media (max-width:520px){.chat{max-width:none}}
+.chead{display:flex;align-items:center;gap:6px;padding:10px 10px 10px 14px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:1px solid var(--border)}
+.chead b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cicon{border:0;background:none;font:inherit;font-size:20px;line-height:1;color:var(--sub);width:36px;height:36px;border-radius:8px;cursor:pointer;flex:none}
+.cicon:hover{background:var(--surface2)}
+.ctabs{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--border)}
+.ctabs button{border:1px solid var(--border);background:var(--surface);color:var(--sub);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ctabs button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--surface)}
+.ctabs .nd{width:7px;height:7px;border-radius:50%;background:var(--up);display:none}
+.ctabs .nd.on{display:inline-block}
+.cbody{flex:1;overflow-y:auto;padding:12px;background:var(--bg);overscroll-behavior:contain}
+.cempty{text-align:center;color:var(--muted);font-size:13px;padding:40px 10px;line-height:1.6}
+.cday{text-align:center;font-size:11px;color:var(--muted);margin:12px 0 4px}
+.msg{display:flex;flex-direction:column;align-items:flex-start;margin:6px 0}
+.msg.me{align-items:flex-end}
+.msg .who{font-size:12px;font-weight:600;color:var(--sub);margin:0 4px 3px;cursor:pointer}
+.msg .row{display:flex;align-items:flex-end;gap:6px;max-width:85%}
+.msg.me .row{flex-direction:row-reverse}
+.msg .bub{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px 11px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.msg.me .bub{background:var(--text);border-color:var(--text);color:var(--surface)}
+.msg .tm{font-size:10px;color:var(--muted);white-space:nowrap}
+.cinput{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface)}
+.cinput textarea{flex:1;resize:none;max-height:110px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;line-height:1.4;box-sizing:border-box}
+.cinput button{border:0;border-radius:10px;padding:10px 14px;background:var(--text);color:var(--surface);font:inherit;font-size:14px;font-weight:600;cursor:pointer;flex:none}
+.cinput button:disabled{opacity:.5}
+.cerr{font-size:12px;color:var(--up);padding:0 14px;min-height:0}
+.csec{font-size:12px;font-weight:600;color:var(--muted);margin:6px 2px 8px}
+.cuser{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin-bottom:6px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.cuser[disabled]{cursor:default}
+.cuser .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:.45;flex:none}
+.cuser .dot.on{background:#16a34a;opacity:1}
+.cuser .nm{font-size:14px;font-weight:600}
+.cuser .st{font-size:12px;color:var(--muted)}
+.cuser .st.on{color:#16a34a}
+.cuser .ub{margin-left:auto;min-width:20px;height:20px;line-height:20px;padding:0 6px;border-radius:999px;background:var(--up);color:#fff;font-size:11px;font-weight:700;text-align:center;box-sizing:border-box}
+.cuser .go{margin-left:auto;font-size:12px;color:var(--down);font-weight:600}
+.cuser .ub + .go{margin-left:8px}
 </style>
 <script>try{if(!localStorage.getItem("kr_token"))document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
 </head>
@@ -252,6 +295,7 @@ html.locked .nickbox .brand{display:block}
     </div>
     <div class="actions">
       <button class="btn" id="install">앱으로 설치</button>
+      <button class="btn" id="chatbtn">채팅<span class="ccnt" id="ccnt"></span></button>
       <a class="btn nav" href="#reports">리포트</a>
       <a class="btn nav" href="#updates-h">업데이트</a>
       <a class="btn tg" id="tg" target="_blank" rel="noopener">텔레그램 채널</a>
@@ -359,6 +403,7 @@ html.locked .nickbox .brand{display:block}
         <li>기록은 열 때마다 최신으로 불러옵니다. 화면이 예전 그대로라면 앱을 완전히 닫았다가 다시 열어 주세요.</li>
         <li>알림은 앱이 아니라 텔레그램 채널로 받습니다. 채널에 들어와 알림을 켜 두시면 됩니다.</li>
         <li id="nicknote" style="display:none">이 페이지와 앱은 회원만 이용할 수 있습니다. 처음 열 때 아이디·비밀번호·닉네임으로 회원가입하고, 다음부터는 로그인해 주세요. 같은 아이디와 비밀번호로 휴대폰·PC 어디서든 로그인하면 같은 계정으로 이어지고, 페이지에는 닉네임으로 표시됩니다. 닉네임은 바꿀 수 없으며, 닉네임·이메일·접속 시각은 이용 현황 파악과 비밀번호 찾기에만 쓰고 운영자만 확인합니다. 비밀번호를 잊으면 로그인 창의 '비밀번호를 잊으셨나요?'에서 등록한 이메일로 인증번호를 받아 새로 정할 수 있습니다. 이메일을 등록하지 않았거나 아이디를 잊으면 문의해 주세요.</li>
+        <li>로그인하면 상단 <b>채팅</b> 버튼으로 회원끼리 대화할 수 있습니다. '전체 채팅'은 모든 회원이 함께 보고, '참여자'에서 지금 접속 중인 회원과 미접속 회원을 확인하고 원하는 사람에게 1:1 대화를 보낼 수 있습니다. 새 메시지는 몇 초 안에 도착하며, 새 1:1 메시지가 오면 채팅 버튼에 숫자가 표시됩니다. 웹·앱을 열어 둔 회원이 '접속 중'으로 표시됩니다.</li>
       </ul></div>
     </details>
     <details id="rules">
@@ -461,6 +506,15 @@ html.locked .nickbox .brand{display:block}
     <div class="acts"><button class="skip" id="acskip">다음에 하기</button><button class="ok" id="acok">로그인</button></div>
     <button class="linkbtn" id="acforgot">비밀번호를 잊으셨나요?</button>
     <small>닉네임·이메일·접속 시각은 이용 현황 파악과 비밀번호 찾기에만 쓰며 운영자만 확인합니다. 비밀번호는 암호화해 저장하므로 운영자도 볼 수 없습니다. 아이디를 잊으면 문의해 주세요.</small>
+  </div>
+</div>
+<div class="chatbg" id="chatbg">
+  <div class="chat" role="dialog" aria-modal="true" aria-label="채팅">
+    <div class="chead"><button class="cicon" id="cback" aria-label="뒤로" style="display:none">‹</button><b id="ctitle">채팅</b><button class="cicon" id="cclose" aria-label="닫기">✕</button></div>
+    <div class="ctabs" id="ctabs"><button data-v="all" aria-pressed="true">전체 채팅<i class="nd" id="nd_all"></i></button><button data-v="users" aria-pressed="false"><span id="cusers">참여자</span><i class="nd" id="nd_users"></i></button></div>
+    <div class="cbody" id="cbody"></div>
+    <div class="cerr" id="cerr"></div>
+    <div class="cinput" id="cinput"><textarea id="ctext" rows="1" maxlength="300" placeholder="메시지 입력"></textarea><button id="csend">보내기</button></div>
   </div>
 </div>
 <script>
@@ -858,7 +912,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     $("hello").style.display = "";
     if (!hasMail) $("mailbtn").onclick = () => open("email");
     $("logout").onclick = async () => {
-      const t = get("kr_token"); del("kr_token"); del("kr_nick"); hello(""); lock();
+      const t = get("kr_token"); chat.stop(); del("kr_token"); del("kr_nick"); hello(""); lock();
       try { await call({action: "logout", token: t}); } catch (e) {}
       open("login");
     };
@@ -901,7 +955,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     set("kr_token", r.token); set("kr_nick", r.nick); set("kr_member", "1"); del("kr_nick_skip");
     document.documentElement.classList.remove("locked");
     $("acpw").value = $("acpw2").value = $("accode").value = ""; $("acshow").checked = false; $("acpw").type = $("acpw2").type = "password";
-    hasMail = !!r.mail; hello(r.nick); close();
+    hasMail = !!r.mail; hello(r.nick); close(); chat.start();
   };
   const submit = async () => {
     const login = $("aclogin").value.trim(), nick = $("acnick").value.trim(), pw = $("acpw").value, mail = $("acmail").value.trim();
@@ -956,11 +1010,129 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
   $("acok").onclick = submit;
   ["aclogin", "acnick", "acmail", "accode", "acpw", "acpw2"].forEach(k => $(k).onkeydown = e => { if (e.key === "Enter") submit(); });
 
+  // ───────── 채팅: 전체 채팅 + 1:1 대화 + 접속 여부. 몇 초마다 새 메시지를 확인한다 ─────────
+  const chat = (() => {
+    let view = "all", peer = null, msgs = [], users = [], inbox = {}, me = null, allLast = 0, allFrom = "";
+    let timer = null, running = false, gen = 0, seq = 0;
+    const OPEN_MS = 3000, IDLE_MS = 25000;
+    const isOpen = () => $("chatbg").classList.contains("on");
+    const readAll = () => Number(get("kr_cr_all") || 0);
+    const readDm = () => { try { return JSON.parse(get("kr_cr_dm") || "{}"); } catch (e) { return {}; } };
+    const markRead = () => {
+      const last = msgs.length ? msgs[msgs.length - 1].t : 0;
+      if (view === "all" && last > readAll()) set("kr_cr_all", String(last));
+      if (view === "dm" && peer){ const d = readDm(); if (last > (d[peer.id] || 0)){ d[peer.id] = last; set("kr_cr_dm", JSON.stringify(d)); } }
+    };
+    const unreadDm = () => { const d = readDm(); return Object.keys(inbox).filter(p => inbox[p] > (d[p] || 0)); };
+    const badges = () => {
+      const dm = unreadDm().length, all = allLast > readAll() && me && allFrom !== me.id;
+      const c = $("ccnt");
+      c.textContent = dm ? dm : ""; c.classList.toggle("on", !!(dm || all));
+      $("nd_all").classList.toggle("on", !!all && view !== "all");
+      $("nd_users").classList.toggle("on", dm > 0);
+      const n = users.filter(u => u.on).length;
+      $("cusers").textContent = users.length ? `참여자 · ${n}명 접속` : "참여자";
+    };
+    const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const day = t => { const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+    const nearBottom = () => { const b = $("cbody"); return b.scrollHeight - b.scrollTop - b.clientHeight < 80; };
+    function renderMsgs(stick){
+      const b = $("cbody");
+      if (!msgs.length){ b.innerHTML = `<div class="cempty">${view === "dm" ? `${esc(peer.nick)}님과 나눈 대화가 없습니다.<br>첫 메시지를 보내 보세요.` : "아직 메시지가 없습니다.<br>첫 인사를 남겨 보세요."}</div>`; return; }
+      let html = "", lastDay = "";
+      msgs.forEach(m => {
+        const dd = day(m.t);
+        if (dd !== lastDay){ html += `<div class="cday">${dd}</div>`; lastDay = dd; }
+        const mine = me && m.f === me.id;
+        html += `<div class="msg${mine ? " me" : ""}">${!mine && view === "all" ? `<div class="who" data-id="${esc(m.f)}">${esc(m.n)}</div>` : ""}<div class="row"><div class="bub">${esc(m.x)}</div><span class="tm">${hm(m.t)}</span></div></div>`;
+      });
+      b.innerHTML = html;
+      if (stick) b.scrollTop = b.scrollHeight;
+      b.querySelectorAll(".who").forEach(w => w.onclick = () => { const u = users.find(x => x.id === w.dataset.id); if (u && (!me || u.id !== me.id)) openDm(u); });
+    }
+    function renderUsers(){
+      const b = $("cbody"), un = unreadDm();
+      if (!users.length){ b.innerHTML = `<div class="cempty">불러오는 중…</div>`; return; }
+      const others = users.filter(u => !me || u.id !== me.id)
+        .sort((a, c) => (un.includes(c.id) - un.includes(a.id)) || (c.on - a.on) || a.nick.localeCompare(c.nick, "ko"));
+      const row = (u, self) => `<button class="cuser" data-id="${esc(u.id)}"${self ? " disabled" : ""}><i class="dot${u.on ? " on" : ""}"></i><span><span class="nm">${esc(u.nick)}${self ? " (나)" : ""}</span><br><span class="st${u.on ? " on" : ""}">${u.on ? "접속 중" : "미접속"}</span></span>${un.includes(u.id) ? `<span class="ub">새 메시지</span>` : ""}${self ? "" : `<span class="go">1:1 대화</span>`}</button>`;
+      const on = others.filter(u => u.on), off = others.filter(u => !u.on);
+      const mine = me && users.find(u => u.id === me.id);
+      b.innerHTML = (mine ? row({...mine, on: true}, true) : "")
+        + `<div class="csec">접속 중 ${on.length}명</div>` + (on.map(u => row(u)).join("") || `<div class="cempty" style="padding:10px">지금 접속한 다른 회원이 없습니다.</div>`)
+        + `<div class="csec">미접속 ${off.length}명</div>` + off.map(u => row(u)).join("");
+      b.querySelectorAll(".cuser:not([disabled])").forEach(x => x.onclick = () => openDm(users.find(u => u.id === x.dataset.id)));
+    }
+    function render(stick){
+      $("ctabs").style.display = view === "dm" ? "none" : "";
+      $("cback").style.display = view === "dm" ? "" : "none";
+      $("cinput").style.display = view === "users" ? "none" : "";
+      $("ctitle").textContent = view === "dm" ? `${peer.nick}님과 1:1 대화` : "채팅";
+      document.querySelectorAll("#ctabs button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === view));
+      view === "users" ? renderUsers() : renderMsgs(stick);
+      if (isOpen() && view !== "users") markRead();
+      badges();
+    }
+    function go(v, p){ view = v; peer = p || null; msgs = []; seq++; $("cerr").textContent = ""; if (v !== "users") $("cbody").innerHTML = `<div class="cempty">불러오는 중…</div>`; else render(); poll(true); }
+    const openDm = u => { if (u) go("dm", u); };
+    async function poll(now){
+      clearTimeout(timer);
+      if (!running) return;
+      if (document.hidden) return;
+      const g = ++gen, my = seq, open = isOpen(), room = open ? (view === "all" ? "all" : view === "dm" ? "dm" : "") : "";
+      const since = msgs.length ? msgs[msgs.length - 1].t : 0;
+      try {
+        const r = await call({action: "chat_poll", token: get("kr_token"), room, peer: peer ? peer.id : "", since});
+        if (r.ok){
+          me = r.me; users = r.users || []; inbox = r.inbox || {}; allLast = r.allLast || 0; allFrom = r.allFrom || "";
+          if (peer){ const u = users.find(x => x.id === peer.id); if (u) peer = u; }
+          if (my === seq && r.msgs){
+            const stick = nearBottom() || !msgs.length;
+            const before = msgs.length;
+            if (r.full) msgs = r.msgs;
+            else { const ids = new Set(msgs.map(m => m.i)); r.msgs.forEach(m => { if (!ids.has(m.i)) msgs.push(m); }); }
+            if (r.full || msgs.length !== before) render(stick); else badges();
+          } else if (view === "users" && open) render(); else badges();
+        } else if (r.reason === "expired"){ running = false; return; }
+      } catch (e) {}
+      if (g === gen && running && !document.hidden) timer = setTimeout(poll, isOpen() ? OPEN_MS : IDLE_MS);
+    }
+    async function send(){
+      const t = $("ctext").value;
+      if (!t.trim()) return;
+      $("csend").disabled = true; $("cerr").textContent = "";
+      try {
+        const r = await call({action: "chat_send", token: get("kr_token"), peer: view === "dm" && peer ? peer.id : "", text: t});
+        if (r.ok){
+          $("ctext").value = ""; $("ctext").style.height = "";
+          if (!msgs.some(m => m.i === r.msg.i)) msgs.push(r.msg);
+          render(true);
+        } else $("cerr").textContent = r.reason === "slow" ? "조금 천천히 보내 주세요." : r.reason === "expired" ? "로그인이 만료되었습니다. 다시 로그인해 주세요." : "보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+      } catch (e) { $("cerr").textContent = "연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요."; }
+      $("csend").disabled = false; $("ctext").focus();
+    }
+    function show(){ $("chatbg").classList.add("on"); document.body.style.overflow = "hidden"; render(true); poll(true); }
+    function hide(){ $("chatbg").classList.remove("on"); document.body.style.overflow = ""; badges(); poll(true); }
+    $("chatbtn").onclick = show;
+    $("cclose").onclick = hide;
+    $("chatbg").onclick = e => { if (e.target === $("chatbg")) hide(); };
+    $("cback").onclick = () => go("users");
+    document.querySelectorAll("#ctabs button").forEach(x => x.onclick = () => go(x.dataset.v));
+    $("csend").onclick = send;
+    $("ctext").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); } };
+    $("ctext").oninput = () => { const a = $("ctext"); a.style.height = ""; a.style.height = Math.min(a.scrollHeight, 110) + "px"; };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && running) poll(true); });
+    return {
+      start(){ if (running) return; running = true; if (!get("kr_cr_all")) set("kr_cr_all", String(Date.now())); $("chatbtn").style.display = "inline-flex"; poll(true); },
+      stop(){ running = false; clearTimeout(timer); hide(); $("chatbtn").style.display = ""; msgs = []; users = []; inbox = {}; me = null; },
+    };
+  })();
+
   const token = get("kr_token"), nick = get("kr_nick");
-  if (token) hello(nick);
+  if (token){ hello(nick); chat.start(); }
   call({action: "visit", token}).then(r => {
     if (r.ok && r.nick){ if (r.nick !== nick){ set("kr_nick", r.nick); } hasMail = r.mail !== false; hello(r.nick); }
-    else if (r.ok && r.expired){ del("kr_token"); del("kr_nick"); hello(""); set("kr_member", "1"); gate(); }   // 계정이 지워졌거나 로그아웃됨
+    else if (r.ok && r.expired){ chat.stop(); del("kr_token"); del("kr_nick"); hello(""); set("kr_member", "1"); gate(); }   // 계정이 지워졌거나 로그아웃됨
   }).catch(() => {});
   if (!token) gate();
 })();
