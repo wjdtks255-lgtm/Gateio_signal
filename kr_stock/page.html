@@ -104,7 +104,8 @@ h2 small{font-size:12px;font-weight:500;color:var(--muted)}
 .tseg button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--surface)}
 .tseg button[aria-pressed="true"] small{color:inherit;opacity:.75}
 .tdesc{font-size:13px;color:var(--sub);margin:-4px 2px 12px}
-.pill.type{background:var(--surface2);color:var(--text)}
+.tbadge{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:2px;color:#fff}
+.tbadge.swing{background:#2563eb} .tbadge.close{background:#7c3aed} .tbadge.long{background:#059669}
 .search{flex:1;min-width:140px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px}
 select.sort{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px}
 
@@ -587,7 +588,7 @@ function renderList(){
     return `<article class="card item">
       <div class="row">
         <div>
-          <div class="name">${esc(r.name)}</div>
+          <div class="name"><span class="tbadge ${r.type}">${TYPES[r.type]}</span>${esc(r.name)}</div>
           <div class="meta num">${r.code} · ${esc(r.market || "")} · 시그널 ${r.key.slice(5).replace("-", "/")}${r.closed_at ? " → 청산 " + r.closed_at.slice(5, 16).replace("-", "/") : ""}</div>
         </div>
         <div class="ret">
@@ -595,7 +596,7 @@ function renderList(){
           <div class="r num">${sub}</div>
         </div>
       </div>
-      <div><span class="pill type">${TYPES[r.type]}</span> <span class="pill ${r.cls}">${r.label}</span>${r.t1hit && !r.closed ? ' <span class="pill ok">1차 목표 도달</span>' : ""}</div>
+      <div><span class="pill ${r.cls}">${r.label}</span>${r.t1hit && !r.closed ? ' <span class="pill ok">1차 목표 도달</span>' : ""}</div>
       <div class="prices">
         <div><span>진입</span><b class="num">${won(r.entryMid)}</b></div>
         <div><span>${r.closed ? "청산" : "현재"}</span><b class="num">${won(r.exitPx)}</b></div>
