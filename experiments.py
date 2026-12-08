@@ -87,6 +87,81 @@ EXPERIMENTS.append(Experiment(
 ))
 
 
+# ── research/lab.py (2026-12-08, 시그널 526건 · 조건 34개 시험) 에서 앞·뒤 절반 모두 +0.10R 이상 우세했던 조건 ──
+def _zlsma_last(closes: List[float], n: int = 32) -> float:
+    l1 = _linreg(closes, n)
+    l2 = _linreg(l1, n)
+    return l1[-1] + (l1[-1] - l2[-1])
+
+
+def _wma(xs: List[float], n: int) -> List[float]:
+    w = list(range(1, n + 1)); ws = sum(w)
+    return [float("nan")] * (n - 1) + [sum(a * b for a, b in zip(xs[i - n + 1:i + 1], w)) / ws for i in range(n - 1, len(xs))]
+
+
+def _hma_last(closes: List[float], n: int = 15) -> float:
+    a, b = _wma(closes, n // 2), _wma(closes, n)
+    diff = [2 * x - y for x, y in zip(a, b) if x == x and y == y]
+    return _wma(diff, int(n ** 0.5))[-1]
+
+
+def _m15_resume(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    """15M 종가가 HMA15·ZLSMA32 모두 진입 방향 쪽 = 짧은 봉에서 추세 재개 확인.
+    lab: HMA15 같은편 +0.148 vs -0.025R, ZLSMA 반대편이면 -0.018 vs +0.203R. 둘 다 충족 269건 +0.253R(앞 +0.38/뒤 +0.14)."""
+    import bot
+    cs = [c["c"] for c in bot.fetch_completed_candles(ctx["symbol"], "15m", 900, ctx["now_ts"], limit=120)]
+    if len(cs) < 80:
+        return None, "캔들 부족"
+    s = 1 if ctx["direction"] == "LONG" else -1
+    hm, zl = _hma_last(cs), _zlsma_last(cs)
+    ok = (cs[-1] - hm) * s > 0 and (cs[-1] - zl) * s > 0
+    return ok, "15M 재개 확인" if ok else "15M 아직 반대"
+
+
+def _h1_supertrend(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    """1H 슈퍼트렌드(10,3) 방향 일치. lab: +0.138 vs -0.121R (앞 +0.12 / 뒤 +0.24)."""
+    import bot
+    import features
+    st = features._supertrend(bot.fetch_completed_candles(ctx["symbol"], "1h", 3600, ctx["now_ts"], limit=120))
+    if st is None:
+        return None, "캔들 부족"
+    s = 1 if ctx["direction"] == "LONG" else -1
+    return st == s, f"1H 슈퍼트렌드 {'일치' if st == s else '반대'}"
+
+
+def _h1_macd_not_rising(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    """1H MACD 히스토그램이 아직 진입 방향으로 늘지 않음(눌림 진행 중). lab: 늘고 있으면 -0.049 vs +0.201R (앞 -0.12 / 뒤 -0.38)."""
+    import bot
+    import features
+    cs = [c["c"] for c in bot.fetch_completed_candles(ctx["symbol"], "1h", 3600, ctx["now_ts"], limit=120)]
+    h0, h1 = features._macd_hist(cs), features._macd_hist(cs[:-1])
+    if h0 is None or h1 is None:
+        return None, "캔들 부족"
+    s = 1 if ctx["direction"] == "LONG" else -1
+    ok = (h0 - h1) * s <= 0
+    return ok, "1H MACD 눌림 중" if ok else "1H MACD 이미 반등"
+
+
+def _btc_h4_same(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    """BTC 4H 종가>EMA20>EMA50(롱) / 반대(숏) 정배열이 진입 방향과 같음. lab: +0.231 vs -0.082R (앞 +0.16 / 뒤 +0.29).
+    주의: 기간 대부분 하락장이라 롱 표본이 거의 없음 → 숏 위주 근거."""
+    import bot
+    cs = [c["c"] for c in bot.fetch_completed_candles("BTC_USDT", "4h", 14400, ctx["now_ts"], limit=120)]
+    if len(cs) < 60:
+        return None, "캔들 부족"
+    e20, e50 = bot.ema_series(cs, 20)[-1], bot.ema_series(cs, 50)[-1]
+    s = 1 if ctx["direction"] == "LONG" else -1
+    ok = (cs[-1] - e20) * s > 0 and (e20 - e50) * s > 0
+    return ok, "BTC 4H 같은 방향" if ok else "BTC 4H 다름"
+
+
+for _k, _n, _f in (("m15_resume", "15M 추세 재개", _m15_resume),
+                   ("h1_supertrend", "1H 슈퍼트렌드 일치", _h1_supertrend),
+                   ("h1_macd_pullback", "1H MACD 눌림 중", _h1_macd_not_rising),
+                   ("btc_h4_same", "BTC 4H 같은 방향", _btc_h4_same)):
+    EXPERIMENTS.append(Experiment(key=_k, name=_n, since="2026-12-08", check=_f))
+
+
 def auto_check(ctx: Dict[str, Any]) -> Tuple[bool, str]:
     """자동봇(auto_trader.py)의 진입 필터를 그대로 적용. 포지션 수·쿨다운 등 계좌 상황은 제외."""
     import auto_trader as at  # 지연 import (auto_trader 가 bot 을 import 하므로)
