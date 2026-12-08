@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>국내주식 시그널 매매기록</title>
 <meta name="description" content="국내주식 매수 시그널의 전체 매매기록과 수익률 통계">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="국내주식 시그널">
+<meta property="og:title" content="국내주식 시그널 매매기록">
+<meta property="og:description" content="무료 국내주식 매수 시그널. 모든 시그널의 결과와 수익률 통계를 빠짐없이 공개합니다.">
+<meta property="og:url" content="https://wjdtks255-lgtm.github.io/Gateio_signal/kr/">
+<meta property="og:image" content="https://wjdtks255-lgtm.github.io/Gateio_signal/kr/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)">
@@ -49,6 +58,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .brand .sub{font-size:12px;color:var(--muted)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:none;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.nav{display:inline-flex}
+html{scroll-behavior:smooth}
+h2[id]{scroll-margin-top:12px}
 .btn.tg{background:#229ED9;border-color:#229ED9;color:#fff}
 .hint{display:none;margin:0 0 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--sub)}
 
@@ -122,6 +134,26 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .month b{font-weight:700}
 .month span{color:var(--sub)}
 .empty{color:var(--muted);padding:24px;text-align:center}
+.rep{padding:6px 16px}
+.rep .day{font-size:12px;font-weight:600;color:var(--muted);padding:12px 0 4px}
+.rep details{border-top:1px solid var(--border)}
+.rep .day + details{border-top:0}
+.rep summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;padding:11px 0;font-size:14px}
+.rep summary::-webkit-details-marker{display:none}
+.rep summary .tm{color:var(--muted);font-size:12px;width:38px}
+.rep summary .lb{font-weight:600}
+.rep summary .al{font-size:10px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:1px 6px}
+.rep summary::after{content:"＋";margin-left:auto;color:var(--muted)}
+.rep details[open] summary::after{content:"－"}
+.md{font-size:13px;line-height:1.7;color:var(--sub);padding:0 0 14px;overflow-wrap:anywhere}
+.md h3{font-size:15px;color:var(--text);margin:4px 0 8px}
+.md h4{font-size:14px;color:var(--text);margin:14px 0 6px}
+.md h5{font-size:13px;color:var(--text);margin:10px 0 4px}
+.md ul{margin:2px 0;padding-left:18px}
+.md p{margin:6px 0}
+.md b{color:var(--text)}
+.md a{color:var(--down)}
+.rep .more{display:block;width:100%;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;padding:10px 0 8px;cursor:pointer;border-top:1px solid var(--border)}
 .upd{padding:6px 16px}
 .upd .u{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--border)}
 .upd .u:first-child{border-top:0}
@@ -161,6 +193,8 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
     </div>
     <div class="actions">
       <button class="btn" id="install">앱으로 설치</button>
+      <a class="btn nav" href="#reports">리포트</a>
+      <a class="btn nav" href="#updates-h">업데이트</a>
       <a class="btn tg" id="tg" target="_blank" rel="noopener">텔레그램 채널</a>
     </div>
   </header>
@@ -210,7 +244,10 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
   <h2>월별 성적</h2>
   <section class="card" id="months"></section>
 
-  <h2>업데이트 내역 <small id="upcount"></small></h2>
+  <h2 id="reports">최근 리포트 <small>채널로 보낸 원문</small></h2>
+  <section class="card rep" id="replist"><div class="skeleton"></div></section>
+
+  <h2 id="updates-h">업데이트 내역 <small id="upcount"></small></h2>
   <section class="card upd" id="updates"><div class="skeleton"></div></section>
 
   <h2>운영 안내</h2>
@@ -540,6 +577,69 @@ function renderUpdates(){
   }
   UPD.sort((x, y) => (y.date + (y.time || "")).localeCompare(x.date + (x.time || "")));
   renderUpdates();
+})();
+
+const REP_SOURCES = SOURCES.map(u => u.replace("signals.json", "reports_index.json"));
+const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
+let REPS = [], repDays = 3;
+function mdInline(t){
+  return esc(t)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener">${a}</a>`)
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, (m, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+}
+function md2html(src){
+  const out = []; const stack = [];
+  const closeTo = lvl => { while (stack.length > lvl){ out.push("</li></ul>"); stack.pop(); } };
+  for (const raw of src.split("\n")){
+    const line = raw.replace(/\s+$/, "");
+    const li = line.match(/^(\s*)[-*] (.*)$/);
+    if (li){
+      const lvl = Math.floor(li[1].length / 2) + 1;
+      if (stack.length < lvl){ while (stack.length < lvl){ out.push("<ul><li>"); stack.push(1); } }
+      else { closeTo(lvl); out.push("</li><li>"); }
+      out.push(mdInline(li[2])); continue;
+    }
+    if (!line.trim()){ continue; }
+    closeTo(0);
+    const h = line.match(/^(#{1,3}) (.*)$/);
+    if (h){ out.push(`<h${h[1].length + 2}>${mdInline(h[2])}</h${h[1].length + 2}>`); continue; }
+    if (/^-{3,}$/.test(line.trim())) continue;
+    out.push(`<p>${mdInline(line)}</p>`);
+  }
+  closeTo(0);
+  return out.join("");
+}
+function renderReports(){
+  if (!REPS.length){ $("replist").innerHTML = '<div class="empty">리포트 목록을 불러오지 못했습니다.</div>'; return; }
+  const days = [...new Set(REPS.map(r => r.date))];
+  const shown = days.slice(0, repDays);
+  let html = "";
+  shown.forEach(d => {
+    const dt = new Date(d + "T00:00:00");
+    html += `<div class="day">${d.slice(5).replace("-", "/")} (${"일월화수목금토"[dt.getDay()]})</div>`;
+    REPS.filter(r => r.date === d).forEach(r => {
+      html += `<details data-path="${esc(r.path)}"><summary><span class="tm num">${r.time}</span><span class="lb">${esc(r.label)}</span>${r.kind === "alert" ? '<span class="al">알림</span>' : ""}</summary><div class="md">불러오는 중…</div></details>`;
+    });
+  });
+  if (days.length > repDays) html += `<button class="more" id="repmore">이전 리포트 더 보기</button>`;
+  $("replist").innerHTML = html;
+  $("replist").querySelectorAll("details").forEach(dl => dl.addEventListener("toggle", async () => {
+    if (!dl.open || dl.dataset.loaded) return;
+    const box = dl.querySelector(".md");
+    try {
+      const r = await fetch(RAW_BASE + dl.dataset.path.split("/").map(encodeURIComponent).join("/"), {cache: "no-cache"});
+      if (!r.ok) throw 0;
+      box.innerHTML = md2html(await r.text()); dl.dataset.loaded = 1;
+    } catch (e) { box.textContent = "리포트를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요."; }
+  }));
+  const m = $("repmore"); if (m) m.onclick = () => { repDays += 5; renderReports(); };
+}
+(async () => {
+  for (const url of REP_SOURCES){
+    try { const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"}); if (r.ok){ REPS = await r.json(); break; } } catch (e) {}
+  }
+  renderReports();
 })();
 
 async function load(){

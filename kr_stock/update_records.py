@@ -88,7 +88,29 @@ def close(s, act, closed, status, price, reason, now):
     print("closed:", s["name"], status)
 
 
+KINDS = {"briefing": "모닝 브리핑", "signal": "매수 후보", "intraday": "장중 점검",
+         "alert": "장중 점검 · 알림", "weekly": "주간 결산"}
+
+
+def write_reports_index(limit=80):
+    """매매기록 페이지의 '최근 리포트'용 목록 (최신순)."""
+    items = []
+    for f in sorted((ROOT / "reports").glob("*/*.md"), reverse=True):
+        kind = f.stem.split("_", 1)[-1]
+        if kind not in KINDS:
+            continue
+        items.append({"date": f.parent.name, "time": f.stem[:2] + ":" + f.stem[2:4], "kind": kind,
+                      "label": KINDS[kind], "path": f.relative_to(ROOT.parent).as_posix()})
+        if len(items) >= limit:
+            break
+    out = ROOT / "reports_index.json"
+    text = json.dumps(items, ensure_ascii=False, indent=1) + "\n"
+    if not out.exists() or out.read_text(encoding="utf-8") != text:
+        out.write_text(text, encoding="utf-8")
+
+
 def main():
+    write_reports_index()
     now = datetime.now(KST)
     today = now.strftime("%Y-%m-%d")
     hol = holidays()
