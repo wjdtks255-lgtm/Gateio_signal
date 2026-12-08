@@ -45,6 +45,48 @@ class Experiment:
 EXPERIMENTS: List[Experiment] = []
 
 
+def _linreg(xs: List[float], n: int) -> List[float]:
+    """Pine ta.linreg(x, n, 0): 최근 n 개 최소제곱 직선의 마지막 값."""
+    out = [float("nan")] * len(xs)
+    mx = (n - 1) / 2
+    sxx = sum((k - mx) ** 2 for k in range(n))
+    for i in range(n - 1, len(xs)):
+        seg = xs[i - n + 1:i + 1]
+        if any(v != v for v in seg):
+            continue
+        my = sum(seg) / n
+        slope = sum((k - mx) * (v - my) for k, v in enumerate(seg)) / sxx
+        out[i] = my + slope * (n - 1 - mx)
+    return out
+
+
+def _zl1h_pullback(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    """1H ZLSMA(32) 반대편에서 진입(롱=종가<ZLSMA, 숏=종가>ZLSMA) = 더 깊은 눌림.
+    research/aegis.py 사용자 지표(SMRT) 시험 → 실제 시그널 526건(v5+)에 대 보니
+    반대편 +0.200R(앞 +0.335 / 뒤 +0.056) vs 같은편 -0.023R(앞 +0.099 / 뒤 -0.132), 자동기준 +0.572 vs -0.186."""
+    import bot
+    hs = bot.fetch_completed_candles(ctx["symbol"], "1h", 3600, ctx["now_ts"], limit=120)
+    closes = [c["c"] for c in hs]
+    if len(closes) < 70:
+        return None, "캔들 부족"
+    l1 = _linreg(closes, 32)
+    l2 = _linreg(l1, 32)
+    z = l1[-1] + (l1[-1] - l2[-1])
+    if z != z:
+        return None, "계산 불가"
+    s = 1 if ctx["direction"] == "LONG" else -1
+    ok = (closes[-1] - z) * s < 0
+    return ok, f"1H ZLSMA {'반대편(깊은 눌림)' if ok else '같은편'}"
+
+
+EXPERIMENTS.append(Experiment(
+    key="zl1h_pullback",
+    name="1H ZLSMA 깊은 눌림",
+    since="2026-12-08",
+    check=_zl1h_pullback,
+))
+
+
 def auto_check(ctx: Dict[str, Any]) -> Tuple[bool, str]:
     """자동봇(auto_trader.py)의 진입 필터를 그대로 적용. 포지션 수·쿨다운 등 계좌 상황은 제외."""
     import auto_trader as at  # 지연 import (auto_trader 가 bot 을 import 하므로)
