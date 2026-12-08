@@ -122,6 +122,11 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .guide summary::-webkit-details-marker{display:none}.guide summary::after{content:"+";margin-left:auto;color:var(--muted);font-weight:400}
 .guide details[open] summary::after{content:"−"}
 .guide .gb{padding:0 2px 14px;font-size:13px;line-height:1.7;color:var(--ink)}.guide .gb ul{margin:0;padding-left:18px}.guide .gb b{color:var(--text)}
+.exp{padding:12px 0;border-top:1px solid var(--border)}.exp:first-child{border-top:0;padding-top:0}
+.exp .h{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.exp .h .sp{flex:1}
+.exp.uni{background:var(--accentbg);border-radius:12px;padding:12px;border:0;margin-bottom:6px}
+.exp .bar{height:6px;background:var(--grid);border-radius:99px;margin:8px 0 6px;overflow:hidden}.exp .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.exp .m{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
 .pager .pi{font-size:12px;color:var(--muted);width:100%;text-align:center}
 .scan{border-top:1px solid var(--grid);margin-top:10px;padding-top:10px;font-size:12.5px;color:var(--muted)}
 .scan:empty{display:none}
@@ -351,6 +356,11 @@ tr:last-child td{border-bottom:0}
 
   <!-- 연구 -->
   <section class="view" id="v-lab">
+    <div class="card">
+      <h2>실험 현황 <span class="sub" id="expSub"></span></h2>
+      <div id="expBoard"></div>
+      <div class="note">통과 = 그 조건을 만족한 시그널 · 30건 쌓이고 미달보다 확실히 좋으면 자동매매에 적용 검토</div>
+    </div>
     <div class="card">
       <h2>매매법 완성 과정</h2>
       <div class="steps">
@@ -703,8 +713,30 @@ function renderScan() {
     (f.length && n ? `<div class="chips">${f.map(([k, v]) => `<span>${esc(k)} ${Math.round(v / n * 100)}%</span>`).join("")}</div>` : "");
 }
 
+// ── 실험 현황 ──
+function renderExp() {
+  const E = DATA.exp;
+  if (!E || !E.list.length) { $("expBoard").innerHTML = '<div class="empty">실험 기록이 아직 없어요</div>'; $("expSub").textContent = ""; return; }
+  $("expSub").textContent = `기록 ${E.rows}건 · 종료 ${E.closed}건`;
+  const list = [...E.list].sort((a, b) => (b.k.startsWith("unified") ? 1 : 0) - (a.k.startsWith("unified") ? 1 : 0));
+  $("expBoard").innerHTML = list.map(x => {
+    const diff = x.ap != null && x.af != null ? x.ap - x.af : null;
+    let badge = '<span class="pill">수집 중</span>';
+    if (x.np >= 30 && diff != null) badge = diff >= 0.1 ? '<span class="pill pos">유망 · 자동봇 검토</span>' : diff <= -0.1 ? '<span class="pill neg">효과 없음</span>' : '<span class="pill">차이 작음</span>';
+    else if (x.np >= 10 && diff != null) badge = diff > 0 ? '<span class="pill acc">좋은 출발</span>' : '<span class="pill warn">지켜보는 중</span>';
+    const pct = Math.min(100, x.np / 30 * 100);
+    return `<div class="exp ${x.k.startsWith("unified") ? "uni" : ""}"><div class="h">${x.k.startsWith("unified") ? "🏁 " : ""}${esc(x.n)}<span class="sp"></span>${badge}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="m"><span>통과 <b class="num ${cls(x.ap)}">${x.np}건 ${fR(x.ap)}</b>${x.wp != null ? ` · 승률 ${Math.round(x.wp * 100)}%` : ""}</span>
+        <span>미달 <span class="num ${cls(x.af)}">${x.nf}건 ${fR(x.af)}</span></span>
+        ${x.naa ? `<span>자동기준+통과 <span class="num ${cls(x.aa)}">${x.naa}건 ${fR(x.aa)}</span></span>` : ""}
+        ${x.open ? `<span>진행 중 ${x.open}건</span>` : ""}<span>${x.np}/30</span></div></div>`;
+  }).join("");
+}
+
 // ── 연구 ──
 function renderLab() {
+  renderExp();
   const cur = DATA.signal.filter(r => r.v >= 5), ap = cur.filter(r => r.a === 1), am = cur.filter(r => r.a === 0);
   const s = summary(ap.map(r => r.r)), half = Math.floor(ap.length / 2);
   const h1 = summary(ap.slice(0, half).map(r => r.r)), h2 = summary(ap.slice(half).map(r => r.r));
