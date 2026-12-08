@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>국내주식 시그널 매매기록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --border:#e3e6eb; --text:#16181d; --muted:#5e6673;
+  --up:#d6293b; --down:#1f63d6; --ok:#13804b; --chip:#eef1f5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --surface:#171a20; --border:#2a2f38; --text:#e9ecf1; --muted:#9aa3b2;
+    --up:#ff6b78; --down:#6ea2ff; --ok:#3ecf8e; --chip:#222731;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#171a20; --border:#2a2f38; --text:#e9ecf1; --muted:#9aa3b2;
+  --up:#ff6b78; --down:#6ea2ff; --ok:#3ecf8e; --chip:#222731;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:14px;line-height:1.55}
+main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:28px 0 10px}
+.sub{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:18px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.stat .k{color:var(--muted);font-size:12px}
+.stat .v{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.list{display:grid;gap:10px;margin-top:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.name{font-weight:700;font-size:16px}
+.code{color:var(--muted);font-size:12px;margin-left:6px;font-weight:400}
+.ret{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.pos{color:var(--up)} .neg{color:var(--down)} .flat{color:var(--muted)}
+.chip{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 8px;font-size:12px;margin-right:6px}
+.chip.ok{color:var(--ok)} .chip.bad{color:var(--down)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 12px;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
+.grid span{color:var(--muted);margin-right:4px}
+.why{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+.note{color:var(--muted);font-size:12px;margin-top:28px;border-top:1px solid var(--border);padding-top:12px}
+.empty{color:var(--muted);padding:20px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>국내주식 시그널 매매기록</h1>
+  <div class="sub" id="updated">불러오는 중…</div>
+
+  <div class="stats" id="stats"></div>
+
+  <h2>전체 기록</h2>
+  <div class="filters" role="group" aria-label="필터">
+    <button data-f="all" aria-pressed="true">전체</button>
+    <button data-f="open" aria-pressed="false">보유 중</button>
+    <button data-f="closed" aria-pressed="false">청산 완료</button>
+  </div>
+  <div class="list" id="list"></div>
+
+  <div class="note">
+    진입가는 시그널의 진입 구간 중간값 기준입니다. 청산 종목은 목표가·손절가 도달 가격으로, 보유 종목은 최근 확인 가격으로 수익률을 계산합니다. 수수료와 세금은 반영하지 않았습니다.<br>
+    본 페이지는 과거 시그널 결과의 기록이며 투자 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다.
+  </div>
+</main>
+<script>
+const REPO = "wjdtks255-lgtm/Gateio_signal";
+const SOURCES = [
+  `https://raw.githubusercontent.com/${REPO}/claude/stock-morning-briefing-signals-ev46gr/kr_stock/signals.json`,
+  `https://raw.githubusercontent.com/${REPO}/main/kr_stock/signals.json`,
+];
+const won = n => n == null ? "-" : Math.round(n).toLocaleString("ko-KR") + "원";
+const pct = r => r == null ? "-" : (r > 0 ? "+" : "") + r.toFixed(2) + "%";
+const cls = r => r == null || Math.abs(r) < 0.005 ? "flat" : r > 0 ? "pos" : "neg";
+const STATUS = {
+  closed_t2: ["2차 목표 도달", "ok"], closed_t1: ["1차 목표 청산", "ok"],
+  closed_stop: ["손절", "bad"], closed_expired: ["기간 만료 청산", ""], closed: ["청산", ""],
+};
+
+function lastPrice(s){
+  if (s.last_price) return s.last_price;
+  const m = /([\d,]{4,})/.exec(s.last_check || "");
+  return m ? +m[1].replace(/,/g, "") : null;
+}
+function hits(s){ return (s.alerts || []).map(a => String(a)); }
+
+function normalize(s, closed){
+  const entry = (s.entry[0] + s.entry[1]) / 2;
+  let exit = null, label, tone = "";
+  if (closed){
+    exit = s.exit_price ?? (s.status === "closed_t2" ? s.t2 : s.status === "closed_stop" ? s.stop : s.status === "closed_t1" ? s.t1 : null);
+    [label, tone] = STATUS[s.status] || STATUS.closed;
+  } else {
+    exit = lastPrice(s);
+    label = "보유 중";
+  }
+  const ret = exit ? (exit / entry - 1) * 100 : null;
+  const t1hit = hits(s).some(a => a.startsWith("t1_hit") || a.startsWith("t2_hit")) || ["closed_t1","closed_t2"].includes(s.status);
+  return {...s, closed, entryMid: entry, exitPx: exit, ret, label, tone, t1hit};
+}
+
+function render(rows, filter){
+  const list = document.getElementById("list");
+  const shown = rows.filter(r => filter === "all" || (filter === "open" ? !r.closed : r.closed));
+  if (!shown.length){ list.innerHTML = '<div class="empty">해당하는 기록이 없습니다.</div>'; return; }
+  list.innerHTML = shown.map(r => `
+    <article class="card">
+      <div class="top">
+        <div class="name">${r.name}<span class="code">${r.code} · ${r.market || ""}</span></div>
+        <div class="ret ${cls(r.ret)}">${pct(r.ret)}</div>
+      </div>
+      <div style="margin-top:6px">
+        <span class="chip ${r.tone}">${r.label}</span>
+        ${r.t1hit && !r.closed ? '<span class="chip ok">1차 목표 도달</span>' : ""}
+        <span class="sub">시그널 ${r.signal_date}${r.signal_time ? " " + r.signal_time : ""}${r.closed_at ? " · 청산 " + r.closed_at : ""}</span>
+      </div>
+      <div class="grid">
+        <div><span>진입</span>${won(r.entryMid)}</div>
+        <div><span>${r.closed ? "청산" : "현재"}</span>${won(r.exitPx)}</div>
+        <div><span>손절</span>${won(r.stop)}</div>
+        <div><span>1차 목표</span>${won(r.t1)}</div>
+        <div><span>2차 목표</span>${won(r.t2)}</div>
+      </div>
+      ${(r.reasons || []).length ? `<ul class="why">${r.reasons.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
+    </article>`).join("");
+}
+
+function stats(rows){
+  const closed = rows.filter(r => r.closed);
+  const rets = rows.map(r => r.ret).filter(r => r != null);
+  const cRets = closed.map(r => r.ret).filter(r => r != null);
+  const wins = closed.filter(r => r.ret > 0).length;
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const best = rows.reduce((b, r) => r.ret != null && (!b || r.ret > b.ret) ? r : b, null);
+  const items = [
+    ["누적 시그널", rows.length + "건"],
+    ["보유 / 청산", `${rows.length - closed.length} / ${closed.length}`],
+    ["청산 승률", closed.length ? Math.round(wins / closed.length * 100) + "%" : "-"],
+    ["청산 평균 수익률", pct(avg(cRets)), cls(avg(cRets))],
+    ["전체 평균 (평가 포함)", pct(avg(rets)), cls(avg(rets))],
+    ["최고 종목", best ? `${best.name} ${pct(best.ret)}` : "-"],
+  ];
+  document.getElementById("stats").innerHTML = items.map(([k, v, c]) =>
+    `<div class="stat"><div class="k">${k}</div><div class="v ${c || ""}" style="${k === "최고 종목" ? "font-size:15px" : ""}">${v}</div></div>`).join("");
+}
+
+async function load(){
+  for (const url of SOURCES){
+    try {
+      const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"});
+      if (r.ok) return r.json();
+    } catch (e) {}
+  }
+  throw new Error("load failed");
+}
+
+load().then(d => {
+  const rows = [
+    ...(d.active || []).map(s => normalize(s, false)),
+    ...(d.closed || []).map(s => normalize(s, true)),
+  ].sort((a, b) => (b.signal_date + (b.signal_time || "")).localeCompare(a.signal_date + (a.signal_time || "")));
+  document.getElementById("updated").textContent = `기록 ${rows.length}건 · 페이지를 열 때마다 최신 기록을 불러옵니다`;
+  stats(rows);
+  let f = "all";
+  render(rows, f);
+  document.querySelectorAll(".filters button").forEach(b => b.onclick = () => {
+    f = b.dataset.f;
+    document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    render(rows, f);
+  });
+}).catch(() => {
+  document.getElementById("updated").textContent = "기록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.";
+});
+</script>
+</body>
+</html>

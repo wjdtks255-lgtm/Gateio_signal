@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['dashboard.py', 'dashboard_template.html', '.github/workflows/dashboard.yml']
+    paths: ['dashboard.py', 'dashboard_template.html', 'kr_stock/page.html', '.github/workflows/dashboard.yml']
 
 permissions:
   contents: read
@@ -45,6 +45,8 @@ jobs:
           key: bot-state-dashboard-${{ github.run_id }}
           restore-keys: bot-state-
       - run: python dashboard.py site
+      # 국내주식 시그널 매매기록 페이지 (/kr/) — 기록은 페이지가 signals.json 을 직접 읽음
+      - run: mkdir -p site/kr && cp kr_stock/page.html site/kr/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
