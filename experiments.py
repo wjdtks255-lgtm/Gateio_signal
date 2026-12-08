@@ -155,10 +155,41 @@ def _btc_h4_same(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     return ok, "BTC 4H 같은 방향" if ok else "BTC 4H 다름"
 
 
+def _cci(candles: List[Dict[str, float]], n: int = 20) -> List[float]:
+    tp = [(c["h"] + c["l"] + c["c"]) / 3 for c in candles]
+    out = [float("nan")] * len(tp)
+    for i in range(n - 1, len(tp)):
+        seg = tp[i - n + 1:i + 1]
+        m = sum(seg) / n
+        md = sum(abs(x - m) for x in seg) / n
+        out[i] = (tp[i] - m) / (0.015 * md) if md else 0.0
+    return out
+
+
+def _cci_check(ctx: Dict[str, Any], tf: str, sec: int, mode: str) -> Tuple[Optional[bool], str]:
+    """볼밴+CCI 연구(2026-12-08 lab, 조건 42개):
+    recovered = 4H CCI 가 최근 6봉 안에 진입 반대쪽 100 넘게 갔다가 복귀 — 70건 +0.389R vs +0.074R (앞 +0.43 / 뒤 +0.24).
+    calm = 15M CCI 가 진입 방향으로 100 넘지 않음 — 과열이면 -0.010R vs +0.144R (앞 -0.23 / 뒤 -0.16)."""
+    import bot
+    cs = bot.fetch_completed_candles(ctx["symbol"], tf, sec, ctx["now_ts"], limit=60)
+    cc = _cci(cs)
+    if len(cc) < 30 or cc[-1] != cc[-1]:
+        return None, "캔들 부족"
+    s = 1 if ctx["direction"] == "LONG" else -1
+    if mode == "calm":
+        ok = cc[-1] * s <= 100
+        return ok, f"15M CCI {cc[-1]:.0f}"
+    past = [v * s for v in cc[-7:-1]]
+    ok = min(past) < -100 and cc[-1] * s > -100
+    return ok, f"4H CCI {cc[-1]:.0f}"
+
+
 for _k, _n, _f in (("m15_resume", "15M 추세 재개", _m15_resume),
                    ("h1_supertrend", "1H 슈퍼트렌드 일치", _h1_supertrend),
                    ("h1_macd_pullback", "1H MACD 눌림 중", _h1_macd_not_rising),
-                   ("btc_h4_same", "BTC 4H 같은 방향", _btc_h4_same)):
+                   ("btc_h4_same", "BTC 4H 같은 방향", _btc_h4_same),
+                   ("h4_cci_recovered", "4H CCI 눌림 복귀", lambda ctx: _cci_check(ctx, "4h", 14400, "recovered")),
+                   ("m15_cci_calm", "15M CCI 과열 아님", lambda ctx: _cci_check(ctx, "15m", 900, "calm"))):
     EXPERIMENTS.append(Experiment(key=_k, name=_n, since="2026-12-08", check=_f))
 
 
@@ -202,10 +233,13 @@ def message_block(result: Dict[str, Any]) -> str:
         lines.append("🤖 자동봇 진입 기준: ✅ 통과")
     elif result["auto_ok"] is False:
         lines.append(f"🤖 자동봇 진입 기준: ❌ 미달 ({html.escape(result['auto_why'])})")
-    for t in result["tags"]:
-        mark = "✅" if t["ok"] is True else "❌" if t["ok"] is False else "➖"
-        lines.append(f"🧪 실험 · {html.escape(t['name'])}: {mark}"
-                     + (f" ({html.escape(t['detail'])})" if t["detail"] else ""))
+    tags = result["tags"]
+    if tags:   # 실험이 늘어도 메시지가 길어지지 않게 두 줄로 압축 (세부 내용은 experiments.csv)
+        ok_n = sum(1 for t in tags if t["ok"] is True)
+        marks = " · ".join(("✅" if t["ok"] is True else "❌" if t["ok"] is False else "➖") + html.escape(t["name"])
+                           for t in tags)
+        lines.append(f"🧪 실험 {ok_n}/{len(tags)} 통과")
+        lines.append(marks)
     return "\n".join(lines)
 
 
