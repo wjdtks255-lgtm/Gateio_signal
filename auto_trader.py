@@ -569,6 +569,7 @@ def reconcile(state: Dict[str, Any], now: datetime) -> Dict[str, List[Dict[str, 
     positions = exchange_positions()
     triggers = open_triggers()
     foreign: Dict[str, str] = {}
+    foreign_info: Dict[str, Dict[str, Any]] = {}
     for symbol, pos in positions.items():
         if symbol in state["positions"]:
             continue
@@ -581,12 +582,23 @@ def reconcile(state: Dict[str, Any], now: datetime) -> Dict[str, List[Dict[str, 
                 foreign[symbol] = "LONG" if bot.safe_float(pos.get("size")) > 0 else "SHORT"
             continue
         foreign[symbol] = "LONG" if bot.safe_float(pos.get("size")) > 0 else "SHORT"
+    for symbol, direction in foreign.items():
+        pos = positions.get(symbol) or {}
+        f = bot.safe_float
+        lev = f(pos.get("leverage")) or f(pos.get("cross_leverage_limit"))
+        # 대시보드 표시용 (매매 판단에는 쓰지 않음)
+        foreign_info[symbol] = {"d": direction, "entry": f(pos.get("entry_price")), "mark": f(pos.get("mark_price")),
+                                "upnl": round(f(pos.get("unrealised_pnl")), 4), "lev": lev, "liq": f(pos.get("liq_price")),
+                                "value": round(f(pos.get("value")), 2), "margin": round(f(pos.get("margin")), 2),
+                                "at": now.isoformat()}
     notified = set(state.get("foreign_notified", []))
     for symbol, direction in foreign.items():
         if symbol not in notified:
             notify(f"👀 <b>봇이 관리하지 않는 포지션</b> {symbol} {bot.dir_tag(direction)}\n"
-                   "이 종목에는 봇이 진입하지 않고, 최대 포지션 수에도 포함합니다.")
+                   "이 종목에는 봇이 진입하지 않아요. 자동봇 자리 계산에서는 빠지지만, "
+                   "증거금과 같은 방향 한도에는 반영돼요.")
     state["foreign"] = foreign
+    state["foreign_info"] = foreign_info
     state["foreign_notified"] = sorted(foreign)
     if foreign:
         logging.info("foreign positions: %s", foreign)
