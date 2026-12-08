@@ -10,6 +10,8 @@ signals.json 에 다음을 채운다 (있는 값은 덮어쓰지 않음, 현재�
   - 진입 구간에 한 번도 닿지 않은 채 1차 목표가 이상으로 오르면 closed_noentry (미진입, 통계 제외)
   - 시그널 다음 거래일부터 HOLD_DAYS 거래일째 장 마감 뒤: 진입했으면 종가로 closed_expired,
     진입 못 했으면 closed_noentry
+- 시그널 유형(type): swing 단기(기본, 10거래일), long 중장기(60거래일),
+  close 종가 베팅(당일 15:30 이후 종가로 진입 판정, 다음 거래일 10:00 이후 첫 실행 가격으로 정리)
 - 휴장일(주말, holidays.json)에는 아무것도 바꾸지 않는다.
 
 사용: python3 kr_stock/update_records.py   (점검 끝, 커밋 전에 실행)
@@ -27,8 +29,16 @@ P = ROOT / "signals.json"
 REPO = "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/"
 KST = timezone(timedelta(hours=9))
 NAVER = "https://polling.finance.naver.com/api/realtime/domestic/"
-HOLD_DAYS = 10          # 보유 기한(거래일)
-CLOSE_AFTER = "15:40"   # 이 시각 이후 실행에서 기한 만료 처리
+# 시그널 유형: swing(단기, 기본), close(종가 베팅), long(중장기)
+HOLD = {"swing": 10, "close": 1, "long": 60}   # 보유 기한(시그널 다음 거래일부터 거래일 수)
+HOLD_DAYS = HOLD["swing"]
+CLOSE_AFTER = "15:40"   # 이 시각 이후 실행에서 기한 만료 처리(단기·중장기)
+CLOSE_BET_FIX = "15:30" # 종가 베팅: 이 시각 이후 실행에서 당일 종가로 진입 여부 판정
+CLOSE_BET_EXIT = "10:00"  # 종가 베팅: 다음 거래일 이 시각 이후 첫 실행 가격으로 정리
+
+
+def kind_of(s):
+    return s.get("type") if s.get("type") in HOLD else "swing"
 
 
 def holidays():
@@ -89,7 +99,7 @@ def close(s, act, closed, status, price, reason, now):
 
 
 KINDS = {"briefing": "모닝 브리핑", "signal": "매수 후보", "intraday": "장중 점검",
-         "alert": "장중 점검 · 알림", "weekly": "주간 결산"}
+         "alert": "장중 점검 · 알림", "closing": "종가 베팅", "long": "중장기 후보", "weekly": "주간 결산"}
 
 
 def write_reports_index(limit=80):
@@ -149,6 +159,26 @@ def main():
         if not x or s.get("status", "active") != "active":
             continue
         lo_e, hi_e = s["entry"]
+        typ = kind_of(s)
+        n = trading_days_after(datetime.strptime(s["signal_date"], "%Y-%m-%d").date(), now.date(), hol)
+        if typ == "close":
+            cur = num(x["closePrice"])
+            if s["signal_date"] == today:
+                # 진입 여부는 장 마감(종가 단일가) 뒤 종가로만 판정
+                if hhmm >= CLOSE_BET_FIX and not s.get("entered"):
+                    if cur > hi_e:
+                        close(s, act, closed, "closed_noentry", None, "종가가 진입 구간 위에서 마감(미진입)", now)
+                    elif cur < s["stop"]:
+                        close(s, act, closed, "closed_void", None, "종가가 손절가 아래에서 마감(무효)", now)
+                    else:
+                        s["entered"] = f"{today} 15:30"
+                continue
+            if not s.get("entered"):
+                close(s, act, closed, "closed_noentry", None, "시그널 당일 종가로 진입하지 못함(미진입)", now)
+            elif n >= HOLD["close"] and hhmm >= CLOSE_BET_EXIT:
+                close(s, act, closed, "closed_expired", int(cur), "종가 베팅: 다음 거래일 오전 10시 이후 가격으로 정리", now)
+            continue
+        hold_days = HOLD[typ]
         cur, lo, hi = num(x["closePrice"]), num(x.get("lowPrice") or x["closePrice"]), num(x.get("highPrice") or x["closePrice"])
         # 장중 시그널의 당일 고가·저가는 시그널 이전 움직임이 섞여 있으므로 쓰지 않는다
         intraday_sig = s["signal_date"] == today and (s.get("signal_time") or "00:00") >= "09:00"
@@ -162,12 +192,11 @@ def main():
         if not s.get("entered") and hi >= s["t1"] and (not sig_day or cur >= s["t1"]):
             close(s, act, closed, "closed_noentry", None, "진입 구간에 닿지 않은 채 1차 목표가 도달(미진입)", now)
             continue
-        n = trading_days_after(datetime.strptime(s["signal_date"], "%Y-%m-%d").date(), now.date(), hol)
-        if n >= HOLD_DAYS and hhmm >= CLOSE_AFTER:
+        if n >= hold_days and hhmm >= CLOSE_AFTER:
             if s.get("entered"):
-                close(s, act, closed, "closed_expired", int(cur), f"보유 기한 {HOLD_DAYS}거래일 경과, 종가 정리", now)
+                close(s, act, closed, "closed_expired", int(cur), f"보유 기한 {hold_days}거래일 경과, 종가 정리", now)
             else:
-                close(s, act, closed, "closed_noentry", None, f"보유 기한 {HOLD_DAYS}거래일 동안 진입 구간에 닿지 않음(미진입)", now)
+                close(s, act, closed, "closed_noentry", None, f"보유 기한 {hold_days}거래일 동안 진입 구간에 닿지 않음(미진입)", now)
 
     prev, last = d.get("index_prev", {}), d.get("index_last", {})
     for s in act + closed:
