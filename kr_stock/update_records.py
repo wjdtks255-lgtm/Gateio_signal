@@ -5,11 +5,19 @@ signals.json 에 다음을 채운다 (있는 값은 덮어쓰지 않음, 현재�
 - 지수 비교용: index_prev[오늘] = 전일 종가, index_last[오늘] = 현재(장 마감 후 실행 시 종가)
   종목별 bench_base(시그널 전일 지수 종가), bench_last(보유 중 현재 지수), bench_exit(청산일 지수)
 - report_url: 발송 당시 원문 리포트의 커밋 고정 링크 (커밋된 리포트만)
+- entered: 진입 구간에 처음 닿은 시각 (시그널 시점 기준가가 구간 안이면 시그널 시각)
+- 자동 종료 (closed 로 이동):
+  - 진입 구간에 한 번도 닿지 않은 채 1차 목표가 이상으로 오르면 closed_noentry (미진입, 통계 제외)
+  - 시그널 다음 거래일부터 HOLD_DAYS 거래일째 장 마감 뒤: 진입했으면 종가로 closed_expired,
+    진입 못 했으면 closed_noentry
+- 휴장일(주말, holidays.json)에는 아무것도 바꾸지 않는다.
 
 사용: python3 kr_stock/update_records.py   (점검 끝, 커밋 전에 실행)
+      python3 kr_stock/update_records.py --is-open   (오늘 장이 열리면 종료 코드 0, 휴장이면 1)
 """
 import json
 import subprocess
+import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -19,6 +27,28 @@ P = ROOT / "signals.json"
 REPO = "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/"
 KST = timezone(timedelta(hours=9))
 NAVER = "https://polling.finance.naver.com/api/realtime/domestic/"
+HOLD_DAYS = 10          # 보유 기한(거래일)
+CLOSE_AFTER = "15:40"   # 이 시각 이후 실행에서 기한 만료 처리
+
+
+def holidays():
+    try:
+        return json.loads((ROOT / "holidays.json").read_text(encoding="utf-8"))["holidays"]
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def is_trading_day(day, hol):
+    return day.weekday() < 5 and day.isoformat() not in hol
+
+
+def trading_days_after(start, end, hol):
+    """start(시그널일) 다음 날부터 end 까지의 거래일 수."""
+    d, n = start + timedelta(days=1), 0
+    while d <= end:
+        n += is_trading_day(d, hol)
+        d += timedelta(days=1)
+    return n
 
 
 def num(s):
@@ -50,10 +80,22 @@ def report_link(s):
     return None
 
 
+def close(s, act, closed, status, price, reason, now):
+    act.remove(s)
+    s.update(status=status, exit_price=price, exit_reason=reason, closed_at=f"{now:%Y-%m-%d %H:%M}")
+    s.setdefault("alerts", []).append(f"{status} {now:%Y-%m-%d %H:%M} {price or ''}".strip())
+    closed.append(s)
+    print("closed:", s["name"], status)
+
+
 def main():
-    d = json.loads(P.read_text(encoding="utf-8"))
     now = datetime.now(KST)
     today = now.strftime("%Y-%m-%d")
+    hol = holidays()
+    if not is_trading_day(now.date(), hol):
+        print(f"휴장일({hol.get(today, '주말')}): 갱신하지 않음")
+        return
+    d = json.loads(P.read_text(encoding="utf-8"))
     act, closed = d.get("active", []), d.get("closed", [])
 
     try:
@@ -67,6 +109,7 @@ def main():
         print("index fetch failed:", e)
         idx = {}
 
+    px = {}
     if act:
         try:
             px = fetch("stock", [s["code"] for s in act])
@@ -77,6 +120,32 @@ def main():
                     s["last_check"] = f"{now:%Y-%m-%d %H:%M} {x['closePrice']} ({x['fluctuationsRatio']}%)"
         except Exception as e:  # noqa: BLE001
             print("price fetch failed:", e)
+
+    hhmm = now.strftime("%H:%M")
+    for s in list(act):
+        x = px.get(s["code"])
+        if not x or s.get("status", "active") != "active":
+            continue
+        lo_e, hi_e = s["entry"]
+        cur, lo, hi = num(x["closePrice"]), num(x.get("lowPrice") or x["closePrice"]), num(x.get("highPrice") or x["closePrice"])
+        # 장중 시그널의 당일 고가·저가는 시그널 이전 움직임이 섞여 있으므로 쓰지 않는다
+        intraday_sig = s["signal_date"] == today and (s.get("signal_time") or "00:00") >= "09:00"
+        sig_day = intraday_sig
+        if not s.get("entered"):
+            ref = s.get("ref_price")
+            if intraday_sig and ref and lo_e <= ref <= hi_e:
+                s["entered"] = f"{today} {s.get('signal_time')}"
+            elif cur <= hi_e or (not intraday_sig and lo <= hi_e):
+                s["entered"] = f"{today} {hhmm}"
+        if not s.get("entered") and hi >= s["t1"] and (not sig_day or cur >= s["t1"]):
+            close(s, act, closed, "closed_noentry", None, "진입 구간에 닿지 않은 채 1차 목표가 도달(미진입)", now)
+            continue
+        n = trading_days_after(datetime.strptime(s["signal_date"], "%Y-%m-%d").date(), now.date(), hol)
+        if n >= HOLD_DAYS and hhmm >= CLOSE_AFTER:
+            if s.get("entered"):
+                close(s, act, closed, "closed_expired", int(cur), f"보유 기한 {HOLD_DAYS}거래일 경과, 종가 정리", now)
+            else:
+                close(s, act, closed, "closed_noentry", None, f"보유 기한 {HOLD_DAYS}거래일 동안 진입 구간에 닿지 않음(미진입)", now)
 
     prev, last = d.get("index_prev", {}), d.get("index_last", {})
     for s in act + closed:
@@ -99,4 +168,10 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--is-open" in sys.argv:
+        _now = datetime.now(KST)
+        _hol = holidays()
+        _open = is_trading_day(_now.date(), _hol)
+        print("open" if _open else f"closed: {_hol.get(_now.strftime('%Y-%m-%d'), '주말')}")
+        sys.exit(0 if _open else 1)
     main()
