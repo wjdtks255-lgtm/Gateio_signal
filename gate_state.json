@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 3.367,
       "max_adv": 3.411,
-      "last_candle_ts": 1796688300,
+      "last_candle_ts": 1796688600,
       "score": 6,
       "required_score": 2,
       "rsi_1h": 31.62919168927111,
@@ -90,7 +90,7 @@
       "tp2_reached": false,
       "max_fav": 0.2251,
       "max_adv": 0.2315,
-      "last_candle_ts": 1796688300,
+      "last_candle_ts": 1796688600,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 47.08032926538767,
@@ -164,7 +164,7 @@
       "tp2_reached": false,
       "max_fav": 44.85,
       "max_adv": 46.42,
-      "last_candle_ts": 1796688300,
+      "last_candle_ts": 1796688600,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 48.77563362017697,
@@ -241,7 +241,7 @@
       "tp2_reached": false,
       "max_fav": 127.47,
       "max_adv": 129.83,
-      "last_candle_ts": 1796688300,
+      "last_candle_ts": 1796688600,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 40.93209195944356,
@@ -293,76 +293,6 @@
         }
       }
     },
-    "KORU_USDT": {
-      "strategy_version": 6,
-      "direction": "SHORT",
-      "entry_price": 6.951,
-      "entry_time": "2026-12-07T17:30:53.038610+00:00",
-      "leverage": 4,
-      "risk": 0.2622296777743254,
-      "atr": 0.2185247314786045,
-      "tp1": 6.623212902782093,
-      "tp2": 6.295425805564186,
-      "tp3": 5.858376342606977,
-      "stop_loss": 7.213229677774325,
-      "initial_stop": 7.213229677774325,
-      "tp1_lock_price": 6.9182212902782085,
-      "tp2_lock_price": 6.623212902782093,
-      "tp1_reached": false,
-      "tp2_reached": false,
-      "max_fav": 6.872,
-      "max_adv": 7.135,
-      "last_candle_ts": 1796688300,
-      "score": 4,
-      "required_score": 2,
-      "rsi_1h": 39.58558718520854,
-      "rsi_15m": 42.22310202646726,
-      "adx_1h": 32.30960243150781,
-      "volume_surge": 0.34719198262825685,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "1H ADX 32.3 강한 추세 (+2)",
-        "1H EMA20 기울기 -2.10% (+1)",
-        "15M 캔들 몸통 0.94 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 0,
-        "valid": 3,
-        "total": 5,
-        "avg_confidence": 82,
-        "votes": {
-          "Gemini": {
-            "error": "503 서버 혼잡"
-          },
-          "GPT-OSS": {
-            "decision": "SKIP",
-            "confidence": 80,
-            "reason": "RSI 과매도와 거래량 부진 등 위험 요인 다수",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "24시간 급락 후 거래량 미증가로 추격 숏 리스크 높음",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "SKIP",
-            "confidence": 80,
-            "reason": "이미 24시간 -11% 급락 후 숏 추격이며 거래량 증가도 없어 반등 위험이 큽니다.",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "error": "503 서버 혼잡"
-          }
-        }
-      }
-    },
     "ARM_USDT": {
       "strategy_version": 6,
       "direction": "SHORT",
@@ -382,7 +312,7 @@
       "tp2_reached": false,
       "max_fav": 151.96,
       "max_adv": 155.24,
-      "last_candle_ts": 1796688300,
+      "last_candle_ts": 1796688600,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 30.00661567688485,
@@ -455,7 +385,7 @@
       "tp2_reached": false,
       "max_fav": 295.0,
       "max_adv": 300.6,
-      "last_candle_ts": 1796688300,
+      "last_candle_ts": 1796688600,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 32.156657156415775,
@@ -532,7 +462,7 @@
       "tp2_reached": false,
       "max_fav": 3.675e-06,
       "max_adv": 3.586e-06,
-      "last_candle_ts": 1796688300,
+      "last_candle_ts": 1796688600,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 58.40832016502903,
@@ -594,14 +524,13 @@
   "stats": {
     "wins": 68,
     "draws": 0,
-    "losses": 81,
-    "total": 149,
-    "r_count": 149,
-    "sum_r": 2.067000000000001,
+    "losses": 82,
+    "total": 150,
+    "r_count": 150,
+    "sum_r": 1.0400000000000011,
     "win_r": 86.76699999999998,
-    "loss_r": 84.70000000000002,
+    "loss_r": 85.72700000000002,
     "recent_r": [
-      0.895,
       -1.05,
       -1.033,
       -1.036,
@@ -650,7 +579,8 @@
       -1.024,
       2.617,
       -1.039,
-      1.661
+      1.661,
+      -1.027
     ],
     "positive_count": 68,
     "directional": {
@@ -664,13 +594,13 @@
         "pf": 0.706568690730351
       },
       "SHORT": {
-        "total": 83,
+        "total": 84,
         "wins": 40,
         "draws": 0,
-        "losses": 43,
-        "win_rate": 48.19277108433735,
-        "avg_r": 0.16731325301204827,
-        "pf": 1.3126435228961226
+        "losses": 44,
+        "win_rate": 47.61904761904761,
+        "avg_r": 0.1530952380952382,
+        "pf": 1.282979425679392
       }
     },
     "strong": {
@@ -688,12 +618,18 @@
       }
     },
     "strategy_version": 6,
-    "csv_rows": 670,
+    "csv_rows": 671,
     "excluded_other_versions": 521,
     "first_closed_at": "2026-11-30T13:40:32.908923+00:00",
-    "last_closed_at": "2026-12-07T19:47:11.862215+00:00"
+    "last_closed_at": "2026-12-08T00:15:38.752353+00:00"
   },
-  "closed_symbols": {},
+  "closed_symbols": {
+    "KORU_USDT": {
+      "time": "2026-12-08T00:15:38.752353+00:00",
+      "direction": "SHORT",
+      "reason": "SL"
+    }
+  },
   "fail_count": 0,
   "last_report_date": "2026-12-08",
   "csv_stats_offset": 20,
