@@ -1,14 +1,14 @@
 name: KR Stock Report to Telegram
 
-# kr_stock/reports/ 에 새 리포트, kr_stock/updates/ 에 새 업데이트 안내가 올라오면 텔레그램으로 보낸다.
+# kr_stock/reports/ 에 새 리포트가 올라오면 텔레그램으로 보낸다.
+# 업데이트 안내(kr_stock/updates/)는 보내지 않는다(사용자 요청 12/8). 페이지 '업데이트 내역'에만 기록한다.
+# main 병합 때 같은 리포트가 다시 나가지 않도록 작업 브랜치 푸시에서만 보낸다.
 on:
   push:
     branches:
-      - main
       - claude/stock-morning-briefing-signals-ev46gr
     paths:
       - 'kr_stock/reports/**.md'
-      - 'kr_stock/updates/**.md'
   workflow_dispatch:
     inputs:
       file:
@@ -47,9 +47,9 @@ jobs:
           if [ -n "$INPUT_FILE" ]; then
             echo "$INPUT_FILE" > files.txt
           elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-            git -c core.quotePath=false show --name-only --diff-filter=AR --pretty=format: "$AFTER" -- 'kr_stock/reports/*.md' 'kr_stock/updates/*.md' > files.txt
+            git -c core.quotePath=false show --name-only --diff-filter=AR --pretty=format: "$AFTER" -- 'kr_stock/reports/*.md' > files.txt
           else
-            git -c core.quotePath=false diff --name-only --diff-filter=AR "$BEFORE" "$AFTER" -- 'kr_stock/reports/*.md' 'kr_stock/updates/*.md' > files.txt
+            git -c core.quotePath=false diff --name-only --diff-filter=AR "$BEFORE" "$AFTER" -- 'kr_stock/reports/*.md' > files.txt
           fi
           sed -i '/^$/d' files.txt
           sort -o files.txt files.txt
