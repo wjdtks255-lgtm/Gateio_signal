@@ -135,6 +135,11 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .month span{color:var(--sub)}
 .empty{color:var(--muted);padding:24px;text-align:center}
 .rep{padding:6px 16px}
+.repwrap > summary.repsum{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:13px 0;font-size:14px;font-weight:600}
+.repwrap > summary.repsum::-webkit-details-marker{display:none}
+.repwrap > summary.repsum::after{content:"펼치기 ＋";font-size:12px;font-weight:500;color:var(--muted)}
+.repwrap[open] > summary.repsum::after{content:"접기 －"}
+.repwrap[open] > summary.repsum{border-bottom:1px solid var(--border)}
 .rep .day{font-size:12px;font-weight:600;color:var(--muted);padding:12px 0 4px}
 .rep details{border-top:1px solid var(--border)}
 .rep .day + details{border-top:0}
@@ -245,7 +250,10 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
   <section class="card" id="months"></section>
 
   <h2 id="reports">최근 리포트 <small>채널로 보낸 원문</small></h2>
-  <section class="card rep" id="replist"><div class="skeleton"></div></section>
+  <details class="card rep repwrap" id="repwrap">
+    <summary class="repsum"><span id="repsum">리포트 목록 펼치기</span></summary>
+    <div id="replist"><div class="skeleton"></div></div>
+  </details>
 
   <h2 id="updates-h">업데이트 내역 <small id="upcount"></small></h2>
   <section class="card upd" id="updates"><div class="skeleton"></div></section>
@@ -581,7 +589,7 @@ function renderUpdates(){
 
 const REP_SOURCES = SOURCES.map(u => u.replace("signals.json", "reports_index.json"));
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
-let REPS = [], repDays = 3;
+let REPS = [], repDays = 1;
 function mdInline(t){
   return esc(t)
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
@@ -611,7 +619,7 @@ function md2html(src){
   return out.join("");
 }
 function renderReports(){
-  if (!REPS.length){ $("replist").innerHTML = '<div class="empty">리포트 목록을 불러오지 못했습니다.</div>'; return; }
+  if (!REPS.length){ $("repsum").textContent = "리포트 목록"; $("replist").innerHTML = '<div class="empty">리포트 목록을 불러오지 못했습니다.</div>'; return; }
   const days = [...new Set(REPS.map(r => r.date))];
   const shown = days.slice(0, repDays);
   let html = "";
@@ -622,7 +630,7 @@ function renderReports(){
       html += `<details data-path="${esc(r.path)}"><summary><span class="tm num">${r.time}</span><span class="lb">${esc(r.label)}</span>${r.kind === "alert" ? '<span class="al">알림</span>' : ""}</summary><div class="md">불러오는 중…</div></details>`;
     });
   });
-  if (days.length > repDays) html += `<button class="more" id="repmore">이전 리포트 더 보기</button>`;
+  if (days.length > repDays) html += `<button class="more" id="repmore">이전 날짜 리포트 더 보기</button>`;
   $("replist").innerHTML = html;
   $("replist").querySelectorAll("details").forEach(dl => dl.addEventListener("toggle", async () => {
     if (!dl.open || dl.dataset.loaded) return;
@@ -633,7 +641,9 @@ function renderReports(){
       box.innerHTML = md2html(await r.text()); dl.dataset.loaded = 1;
     } catch (e) { box.textContent = "리포트를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요."; }
   }));
-  const m = $("repmore"); if (m) m.onclick = () => { repDays += 5; renderReports(); };
+  const m = $("repmore"); if (m) m.onclick = () => { repDays += 3; renderReports(); };
+  const lt = REPS[0], cnt = REPS.filter(r => r.date === lt.date).length;
+  $("repsum").textContent = `최신 ${lt.date.slice(5).replace("-", "/")} ${lt.time} ${lt.label} · 그날 ${cnt}건`;
 }
 (async () => {
   for (const url of REP_SOURCES){
@@ -674,6 +684,7 @@ $("sort").onchange = renderList;
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href="#glossary"]'); if (a){ $("glossary").open = true; }
   const o = e.target.closest("[data-open]"); if (o){ $(o.dataset.open).open = true; }
+  if (e.target.closest('a[href="#reports"]')) $("repwrap").open = true;
 });
 if (CONTACT_ID){ const c = $("contactlink"); c.href = "https://t.me/" + CONTACT_ID; c.textContent = "@" + CONTACT_ID; $("contact").style.display = ""; }
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderSummary, 150); });
