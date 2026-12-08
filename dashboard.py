@@ -160,6 +160,53 @@ def slots_from_state(st):
     return out
 
 
+def experiment_board():
+    """실험 현황: experiments.csv(진입 시 판정) + trades.csv(종료 결과)를 entry_time·symbol 로 합쳐 실험별 성적."""
+    path = Path("experiments.csv")
+    if not path.exists():
+        return None
+    try:
+        import experiments as ex
+        meta = {e.key: (e.name, e.since) for e in ex.EXPERIMENTS}
+    except Exception:
+        meta = {}
+    closed = {}
+    for r in bot.read_trade_csv():
+        closed[(str(r.get("entry_time", ""))[:16], r["symbol"])] = (float(bot.safe_float(r.get("net_r"))), auto_pass(r))
+    stats, n_rows, n_closed = {}, 0, 0
+    with path.open(encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            n_rows += 1
+            try:
+                tags = json.loads(row.get("tags") or "{}")
+            except ValueError:
+                continue
+            res = closed.get((row["entry_time"][:16], row["symbol"]))
+            if res:
+                n_closed += 1
+            for k, ok in tags.items():
+                st = stats.setdefault(k, {"pass": [], "fail": [], "open": 0, "apass": []})
+                if ok is None:
+                    continue
+                if res is None:
+                    st["open"] += 1
+                    continue
+                st["pass" if ok else "fail"].append(res[0])
+                if ok and res[1] == 1:
+                    st["apass"].append(res[0])
+    out = []
+    order = list(meta) + [k for k in stats if k not in meta]
+    for k in order:
+        if k not in meta:     # 끝난(제거된) 실험은 표시하지 않음
+            continue
+        st = stats.get(k, {"pass": [], "fail": [], "open": 0, "apass": []})
+        avg = lambda v: round(sum(v) / len(v), 3) if v else None
+        out.append({"k": k, "n": meta[k][0], "since": meta[k][1], "np": len(st["pass"]), "nf": len(st["fail"]),
+                    "ap": avg(st["pass"]), "af": avg(st["fail"]), "wp": round(sum(x > 0 for x in st["pass"]) / len(st["pass"]), 3) if st["pass"] else None,
+                    "naa": len(st["apass"]), "aa": avg(st["apass"]), "open": st["open"]})
+    return {"rows": n_rows, "closed": n_closed, "list": out}
+
+
 def load_updates():
     """업데이트 기록 (updates.json, 최신순). 기능을 바꿀 때마다 맨 위에 한 항목씩 추가한다."""
     p = Path(__file__).with_name("updates.json")
@@ -172,7 +219,7 @@ def load_updates():
 def main():
     data = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "version": bot.STRATEGY_VERSION, "signal": signal_rows(), "ict": ict_rows(), "ict_open": ict_open(),
-            "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates()}
+            "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates(), "exp": experiment_board()}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("dashboard_template.html").read_text(encoding="utf-8")
     html = html.replace("/*__DATA__*/null", blob)
