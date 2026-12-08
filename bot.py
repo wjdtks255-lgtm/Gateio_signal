@@ -1534,6 +1534,12 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
                 exp_block = experiments.message_block(exp_result)
             except Exception:
                 logging.exception("experiments failed for %s", symbol)
+            try:
+                import features  # 진입 시점 시장 조건을 signal_features.csv 에 따로 기록 (연구용)
+                features.record(entry_time, features.collect(
+                    symbol, direction, category, price, change, item["volume"], analysis, now))
+            except Exception:
+                logging.exception("features failed for %s", symbol)
             strong = analysis["volume_surge"] >= STRONG_VOLUME_SURGE
             try:
                 import signal_pro
