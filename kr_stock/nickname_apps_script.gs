@@ -8,13 +8,16 @@
  * 코드를 바꾼 뒤에는: 배포 → 배포 관리 → 연필(수정) → 버전 '새 버전' → 배포 (주소는 그대로 유지)
  *
  * 시트(자동 생성)
- *  - accounts: 계정 ID, 아이디, 닉네임, 비밀번호(암호화된 값), 가입일, 마지막 접속, 접속 횟수, 마지막 기기, 이메일
+ *  - accounts: 계정 ID, 아이디, 닉네임, 비밀번호(암호화된 값), 가입일, 마지막 접속, 접속 횟수, 마지막 기기, 이메일, 운영자, 상태
  *  - sessions: 로그인 토큰, 계정 ID, 기기 ID, 로그인 시각
  *  - visits  : 접속 시각, 닉네임, 기기 ID, 앱 설치, 기기
  * 운영자 관리
  *  - 닉네임 바꾸기: accounts 의 닉네임 칸을 고친다(로그인한 기기에도 다음 접속 때 반영).
  *  - 계정 지우기: accounts 에서 그 줄을 지운다(모든 기기에서 로그아웃).
  *  - 비밀번호 초기화: 비밀번호 칸을 비운다(다음 로그인 때 입력한 비밀번호가 새 비밀번호가 된다).
+ * 운영자 지정: accounts 의 '운영자' 칸에 Y 를 넣는다(5분 안에 반영). 운영자는 페이지에서
+ *  - 닉네임 옆에 '운영자' 표식이 붙고, 채팅 메시지를 지우고, 회원 목록을 보고 채팅 금지·이용 차단을 걸거나 풀 수 있다.
+ *  - '상태' 칸: 비어 있음(정상) / 채팅금지(읽기만 가능) / 차단(로그인 불가, 모든 기기에서 로그아웃). 시트에서 직접 고쳐도 된다.
  * 아이디·비밀번호 저장: 비밀번호 대신 기기별 '저장 로그인 키'(sessions 시트의 r_ 로 시작하는 토큰)를 기기에 둔다.
  *  - 로그아웃해도 남고, 비밀번호 찾기로 비밀번호를 바꾸면 모두 지워진다. 운영자가 그 줄을 지워도 무효가 된다.
  * 비밀번호 찾기: 등록한 이메일로 6자리 인증번호(10분 유효)를 보낸다. 같은 아이디는 10분에 1번, 하루 3번까지.
@@ -34,6 +37,9 @@ const MAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 const CODE_SEC = 600;        // 인증번호 유효 시간(초)이자 다시 받기까지 기다리는 시간
 const CODE_DAY = 3;          // 같은 아이디가 하루에 받을 수 있는 인증 메일 수
 const MAIL_NAME = "국내주식 시그널";
+const ACC_HEAD = ["계정 ID", "아이디", "닉네임", "비밀번호(암호화)", "가입일", "마지막 접속", "접속 횟수", "마지막 기기", "이메일", "운영자", "상태"];
+const isAdm_ = v => /^(y|yes|o|v|운영자|✔|✓|true)$/i.test(String(v).trim());
+const stOf_ = v => { const t = String(v).replace(/\s/g, ""); return t === "차단" ? "차단" : t === "채팅금지" ? "채팅금지" : ""; };
 
 function sheet_(name, header) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -84,14 +90,16 @@ const row2msg_ = r => ({ i: String(r[6]), t: new Date(r[0]).getTime(), f: String
 // 로그인 토큰 → 계정 {id, nick} (캐시 10분)
 function who_(cache, token) {
   if (!token) return null;
-  const hit = cache.get("tok_" + token);
-  if (hit) return JSON.parse(hit);
-  const s = sheet_("sessions", ["로그인 토큰", "계정 ID", "기기 ID", "로그인 시각"]).getDataRange().getValues();
-  const row = s.find((r, k) => k > 0 && r[0] === token);
-  if (!row) return null;
-  const u = accounts_(cache).find(a => a.id === row[1]) || accounts_(cache, true).find(a => a.id === row[1]);
-  if (!u) return null;
-  cache.put("tok_" + token, JSON.stringify(u), 600);
+  let accId = cache.get("tok_" + token);
+  if (!accId) {
+    const s = sheet_("sessions", ["로그인 토큰", "계정 ID", "기기 ID", "로그인 시각"]).getDataRange().getValues();
+    const row = s.find((r, k) => k > 0 && r[0] === token);
+    if (!row) return null;
+    accId = String(row[1]);
+    cache.put("tok_" + token, accId, 600);
+  }
+  const u = accounts_(cache).find(a => a.id === accId) || accounts_(cache, true).find(a => a.id === accId);
+  if (!u || u.st === "차단") return null;
   return u;
 }
 // 전체 계정 목록 [{id, nick}] (캐시 5분)
@@ -99,7 +107,7 @@ function accounts_(cache, fresh) {
   const hit = !fresh && cache.get("accs");
   if (hit) return JSON.parse(hit);
   const rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("accounts").getDataRange().getValues();
-  const list = rows.slice(1).filter(r => r[0]).map(r => ({ id: String(r[0]), nick: String(r[2]) }));
+  const list = rows.slice(1).filter(r => r[0]).map(r => ({ id: String(r[0]), nick: String(r[2]), adm: isAdm_(r[9]), st: stOf_(r[10]) }));
   cache.put("accs", JSON.stringify(list), CHAT_TTL);
   return list;
 }
@@ -150,6 +158,7 @@ function chat_(req) {
   if (req.action === "chat_send") {
     const text = String(req.text || "").replace(/\s+$/, "").slice(0, MSG_MAX);
     if (!text.trim()) return { ok: false, reason: "empty" };
+    if (me.st === "채팅금지") return { ok: false, reason: "muted" };
     if (cache.get("rl_" + me.id)) return { ok: false, reason: "slow" };
     cache.put("rl_" + me.id, "1", 1);
     const to = peer ? accounts_(cache).find(a => a.id === peer) : null;
@@ -174,12 +183,34 @@ function chat_(req) {
     }
   }
 
+  // 운영자: 메시지 지우기
+  if (req.action === "chat_del") {
+    if (!me.adm) return { ok: false, reason: "no_admin" };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const sh = chatSheet_(), rows = sh.getDataRange().getValues();
+      const k = rows.findIndex((r, i) => i > 0 && String(r[6]) === String(req.msg));
+      if (k < 0) return { ok: true };
+      const from = String(rows[k][1]), to = String(rows[k][3]);
+      sh.deleteRow(k + 1);
+      const del = JSON.parse(cache.get("c_del") || "[]").concat([String(req.msg)]).slice(-200);
+      cache.put("c_del", JSON.stringify(del), 21600);
+      cache.remove(roomKey_(from, to));   // 다음 확인 때 시트에서 다시 만든다
+      if (to) cache.remove("c_in_" + to);
+      return { ok: true };
+    } finally {
+      lock.releaseLock();
+    }
+  }
+
   // chat_poll: 접속 표시 + 참여자 목록 + 새 메시지
   const users = accounts_(cache);
   const on = cache.getAll(users.map(u => "on_" + u.id));
   const out = {
     ok: true, me: me,
-    users: users.map(u => ({ id: u.id, nick: u.nick, on: !!on["on_" + u.id] })),
+    users: users.filter(u => u.st !== "차단").map(u => ({ id: u.id, nick: u.nick, on: !!on["on_" + u.id], adm: u.adm })),
+    del: JSON.parse(cache.get("c_del") || "[]"),
     inbox: inbox_(cache, me.id),
   };
   const all = room_(cache, "", "");
@@ -191,11 +222,62 @@ function chat_(req) {
   return out;
 }
 
+// ───────── 운영자 ─────────
+function admin_(req) {
+  const cache = CacheService.getScriptCache();
+  const me = who_(cache, req.token);
+  if (!me || !me.adm) return { ok: false, reason: "no_admin" };
+  const acc = sheet_("accounts", ACC_HEAD);
+  const rows = acc.getDataRange().getValues();
+  if (req.op === "status") {
+    const st = stOf_(req.st);
+    const k = rows.findIndex((r, i) => i > 0 && String(r[0]) === String(req.target));
+    if (k < 0) return { ok: false, reason: "no_user" };
+    if (isAdm_(rows[k][9])) return { ok: false, reason: "is_admin" };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      acc.getRange(k + 1, 11).setValue(st);
+      if (st === "차단") {   // 모든 기기에서 로그아웃(저장 로그인 키 포함)
+        const ses = sheet_("sessions", ["로그인 토큰", "계정 ID", "기기 ID", "로그인 시각"]);
+        const s = ses.getDataRange().getValues();
+        for (let i = s.length - 1; i >= 1; i--) if (String(s[i][1]) === String(req.target)) { cache.remove("tok_" + s[i][0]); ses.deleteRow(i + 1); }
+      }
+    } finally {
+      lock.releaseLock();
+    }
+    cache.remove("accs");
+  }
+  // 회원 목록(가입 순)
+  const fresh = acc.getDataRange().getValues();
+  const users = fresh.slice(1).filter(r => r[0]);
+  const on = cache.getAll(users.map(r => "on_" + r[0]));
+  const ts = v => v ? new Date(v).getTime() : 0;
+  const v = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("visits");
+  const today = today_();
+  let todayVisits = 0;
+  if (v) {
+    const vr = v.getDataRange().getValues();
+    for (let i = vr.length - 1; i >= 1; i--) {
+      if (Utilities.formatDate(new Date(vr[i][0]), "Asia/Seoul", "yyyyMMdd") !== today) break;
+      todayVisits++;
+    }
+  }
+  return {
+    ok: true, today: todayVisits,
+    members: users.map(r => ({
+      id: String(r[0]), login: String(r[1]), nick: String(r[2]), joined: ts(r[4]), last: ts(r[5]), count: Number(r[6] || 0),
+      dev: String(r[7] || ""), mail: !!String(r[8] || "").trim(), adm: isAdm_(r[9]), st: stOf_(r[10]), on: !!on["on_" + r[0]],
+    })),
+  };
+}
+
 function doPost(e) {
   if (e && e.postData) {
     try {
       const q = JSON.parse(e.postData.contents || "{}");
-      if (q.action === "chat_poll" || q.action === "chat_send") return out_(chat_(q));
+      if (q.action === "chat_poll" || q.action === "chat_send" || q.action === "chat_del") return out_(chat_(q));
+      if (q.action === "admin") return out_(admin_(q));
     } catch (err) {
       return out_({ ok: false, reason: "error" });
     }
@@ -209,10 +291,10 @@ function doPost(e) {
     const app = req.app ? "앱" : "브라우저";
     const kind = String(req.dev || "").slice(0, 10);
     const now = new Date();
-    const acc = sheet_("accounts", ["계정 ID", "아이디", "닉네임", "비밀번호(암호화)", "가입일", "마지막 접속", "접속 횟수", "마지막 기기", "이메일"]);
+    const acc = sheet_("accounts", ACC_HEAD);
     const ses = sheet_("sessions", ["로그인 토큰", "계정 ID", "기기 ID", "로그인 시각"]);
     const rows = acc.getDataRange().getValues();
-    if (rows[0].length < 9 || rows[0][8] !== "이메일") acc.getRange(1, 9).setValue("이메일");   // 예전 시트에 칸 추가
+    ACC_HEAD.forEach((h, c) => { if (c >= 8 && rows[0][c] !== h) acc.getRange(1, c + 1).setValue(h); });   // 예전 시트에 칸 추가
     const mailOf = i => String(rows[i][8] || "").trim();
     const delSessions = accId => {
       const s = ses.getDataRange().getValues();
@@ -253,6 +335,7 @@ function doPost(e) {
         return out_({ ok: true, nick: nick, token: newSession(id), mail: !!mail, rtoken: req.remember ? newSession(id, "r_") : "" });
       }
       if (i < 0) return out_({ ok: false, reason: "no_account" });
+      if (stOf_(rows[i][10]) === "차단") return out_({ ok: false, reason: "blocked" });
       const stored = String(rows[i][3] || "");
       if (rtoken) {   // 저장된 로그인 키로 로그인
         const ok = /^r_/.test(rtoken) && ses.getDataRange().getValues().some((r, k) => k > 0 && r[0] === rtoken && r[1] === rows[i][0]);
@@ -266,7 +349,7 @@ function doPost(e) {
       cache.remove(failKey);
       touch(i);
       visit(rows[i][2]);
-      return out_({ ok: true, nick: String(rows[i][2]), token: newSession(rows[i][0]), mail: !!mailOf(i),
+      return out_({ ok: true, nick: String(rows[i][2]), token: newSession(rows[i][0]), mail: !!mailOf(i), adm: isAdm_(rows[i][9]),
         rtoken: rtoken || (req.remember ? newSession(rows[i][0], "r_") : "") });
     }
 
@@ -276,6 +359,7 @@ function doPost(e) {
       if (!LOGIN_RE.test(login)) return out_({ ok: false, reason: "bad_login" });
       const i = byCol(1, login);
       if (i < 0) return out_({ ok: false, reason: "no_account" });
+      if (stOf_(rows[i][10]) === "차단") return out_({ ok: false, reason: "blocked" });
       const mail = mailOf(i);
       if (!mail) return out_({ ok: false, reason: "no_mail" });
       const cache = CacheService.getScriptCache();
@@ -304,6 +388,7 @@ function doPost(e) {
       if (pw.length < 4 || pw.length > 30) return out_({ ok: false, reason: "pw_len" });
       const i = LOGIN_RE.test(login) ? byCol(1, login) : -1;
       if (i < 0) return out_({ ok: false, reason: "no_account" });
+      if (stOf_(rows[i][10]) === "차단") return out_({ ok: false, reason: "blocked" });
       const cache = CacheService.getScriptCache();
       const key = "code_" + rows[i][0];
       const saved = JSON.parse(cache.get(key) || "null");
@@ -319,7 +404,7 @@ function doPost(e) {
       delSessions(rows[i][0]);   // 다른 기기는 모두 로그아웃
       touch(i);
       visit(rows[i][2]);
-      return out_({ ok: true, nick: String(rows[i][2]), token: newSession(rows[i][0]), mail: true });
+      return out_({ ok: true, nick: String(rows[i][2]), token: newSession(rows[i][0]), mail: true, adm: isAdm_(rows[i][9]) });
     }
 
     // 로그인한 계정에 이메일 등록·변경
@@ -345,7 +430,8 @@ function doPost(e) {
       const s = ses.getDataRange().getValues();
       const hit = s.find((r, k) => k > 0 && r[0] === req.token);
       const i = hit ? byId(hit[1]) : -1;
-      if (i > 0) { touch(i); visit(rows[i][2]); return out_({ ok: true, nick: String(rows[i][2]), mail: !!mailOf(i) }); }
+      if (i > 0 && stOf_(rows[i][10]) === "차단") { visit(""); return out_({ ok: true, nick: "", expired: true, blocked: true }); }
+      if (i > 0) { touch(i); visit(rows[i][2]); return out_({ ok: true, nick: String(rows[i][2]), mail: !!mailOf(i), adm: isAdm_(rows[i][9]) }); }
       visit("");
       return out_({ ok: true, nick: "", expired: true });
     }

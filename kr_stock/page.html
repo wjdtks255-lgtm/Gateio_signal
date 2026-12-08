@@ -241,6 +241,25 @@ html.locked .nickbox .brand{display:block}
 .hello button{border:0;background:none;color:var(--down);font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:0 0 0 6px}
 .nickbox .linkbtn{display:block;width:100%;margin-top:10px;border:0;background:none;color:var(--down);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 0}
 .nickbox .code{font-size:30px;font-weight:800;letter-spacing:6px;text-align:center;margin:8px 0 4px}
+.adm{display:inline-block;margin-left:4px;padding:0 5px;border-radius:5px;background:#f59e0b;color:#fff;font-size:10px;font-weight:700;line-height:16px;vertical-align:1px}
+.btn.admb{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.msg .del{border:0;background:none;color:var(--muted);font:inherit;font-size:10px;cursor:pointer;padding:0 2px;text-decoration:underline}
+.am-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.am-stats div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
+.am-stats b{display:block;font-size:20px}
+.am-stats span{font-size:11px;color:var(--muted)}
+.am-search{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:9px 11px;font:inherit;font-size:15px;margin-bottom:10px}
+.am{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.am .top{display:flex;align-items:center;gap:8px}
+.am .top .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:.45;flex:none}
+.am .top .dot.on{background:#16a34a;opacity:1}
+.am .nm{font-weight:700;font-size:14px}
+.am .tag{font-size:10px;font-weight:700;border-radius:5px;padding:0 5px;line-height:16px}
+.am .tag.mute{background:var(--up-soft);color:var(--up)} .am .tag.block{background:var(--up);color:#fff}
+.am .meta{font-size:12px;color:var(--muted);line-height:1.6;margin-top:4px}
+.am .ops{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.am .ops button{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.am .ops button.warn{color:var(--up);border-color:var(--up-soft)}
 /* 채팅 */
 #chatbtn .ccnt{display:none;min-width:8px;height:16px;line-height:16px;padding:0 5px;border-radius:999px;background:var(--up);color:#fff;font-size:10px;font-weight:700;text-align:center;box-sizing:border-box}
 #chatbtn .ccnt.on{display:inline-block}
@@ -296,6 +315,7 @@ html.locked .nickbox .brand{display:block}
     </div>
     <div class="actions">
       <button class="btn" id="install">앱으로 설치</button>
+      <button class="btn admb" id="adminbtn">운영자</button>
       <button class="btn" id="chatbtn">채팅<span class="ccnt" id="ccnt"></span></button>
       <a class="btn nav" href="#reports">리포트</a>
       <a class="btn nav" href="#updates-h">업데이트</a>
@@ -516,6 +536,12 @@ html.locked .nickbox .brand{display:block}
     <div class="cbody" id="cbody"></div>
     <div class="cerr" id="cerr"></div>
     <div class="cinput" id="cinput"><textarea id="ctext" rows="1" maxlength="300" placeholder="메시지 입력"></textarea><button id="csend">보내기</button></div>
+  </div>
+</div>
+<div class="chatbg" id="admbg">
+  <div class="chat" role="dialog" aria-modal="true" aria-label="운영자 관리">
+    <div class="chead"><b>운영자 관리</b><button class="cicon" id="admref" aria-label="새로고침">↻</button><button class="cicon" id="admclose" aria-label="닫기">✕</button></div>
+    <div class="cbody" id="admbody"></div>
   </div>
 </div>
 <script>
@@ -899,6 +925,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     no_account: "없는 아이디입니다. 처음이시라면 '회원가입'을 눌러 주세요.",
     locked: "비밀번호를 여러 번 틀려 10분 동안 로그인할 수 없습니다.",
     bad_mail: "이메일 주소를 다시 확인해 주세요.",
+    blocked: "이용이 제한된 계정입니다. 운영자에게 문의해 주세요.",
     no_mail: "이 아이디에는 등록된 이메일이 없어 메일로 찾을 수 없습니다. 운영자에게 문의해 주세요.",
     day_limit: "오늘은 인증 메일을 더 보낼 수 없습니다. 내일 다시 시도하거나 운영자에게 문의해 주세요.",
     quota: "오늘 보낼 수 있는 메일이 모두 소진되었습니다. 내일 다시 시도해 주세요.",
@@ -906,14 +933,16 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     expired: "로그인이 만료되었습니다. 다시 로그인해 주세요.",
   };
 
-  let hasMail = true;
+  let hasMail = true, isAdm = get("kr_adm") === "1";
+  const setAdm = v => { isAdm = !!v; isAdm ? set("kr_adm", "1") : del("kr_adm"); $("adminbtn").style.display = isAdm && get("kr_token") ? "inline-flex" : ""; };
   const hello = n => {
+    $("adminbtn").style.display = n && isAdm ? "inline-flex" : "";
     if (!n){ $("hello").style.display = "none"; return; }
-    $("hello").innerHTML = `${esc(n)}님${hasMail ? "" : `<button id="mailbtn">이메일 등록</button>`}<button id="logout">로그아웃</button>`;
+    $("hello").innerHTML = `${esc(n)}님${isAdm ? `<span class="adm">운영자</span>` : ""}${hasMail ? "" : `<button id="mailbtn">이메일 등록</button>`}<button id="logout">로그아웃</button>`;
     $("hello").style.display = "";
     if (!hasMail) $("mailbtn").onclick = () => open("email");
     $("logout").onclick = async () => {
-      const t = get("kr_token"); chat.stop(); del("kr_token"); del("kr_nick"); hello(""); lock();
+      const t = get("kr_token"); chat.stop(); admin.hide(); del("kr_token"); del("kr_nick"); setAdm(false); hello(""); lock();
       try { await call({action: "logout", token: t}); } catch (e) {}
       open("login");
     };
@@ -966,7 +995,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     set("kr_token", r.token); set("kr_nick", r.nick); set("kr_member", "1"); del("kr_nick_skip");
     document.documentElement.classList.remove("locked");
     $("acpw").value = $("acpw2").value = $("accode").value = ""; $("acshow").checked = false; $("acpw").type = $("acpw2").type = "password";
-    hasMail = !!r.mail; hello(r.nick); close(); chat.start();
+    hasMail = !!r.mail; setAdm(r.adm); hello(r.nick); close(); chat.start();
   };
   const submit = async () => {
     const login = $("aclogin").value.trim(), nick = $("acnick").value.trim(), pw = $("acpw").value, mail = $("acmail").value.trim();
@@ -1047,6 +1076,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
       const n = users.filter(u => u.on).length;
       $("cusers").textContent = users.length ? `참여자 · ${n}명 접속` : "참여자";
     };
+    const admOf = id => (users.find(u => u.id === id) || {}).adm;
     const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
     const day = t => { const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
     const nearBottom = () => { const b = $("cbody"); return b.scrollHeight - b.scrollTop - b.clientHeight < 80; };
@@ -1058,10 +1088,15 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
         const dd = day(m.t);
         if (dd !== lastDay){ html += `<div class="cday">${dd}</div>`; lastDay = dd; }
         const mine = me && m.f === me.id;
-        html += `<div class="msg${mine ? " me" : ""}">${!mine && view === "all" ? `<div class="who" data-id="${esc(m.f)}">${esc(m.n)}</div>` : ""}<div class="row"><div class="bub">${esc(m.x)}</div><span class="tm">${hm(m.t)}</span></div></div>`;
+        const adm = admOf(m.f) ? `<span class="adm">운영자</span>` : "";
+        html += `<div class="msg${mine ? " me" : ""}">${!mine && view === "all" ? `<div class="who" data-id="${esc(m.f)}">${esc(m.n)}${adm}</div>` : ""}<div class="row"><div class="bub">${esc(m.x)}</div><span class="tm">${hm(m.t)}${isAdm ? `<br><button class="del" data-i="${esc(m.i)}">삭제</button>` : ""}</span></div></div>`;
       });
       b.innerHTML = html;
       if (stick) b.scrollTop = b.scrollHeight;
+      b.querySelectorAll(".del").forEach(x => x.onclick = async () => {
+        if (!confirm("이 메시지를 지울까요? 모든 회원 화면에서 사라집니다.")) return;
+        try { const r = await call({action: "chat_del", token: get("kr_token"), msg: x.dataset.i}); if (r.ok){ msgs = msgs.filter(m => m.i !== x.dataset.i); render(); } } catch (e) {}
+      });
       b.querySelectorAll(".who").forEach(w => w.onclick = () => { const u = users.find(x => x.id === w.dataset.id); if (u && (!me || u.id !== me.id)) openDm(u); });
     }
     function renderUsers(){
@@ -1069,7 +1104,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
       if (!users.length){ b.innerHTML = `<div class="cempty">불러오는 중…</div>`; return; }
       const others = users.filter(u => !me || u.id !== me.id)
         .sort((a, c) => (un.includes(c.id) - un.includes(a.id)) || (c.on - a.on) || a.nick.localeCompare(c.nick, "ko"));
-      const row = (u, self) => `<button class="cuser" data-id="${esc(u.id)}"${self ? " disabled" : ""}><i class="dot${u.on ? " on" : ""}"></i><span><span class="nm">${esc(u.nick)}${self ? " (나)" : ""}</span><br><span class="st${u.on ? " on" : ""}">${u.on ? "접속 중" : "미접속"}</span></span>${un.includes(u.id) ? `<span class="ub">새 메시지</span>` : ""}${self ? "" : `<span class="go">1:1 대화</span>`}</button>`;
+      const row = (u, self) => `<button class="cuser" data-id="${esc(u.id)}"${self ? " disabled" : ""}><i class="dot${u.on ? " on" : ""}"></i><span><span class="nm">${esc(u.nick)}${u.adm ? `<span class="adm">운영자</span>` : ""}${self ? " (나)" : ""}</span><br><span class="st${u.on ? " on" : ""}">${u.on ? "접속 중" : "미접속"}</span></span>${un.includes(u.id) ? `<span class="ub">새 메시지</span>` : ""}${self ? "" : `<span class="go">1:1 대화</span>`}</button>`;
       const on = others.filter(u => u.on), off = others.filter(u => !u.on);
       const mine = me && users.find(u => u.id === me.id);
       b.innerHTML = (mine ? row({...mine, on: true}, true) : "")
@@ -1081,7 +1116,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
       $("ctabs").style.display = view === "dm" ? "none" : "";
       $("cback").style.display = view === "dm" ? "" : "none";
       $("cinput").style.display = view === "users" ? "none" : "";
-      $("ctitle").textContent = view === "dm" ? `${peer.nick}님과 1:1 대화` : "채팅";
+      $("ctitle").innerHTML = view === "dm" ? `${esc(peer.nick)}${peer.adm ? `<span class="adm">운영자</span>` : ""}님과 1:1 대화` : "채팅";
       document.querySelectorAll("#ctabs button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === view));
       view === "users" ? renderUsers() : renderMsgs(stick);
       if (isOpen() && view !== "users") markRead();
@@ -1100,6 +1135,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
         if (r.ok){
           me = r.me; users = r.users || []; inbox = r.inbox || {}; allLast = r.allLast || 0; allFrom = r.allFrom || "";
           if (peer){ const u = users.find(x => x.id === peer.id); if (u) peer = u; }
+          if (r.del && r.del.length){ const d = new Set(r.del), n = msgs.length; msgs = msgs.filter(m => !d.has(m.i)); if (msgs.length !== n && view !== "users") render(); }
           if (my === seq && r.msgs){
             const stick = nearBottom() || !msgs.length;
             const before = msgs.length;
@@ -1121,7 +1157,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
           $("ctext").value = ""; $("ctext").style.height = "";
           if (!msgs.some(m => m.i === r.msg.i)) msgs.push(r.msg);
           render(true);
-        } else $("cerr").textContent = r.reason === "slow" ? "조금 천천히 보내 주세요." : r.reason === "expired" ? "로그인이 만료되었습니다. 다시 로그인해 주세요." : "보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+        } else $("cerr").textContent = r.reason === "slow" ? "조금 천천히 보내 주세요." : r.reason === "muted" ? "운영자가 채팅을 제한한 계정입니다. 메시지는 읽을 수만 있습니다." : r.reason === "expired" ? "로그인이 만료되었습니다. 다시 로그인해 주세요." : "보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
       } catch (e) { $("cerr").textContent = "연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요."; }
       $("csend").disabled = false; $("ctext").focus();
     }
@@ -1142,11 +1178,57 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     };
   })();
 
+  // ───────── 운영자 관리: 회원 목록, 채팅 금지·차단 ─────────
+  const admin = (() => {
+    let data = null, q = "";
+    const ago = t => { if (!t) return "-"; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`; };
+    const ymd = t => { if (!t) return "-"; const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+    function render(){
+      const b = $("admbody");
+      if (!data){ b.innerHTML = `<div class="cempty">불러오는 중…</div>`; return; }
+      const ms = data.members, on = ms.filter(m => m.on).length;
+      const list = ms.filter(m => !q || (m.nick + " " + m.login).toLowerCase().includes(q.toLowerCase()))
+        .sort((a, c) => (c.on - a.on) || (c.last - a.last));
+      b.innerHTML = `<div class="am-stats"><div><b>${ms.length}</b><span>전체 회원</span></div><div><b>${on}</b><span>지금 접속</span></div><div><b>${data.today}</b><span>오늘 방문</span></div></div>
+        <input class="am-search" id="amq" placeholder="닉네임·아이디 검색" value="${esc(q)}">`
+        + list.map(m => {
+          const tags = (m.adm ? `<span class="adm">운영자</span>` : "") + (m.st === "채팅금지" ? `<span class="tag mute">채팅 금지</span>` : "") + (m.st === "차단" ? `<span class="tag block">차단</span>` : "");
+          const ops = m.adm ? "" : m.st === "차단" ? `<button data-st="">차단 해제</button>`
+            : (m.st === "채팅금지" ? `<button data-st="">채팅 허용</button>` : `<button class="warn" data-st="채팅금지">채팅 금지</button>`) + `<button class="warn" data-st="차단">이용 차단</button>`;
+          return `<div class="am" data-id="${esc(m.id)}" data-nick="${esc(m.nick)}"><div class="top"><i class="dot${m.on ? " on" : ""}"></i><span class="nm">${esc(m.nick)}</span>${tags}</div>
+            <div class="meta">아이디 ${esc(m.login)} · ${m.on ? "접속 중" : "마지막 접속 " + ago(m.last)}<br>가입 ${ymd(m.joined)} · 접속 ${m.count}회 · 이메일 ${m.mail ? "등록" : "미등록"}${m.dev ? " · " + esc(m.dev) : ""}</div>
+            ${ops ? `<div class="ops">${ops}</div>` : ""}</div>`;
+        }).join("");
+      $("amq").oninput = e => { q = e.target.value; const pos = e.target.selectionStart; render(); $("amq").focus(); $("amq").setSelectionRange(pos, pos); };
+      b.querySelectorAll(".am .ops button").forEach(x => x.onclick = () => {
+        const card = x.closest(".am"), st = x.dataset.st, nk = card.dataset.nick;
+        const msg = st === "차단" ? `${nk}님을 이용 차단할까요?\n모든 기기에서 로그아웃되고 다시 로그인할 수 없습니다.`
+          : st === "채팅금지" ? `${nk}님의 채팅을 금지할까요?\n메시지를 읽을 수만 있고 보낼 수 없습니다.` : `${nk}님의 제한을 풀까요?`;
+        if (confirm(msg)) load({op: "status", target: card.dataset.id, st});
+      });
+    }
+    async function load(extra){
+      try {
+        const r = await call({action: "admin", token: get("kr_token"), ...(extra || {})});
+        if (r.ok){ data = r; render(); }
+        else if (r.reason === "is_admin") alert("운영자 계정은 제한할 수 없습니다.");
+        else if (r.reason === "no_admin"){ setAdm(false); hide(); }
+      } catch (e) { if (!data) $("admbody").innerHTML = `<div class="cempty">연결이 원활하지 않습니다.</div>`; }
+    }
+    function show(){ $("admbg").classList.add("on"); document.body.style.overflow = "hidden"; render(); load(); }
+    function hide(){ $("admbg").classList.remove("on"); document.body.style.overflow = ""; }
+    $("adminbtn").onclick = show;
+    $("admclose").onclick = hide;
+    $("admref").onclick = () => load();
+    $("admbg").onclick = e => { if (e.target === $("admbg")) hide(); };
+    return {show, hide};
+  })();
+
   const token = get("kr_token"), nick = get("kr_nick");
   if (token){ hello(nick); chat.start(); }
   call({action: "visit", token}).then(r => {
-    if (r.ok && r.nick){ if (r.nick !== nick){ set("kr_nick", r.nick); } hasMail = r.mail !== false; hello(r.nick); }
-    else if (r.ok && r.expired){ chat.stop(); del("kr_token"); del("kr_nick"); hello(""); set("kr_member", "1"); gate(); }   // 계정이 지워졌거나 로그아웃됨
+    if (r.ok && r.nick){ if (r.nick !== nick){ set("kr_nick", r.nick); } hasMail = r.mail !== false; setAdm(r.adm); hello(r.nick); }
+    else if (r.ok && r.expired){ chat.stop(); admin.hide(); del("kr_token"); del("kr_nick"); setAdm(false); hello(""); set("kr_member", "1"); gate(); if (r.blocked) err(MSG.blocked); }   // 계정이 지워졌거나 로그아웃됨
   }).catch(() => {});
   if (!token) gate();
 })();
