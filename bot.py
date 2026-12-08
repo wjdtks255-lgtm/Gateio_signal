@@ -101,6 +101,7 @@ RISK_PER_TRADE_PCT = 1.0      # 포지션 크기 안내용: 손절 1회에 계�
 # 권장 레버리지 = 최대 안전 레버리지 × 종목 상황 감산 (해당하는 것끼리 곱함)
 LEV_LOW_LIQUIDITY = ((2_000_000, 0.5, "거래대금 적음"), (10_000_000, 0.75, "거래대금 보통"))  # 24h USDT 미만이면
 LEV_BIG_MOVE = ((10.0, 0.6, "24h 급등락"), (5.0, 0.8, "24h 큰 변동"))                         # |24h 변동%| 이상이면
+AI_IN_MESSAGE = os.getenv("AI_IN_MESSAGE", "0") == "1"
 SIGNAL_CHART_ENABLED = os.getenv("SIGNAL_CHART_ENABLED", "1") == "1"
 STRONG_VOLUME_SURGE = 1.5     # 거래량 이 배수 이상이면 ⭐ 강한 신호 표시 (진입 규칙과 무관, 표시·집계용)
 STRONG_SINCE = "2026-11-23"   # ⭐ 표시를 시작한 날(UTC). 이후 거래만 따로 집계해 실전 검증
@@ -1518,6 +1519,9 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
             ai_block = ai_committee.review_and_format(
                 active[symbol], symbol, category, change, btc_bias, analysis, state, start_time
             ) if ai_committee else ""
+            if not AI_IN_MESSAGE:
+                # 527건 분석상 AI 찬성/반대가 성적을 못 가려서 메시지에서는 뺀다 (기록은 실험용으로 계속)
+                ai_block = ""
 
             exp_block = ""
             exp_result = None
@@ -1599,7 +1603,7 @@ def build_slot_status_message(state: Dict[str, Any], tickers: Dict[str, float],
             f"   <code>{status}</code>"
         )
     lines.append("\n" + build_stats_line(stats))
-    if ai_committee:
+    if ai_committee and AI_IN_MESSAGE:
         ai_line = ai_committee.build_ai_stats_line()
         if ai_line:
             lines.append("\n" + ai_line)

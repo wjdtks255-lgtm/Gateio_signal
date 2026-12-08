@@ -415,7 +415,7 @@ function posCard(p, auto) {
   const ticks = [[slR > -0.45 ? "" : "손절", slR], ["진입", 0], ["1차", tps[0]], ["2차", tps[1]], ["3차", tps[2]]] // 손절선이 진입 근처로 올라오면 라벨 겹침 방지
     .map(([n, v]) => `<div class="tk" style="left:${at(v)}"><span>${n}</span></div>`).join("");
   const reasons = (p.why || []).length ? `<details class="why"><summary>진입 근거 ${p.why.length}개 보기</summary><ul>${p.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : "";
-  const ai = p.ai ? ` · AI ${({ APPROVE: "찬성", REJECT: "반대", SPLIT: "갈림" })[p.ai] || esc(p.ai)}` : "";
+  const ai = "";  // AI 위원회 판정은 성적을 못 가려 표시하지 않음 (기록만 유지)
   return `<div class="pcard"><div class="h"><span class="sym">${esc(p.s)}</span><span class="side ${p.d}">${p.d === "L" ? "롱" : "숏"} ${p.lv || ""}x</span>
       ${p.tp1 ? `<span class="pill pos">1차 익절${p.tp2 ? "·2차" : ""}</span>` : ""}
       <div class="r"><div class="v num ${cls(r)}">${r == null ? "…" : fR(r)}</div>${usdt}</div></div>
