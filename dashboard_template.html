@@ -268,7 +268,10 @@ tr:last-child td{border-bottom:0}
         <div class="card">
           <h2>보유 포지션 <span class="sub" id="openSub"></span></h2>
           <div class="pos-list" id="openList"></div>
-          <div class="note" id="foreignNote"></div>
+          <div id="manualBox" hidden>
+            <h2 style="margin-top:14px">직접 잡은 포지션 <span class="sub">자동매매 성적·자리 계산 제외</span></h2>
+            <div class="tlist" id="manualList"></div>
+          </div>
         </div>
       </div>
       <div class="kpis six" id="autoKpi"></div>
@@ -490,7 +493,7 @@ function renderAuto() {
   const open = A.open || [];
   $("openSub").textContent = open.length ? `${open.length}개 · 실시간 가격` : "";
   $("openList").innerHTML = open.length ? open.map(p => posCard(p, true)).join("") : `<div class="empty">지금 자동매매 포지션은 없어요</div>`;
-  $("foreignNote").textContent = (A.foreign || []).length ? `직접 잡은 포지션 ${A.foreign.map(s => s.replace("_USDT", "")).join(", ")} — 자동봇 자리 계산에 포함돼요.` : "";
+  renderManual();
 
   // KPI
   const rows = A.history.filter(r => inP(r.t)), rs = rows.filter(r => r.r != null).map(r => r.r), s = summary(rs);
@@ -641,10 +644,25 @@ function setLive() {
 }
 
 // ── 실시간: 거래소 가격(15초), 시그널 보유(2분), 기록(5분) ──
-function syms() { return [...new Set([...((DATA.auto || {}).open || []), ...(liveSlots || DATA.slots || [])].map(p => p.sym))]; }
+function renderManual() {
+  const A = DATA.auto || {}, man = A.manual && A.manual.length ? A.manual : (A.foreign || []).map(sym => ({ sym, s: sym.replace("_USDT", "") }));
+  $("manualBox").hidden = !man.length; if (!man.length) return;
+  $("manualList").innerHTML = man.map(m => {
+    const px = prices[m.sym], sg = m.d === "L" ? 1 : -1;
+    const mv = px && m.e ? (px - m.e) / m.e * 100 * sg : null, roe = mv != null && m.lv ? mv * m.lv : null;
+    const liqD = px && m.liq ? Math.abs(px - m.liq) / px * 100 : null;
+    const sub = m.e ? `진입 ${fPx(m.e)} → ${px ? fPx(px) : "–"}${m.lv ? ` · ${m.lv}배` : ""}${liqD != null ? ` · 청산가까지 ${liqD.toFixed(1)}%` : ""}` : "상세 정보는 다음 갱신 때 표시돼요";
+    const right = roe != null ? `<div class="a num ${cls(roe)}">${fP(roe)}</div>` : "";
+    const usd = m.upnl != null ? `<div class="b num ${cls(m.upnl)}">${fU(m.upnl)} USDT</div>` : "";
+    return `<div class="trow"><div class="ic ${m.d || ""}">${m.d === "L" ? "롱" : m.d === "S" ? "숏" : "수동"}</div><div class="m"><div class="a">${esc(m.s)} <span class="muted" style="font-weight:400;font-size:12px">수동</span></div>
+      <div class="b">${esc(sub)}</div></div><div class="z">${right}${usd}</div></div>`; }).join("") +
+    `<div class="note">수익률은 레버리지 반영 · USDT 손익은 마지막 기록 시점 기준</div>`;
+}
+function syms() { return [...new Set([...((DATA.auto || {}).open || []), ...((DATA.auto || {}).manual || []), ...(liveSlots || DATA.slots || [])].map(p => p.sym))]; }
 async function pollPrices() {
   const list = syms(); if (!list.length || document.hidden) return;
   await Promise.all(list.map(s => fetch(GATE + s, { cache: "no-store" }).then(r => r.json()).then(j => { const t = Array.isArray(j) ? j[0] : j; if (t && t.last) prices[s] = +t.last; }).catch(() => {})));
+  if (tab === "auto" && DATA.auto) renderManual();
   if (tab === "auto" && DATA.auto) { $("openList").innerHTML = (DATA.auto.open || []).length ? DATA.auto.open.map(p => posCard(p, true)).join("") : $("openList").innerHTML; }
   if (tab === "signal") renderSlots();
   setLive();

@@ -121,7 +121,11 @@ def auto_data():
                     "risk_usdt": round(f(p.get("equity_at_entry")) * f(p.get("risk_pct"), 3) / 100.0, 4)})
     brake = st.get("brake") or {}
     return {"history": hist, "equity": eq, "open": opn, "brake": brake.get("level", ""),
-            "brake_since": brake.get("since", ""), "foreign": sorted((st.get("foreign") or {}).keys())}
+            "brake_since": brake.get("since", ""), "foreign": sorted((st.get("foreign") or {}).keys()),
+            "manual": [{"sym": k, "s": k.replace("_USDT", ""), "d": "L" if v.get("d") == "LONG" else "S", "e": v.get("entry"),
+                        "lv": v.get("lev"), "upnl": v.get("upnl"), "liq": v.get("liq"), "value": v.get("value"),
+                        "margin": v.get("margin"), "at": v.get("at")}
+                       for k, v in (st.get("foreign_info") or {}).items() if k in (st.get("foreign") or {})]}
 
 
 def signal_slots():
