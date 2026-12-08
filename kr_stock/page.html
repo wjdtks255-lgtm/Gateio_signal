@@ -196,7 +196,7 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
       <button data-f="open" aria-pressed="false">보유 중</button>
       <button data-f="win" aria-pressed="false">목표 도달</button>
       <button data-f="stop" aria-pressed="false">손절</button>
-      <button data-f="void" aria-pressed="false">무효</button>
+      <button data-f="void" aria-pressed="false">무효·미진입</button>
     </div>
     <input class="search" id="q" type="search" placeholder="종목명·코드 검색">
     <select class="sort" id="sort" aria-label="정렬">
@@ -251,6 +251,8 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
         <li><b>손절가</b>를 장중에 이탈하면 그 시점에 손절로 종료합니다.</li>
         <li><b>1차 목표가</b>는 감수한 손실 폭의 2배, <b>2차 목표가</b>는 3배 또는 주요 저항 가격입니다.</li>
         <li>2차 목표가에 도달하거나 시그널 근거가 사라지면 종료합니다.</li>
+        <li><b>보유 기한</b>은 시그널 다음 거래일부터 10거래일입니다. 그때까지 목표가나 손절가에 닿지 않으면 10거래일째 종가로 정리합니다.</li>
+        <li>진입 구간에 한 번도 닿지 않은 채 1차 목표가 위로 오르거나 보유 기한이 끝나면 실제로 살 수 없었던 시그널이므로 <b>미진입</b>으로 처리하고 통계에서 제외합니다.</li>
         <li>진입 구간에 닿기 전에 손절가를 먼저 이탈하면(시가 갭 하락 등) <b>무효</b>로 처리하고 통계에서 제외합니다.</li>
         <li>수익률에는 수수료와 매도 거래세(왕복 약 0.23%)를 반영합니다. 위의 스위치로 끄고 볼 수 있습니다.</li>
         <li>보유 중인 종목은 최근 확인 가격으로 평가합니다.</li>
@@ -278,6 +280,7 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
         <li><b>최대 낙폭</b>: 누적 수익률이 가장 높았던 시점에서 가장 크게 떨어졌던 폭입니다. 버텨야 했던 최악의 구간을 보여 줍니다.</li>
         <li><b>1차 목표 도달률</b>: 시그널 가운데 1차 목표가에 닿은 비율입니다.</li>
         <li><b>무효</b>: 진입 구간에 닿기 전에 손절가를 먼저 이탈해 매수할 기회가 없었던 시그널입니다.</li>
+        <li><b>미진입</b>: 가격이 진입 구간까지 내려오지 않아 살 수 없었던 시그널입니다. 결과가 좋든 나쁘든 통계에서 제외합니다.</li>
       </ul></div>
     </details>
     <details>
@@ -287,7 +290,7 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
         <li><b>08:47</b> 장 시작 전 매수 후보</li>
         <li><b>09:37 ~ 14:37</b> 매시 장중 점검: 목표가·조건 깨짐 알림, 장중 이슈, 기업 뉴스, 새 매수 후보 (알릴 내용이 있을 때만)</li>
         <li><b>금요일 16:17</b> 주간 결산: 한 주 시그널 결과와 통계</li>
-        <li>휴장일에는 발송하지 않습니다.</li>
+        <li>주말과 한국거래소 휴장일에는 발송하지 않습니다.</li>
       </ul></div>
     </details>
     <details>
@@ -341,8 +344,8 @@ try { useCost = localStorage.getItem("kr_cost") !== "0"; } catch (e) {}
 
 const STATUS = {
   open: ["보유 중", "flat"], closed_t2: ["2차 목표 도달", "ok"], closed_t1: ["1차 목표 청산", "ok"],
-  closed_stop: ["손절", "down"], closed_void: ["무효 · 진입 전 손절가 이탈", "warn"],
-  closed_expired: ["기간 만료 청산", "flat"], closed: ["청산", "flat"],
+  closed_stop: ["손절", "down"], closed_void: ["무효 · 진입 전 손절가 이탈", "warn"], closed_noentry: ["미진입 · 진입 구간 미도달", "warn"],
+  closed_expired: ["보유 기한 만료 · 종가 정리", "flat"], closed: ["청산", "flat"],
 };
 
 function lastPrice(s){
@@ -353,7 +356,7 @@ function lastPrice(s){
 
 function normalize(s, closed){
   const entry = (s.entry[0] + s.entry[1]) / 2;
-  const voided = s.status === "closed_void";
+  const voided = s.status === "closed_void" || s.status === "closed_noentry";
   let exit = closed
     ? (s.exit_price ?? ({closed_t2: s.t2, closed_stop: s.stop, closed_t1: s.t1})[s.status] ?? null)
     : lastPrice(s);
@@ -400,7 +403,7 @@ function renderSummary(){
   const stops = closed.filter(r => r.status === "closed_stop").length;
   const ex = avg(seq.map(net)), ar = avg(rs);
   const k = [
-    ["누적 시그널", `${all.length}건`, all.length - rows.length ? `무효 ${all.length - rows.length}건 별도` : `보유 ${rows.length - closed.length} · 청산 ${closed.length}`],
+    ["누적 시그널", `${all.length}건`, all.length - rows.length ? `무효·미진입 ${all.length - rows.length}건 별도` : `보유 ${rows.length - closed.length} · 청산 ${closed.length}`],
     ["청산 승률", closed.length ? Math.round(wins.length / closed.length * 100) + "%" : "–", `청산 ${closed.length}건 기준`],
     ["기대값", pct(ex), "시그널 1건당 평균 수익률", tone(ex)],
     ["평균 R", ar != null ? (ar > 0 ? "+" : "") + ar.toFixed(2) + "R" : "–", "감수한 손실 폭 대비", tone(ar)],
