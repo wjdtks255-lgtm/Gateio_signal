@@ -1,7 +1,7 @@
 # 국내 주식 브리핑·시그널
 
-- `reports/YYYY-MM-DD/HHMM_종류.md` (종류: briefing, signal, intraday, alert): 모닝 브리핑, 장 전 시그널, 장중 점검, 조건 깨짐 알림이 한 파일씩 쌓입니다.
-- `signals.json`: 시그널이 나간 뒤 아직 끝나지 않은 종목(진입가·손절가·목표가)과 정리된 종목 기록입니다.
+- `reports/YYYY-MM-DD/HHMM_종류.md` (종류: briefing, signal, intraday, alert, closing(종가 베팅), long(중장기), weekly): 모닝 브리핑, 장 전 시그널, 장중 점검, 조건 깨짐 알림이 한 파일씩 쌓입니다.
+- `signals.json`: 시그널이 나간 뒤 아직 끝나지 않은 종목(진입가·손절가·목표가)과 정리된 종목 기록입니다. `type` 은 swing(단기, 10거래일)·close(종가 베팅, 다음 거래일 10시 이후 정리)·long(중장기, 60거래일)입니다.
 - `send_telegram.py`: 리포트 마크다운을 텔레그램 메시지로 바꿔 보냅니다.
 - `.github/workflows/kr_stock_telegram.yml`: `reports/`에 새 파일이 올라오면 텔레그램으로 자동 발송합니다.
 
