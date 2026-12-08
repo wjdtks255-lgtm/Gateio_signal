@@ -7,6 +7,7 @@
 """
 import csv
 import json
+import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,6 +18,21 @@ MIN_VERSION = 5
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "site")
 
 
+def auto_pass(r):
+    """자동봇 진입 기준(점수·ADX·거래량·추격 제외)을 통과한 시그널인지. 판단 불가면 None."""
+    try:
+        import auto_trader as at
+        a = {"score": bot.safe_float(r.get("score")), "adx": bot.safe_float(r.get("adx_1h")),
+             "volume_surge": bot.safe_float(r.get("volume_surge")),
+             "rsi15": bot.safe_float(r.get("rsi_15m")), "rsi1h": bot.safe_float(r.get("rsi_1h"))}
+        if not r.get("score"):
+            return None
+        return int(a["score"] >= at.STRICT_MIN_SCORE and a["adx"] >= at.STRICT_MIN_ADX
+                   and a["volume_surge"] >= at.min_volume_for(r["symbol"]) and not at.is_chasing(r["direction"], a))
+    except Exception:
+        return None
+
+
 def signal_rows():
     rows = []
     for r in bot.read_trade_csv():
@@ -25,7 +41,9 @@ def signal_rows():
             continue
         rows.append({"t": str(r["closed_at"])[:19] + "Z", "s": r["symbol"].replace("_USDT", ""),
                      "d": "L" if r["direction"] == "LONG" else "S", "c": r.get("category", ""),
-                     "r": round(float(r["net_r"]), 3), "x": r.get("exit_reason", ""), "v": v})
+                     "r": round(float(r["net_r"]), 3), "x": r.get("exit_reason", ""), "v": v,
+                     "e": str(r.get("entry_time", ""))[:19] + "Z", "a": auto_pass(r),
+                     "sc": int(bot.safe_float(r.get("score"))) if r.get("score") else None})
     rows.sort(key=lambda x: x["t"])
     return rows
 
@@ -57,29 +75,71 @@ def auto_data():
         st = json.loads(Path("auto_state.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+    f = bot.safe_float
     hist = []
     for h in st.get("history", []):
         hist.append({"t": str(h.get("closed_at", ""))[:19] + "Z", "s": str(h.get("symbol", "")).replace("_USDT", ""),
                      "d": "L" if h.get("direction") == "LONG" else "S", "x": h.get("reason", ""),
                      "c": bot.get_asset_category(str(h.get("symbol", ""))),
                      "r": None if h.get("r") is None else round(float(h["r"]), 3),
-                     "p": None if h.get("pnl") is None else round(float(h["pnl"]), 2)})
+                     "p": None if h.get("pnl") is None else round(float(h["pnl"]), 2),
+                     "en": h.get("entry"), "ex": h.get("exit"), "lv": h.get("leverage"),
+                     "et": str(h.get("entry_time") or "")[:19] + ("Z" if h.get("entry_time") else ""),
+                     "tp1": bool(h.get("tp1"))})
     hist.sort(key=lambda x: x["t"])
     eq = [[str(t)[:19] + "Z", round(float(v), 2)] for t, v in st.get("equity_log", [])]
-    opn = [{"s": s.replace("_USDT", ""), "d": "L" if p.get("direction") == "LONG" else "S",
-            "e": p.get("entry_price"), "t": str(p.get("entry_time", ""))[:19] + "Z", "tp1": bool(p.get("tp1_reached"))}
-           for s, p in (st.get("positions") or {}).items()]
-    return {"history": hist, "equity": eq, "open": opn, "brake": (st.get("brake") or {}).get("level", "")}
+    opn = []
+    for sym, p in (st.get("positions") or {}).items():
+        entry = f(p.get("entry_price"))
+        opn.append({"sym": sym, "s": sym.replace("_USDT", ""), "d": "L" if p.get("direction") == "LONG" else "S",
+                    "c": bot.get_asset_category(sym), "e": entry, "t": str(p.get("entry_time", ""))[:19] + "Z",
+                    "sl": f(p.get("stop")), "risk": f(p.get("risk")), "tp": [f(p.get("tp1")), f(p.get("tp2")), f(p.get("tp3"))],
+                    "lv": int(f(p.get("leverage"))), "sc": p.get("score"),
+                    "tp1": bool(p.get("tp1_reached")), "tp2": bool(p.get("tp2_reached")),
+                    "notional": round(f(p.get("margin")) * f(p.get("leverage")), 4),
+                    "risk_usdt": round(f(p.get("equity_at_entry")) * f(p.get("risk_pct"), 3) / 100.0, 4)})
+    brake = st.get("brake") or {}
+    return {"history": hist, "equity": eq, "open": opn, "brake": brake.get("level", ""),
+            "brake_since": brake.get("since", ""), "foreign": sorted((st.get("foreign") or {}).keys())}
+
+
+def signal_slots():
+    """시그널 봇 현재 가상 보유 (gate_state.json). 앱은 실행 중에 저장소의 최신 파일로 다시 읽는다."""
+    try:
+        st = json.loads(Path("gate_state.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return slots_from_state(st)
+
+
+def slots_from_state(st):
+    out = []
+    for sym, p in (st.get("active_slots") or {}).items():
+        f = bot.safe_float
+        entry = f(p.get("entry_price"))
+        stop0 = f(p.get("initial_stop")) or f(p.get("stop_loss"))
+        out.append({"sym": sym, "s": sym.replace("_USDT", ""), "d": "L" if p.get("direction") == "LONG" else "S",
+                    "c": bot.get_asset_category(sym), "e": entry, "t": str(p.get("entry_time", ""))[:19] + "Z",
+                    "sl": f(p.get("stop_loss")), "risk": abs(entry - stop0), "tp": [f(p.get("tp1")), f(p.get("tp2")), f(p.get("tp3"))],
+                    "lv": int(f(p.get("leverage"))), "sc": p.get("score"), "tp1": bool(p.get("tp1_reached")),
+                    "tp2": bool(p.get("tp2_reached")), "why": p.get("reasons") or [],
+                    "ai": (p.get("ai") or {}).get("verdict", "")})
+    return out
 
 
 def main():
     data = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "version": bot.STRATEGY_VERSION, "signal": signal_rows(), "ict": ict_rows(), "ict_open": ict_open(),
-            "auto": auto_data()}
+            "auto": auto_data(), "slots": signal_slots()}
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("dashboard_template.html").read_text(encoding="utf-8")
-    html = html.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    html = html.replace("/*__DATA__*/null", blob)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(html, encoding="utf-8")
+    (OUT / "data.json").write_text(blob, encoding="utf-8")  # 앱이 새로고침 없이 최신 기록을 다시 받음
+    web = Path(__file__).with_name("web")
+    if web.is_dir():
+        shutil.copytree(web, OUT, dirs_exist_ok=True)  # 앱 설치(PWA) 파일: manifest·sw·아이콘
     auto = data["auto"]
     print(f"dashboard: 시그널 {len(data['signal'])}건 · ICT {len(data['ict'])}건 · "
           f"자동매매 {len(auto['history']) if auto else '없음'} → {OUT / 'index.html'}")

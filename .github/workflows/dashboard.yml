@@ -4,11 +4,12 @@ name: Dashboard
 # 처음 한 번: 저장소 Settings → Pages → Source 를 "GitHub Actions" 로 바꿔야 배포됨
 on:
   schedule:
-    - cron: '17 * * * *'
+    # 20분마다 (앱은 보유 포지션 가격을 거래소에서 실시간으로 따로 받음)
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['dashboard.py', 'dashboard_template.html', 'kr_stock/page.html', 'kr_stock/web/**', '.github/workflows/dashboard.yml']
+    paths: ['dashboard.py', 'dashboard_template.html', 'web/**', 'kr_stock/page.html', 'kr_stock/web/**', '.github/workflows/dashboard.yml']
 
 permissions:
   contents: read
