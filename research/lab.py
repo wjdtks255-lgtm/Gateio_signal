@@ -256,6 +256,7 @@ def main():
     with p.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(old)
     combos(recs, out)
+    score_study(recs, out)
 
 
 def combos(recs, out):
@@ -274,6 +275,27 @@ def combos(recs, out):
         ay = [x["r"] for x in recs if x["auto"] and f(x)]
         print(f"  {a}{'' if va else '(아님)'} + {b}{'' if vb else '(아님)'}: {len(y)}건 {m(y):+.3f}R (나머지 {m(n_):+.3f}) "
               f"앞 {m(fy):+.3f} 뒤 {m(by):+.3f} · 자동기준 {len(ay)}건 {m(ay):+.3f}R")
+
+
+def score_study(recs, out):
+    """IDEAS 28: 좋은점 +1, 피할점 -1 (가중치 없이 같은 1점 — 과최적화 방지) 합계 점수별 성적."""
+    good = [x["name"] for x in out if x["verdict"] == "좋은점"]
+    bad = [x["name"] for x in out if x["verdict"] == "피할점"]
+    for x in recs:
+        x["score"] = sum(x["c"].get(k) is True for k in good) - sum(x["c"].get(k) is True for k in bad)
+    half = len(recs) // 2
+    m = lambda v: f"{np.mean(v):+.3f}" if v else "  -  "
+    print(f"\n통합 점수 (좋은점 {len(good)}개 +1 · 피할점 {len(bad)}개 -1)")
+    print("  좋은점:", ", ".join(good)); print("  피할점:", ", ".join(bad))
+    autos = [x for x in recs if x["auto"]]
+    for k in range(-3, len(good) + 1):
+        y = [x for x in recs if x["score"] >= k]
+        if not y:
+            continue
+        ay = [x["r"] for x in autos if x["score"] >= k]
+        print(f"  점수≥{k:+d}: {len(y):4d}건 {m([x['r'] for x in y])}R · 앞 {m([x['r'] for x in recs[:half] if x['score'] >= k])} "
+              f"뒤 {m([x['r'] for x in recs[half:] if x['score'] >= k])} · 승률 {np.mean([x['r'] > 0 for x in y]) * 100:.0f}% "
+              f"· 자동기준 {len(ay)}/{len(autos)}건 {m(ay)}R")
 
 
 if __name__ == "__main__":
