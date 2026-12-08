@@ -18,6 +18,7 @@ import logging
 import html
 import math
 import os
+import collections
 import re
 import time
 from datetime import datetime, timedelta, timezone
@@ -835,41 +836,50 @@ def get_hourly_bias(symbol: str, now_ts: int) -> Optional[Dict[str, Any]]:
     }
 
 
+SCAN_FUNNEL: "collections.Counter[str]" = collections.Counter()
+
+
+def _reject(stage: str) -> None:
+    """탈락 단계를 세기만 한다 (판단 로직에는 영향 없음 — 시장 스캐너 표시용)."""
+    SCAN_FUNNEL[stage] += 1
+    return None
+
+
 def analyze_signal(symbol: str, direction: str, now_ts: int,
                    current_price: float, btc_bias: str) -> Optional[Dict[str, Any]]:
     hourly = get_hourly_bias(symbol, now_ts)
     if not hourly or hourly["direction"] != direction:
-        return None
+        return _reject("1H 추세 불일치")
 
     h1_candles = hourly["candles"]
     h1_rsi = hourly["rsi"]
     if direction == "LONG":
         if not (RSI_LONG_1H[0] <= h1_rsi <= RSI_LONG_1H[1]):
-            return None
+            return _reject("1H RSI 범위 밖")
     else:
         if not (RSI_SHORT_1H[0] <= h1_rsi <= RSI_SHORT_1H[1]):
-            return None
+            return _reject("1H RSI 범위 밖")
 
     category = get_asset_category(symbol)
     if BTC_FILTER_ENABLED and category == "코인" and symbol != "BTC_USDT":
         if btc_bias not in ("FLAT", direction):
-            return None
+            return _reject("BTC 방향 충돌")
 
     m15 = fetch_completed_candles(symbol, "15m", 900, now_ts, limit=100)
     if len(m15) < 45:
-        return None
+        return _reject("15M 데이터 부족")
     closes = [candle["c"] for candle in m15]
     ema9_series = ema_series(closes, 9)
     ema21_series = ema_series(closes, 21)
     ema9_now = ema9_series[-1]
     ema21_now = ema21_series[-1]
     if not math.isfinite(ema9_now) or not math.isfinite(ema21_now):
-        return None
+        return _reject("15M 데이터 부족")
 
     atr15 = atr_value(m15, 14)
     rsi15 = rsi_wilder(closes, 14)
     if atr15 is None or atr15 <= 0 or rsi15 is None:
-        return None
+        return _reject("15M 데이터 부족")
 
     last = m15[-1]
     previous = m15[-2]
@@ -879,9 +889,9 @@ def analyze_signal(symbol: str, direction: str, now_ts: int,
     ema_distance_atr = abs(current_price - ema21_now) / atr15
 
     if ema_distance_atr > MAX_EMA_DISTANCE_ATR:
-        return None
+        return _reject("EMA21에서 너무 멂(추격)")
     if body_ratio < BODY_RATIO_MIN:
-        return None
+        return _reject("15M 캔들 몸통 약함")
 
     pullback_bars = m15[-6:-1]
     pullback_seen = False
@@ -898,30 +908,30 @@ def analyze_signal(symbol: str, direction: str, now_ts: int,
 
     if direction == "LONG":
         if not (ema9_now > ema21_now and last["c"] > ema9_now > ema21_now):
-            return None
+            return _reject("15M EMA 정렬 안 됨")
         if not (last["c"] > last["o"] and close_pos >= 0.58):
-            return None
+            return _reject("15M 마감 약함")
         if not (RSI_LONG_15M[0] <= rsi15 <= RSI_LONG_15M[1]):
-            return None
+            return _reject("15M RSI 범위 밖")
         if not pullback_seen:
-            return None
+            return _reject("눌림 없음")
         if current_price <= ema9_now:
-            return None
+            return _reject("현재가 EMA9 반대편")
         if last["c"] <= previous["c"]:
-            return None
+            return _reject("직전봉 대비 후퇴")
     else:
         if not (ema9_now < ema21_now and last["c"] < ema9_now < ema21_now):
-            return None
+            return _reject("15M EMA 정렬 안 됨")
         if not (last["c"] < last["o"] and close_pos <= 0.42):
-            return None
+            return _reject("15M 마감 약함")
         if not (RSI_SHORT_15M[0] <= rsi15 <= RSI_SHORT_15M[1]):
-            return None
+            return _reject("15M RSI 범위 밖")
         if not pullback_seen:
-            return None
+            return _reject("눌림 없음")
         if current_price >= ema9_now:
-            return None
+            return _reject("현재가 EMA9 반대편")
         if last["c"] >= previous["c"]:
-            return None
+            return _reject("직전봉 대비 후퇴")
 
     # 필수 조건은 여기까지 오면 이미 통과한 것이므로 근거로만 표시하고 점수에는 넣지 않음
     reasons: List[str] = [
@@ -955,11 +965,11 @@ def analyze_signal(symbol: str, direction: str, now_ts: int,
 
     required_score = MIN_SCORE_LONG if direction == "LONG" else MIN_SCORE_SHORT
     if score < required_score:
-        return None
+        return _reject("점수 미달")
 
     atr1h = atr_value(h1_candles, 14)
     if atr1h is None or atr1h <= 0:
-        return None
+        return _reject("15M 데이터 부족")
     atr1h_day_ago = atr_value(h1_candles[:-24], 14)
     atr_ratio = atr1h / atr1h_day_ago if atr1h_day_ago else 1.0
 
@@ -1322,6 +1332,25 @@ def check_daily_sl_count(symbol: str, history_records: List[Dict[str, Any]], now
     return count
 
 
+def record_scan(state: Dict[str, Any], now: datetime, btc_bias: str,
+                movers: int, analyzed: int, qualified: int) -> None:
+    """마지막 스캔 결과와 리포트 이후 누적 탈락 사유를 상태에 남긴다 (표시 전용)."""
+    try:
+        funnel = dict(SCAN_FUNNEL.most_common())
+        state["last_scan"] = {"time": now.isoformat(), "btc": btc_bias, "movers": movers,
+                              "analyzed": analyzed, "qualified": qualified, "funnel": funnel}
+        agg = state.setdefault("scan_agg", {"since": now.isoformat(), "runs": 0, "analyzed": 0,
+                                            "qualified": 0, "funnel": {}, "btc": {}})
+        agg["runs"] += 1
+        agg["analyzed"] += analyzed
+        agg["qualified"] += qualified
+        for key, value in funnel.items():
+            agg["funnel"][key] = agg["funnel"].get(key, 0) + value
+        agg["btc"][btc_bias] = agg["btc"].get(btc_bias, 0) + 1
+    except Exception:
+        logging.exception("record scan failed")
+
+
 def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]],
                          now: datetime, start_time: float, btc_bias: str) -> bool:
     active = state["active_slots"]
@@ -1373,6 +1402,8 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
 
     candidates.sort(key=lambda item: item[0], reverse=True)
     qualified: List[Dict[str, Any]] = []
+    SCAN_FUNNEL.clear()
+    analyzed = 0
     for volume, symbol, price, change, direction in candidates[:MAX_CANDIDATES]:
         if time.time() - start_time > SCAN_BUDGET_SEC:
             logging.info("Scan budget exceeded; remaining candidates deferred.")
@@ -1382,6 +1413,7 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
             if theme and count_theme_slots(active, theme, theme_sign) >= MAX_PER_THEME:
                 continue
 
+            analyzed += 1
             analysis = analyze_signal(symbol, direction, now_ts, price, btc_bias)
             if not analysis:
                 continue
@@ -1412,6 +1444,7 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
         except Exception:
             logging.exception("Candidate analysis failed for %s", symbol)
 
+    record_scan(state, now, btc_bias, len(candidates), analyzed, len(qualified))
     qualified.sort(
         key=lambda item: (item["analysis"]["score"], item["volume"]),
         reverse=True,
@@ -1583,11 +1616,23 @@ def maybe_send_daily_report(state: Dict[str, Any], tickers: Dict[str, float],
     report = build_slot_status_message(state, tickers, stats)
     try:
         import signal_pro
-        report = f"🌅 <b>일일 리포트</b>\n{signal_pro.period_summary_line()}\n\n{report}"
+        scanner = signal_pro.scanner_block(state)
+        report = (f"🌅 <b>일일 리포트</b>\n{signal_pro.period_summary_line()}\n\n{report}"
+                  + (f"\n\n{scanner}" if scanner else ""))
+        state["scan_agg"] = {"since": now.isoformat(), "runs": 0, "analyzed": 0,
+                             "qualified": 0, "funnel": {}, "btc": {}}
     except Exception:
         logging.exception("period summary failed")
     send_telegram_message(report)
     state["last_report_date"] = today
+    if now.weekday() == 0:
+        try:
+            import signal_pro
+            weekly = signal_pro.weekly_report()
+            if weekly:
+                send_telegram_message(weekly)
+        except Exception:
+            logging.exception("weekly report failed")
     send_daily_charts()
     return True
 

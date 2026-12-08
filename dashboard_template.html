@@ -99,6 +99,11 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
 .note{color:var(--muted);font-size:12px;margin-top:10px}
 .empty{color:var(--muted);font-size:13px;padding:18px 0;text-align:center}
+.scan{border-top:1px solid var(--grid);margin-top:10px;padding-top:10px;font-size:12.5px;color:var(--muted)}
+.scan:empty{display:none}
+.scan b{color:var(--ink);font-weight:500}
+.scan .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.scan .chips span{background:var(--grid);border-radius:999px;padding:2px 9px;color:var(--ink)}
 
 /* 히어로 */
 .hero .lbl{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}
@@ -277,6 +282,7 @@ tr:last-child td{border-bottom:0}
       <div class="card">
         <h2>지금 보유 (가상) <span class="sub" id="slotSub"></span></h2>
         <div class="pos-list" id="slotList"></div>
+        <div class="scan" id="scanInfo"></div>
       </div>
     </div>
     <div class="kpis six" id="sigKpi"></div>
@@ -346,7 +352,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const store = { get(k) { try { return localStorage.getItem("gb2_" + k); } catch (_) { return null; } },
                 set(k, v) { try { localStorage.setItem("gb2_" + k, v); } catch (_) {} } };
 let tab = "auto", period = 30, ver = "cur", aflt = "all", sflt = "all", autoShow = 20, sigShow = 20;
-let calA = null, calS = null, charts = {}, prices = {}, liveSlots = null;
+let calA = null, calS = null, charts = {}, prices = {}, liveSlots = null, liveScan = null;
 
 // ── 포맷 ──
 const sgn = x => (x > 0 ? "+" : x < 0 ? "−" : "");
@@ -557,6 +563,17 @@ function renderSlots() {
   const slots = liveSlots || DATA.slots || [];
   $("slotSub").textContent = slots.length ? `${slots.length}개 · 실시간 가격` : "";
   $("slotList").innerHTML = slots.length ? slots.map(p => posCard(p, false)).join("") : `<div class="empty">지금 가상 보유 중인 시그널이 없어요<br><span style="font-size:12px">추세가 정렬된 종목이 없으면 쉬어요</span></div>`;
+  renderScan();
+}
+function renderScan() {
+  const sc = liveScan || DATA.scan;
+  if (!sc || !sc.time) { $("scanInfo").innerHTML = ""; return; }
+  const ago = Math.max(0, Math.round((Date.now() - new Date(sc.time)) / 60000));
+  const btc = { LONG: "상승", SHORT: "하락", FLAT: "횡보" }[sc.btc] || sc.btc;
+  const f = Object.entries(sc.funnel || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const n = sc.analyzed || 0;
+  $("scanInfo").innerHTML = `🔭 <b>마지막 스캔</b> ${ago < 1 ? "방금" : ago + "분 전"} · 움직인 종목 ${sc.movers} → 분석 ${n} → <b>통과 ${sc.qualified}</b> · BTC ${esc(btc)}` +
+    (f.length && n ? `<div class="chips">${f.map(([k, v]) => `<span>${esc(k)} ${Math.round(v / n * 100)}%</span>`).join("")}</div>` : "");
 }
 
 // ── 연구 ──
@@ -617,6 +634,7 @@ async function pollSlots() {
       return { sym, s: sym.replace("_USDT", ""), d: p.direction === "LONG" ? "L" : "S", e: +p.entry_price, t: String(p.entry_time).slice(0, 19) + "Z", sl: +p.stop_loss,
         risk: Math.abs(p.entry_price - stop0), tp: [+p.tp1, +p.tp2, +p.tp3], lv: p.leverage, sc: p.score, tp1: !!p.tp1_reached, tp2: !!p.tp2_reached,
         why: p.reasons || [], ai: (p.ai || {}).verdict || "" }; });
+    liveScan = st.last_scan || null;
     if (tab === "signal") renderSlots();
     pollPrices();
   } catch (_) {}

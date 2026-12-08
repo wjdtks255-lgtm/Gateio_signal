@@ -261,3 +261,67 @@ def send_signal_chart(symbol: str, info: Dict[str, Any], reply_to: Optional[int]
                 send_photo(path, reply_to=reply_to)
     except Exception:
         logging.exception("signal chart failed for %s", symbol)
+
+
+# ───────────────────────────── 시장 스캐너 ─────────────────────────────
+BTC_KO = {"LONG": "상승", "SHORT": "하락", "FLAT": "횡보"}
+
+
+def scanner_block(state: Dict[str, Any]) -> str:
+    """리포트 이후 스캔에서 후보가 어디서 탈락했는지 — 시그널이 왜 없는지 설명."""
+    agg = state.get("scan_agg") or {}
+    analyzed = int(agg.get("analyzed", 0))
+    if not agg.get("runs"):
+        return ""
+    funnel = sorted((agg.get("funnel") or {}).items(), key=lambda kv: kv[1], reverse=True)
+    btc = agg.get("btc") or {}
+    btc_main = max(btc, key=btc.get) if btc else "FLAT"
+    lines = [f"🔭 <b>시장 스캐너</b> (스캔 {agg['runs']}회 · 후보 분석 {analyzed}건 → 통과 {agg.get('qualified', 0)}건)",
+             f"BTC 1H 방향: 주로 <b>{BTC_KO.get(btc_main, btc_main)}</b>"]
+    if analyzed and funnel:
+        lines.append("주요 탈락 사유:")
+        for key, value in funnel[:4]:
+            lines.append(f"• {html.escape(key)} <code>{value / analyzed * 100:.0f}%</code>")
+        top = funnel[0][0]
+        if top == "1H 추세 불일치" and funnel[0][1] / analyzed >= 0.6:
+            lines.append("💤 대부분 1H 추세가 없는 횡보장 — 눌림목 전략은 쉬는 게 정상입니다.")
+    return "\n".join(lines)
+
+
+# ───────────────────────────── 주간 리포트 ─────────────────────────────
+EXIT_KO = {"SL": "손절", "TRAILING_STOP": "트레일링", "TP2_PROTECT": "TP2 보호", "TP3": "TP3",
+           "ROTATE": "회전", "TIME_STOP": "타임스탑"}
+
+
+def weekly_report() -> str:
+    b = _bot()
+    now = datetime.now(timezone.utc)
+    rows = [r for r in _current_records()
+            if (now - b.parse_iso(str(r.get("closed_at", "")), now)) <= timedelta(days=7)]
+    if not rows:
+        return ""
+    s = _summ(rows)
+    lines = [f"🗓️ <b>주간 시그널 리포트</b> (최근 7일)", LINE,
+             f"종료 <b>{s['n']:.0f}건</b> · 합계 <code>{s['sum']:+.1f}R</code> · 평균 <code>{s['avg']:+.2f}R</code>",
+             f"승률 {s['wr']:.0f}% · PF {s['pf']:.2f}"]
+    for label, cond in (("🟢 롱", lambda r: r.get("direction") == "LONG"),
+                        ("🔴 숏", lambda r: r.get("direction") == "SHORT"),
+                        ("🤖 기준통과", lambda r: _auto_pass(r) == 1),
+                        ("➖ 기준미달", lambda r: _auto_pass(r) == 0)):
+        g = _summ([r for r in rows if cond(r)])
+        if g["n"]:
+            lines.append(f"{label} {g['n']:.0f}건 <code>{g['sum']:+.1f}R</code> (승률 {g['wr']:.0f}%)")
+    reasons: Dict[str, List[float]] = {}
+    for r in rows:
+        reasons.setdefault(r.get("exit_reason", ""), []).append(float(r["net_r"]))
+    lines.append("종료 유형: " + " · ".join(
+        f"{EXIT_KO.get(k, k)} {len(v)}" for k, v in sorted(reasons.items(), key=lambda kv: -len(kv[1]))))
+    ranked = sorted(rows, key=lambda r: float(r["net_r"]), reverse=True)
+    def nm(r): return f"{r['symbol'].replace('_USDT', '')} {'롱' if r.get('direction') == 'LONG' else '숏'} <code>{float(r['net_r']):+.2f}R</code>"
+    lines.append("🏅 베스트: " + ", ".join(nm(r) for r in ranked[:3]))
+    lines.append("🥀 워스트: " + ", ".join(nm(r) for r in ranked[-3:][::-1] if float(r["net_r"]) < 0) if float(ranked[-1]["net_r"]) < 0 else "🥀 워스트: 손실 없음")
+    missed = [r for r in rows if float(r["net_r"]) < 0 and b.safe_float(r.get("mfe_r")) >= 0.8]
+    if missed:
+        lines.append(f"💡 +0.8R 이상 갔다가 손실로 끝난 건 {len(missed)}건")
+    lines.append(f"\n📊 <a href='{SIGNAL_DASH}'>대시보드에서 자세히</a>")
+    return "\n".join(lines)
