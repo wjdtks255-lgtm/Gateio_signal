@@ -173,9 +173,12 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .upd .utabs button.on{background:var(--surface);color:var(--text);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .upd .utabs button small{font-size:11px;margin-left:3px;opacity:.7}
 .upd .tag{display:inline-block;font-size:10px;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;background:var(--surface2);color:var(--sub)}
-.upd .tag.page{color:#5b5bd6;background:rgba(91,91,214,.12)}
+.upd .tag.web{color:#5b5bd6;background:rgba(91,91,214,.12)}
 .upd .tag.rule{color:#c2410c;background:rgba(194,65,12,.12)}
-.upd .tag.report{color:#0f766e;background:rgba(15,118,110,.12)}
+.upd .tag.briefing{color:#b45309;background:rgba(180,83,9,.12)}
+.upd .tag.signal{color:#dc2626;background:rgba(220,38,38,.11)}
+.upd .tag.intraday{color:#0f766e;background:rgba(15,118,110,.12)}
+.upd .tag.weekly{color:#2563eb;background:rgba(37,99,235,.12)}
 .upd .tag.guide{color:#7c3aed;background:rgba(124,58,237,.12)}
 .upd .ud .tm{display:block;margin-top:2px;font-size:11px}
 .upd .pager{display:flex;justify-content:center;align-items:center;gap:4px;padding:10px 0 8px;border-top:1px solid var(--border)}
@@ -585,11 +588,12 @@ const UPD_SOURCES = SOURCES.map(u => u.replace("signals.json", "updates.json"));
 const linkify = t => esc(t).replace(/https?:\/\/[^\s)]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 let UPD = [], updPage = 0, updCat = "all";
 const UPD_PER = 5;
-const UPD_CATS = {page: "페이지", rule: "매매 기준", report: "리포트", guide: "운영 안내"};
+const UPD_CATS = {web: "웹", briefing: "모닝 브리핑", signal: "매수 후보", intraday: "장중 점검", weekly: "주간 결산", rule: "매매 기준", guide: "운영 안내"};
+const catsOf = u => [].concat(u.cat || []);
 function renderUpdates(scroll){
   if (!UPD.length){ $("updates").innerHTML = '<div class="empty">업데이트 내역을 불러오지 못했습니다.</div>'; return; }
-  const LIST = updCat === "all" ? UPD : UPD.filter(u => u.cat === updCat);
-  $("utabs").innerHTML = [["all", "전체", UPD.length], ...Object.entries(UPD_CATS).map(([k, v]) => [k, v, UPD.filter(u => u.cat === k).length]).filter(x => x[2])]
+  const LIST = updCat === "all" ? UPD : UPD.filter(u => catsOf(u).includes(updCat));
+  $("utabs").innerHTML = [["all", "전체", UPD.length], ...Object.entries(UPD_CATS).map(([k, v]) => [k, v, UPD.filter(u => catsOf(u).includes(k)).length]).filter(x => x[2])]
     .map(([k, v, n]) => `<button data-c="${k}" class="${k === updCat ? "on" : ""}">${v}<small>${n}</small></button>`).join("");
   $("utabs").querySelectorAll("button").forEach(b => b.onclick = () => { updCat = b.dataset.c; updPage = 0; renderUpdates(); });
   const pages = Math.max(1, Math.ceil(LIST.length / UPD_PER));
@@ -603,7 +607,7 @@ function renderUpdates(scroll){
       + `<button data-p="${updPage + 1}" ${updPage === pages - 1 ? "disabled" : ""} aria-label="다음 페이지">›</button></div>`;
   }
   $("updates").innerHTML = list.map(u => `<div class="u"><div class="ud num">${u.date.slice(2).replace(/-/g, ".")}${u.time ? `<span class="tm">${esc(u.time)}</span>` : ""}</div><div>
-    <div class="ut">${esc(u.title)}${UPD_CATS[u.cat] ? `<span class="tag ${u.cat}">${UPD_CATS[u.cat]}</span>` : ""}${u === UPD[0] && (Date.now() - new Date(u.date)) < 7 * 864e5 ? '<span class="new">NEW</span>' : ""}</div>
+    <div class="ut">${esc(u.title)}${catsOf(u).filter(c => UPD_CATS[c]).map(c => `<span class="tag ${c}">${UPD_CATS[c]}</span>`).join("")}${u === UPD[0] && (Date.now() - new Date(u.date)) < 7 * 864e5 ? '<span class="new">NEW</span>' : ""}</div>
     <ul>${u.items.map(i => `<li>${linkify(i)}</li>`).join("")}</ul></div></div>`).join("") + pager;
   $("updates").querySelectorAll(".pager button").forEach(btn => btn.onclick = () => { updPage = +btn.dataset.p; renderUpdates(true); });
   if (scroll) $("updates-h").scrollIntoView({behavior: "smooth", block: "start"});
