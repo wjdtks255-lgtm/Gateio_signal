@@ -350,7 +350,7 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
         <li>설치하면 홈 화면 아이콘으로 바로 열리고, 인터넷이 끊겨도 마지막으로 불러온 기록을 볼 수 있습니다.</li>
         <li>기록은 열 때마다 최신으로 불러옵니다. 화면이 예전 그대로라면 앱을 완전히 닫았다가 다시 열어 주세요.</li>
         <li>알림은 앱이 아니라 텔레그램 채널로 받습니다. 채널에 들어와 알림을 켜 두시면 됩니다.</li>
-        <li id="nicknote" style="display:none">처음 열 때 아이디·비밀번호·닉네임으로 회원가입할 수 있습니다(건너뛰어도 이용에는 지장이 없습니다). 같은 아이디와 비밀번호로 휴대폰·PC 어디서든 로그인하면 같은 계정으로 이어지고, 페이지에는 닉네임으로 표시됩니다. 닉네임은 바꿀 수 없으며, 닉네임과 접속 시각은 이용 현황 파악에만 쓰고 운영자만 확인합니다. 아이디·비밀번호를 잊으면 문의해 주세요.</li>
+        <li id="nicknote" style="display:none">처음 열 때 아이디·비밀번호·닉네임으로 회원가입할 수 있습니다(건너뛰어도 이용에는 지장이 없습니다). 같은 아이디와 비밀번호로 휴대폰·PC 어디서든 로그인하면 같은 계정으로 이어지고, 페이지에는 닉네임으로 표시됩니다. 닉네임은 바꿀 수 없으며, 닉네임·이메일·접속 시각은 이용 현황 파악과 비밀번호 찾기에만 쓰고 운영자만 확인합니다. 비밀번호를 잊으면 로그인 창의 '비밀번호를 잊으셨나요?'에서 등록한 이메일로 인증번호를 받아 새로 정할 수 있습니다. 이메일을 등록하지 않았거나 아이디를 잊으면 문의해 주세요.</li>
       </ul></div>
     </details>
     <details id="rules">
@@ -443,12 +443,15 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
     <p id="acnote"></p>
     <input id="aclogin" maxlength="20" autocomplete="username" autocapitalize="off" placeholder="아이디 (영문·숫자 4~20자)">
     <input id="acnick" maxlength="12" autocomplete="nickname" placeholder="닉네임 (화면에 보이는 이름, 2~12자)">
+    <input id="acmail" type="email" maxlength="254" autocomplete="email" autocapitalize="off" placeholder="이메일 (비밀번호 찾기용, 선택)">
+    <input id="accode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="메일로 받은 인증번호 6자리">
     <input id="acpw" type="password" maxlength="30" autocomplete="current-password" placeholder="비밀번호 (4자 이상)">
     <input id="acpw2" type="password" maxlength="30" autocomplete="new-password" placeholder="비밀번호 확인">
-    <label class="showpw"><input type="checkbox" id="acshow"> 비밀번호 보기</label>
+    <label class="showpw" id="acshowl"><input type="checkbox" id="acshow"> 비밀번호 보기</label>
     <div class="err" id="acerr"></div>
     <div class="acts"><button class="skip" id="acskip">다음에 하기</button><button class="ok" id="acok">로그인</button></div>
-    <small>닉네임과 접속 시각은 이용 현황 파악에만 쓰며 운영자만 확인합니다. 비밀번호는 암호화해 저장하므로 운영자도 볼 수 없습니다. 아이디·비밀번호를 잊으면 문의해 주세요.</small>
+    <button class="linkbtn" id="acforgot">비밀번호를 잊으셨나요?</button>
+    <small>닉네임·이메일·접속 시각은 이용 현황 파악과 비밀번호 찾기에만 쓰며 운영자만 확인합니다. 비밀번호는 암호화해 저장하므로 운영자도 볼 수 없습니다. 아이디를 잊으면 문의해 주세요.</small>
   </div>
 </div>
 <script>
@@ -831,12 +834,20 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     taken: "이미 다른 분이 쓰는 닉네임입니다.",
     no_account: "없는 아이디입니다. 처음이시라면 '회원가입'을 눌러 주세요.",
     locked: "비밀번호를 여러 번 틀려 10분 동안 로그인할 수 없습니다.",
+    bad_mail: "이메일 주소를 다시 확인해 주세요.",
+    no_mail: "이 아이디에는 등록된 이메일이 없어 메일로 찾을 수 없습니다. 운영자에게 문의해 주세요.",
+    day_limit: "오늘은 인증 메일을 더 보낼 수 없습니다. 내일 다시 시도하거나 운영자에게 문의해 주세요.",
+    quota: "오늘 보낼 수 있는 메일이 모두 소진되었습니다. 내일 다시 시도해 주세요.",
+    code_expired: "인증번호가 만료되었습니다. 10분 뒤 인증번호를 다시 받아 주세요.",
+    expired: "로그인이 만료되었습니다. 다시 로그인해 주세요.",
   };
 
+  let hasMail = true;
   const hello = n => {
     if (!n){ $("hello").style.display = "none"; return; }
-    $("hello").innerHTML = `${esc(n)}님<button id="logout">로그아웃</button>`;
+    $("hello").innerHTML = `${esc(n)}님${hasMail ? "" : `<button id="mailbtn">이메일 등록</button>`}<button id="logout">로그아웃</button>`;
     $("hello").style.display = "";
+    if (!hasMail) $("mailbtn").onclick = () => open("email");
     $("logout").onclick = async () => {
       const t = get("kr_token"); del("kr_token"); del("kr_nick"); hello("");
       try { await call({action: "logout", token: t}); } catch (e) {}
@@ -847,46 +858,98 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     $("hello").innerHTML = `<button id="loginbtn" style="padding:0">로그인</button>`; $("hello").style.display = "";
     $("loginbtn").onclick = () => open("login");
   };
-  function setMode(m){
+  // 모드별로 보이는 칸: login, signup, reset(인증번호 받기), reset2(인증번호·새 비밀번호), email(로그인한 계정에 이메일 등록)
+  const MODES = {
+    login:  {f: ["aclogin", "acpw", "acshowl", "acforgot"], ok: "로그인", note: "가입한 아이디와 비밀번호를 입력해 주세요."},
+    signup: {f: ["aclogin", "acnick", "acmail", "acpw", "acpw2", "acshowl"], ok: "가입하기", note: "아이디와 비밀번호로 휴대폰·PC 어디서든 로그인하고, 페이지에는 닉네임으로 표시됩니다. 닉네임은 한 번 정하면 바꿀 수 없습니다. 이메일을 등록해 두면 비밀번호를 잊었을 때 메일로 찾을 수 있습니다."},
+    reset:  {f: ["aclogin", "acforgot"], ok: "인증번호 받기", note: "아이디를 입력하면 가입할 때 등록한 이메일로 인증번호를 보내드립니다."},
+    reset2: {f: ["aclogin", "accode", "acpw", "acpw2", "acshowl", "acforgot"], ok: "비밀번호 바꾸기", note: ""},
+    email:  {f: ["acmail"], ok: "등록하기", note: "비밀번호를 잊었을 때 인증번호를 받을 이메일을 등록해 주세요. 운영자만 볼 수 있고 비밀번호 찾기에만 씁니다."},
+  };
+  const ALL = ["aclogin", "acnick", "acmail", "accode", "acpw", "acpw2", "acshowl", "acforgot"];
+  function setMode(m, note){
     mode = m; err("");
+    const M = MODES[m];
+    $("actabs").style.display = m === "login" || m === "signup" ? "" : "none";
     document.querySelectorAll("#actabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
-    $("acpw2").style.display = $("acnick").style.display = m === "signup" ? "" : "none";
-    $("acnote").textContent = m === "signup"
-      ? "아이디와 비밀번호로 휴대폰·PC 어디서든 로그인하고, 페이지에는 닉네임으로 표시됩니다. 닉네임은 한 번 정하면 바꿀 수 없습니다."
-      : "가입한 아이디와 비밀번호를 입력해 주세요.";
-    $("acok").textContent = m === "signup" ? "가입하기" : "로그인";
+    ALL.forEach(k => $(k).style.display = M.f.includes(k) ? "" : "none");
+    $("aclogin").readOnly = m === "reset2";
+    $("acmail").placeholder = m === "email" ? "이메일 주소" : "이메일 (비밀번호 찾기용, 선택)";
+    $("acpw").placeholder = m === "reset2" ? "새 비밀번호 (4자 이상)" : "비밀번호 (4자 이상)";
+    $("acpw").autocomplete = m === "login" ? "current-password" : "new-password";
+    $("acforgot").textContent = m === "login" ? "비밀번호를 잊으셨나요?" : "로그인으로 돌아가기";
+    $("acnote").textContent = note || M.note;
+    $("acok").textContent = M.ok;
   }
-  function open(m){ setMode(m); $("nickbg").classList.add("on"); setTimeout(() => $("aclogin").focus(), 50); }
+  function open(m){ setMode(m); $("nickbg").classList.add("on"); setTimeout(() => $(m === "email" ? "acmail" : "aclogin").focus(), 50); }
   const close = () => $("nickbg").classList.remove("on");
 
   document.querySelectorAll("#actabs button").forEach(b => b.onclick = () => setMode(b.dataset.m));
   $("acskip").onclick = () => { set("kr_nick_skip", "1"); close(); if (!get("kr_token")) showLoginBtn(); };
+  $("acforgot").onclick = () => setMode(mode === "login" ? "reset" : "login");
+  const okMail = m => m.length <= 254 && /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(m);
+  const done = r => {
+    set("kr_token", r.token); set("kr_nick", r.nick); del("kr_nick_skip");
+    $("acpw").value = $("acpw2").value = $("accode").value = ""; $("acshow").checked = false; $("acpw").type = $("acpw2").type = "password";
+    hasMail = !!r.mail; hello(r.nick); close();
+  };
   const submit = async () => {
-    const login = $("aclogin").value.trim(), nick = $("acnick").value.trim(), pw = $("acpw").value;
+    const login = $("aclogin").value.trim(), nick = $("acnick").value.trim(), pw = $("acpw").value, mail = $("acmail").value.trim();
+    if (mode === "email"){
+      if (!okMail(mail)) return err(MSG.bad_mail);
+      $("acok").disabled = true; err("");
+      try {
+        const r = await call({action: "setmail", token: get("kr_token"), mail});
+        if (r.ok){ hasMail = true; hello(get("kr_nick")); close(); }
+        else err(MSG[r.reason] || "처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+      } catch (e) { err("연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요."); }
+      $("acok").disabled = false; return;
+    }
     if (!/^[a-zA-Z0-9_]{4,20}$/.test(login)) return err(MSG.bad_login);
+    if (mode === "reset"){
+      $("acok").disabled = true; err("");
+      try {
+        const r = await call({action: "reset_req", login});
+        if (r.ok) setMode("reset2", `${r.to} 으로 인증번호를 보냈습니다. 메일이 안 보이면 스팸함도 확인해 주세요. 10분 안에 입력해 주세요.`);
+        else if (r.reason === "wait") setMode("reset2", `${r.to} 으로 이미 인증번호를 보냈습니다. 받은 번호를 입력해 주세요. 다시 받으려면 10분 뒤에 시도해 주세요.`);
+        else err(MSG[r.reason] || "메일을 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+      } catch (e) { err("연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요."); }
+      $("acok").disabled = false; return;
+    }
+    if (mode === "reset2"){
+      const code = $("accode").value.replace(/\D/g, "");
+      if (code.length !== 6) return err("메일로 받은 인증번호 6자리를 입력해 주세요.");
+      if (pw.length < 4 || pw.length > 30) return err(MSG.pw_len);
+      if (pw !== $("acpw2").value) return err("비밀번호 확인이 일치하지 않습니다.");
+      $("acok").disabled = true; err("");
+      try {
+        const r = await call({action: "reset", login, code, pw});
+        if (r.ok && r.token) done(r);
+        else if (r.reason === "wrong_code") err(r.left > 0 ? `인증번호가 맞지 않습니다. (${r.left}번 더 틀리면 인증번호를 다시 받아야 합니다)` : MSG.code_expired);
+        else err(MSG[r.reason] || "처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+      } catch (e) { err("연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요."); }
+      $("acok").disabled = false; return;
+    }
     if (mode === "signup" && !/^[가-힣a-zA-Z0-9_]{2,12}$/.test(nick)) return err(MSG.invalid);
     if (pw.length < 4 || pw.length > 30) return err(MSG.pw_len);
     if (mode === "signup" && pw !== $("acpw2").value) return err("비밀번호 확인이 일치하지 않습니다.");
+    if (mode === "signup" && mail && !okMail(mail)) return err(MSG.bad_mail);
     $("acok").disabled = true; err("");
     try {
-      const r = await call({action: mode, login, nick, pw});
-      if (r.ok && r.token){
-        set("kr_token", r.token); set("kr_nick", r.nick); del("kr_nick_skip");
-        $("acpw").value = $("acpw2").value = ""; $("acshow").checked = false; $("acpw").type = $("acpw2").type = "password";
-        hello(r.nick); close();
-      } else if (r.reason === "wrong_pw") err(`비밀번호가 맞지 않습니다.${r.left > 0 ? ` (${r.left}번 더 틀리면 10분 동안 잠깁니다)` : ""}`);
+      const r = await call({action: mode, login, nick, pw, mail: mode === "signup" ? mail : ""});
+      if (r.ok && r.token) done(r); else if (r.reason === "wrong_pw") err(`비밀번호가 맞지 않습니다.${r.left > 0 ? ` (${r.left}번 더 틀리면 10분 동안 잠깁니다)` : ""}`);
       else err(MSG[r.reason] || "처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
     } catch (e) { err("연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요."); }
     $("acok").disabled = false;
   };
   $("acshow").onchange = () => { const t = $("acshow").checked ? "text" : "password"; $("acpw").type = t; $("acpw2").type = t; };
   $("acok").onclick = submit;
-  ["aclogin", "acnick", "acpw", "acpw2"].forEach(k => $(k).onkeydown = e => { if (e.key === "Enter") submit(); });
+  ["aclogin", "acnick", "acmail", "accode", "acpw", "acpw2"].forEach(k => $(k).onkeydown = e => { if (e.key === "Enter") submit(); });
 
   const token = get("kr_token"), nick = get("kr_nick");
   if (token) hello(nick);
   call({action: "visit", token}).then(r => {
-    if (r.ok && r.nick){ if (r.nick !== nick){ set("kr_nick", r.nick); } hello(r.nick); }
+    if (r.ok && r.nick){ if (r.nick !== nick){ set("kr_nick", r.nick); } hasMail = r.mail !== false; hello(r.nick); }
     else if (r.ok && r.expired){ del("kr_token"); del("kr_nick"); hello(""); open("login"); }   // 계정이 지워졌거나 로그아웃됨
     else if (!token){ get("kr_nick_skip") ? showLoginBtn() : open("signup"); }
   }).catch(() => { if (!token){ get("kr_nick_skip") ? showLoginBtn() : open("signup"); } });
