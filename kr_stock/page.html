@@ -830,6 +830,10 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
   hello(nick);
   call({action: "visit"}).then(r => {
     if (r.ok && r.nick){ if (r.nick !== nick){ set("kr_nick", r.nick); hello(r.nick); } }
+    else if (r.ok && nick){   // 운영자가 시트에서 닉네임을 지운 경우: 다시 정하게 한다
+      try { localStorage.removeItem("kr_nick"); localStorage.removeItem("kr_nick_skip"); } catch (e) {}
+      $("hello").style.display = "none"; ask();
+    }
     else if (!nick && !get("kr_nick_skip")) ask();
   }).catch(() => { if (!nick && !get("kr_nick_skip")) ask(); });
 })();
