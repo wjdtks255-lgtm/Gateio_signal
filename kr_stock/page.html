@@ -223,6 +223,31 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .nickbox .acts{display:flex;gap:8px;justify-content:flex-end}
 .nickbox button{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .nickbox .ok{background:var(--text);color:var(--surface)} .nickbox .skip{background:none;color:var(--muted)}
+.nickbox .agree{margin-top:12px;padding:11px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--border)}
+.nickbox .agree .pn{font-size:12.5px;line-height:1.6;color:var(--sub)}
+.nickbox .agree .showpw{margin-top:8px;font-weight:700;color:var(--text)}
+.inlink{border:0;background:none;padding:0;font:inherit;color:var(--down);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.privbg{position:fixed;inset:0;background:rgba(10,12,16,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:70;overflow-y:auto}
+.privbg.on{display:flex}
+.privbox{background:var(--surface);color:var(--text);border-radius:18px;max-width:520px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.privbox h3{margin:0 0 4px;font-size:18px}
+.privbox .x{float:right;border:0;background:var(--surface2);color:var(--sub);width:30px;height:30px;border-radius:50%;font-size:14px;cursor:pointer}
+.priv{font-size:13.5px;line-height:1.7;color:var(--sub)}
+.priv h4{margin:14px 0 4px;font-size:14px;color:var(--text)}
+.priv ul{margin:0;padding-left:18px}
+.priv li{margin:2px 0}
+.priv b{color:var(--text)}
+.priv .no{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding:0;list-style:none}
+.priv .no li{background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;margin:0}
+.wd{margin-top:16px;padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--surface2)}
+.wd b{display:block;font-size:14px;margin-bottom:4px;color:var(--text)}
+.wd p{margin:0 0 8px;font-size:12.5px;line-height:1.6;color:var(--sub)}
+.wd input{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+.wd button.go{margin-top:8px;width:100%;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:800;background:var(--up);color:#fff;cursor:pointer}
+.wd button.go:disabled{opacity:.5}
+.wd .werr{color:var(--up);font-size:12.5px;margin-top:6px;min-height:1em}
+.nickbox .inlink,.nickbox .inlink:hover{display:inline;width:auto;height:auto;padding:0;margin:0;background:none;border:0;font-size:inherit;color:var(--down);box-shadow:none}
+.footlinks{text-align:center;font-size:12.5px;color:var(--muted);margin:18px 0 6px}
 .nickbox small{display:block;margin-top:12px;font-size:11px;line-height:1.6;color:var(--muted)}
 .hello{font-size:12px;color:var(--sub);font-weight:600}
 html.locked main{display:none}
@@ -647,6 +672,10 @@ html.locked .nickbox .brand{display:block}
         <li>투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.</li>
       </ul></div>
     </details>
+    <details id="privacy">
+      <summary>개인정보 처리 안내</summary>
+      <div class="body"><div class="priv" id="privguide"></div><p><button type="button" class="inlink" id="privwd">회원 탈퇴하기 ›</button></p></div>
+    </details>
     <details id="contact" style="display:none">
       <summary>문의</summary>
       <div class="body"><ul>
@@ -655,6 +684,7 @@ html.locked .nickbox .brand{display:block}
       </ul></div>
     </details>
   </section>
+  <p class="footlinks"><button type="button" class="inlink" data-priv>개인정보 처리 안내</button> · 문의 텔레그램 @wjdtks255</p>
 </main>
 <div class="nickbg" id="nickbg" role="dialog" aria-modal="true" aria-label="로그인">
   <div class="nickbox">
@@ -668,10 +698,21 @@ html.locked .nickbox .brand{display:block}
     <input id="acpw" type="password" maxlength="30" autocomplete="current-password" placeholder="비밀번호 (4자 이상)">
     <input id="acpw2" type="password" maxlength="30" autocomplete="new-password" placeholder="비밀번호 확인">
     <div class="chkrow"><label class="showpw" id="acsavel"><input type="checkbox" id="acsave"> 아이디·비밀번호 저장</label><label class="showpw" id="acshowl"><input type="checkbox" id="acshow"> 비밀번호 보기</label></div>
+    <div class="agree" id="acagreel"><div class="pn">🔒 <b>실명·전화번호·생년월일 등은 받지 않습니다.</b> 아이디·닉네임·비밀번호(암호화)와 접속 기록만 서비스 운영에 쓰며, 외부에 제공하지 않습니다. <button type="button" class="inlink" data-priv>자세히 보기</button></div>
+      <label class="showpw"><input type="checkbox" id="acagree"> 개인정보 처리 안내를 확인했고 동의합니다 (필수)</label></div>
     <div class="err" id="acerr"></div>
     <div class="acts"><button class="skip" id="acskip">다음에 하기</button><button class="ok" id="acok">로그인</button></div>
     <button class="linkbtn" id="acforgot">비밀번호를 잊으셨나요?</button>
-    <small>닉네임·이메일·접속 시각은 이용 현황 파악과 비밀번호 찾기에만 쓰며 운영자만 확인합니다. 비밀번호는 암호화해 저장하므로 운영자도 볼 수 없습니다. 아이디를 잊으면 문의해 주세요.</small>
+    <small>비밀번호는 암호화해 저장하므로 운영자도 볼 수 없습니다. 아이디를 잊으면 문의해 주세요. <button type="button" class="inlink" data-priv>개인정보 처리 안내</button></small>
+  </div>
+</div>
+<div class="privbg" id="privbg" role="dialog" aria-modal="true" aria-label="개인정보 처리 안내">
+  <div class="privbox"><button class="x" id="privx" aria-label="닫기">✕</button><h3>개인정보 처리 안내</h3>
+    <div class="priv" id="privbody"></div>
+    <div class="wd" id="wdbox"><b>회원 탈퇴</b>
+      <p>탈퇴하면 계정, 로그인 기록, 보낸 채팅과 1:1 대화가 바로 삭제되며 되돌릴 수 없습니다. 같은 아이디로 다시 가입할 수 있습니다.</p>
+      <input id="wdpw" type="password" maxlength="30" autocomplete="current-password" placeholder="비밀번호 확인">
+      <button class="go" id="wdgo">탈퇴하기</button><div class="werr" id="wderr"></div></div>
   </div>
 </div>
 <div class="chatbg" id="chatbg">
@@ -1282,6 +1323,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
   const err = t => { $("acerr").textContent = t; };
   let mode = "login";
   const MSG = {
+    no_agree: "개인정보 처리 안내에 동의해야 가입할 수 있습니다.",
     invalid: "닉네임은 한글·영문·숫자 2~12자로 입력해 주세요.",
     pw_len: "비밀번호는 4~30자로 입력해 주세요.",
     bad_login: "아이디는 영문·숫자 4~20자로 입력해 주세요.",
@@ -1315,15 +1357,62 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
   // 로그인 전에는 페이지 내용을 가리고 가입·로그인 창만 보여 준다
   const lock = () => { document.documentElement.classList.add("locked"); scrollTo(0, 0); };
   const gate = () => { lock(); open(get("kr_member") ? "login" : "signup"); };
+  // 개인정보 처리 안내·회원 탈퇴
+  const PRIV = `<ul class="no"><li>실명 X</li><li>전화번호 X</li><li>생년월일 X</li><li>주소 X</li><li>주민등록번호 X</li><li>계좌·카드 정보 X</li></ul>
+    <h4>1. 받지 않는 정보</h4><p style="margin:0">실명, 전화번호, 생년월일, 주소, 주민등록번호, 계좌·카드 정보는 받지 않습니다.</p>
+    <h4>2. 저장하는 정보와 쓰는 곳</h4><ul>
+      <li><b>아이디·닉네임·비밀번호</b>: 로그인과 화면 표시. 비밀번호는 암호화해 저장하므로 운영자도 볼 수 없습니다.</li>
+      <li><b>이메일 (선택)</b>: 비밀번호 찾기 인증번호를 보내는 데에만 씁니다.</li>
+      <li><b>가입일·접속 시각·접속 횟수·기기 종류(PC·모바일·앱)</b>: '접속 중' 표시와 이용 현황 파악, 부정 이용 방지.</li>
+      <li><b>채팅 메시지</b>: 회원 채팅 기능.</li>
+      <li><b>개인정보 동의 시각</b>: 이 안내에 동의한 기록.</li></ul>
+    <h4>3. 보관 장소</h4><p style="margin:0">운영자의 구글 스프레드시트(구글 서버)에 보관하며, 운영자만 볼 수 있습니다.</p>
+    <h4>4. 외부 제공</h4><p style="margin:0">다른 회사나 사람에게 제공하지 않으며, 광고·마케팅에 쓰지 않습니다.</p>
+    <h4>5. 보관 기간과 삭제</h4><ul>
+      <li>회원 정보: 탈퇴할 때까지. 탈퇴하면 바로 삭제합니다.</li>
+      <li>채팅 메시지: 90일이 지나면 자동으로 삭제합니다.</li>
+      <li>접속 기록: 1년이 지나면 자동으로 삭제합니다.</li></ul>
+    <h4>6. 탈퇴 방법</h4><ul>
+      <li>로그인한 뒤 이 안내 아래의 <b>회원 탈퇴</b>에서 비밀번호를 확인하면 바로 탈퇴됩니다.</li>
+      <li>또는 텔레그램 @wjdtks255 로 아이디와 함께 탈퇴를 요청할 수 있습니다.</li></ul>
+    <h4>7. 문의</h4><p style="margin:0">텔레그램 @wjdtks255</p>`;
+  $("privbody").innerHTML = PRIV; $("privguide").innerHTML = PRIV;
+  const privOpen = wd => {
+    $("wdbox").style.display = get("kr_token") ? "" : "none"; $("wderr").textContent = ""; $("wdpw").value = "";
+    $("privbg").classList.add("on");
+    if (wd && get("kr_token")) setTimeout(() => { $("wdbox").scrollIntoView({block: "center"}); $("wdpw").focus(); }, 50);
+  };
+  const privClose = () => $("privbg").classList.remove("on");
+  document.querySelectorAll("[data-priv]").forEach(b => b.onclick = () => privOpen(false));
+  $("privwd").onclick = () => privOpen(true);
+  $("privx").onclick = privClose;
+  $("privbg").onclick = e => { if (e.target === $("privbg")) privClose(); };
+  $("wdgo").onclick = async () => {
+    const pw = $("wdpw").value, e2 = t => $("wderr").textContent = t;
+    if (pw.length < 4) return e2("비밀번호를 입력해 주세요.");
+    if (!confirm("정말 탈퇴할까요?\n계정과 채팅 기록이 바로 삭제되며 되돌릴 수 없습니다.")) return;
+    $("wdgo").disabled = true; e2("");
+    try {
+      const r = await call({action: "withdraw", token: get("kr_token"), pw});
+      if (r.ok && r.withdrawn){
+        chat.stop(); admin.hide();
+        ["kr_token", "kr_nick", "kr_member", "kr_saved", "kr_adm", "kr_cr_all", "kr_cr_dm"].forEach(k => del(k));
+        setAdm(false); hello(""); privClose(); lock(); open("signup");
+        setMode("signup", "탈퇴가 완료되었습니다. 저장된 회원 정보와 채팅 기록을 모두 삭제했습니다.");
+      } else e2(r.reason === "wrong_pw" ? "비밀번호가 맞지 않습니다." : r.reason === "is_admin" ? "운영자 계정은 탈퇴할 수 없습니다. 시트에서 운영자 표시를 먼저 지워 주세요."
+        : r.reason === "expired" ? "로그인이 만료되었습니다. 다시 로그인한 뒤 시도해 주세요." : "지금은 탈퇴를 처리하지 못했습니다. 텔레그램 @wjdtks255 로 요청해 주세요.");
+    } catch (x) { e2("연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요."); }
+    $("wdgo").disabled = false;
+  };
   // 모드별로 보이는 칸: login, signup, reset(인증번호 받기), reset2(인증번호·새 비밀번호), email(로그인한 계정에 이메일 등록)
   const MODES = {
     login:  {f: ["aclogin", "acpw", "acsavel", "acshowl", "acforgot"], ok: "로그인", note: "가입한 아이디와 비밀번호를 입력해 주세요."},
-    signup: {f: ["aclogin", "acnick", "acmail", "acpw", "acpw2", "acsavel", "acshowl"], ok: "가입하기", note: "아이디와 비밀번호로 휴대폰·PC 어디서든 로그인하고, 페이지에는 닉네임으로 표시됩니다. 닉네임은 한 번 정하면 바꿀 수 없습니다. 이메일을 등록해 두면 비밀번호를 잊었을 때 메일로 찾을 수 있습니다."},
+    signup: {f: ["aclogin", "acnick", "acmail", "acpw", "acpw2", "acsavel", "acshowl", "acagreel"], ok: "가입하기", note: "아이디와 비밀번호로 휴대폰·PC 어디서든 로그인하고, 페이지에는 닉네임으로 표시됩니다. 닉네임은 한 번 정하면 바꿀 수 없습니다. 이메일을 등록해 두면 비밀번호를 잊었을 때 메일로 찾을 수 있습니다."},
     reset:  {f: ["aclogin", "acforgot"], ok: "인증번호 받기", note: "아이디를 입력하면 가입할 때 등록한 이메일로 인증번호를 보내드립니다."},
     reset2: {f: ["aclogin", "accode", "acpw", "acpw2", "acshowl", "acforgot"], ok: "비밀번호 바꾸기", note: ""},
-    email:  {f: ["acmail"], ok: "등록하기", note: "비밀번호를 잊었을 때 인증번호를 받을 이메일을 등록해 주세요. 운영자만 볼 수 있고 비밀번호 찾기에만 씁니다."},
+    email:  {f: ["acmail"], ok: "등록하기", note: "비밀번호를 잊었을 때 인증번호를 받을 이메일을 등록해 주세요. 비밀번호 찾기 인증번호를 보내는 데에만 쓰며, 다른 곳에 쓰거나 외부에 제공하지 않습니다."},
   };
-  const ALL = ["aclogin", "acnick", "acmail", "accode", "acpw", "acpw2", "acsavel", "acshowl", "acforgot"];
+  const ALL = ["aclogin", "acnick", "acmail", "accode", "acpw", "acpw2", "acsavel", "acshowl", "acforgot", "acagreel"];
   // 아이디·비밀번호 저장: 비밀번호 대신 서버가 준 '저장 로그인 키'를 이 기기에 둔다
   const saved = () => { try { return JSON.parse(get("kr_saved") || "null"); } catch (e) { return null; } };
   const useSaved = login => { const sv = saved(); return sv && !$("acpw").value && sv.login.toLowerCase() === login.toLowerCase() ? sv : null; };
@@ -1404,9 +1493,10 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     if (!sv && (pw.length < 4 || pw.length > 30)) return err(MSG.pw_len);
     if (mode === "signup" && pw !== $("acpw2").value) return err("비밀번호 확인이 일치하지 않습니다.");
     if (mode === "signup" && mail && !okMail(mail)) return err(MSG.bad_mail);
+    if (mode === "signup" && !$("acagree").checked) return err(MSG.no_agree);
     $("acok").disabled = true; err("");
     try {
-      const r = await call({action: mode, login, nick, pw, mail: mode === "signup" ? mail : "", remember: $("acsave").checked, rtoken: sv ? sv.rtoken : ""});
+      const r = await call({action: mode, login, nick, pw, mail: mode === "signup" ? mail : "", remember: $("acsave").checked, rtoken: sv ? sv.rtoken : "", agree: mode === "signup" && $("acagree").checked});
       if (r.reason === "saved_expired"){ del("kr_saved"); pwHint(); err("저장된 로그인 정보가 만료되었습니다. 비밀번호를 입력해 주세요."); $("acok").disabled = false; return; }
       if (r.ok && r.token) done(r); else if (r.reason === "wrong_pw") err(`비밀번호가 맞지 않습니다.${r.left > 0 ? ` (${r.left}번 더 틀리면 10분 동안 잠깁니다)` : ""}`);
       else err(MSG[r.reason] || "처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");

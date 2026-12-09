@@ -8,7 +8,7 @@
  * 코드를 바꾼 뒤에는: 배포 → 배포 관리 → 연필(수정) → 버전 '새 버전' → 배포 (주소는 그대로 유지)
  *
  * 시트(자동 생성)
- *  - accounts: 계정 ID, 아이디, 닉네임, 비밀번호(암호화된 값), 가입일, 마지막 접속, 접속 횟수, 마지막 기기, 이메일, 운영자, 상태
+ *  - accounts: 계정 ID, 아이디, 닉네임, 비밀번호(암호화된 값), 가입일, 마지막 접속, 접속 횟수, 마지막 기기, 이메일, 운영자, 상태, 개인정보 동의(동의 시각)
  *  - sessions: 로그인 토큰, 계정 ID, 기기 ID, 로그인 시각
  *  - visits  : 접속 시각, 닉네임, 기기 ID, 앱 설치, 기기
  * 운영자 관리
@@ -27,6 +27,8 @@
  *  - chat: 시각, 보낸 사람 ID, 보낸 닉네임, 받는 사람 ID(비어 있으면 전체 채팅), 받는 닉네임, 내용, 메시지 ID
  *  - 메시지 지우기: chat 시트에서 그 줄을 지운다(5분 안에 모든 화면에서 사라진다).
  *  - 접속: 웹·앱을 열어 둔 사람은 '접속 중'으로 표시된다(닫으면 약 1분 뒤 미접속).
+ * 회원 탈퇴: 본인이 비밀번호를 확인하면 계정·로그인 기록·보낸 채팅과 1:1 대화가 지워지고, 접속 기록의 닉네임은 '탈퇴 회원'으로 바뀐다.
+ * 보관 기간: 채팅은 90일, 접속 기록(visits)은 1년이 지나면 하루 한 번 자동으로 지운다.
  * 비밀번호는 계정마다 다른 값을 섞어 암호화(SHA-256)해 저장하므로 운영자도 원래 비밀번호를 볼 수 없다.
  */
 const NICK_RE = /^[가-힣a-zA-Z0-9_]{2,12}$/;
@@ -37,7 +39,9 @@ const MAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 const CODE_SEC = 600;        // 인증번호 유효 시간(초)이자 다시 받기까지 기다리는 시간
 const CODE_DAY = 3;          // 같은 아이디가 하루에 받을 수 있는 인증 메일 수
 const MAIL_NAME = "국내주식 시그널";
-const ACC_HEAD = ["계정 ID", "아이디", "닉네임", "비밀번호(암호화)", "가입일", "마지막 접속", "접속 횟수", "마지막 기기", "이메일", "운영자", "상태"];
+const ACC_HEAD = ["계정 ID", "아이디", "닉네임", "비밀번호(암호화)", "가입일", "마지막 접속", "접속 횟수", "마지막 기기", "이메일", "운영자", "상태", "개인정보 동의"];
+const CHAT_DAYS = 90;        // 채팅 보관 기간(일)
+const VISIT_DAYS = 365;      // 접속 기록 보관 기간(일)
 const isAdm_ = v => /^(y|yes|o|v|운영자|✔|✓|true)$/i.test(String(v).trim());
 const stOf_ = v => { const t = String(v).replace(/\s/g, ""); return t === "차단" ? "차단" : t === "채팅금지" ? "채팅금지" : ""; };
 
@@ -272,6 +276,24 @@ function admin_(req) {
   };
 }
 
+// 보관 기간이 지난 채팅·접속 기록을 하루 한 번 지운다(시트는 시간 순으로 쌓인다). 잠근 상태에서 부른다.
+function purge_() {
+  const props = PropertiesService.getScriptProperties();
+  const day = today_();
+  if (props.getProperty("purged") === day) return;
+  props.setProperty("purged", day);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  [["chat", CHAT_DAYS], ["visits", VISIT_DAYS]].forEach(([name, days]) => {
+    const sh = ss.getSheetByName(name);
+    if (!sh) return;
+    const cut = Date.now() - days * 864e5;
+    const v = sh.getDataRange().getValues();
+    let n = 0;
+    while (n + 1 < v.length && v[n + 1][0] && new Date(v[n + 1][0]).getTime() < cut) n++;
+    if (n > 0) sh.deleteRows(2, n);
+  });
+}
+
 function doPost(e) {
   if (e && e.postData) {
     try {
@@ -295,6 +317,7 @@ function doPost(e) {
     const ses = sheet_("sessions", ["로그인 토큰", "계정 ID", "기기 ID", "로그인 시각"]);
     const rows = acc.getDataRange().getValues();
     ACC_HEAD.forEach((h, c) => { if (c >= 8 && rows[0][c] !== h) acc.getRange(1, c + 1).setValue(h); });   // 예전 시트에 칸 추가
+    try { purge_(); } catch (err) {}
     const mailOf = i => String(rows[i][8] || "").trim();
     const delSessions = accId => {
       const s = ses.getDataRange().getValues();
@@ -318,6 +341,7 @@ function doPost(e) {
       if (!LOGIN_RE.test(login)) return out_({ ok: false, reason: "bad_login" });
       if (req.action === "signup" && !NICK_RE.test(nick)) return out_({ ok: false, reason: "invalid" });
       if (req.action === "signup" && mail && (mail.length > 254 || !MAIL_RE.test(mail))) return out_({ ok: false, reason: "bad_mail" });
+      if (req.action === "signup" && req.agree !== true) return out_({ ok: false, reason: "no_agree" });
       const rtoken = req.action === "login" ? String(req.rtoken || "") : "";
       if (!rtoken && (pw.length < 4 || pw.length > 30)) return out_({ ok: false, reason: "pw_len" });
       const cache = CacheService.getScriptCache();
@@ -329,7 +353,7 @@ function doPost(e) {
         if (i > 0) return out_({ ok: false, reason: "login_taken" });
         if (byCol(2, nick) > 0) return out_({ ok: false, reason: "taken" });
         const id = rand_(12);
-        acc.appendRow([id, login, nick, hash_(rand_(16), pw), now, now, 1, kind + "·" + app, mail]);
+        acc.appendRow([id, login, nick, hash_(rand_(16), pw), now, now, 1, kind + "·" + app, mail, "", "", now]);
         cache.remove("accs");   // 채팅 참여자 목록에 바로 보이게
         visit(nick);
         return out_({ ok: true, nick: nick, token: newSession(id), mail: !!mail, rtoken: req.remember ? newSession(id, "r_") : "" });
@@ -417,6 +441,39 @@ function doPost(e) {
       if (i < 0) return out_({ ok: false, reason: "expired" });
       acc.getRange(i + 1, 9).setValue(mail);
       return out_({ ok: true, mail: true });
+    }
+
+    // 회원 탈퇴: 비밀번호 확인 후 계정과 관련 기록을 지운다
+    if (req.action === "withdraw") {
+      const s = ses.getDataRange().getValues();
+      const hit = s.find((r, k) => k > 0 && r[0] === req.token);
+      const i = hit ? byId(hit[1]) : -1;
+      if (i < 0) return out_({ ok: false, reason: "expired" });
+      if (isAdm_(rows[i][9])) return out_({ ok: false, reason: "is_admin" });
+      const stored = String(rows[i][3] || ""), pw = String(req.pw || "");
+      if (!stored || hash_(stored.split(":")[0], pw) !== stored) return out_({ ok: false, reason: "wrong_pw" });
+      const id = String(rows[i][0]), nick = String(rows[i][2]);
+      const cache = CacheService.getScriptCache();
+      // 로그인 기록(저장 로그인 키 포함)
+      for (let k = s.length - 1; k >= 1; k--) if (String(s[k][1]) === id){ cache.remove("tok_" + s[k][0]); ses.deleteRow(k + 1); }
+      // 보낸 채팅과 받은 1:1 대화
+      const ch = chatSheet_(), cv = ch.getDataRange().getValues();
+      for (let k = cv.length - 1; k >= 1; k--) if (String(cv[k][1]) === id || String(cv[k][3]) === id) ch.deleteRow(k + 1);
+      // 접속 기록의 닉네임
+      const vs = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("visits");
+      if (vs) {
+        const vv = vs.getDataRange().getValues();
+        if (vv.length > 1 && vv.slice(1).some(r => String(r[1]) === nick)) vs.getRange(2, 2, vv.length - 1, 1).setValues(vv.slice(1).map(r => [String(r[1]) === nick ? "탈퇴 회원" : r[1]]));
+      }
+      // 비밀번호 찾기 메일 기록
+      const props = PropertiesService.getScriptProperties();
+      Object.keys(props.getProperties()).forEach(k => { if (k.indexOf("mail_") === 0 && k.slice(-id.length - 1) === "_" + id) props.deleteProperty(k); });
+      cache.remove("code_" + id); cache.remove("on_" + id);
+      acc.deleteRow(i + 1);
+      // 채팅 캐시는 다음 확인 때 시트에서 다시 만든다
+      const ids = rows.slice(1).map(r => String(r[0])).filter(Boolean);
+      cache.removeAll(["accs", "c_all"].concat(ids.map(a => "c_in_" + a), ids.map(a => roomKey_(a, id))));
+      return out_({ ok: true, withdrawn: true });
     }
 
     if (req.action === "logout") {
