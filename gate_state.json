@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 356.24,
       "max_adv": 361.11,
-      "last_candle_ts": 1796822700,
+      "last_candle_ts": 1796823000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 37.07342357705263,
@@ -95,8 +95,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 0.0613,
-      "max_adv": 0.06212,
-      "last_candle_ts": 1796822700,
+      "max_adv": 0.06217,
+      "last_candle_ts": 1796823000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 34.979824664917984,
@@ -151,6 +151,84 @@
         }
       },
       "msg_id": 5370
+    },
+    "ENA_USDT": {
+      "strategy_version": 6,
+      "direction": "LONG",
+      "entry_price": 0.10485,
+      "entry_time": "2026-12-09T13:35:31.388999+00:00",
+      "leverage": 7,
+      "risk": 0.0031401895143109977,
+      "atr": 0.0026168245952591647,
+      "tp1": 0.10877523689288875,
+      "tp2": 0.1127004737857775,
+      "tp3": 0.11793412297629582,
+      "stop_loss": 0.101709810485689,
+      "initial_stop": 0.101709810485689,
+      "tp1_lock_price": 0.10524252368928887,
+      "tp2_lock_price": 0.10877523689288875,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.10485,
+      "max_adv": 0.10485,
+      "last_candle_ts": 1796823300,
+      "score": 5,
+      "required_score": 3,
+      "rsi_1h": 58.375942527743774,
+      "rsi_15m": 60.42251907129703,
+      "adx_1h": 43.891975710601976,
+      "volume_surge": 4.476231906818792,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 43.9 강한 추세 (+2)",
+        "거래량 급증 4.48배 (+2)",
+        "15M 캔들 몸통 0.92 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 86,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "동방향 전략의 승률과 수익팩터가 너무 낮아 진입 가치가 없습니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "최근 롱 전략 승률·수익률이 저조해 진입을 회피한다.",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 90,
+            "reason": "동일 방향 전략 성과가 부진하고 24시간 급등 후 추격 진입 위험이 큼.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 88,
+            "reason": "24시간 11% 급등 후 추격 진입이며, 동일 방향 전략 기대수익이 음수입니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 롱 포지션 승률이 42%로 낮고 수익팩터도 0.68에 불과하여 손실 위험이 큽니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      },
+      "msg_id": 5373
     }
   },
   "stats": {
@@ -297,28 +375,28 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-09T13:30:46.492897+00:00",
+    "time": "2026-12-09T13:35:31.388999+00:00",
     "btc": "FLAT",
-    "movers": 146,
+    "movers": 152,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 52,
-      "EMA21에서 너무 멂(추격)": 4,
+      "1H 추세 불일치": 53,
       "1H RSI 범위 밖": 2,
-      "15M EMA 정렬 안 됨": 2
+      "15M EMA 정렬 안 됨": 2,
+      "EMA21에서 너무 멂(추격)": 2
     }
   },
   "scan_agg": {
-    "since": "2026-12-09T13:30:46.492897+00:00",
+    "since": "2026-12-09T13:35:31.388999+00:00",
     "runs": 1,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 52,
-      "EMA21에서 너무 멂(추격)": 4,
+      "1H 추세 불일치": 53,
       "1H RSI 범위 밖": 2,
-      "15M EMA 정렬 안 됨": 2
+      "15M EMA 정렬 안 됨": 2,
+      "EMA21에서 너무 멂(추격)": 2
     },
     "btc": {
       "FLAT": 1
