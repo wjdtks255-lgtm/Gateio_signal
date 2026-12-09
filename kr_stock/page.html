@@ -312,32 +312,42 @@ html.locked .nickbox .brand{display:block}
 .cuser .ub + .go{margin-left:8px}
 /* ───────── 급등: AI 분석가 토론 ───────── */
 #surge[hidden],#recs[hidden]{display:none}
-.sg-scene{position:relative;width:100%;aspect-ratio:16/9;min-height:300px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);background:var(--sg-wall);user-select:none;-webkit-user-select:none;--sg-wall:#e9edf3;--sg-wall2:#dfe5ee;--sg-floor:#cfc4b4;--sg-floor2:#c4b8a6;--sg-table:#a87b51;--sg-table2:#8c6440;--sg-board:#ffffff;--sg-ink:#1f2937;--sg-head:#f3f5f8;--sg-visor:#1e2633}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sg-scene{--sg-wall:#1b2030;--sg-wall2:#171b28;--sg-floor:#3a332c;--sg-floor2:#332d27;--sg-table:#6e4f34;--sg-table2:#5a402a;--sg-board:#e9edf3;--sg-head:#dfe4ec}}
-:root[data-theme="dark"] .sg-scene{--sg-wall:#1b2030;--sg-wall2:#171b28;--sg-floor:#3a332c;--sg-floor2:#332d27;--sg-table:#6e4f34;--sg-table2:#5a402a;--sg-board:#e9edf3;--sg-head:#dfe4ec}
+.sg-scene{position:relative;width:100%;aspect-ratio:16/9;min-height:300px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);background:var(--sg-wall);user-select:none;-webkit-user-select:none;--sg-wall:#eef1f6;--sg-wall2:#dde3ec;--sg-floor:#c9a882;--sg-floor2:#a98560;--sg-table:#f4f6f9;--sg-table2:#cfd6e0;--sg-board:#ffffff;--sg-ink:#1f2937;--sg-head:#f3f5f8;--sg-visor:#1e2633}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sg-scene{--sg-wall:#1c2233;--sg-wall2:#151a28;--sg-floor:#4a3a2c;--sg-floor2:#33281f;--sg-table:#3a4458;--sg-table2:#252c3b;--sg-board:#e9edf3;--sg-head:#dfe4ec}}
+:root[data-theme="dark"] .sg-scene{--sg-wall:#1c2233;--sg-wall2:#151a28;--sg-floor:#4a3a2c;--sg-floor2:#33281f;--sg-table:#3a4458;--sg-table2:#252c3b;--sg-board:#e9edf3;--sg-head:#dfe4ec}
 .sg-wall{position:absolute;inset:0 0 46% 0;background:linear-gradient(var(--sg-wall),var(--sg-wall2))}
-.sg-floor{position:absolute;inset:54% 0 0 0;background:repeating-linear-gradient(90deg,transparent 0 11.5%,rgba(0,0,0,.05) 11.5% 12%),linear-gradient(var(--sg-floor),var(--sg-floor2))}
-.sg-base{position:absolute;left:0;right:0;top:53%;height:1.6%;background:rgba(0,0,0,.12)}
-.sg-win{position:absolute;left:63%;top:7%;width:30%;height:36%;border-radius:6px;border:5px solid #f8fafc;background:linear-gradient(#7dd3fc,#bae6fd 70%,#e0f2fe);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
+.sg-floor{position:absolute;inset:54% 0 0 0;background:linear-gradient(rgba(0,0,0,.18),transparent 14%),repeating-linear-gradient(90deg,transparent 0 7.6%,rgba(0,0,0,.07) 7.6% 7.8%,transparent 7.8% 8%),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 18%),linear-gradient(var(--sg-floor),var(--sg-floor2))}
+.sg-panel{position:absolute;left:0;right:0;top:38%;height:15%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 10%),linear-gradient(rgba(255,255,255,.25),rgba(0,0,0,.04));border-top:2px solid rgba(255,255,255,.5)}
+.sg-lamp{position:absolute;top:0;width:9%;height:9%;transform:translateX(-50%)}
+.sg-lamp::before{content:"";position:absolute;left:50%;top:0;width:1px;height:45%;background:#64748b}
+.sg-lamp::after{content:"";position:absolute;left:0;right:0;top:45%;height:55%;border-radius:50% 50% 8px 8px/80% 80% 8px 8px;background:linear-gradient(#334155,#0f172a);box-shadow:0 10px 30px 8px rgba(253,230,138,.35)}
+.sg-rug{position:absolute;left:22%;top:63%;width:56%;height:30%;border-radius:50%;background:radial-gradient(ellipse,rgba(99,102,241,.22),rgba(99,102,241,.08) 70%,transparent 72%)}
+.sg-base{position:absolute;left:0;right:0;top:53%;height:1.6%;background:linear-gradient(#f8fafc,#cbd5e1);opacity:.75}
+.sg-win{position:absolute;left:63%;top:7%;width:30%;height:30%;border-radius:8px;border:5px solid #f8fafc;background:linear-gradient(#60a5fa,#a5b4fc 55%,#fbcfe8);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
 .sg-win svg{position:absolute;inset:0;width:100%;height:100%}
 .sg-win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;background:#f8fafc;transform:translateX(-50%)}
-.sg-wb{position:absolute;left:14%;top:6%;width:37%;height:36%;background:var(--sg-board);border:5px solid #b8c0cc;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.12);padding:3.2% 4%;color:var(--sg-ink);display:flex;flex-direction:column;justify-content:center;gap:4%;overflow:hidden}
-.sg-wb small{font-size:clamp(9px,1.35vw,13px);font-weight:700;color:#64748b;letter-spacing:.3px}
-.sg-wb b{font-size:clamp(14px,2.9vw,30px);line-height:1.15;font-weight:900;color:#0f172a;transition:opacity .25s}
+.sg-wb{position:absolute;left:14%;top:6%;width:37%;height:30%;background:linear-gradient(160deg,#0f172a,#1e293b 60%,#172036);border:4px solid #334155;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 0 40px rgba(56,189,248,.10);padding:3% 4.5%;color:#f8fafc;display:flex;flex-direction:column;justify-content:center;gap:5%;overflow:hidden}
+.sg-wb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#f43f5e,#f59e0b)}
+.sg-wb .spark{position:absolute;right:4%;bottom:8%;width:38%;height:42%;opacity:.35}
+.sg-wb small{position:relative;font-size:clamp(9px,1.3vw,13px);font-weight:700;color:#94a3b8;letter-spacing:.3px}
+.sg-wb b{position:relative;font-size:clamp(14px,2.8vw,30px);line-height:1.15;font-weight:900;color:#f8fafc;transition:opacity .25s;text-shadow:0 0 18px rgba(56,189,248,.35)}
 .sg-wb b.flash{opacity:0}
-.sg-wb .tray{position:absolute;left:8%;right:8%;bottom:-2px;height:5px;background:#9aa3af;border-radius:3px}
+.sg-wb .tray,.sg-wb .mk{display:none}
+.sg-wb .tray0{position:absolute;left:8%;right:8%;bottom:-2px;height:5px;background:#9aa3af;border-radius:3px}
 .sg-wb .mk{position:absolute;bottom:4px;width:9%;height:4px;border-radius:2px}
-.sg-clock{position:absolute;left:52.5%;top:9%;width:5.2%;aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #475569}
+.sg-clock{position:absolute;left:54%;top:10%;width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff 60%,#e2e8f0);border:3px solid #1e293b;box-shadow:0 3px 8px rgba(0,0,0,.18)}
 .sg-clock i{position:absolute;left:50%;top:50%;width:2px;height:36%;background:#334155;transform-origin:50% 0;border-radius:1px}
 .sg-clock i.m{height:42%;animation:sgspin 12s linear infinite}
 .sg-clock i.h{transform:rotate(200deg)}
 @keyframes sgspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-.sg-coffee{position:absolute;left:84%;top:46%;width:11%;height:14%;background:#64748b;border-radius:4px 4px 2px 2px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
+.sg-coffee{position:absolute;left:84%;top:44%;width:11%;height:16%;background:linear-gradient(90deg,#475569,#64748b 40%,#334155);border-radius:6px 6px 2px 2px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 6px 12px rgba(0,0,0,.18)}
 .sg-coffee::before{content:"";position:absolute;left:18%;top:-38%;width:64%;height:42%;background:#334155;border-radius:4px}
 .sg-coffee::after{content:"☕";position:absolute;left:50%;top:-44%;transform:translateX(-50%);font-size:clamp(10px,1.6vw,16px)}
 .sg-plant{position:absolute;left:73%;top:42%;font-size:clamp(26px,5vw,54px);line-height:1}
-.sg-table{position:absolute;left:29%;top:58%;width:42%;height:20%;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,var(--sg-table),var(--sg-table2));box-shadow:0 10px 0 -2px rgba(0,0,0,.18),0 14px 18px rgba(0,0,0,.12);z-index:20}
-.sg-table i{position:absolute;width:9%;height:16%;background:#cbd5e1;border-radius:2px;box-shadow:inset 0 -3px 0 #94a3b8}
+.sg-table{position:absolute;left:29%;top:58%;width:42%;height:20%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,var(--sg-table),var(--sg-table2));box-shadow:0 9px 0 -2px #64748b,0 18px 24px rgba(0,0,0,.22);z-index:20}
+.sg-table::after{content:"";position:absolute;left:18%;top:12%;width:40%;height:22%;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(4px)}
+.sg-table i{position:absolute;width:9%;height:16%;background:linear-gradient(#1e293b,#334155);border-radius:2px;box-shadow:0 2px 3px rgba(0,0,0,.25),inset 0 0 0 1px #475569}
+.sg-table i::after{content:"";position:absolute;inset:18%;background:linear-gradient(135deg,#38bdf8,#818cf8);opacity:.75;border-radius:1px}
 .sg-ch{position:absolute;left:50%;top:70%;width:clamp(40px,8.4%,86px);transform:translate(-50%,-100%);transition:left 1.3s ease-in-out,top 1.3s ease-in-out;z-index:10}
 .sg-ch.front{z-index:30}
 .sg-ch svg{display:block;width:100%;height:auto;overflow:visible}
@@ -349,7 +359,8 @@ html.locked .nickbox .brand{display:block}
 .sg-ch .mouth{transform-origin:50% 50%;transform:scaleY(.35);transform-box:fill-box}
 .sg-ch.talk .mouth{animation:sgmouth .22s ease-in-out infinite}
 .sg-ch .eye{animation:sgblink 4.6s infinite;transform-origin:50% 50%;transform-box:fill-box}
-.sg-ch .nt{position:absolute;left:50%;top:-6%;transform:translate(-50%,-100%)!important;margin:0;width:max-content;max-width:150%;font-size:clamp(9px,1.2vw,12px);font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(15,23,42,.78);color:#fff;white-space:nowrap;transform:translateX(0)}
+.sg-ch .nt{position:absolute;left:50%;top:-6%;transform:translate(-50%,-100%);display:flex;align-items:center;gap:4px;width:max-content;font-size:clamp(9px,1.15vw,12px);font-weight:800;padding:2px 8px 2px 6px;border-radius:999px;background:rgba(15,23,42,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.12)}
+.sg-ch .nt i{width:6px;height:6px;border-radius:50%;box-shadow:0 0 6px currentColor}
 .sg-ch .vote{position:absolute;left:50%;top:-20%;transform:translate(-50%,-100%) scale(0);font-size:clamp(10px,1.4vw,14px);font-weight:900;color:#fff;padding:2px 7px;border-radius:999px;transition:transform .35s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
 .sg-ch .vote.on{transform:translate(-50%,-100%) scale(1)}
 @keyframes sgbreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
@@ -358,7 +369,7 @@ html.locked .nickbox .brand{display:block}
 @keyframes sgleg{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
 @keyframes sgmouth{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 @keyframes sgblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-.sg-bub{position:absolute;z-index:60;max-width:min(62%,330px);background:#fff;color:#111318;border-radius:14px;padding:8px 11px;font-size:clamp(11.5px,1.5vw,14.5px);line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.18);transform:translate(-50%,-100%) scale(.85);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.sg-bub{position:absolute;z-index:60;max-width:min(62%,330px);background:rgba(255,255,255,.97);color:#111318;border-radius:16px;padding:9px 13px;border:1px solid rgba(15,23,42,.08);font-size:clamp(11.5px,1.5vw,14.5px);line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.18);transform:translate(-50%,-100%) scale(.85);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
 .sg-bub.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
 .sg-bub b{display:block;font-size:.82em;margin-bottom:1px}
 .sg-bub::after{content:"";position:absolute;left:var(--tail,50%);bottom:-7px;width:14px;height:14px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:2px}
@@ -369,7 +380,7 @@ html.locked .nickbox .brand{display:block}
 .sg-ctrl{position:absolute;right:8px;top:6px;z-index:70;display:flex;gap:6px}
 .sg-ctrl button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(15,23,42,.72);color:#fff;font-size:15px;cursor:pointer;display:grid;place-items:center}
 .sg-prog{position:absolute;left:0;top:0;height:3px;background:var(--up);z-index:70;transition:width .4s}
-.sg-banner{position:absolute;left:50%;top:50%;z-index:80;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.35s;background:rgba(15,23,42,.92);color:#fff;border-radius:16px;padding:12px 18px;text-align:center;width:max-content;max-width:86%;pointer-events:none}
+.sg-banner{position:absolute;left:50%;top:40%;z-index:80;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.35s;background:rgba(15,23,42,.92);color:#fff;border-radius:16px;padding:12px 18px;text-align:center;width:max-content;max-width:86%;pointer-events:none}
 .sg-banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .sg-banner small{display:block;font-size:12px;opacity:.75;margin-bottom:3px}
 .sg-banner b{font-size:clamp(17px,3vw,26px)}
@@ -491,13 +502,13 @@ html.locked .nickbox .brand{display:block}
   </div>
   <section id="surge" hidden>
     <div class="sg-scene" id="sgscene" aria-label="AI 분석가 토론 화면">
-      <div class="sg-wall"></div><div class="sg-floor"></div><div class="sg-base"></div>
+      <div class="sg-wall"></div><div class="sg-panel"></div><div class="sg-floor"></div><div class="sg-base"></div><div class="sg-lamp" style="left:28%"></div><div class="sg-lamp" style="left:72%"></div>
       <div class="sg-win"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><g fill="#94a3b8"><rect x="2" y="30" width="12" height="30"/><rect x="16" y="20" width="10" height="40"/><rect x="28" y="36" width="14" height="24"/><rect x="45" y="14" width="9" height="46"/><rect x="56" y="28" width="13" height="32"/><rect x="72" y="22" width="10" height="38"/><rect x="85" y="34" width="14" height="26"/></g><g fill="#e2e8f0" opacity=".7"><rect x="18" y="24" width="2" height="2"/><rect x="22" y="30" width="2" height="2"/><rect x="47" y="20" width="2" height="2"/><rect x="50" y="28" width="2" height="2"/><rect x="74" y="27" width="2" height="2"/><rect x="78" y="35" width="2" height="2"/></g></svg></div>
-      <div class="sg-wb"><small id="sgwbl">AI 급등 토론</small><b id="sgwb">준비 중</b><small id="sgstep"></small><i class="tray"></i><i class="mk" style="left:14%;background:#e5484d"></i><i class="mk" style="left:26%;background:#3b82f6"></i><i class="mk" style="left:38%;background:#10b981"></i></div>
+      <div class="sg-wb"><small id="sgwbl">AI 급등 토론</small><b id="sgwb">준비 중</b><small id="sgstep"></small><svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,34 14,28 26,31 40,20 54,24 68,12 82,15 100,3" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg><i class="tray"></i><i class="mk" style="left:14%;background:#e5484d"></i><i class="mk" style="left:26%;background:#3b82f6"></i><i class="mk" style="left:38%;background:#10b981"></i></div>
       <div class="sg-clock"><i class="h"></i><i class="m"></i></div>
       <div class="sg-coffee"></div>
       <div class="sg-plant" aria-hidden="true">🪴</div>
-      <div class="sg-table"><i style="left:22%;top:24%"></i><i style="left:46%;top:16%"></i><i style="left:70%;top:24%"></i></div>
+      <div class="sg-rug"></div><div class="sg-table"><i style="left:22%;top:24%"></i><i style="left:46%;top:16%"></i><i style="left:70%;top:24%"></i></div>
       <div id="sgcrew"></div>
       <div class="sg-bub" id="sgbub"></div>
       <div class="sg-banner" id="sgban"></div>
@@ -1019,42 +1030,62 @@ document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
 });
 // ───────── 급등: AI 분석가 다섯 명의 토론 ─────────
 const SG_CREW = {
-  chart: {name: "봉차트", role: "차트 분석가", c: "#e5484d", acc: "chart"},
-  flow:  {name: "한수급", role: "수급 분석가", c: "#3b82f6", acc: "headset"},
-  news:  {name: "이슈봇", role: "뉴스·공시 담당", c: "#10b981", acc: "antenna"},
-  value: {name: "가치온", role: "가치 평가 담당", c: "#8b5cf6", acc: "bowtie"},
-  risk:  {name: "조심이", role: "위험 관리 담당", c: "#f59e0b", acc: "helmet"},
+  chart: {name: "봉차트", role: "차트 분석가", c: "#ef4444", l: "#fca5a5", d: "#991b1b", acc: "chart"},
+  flow:  {name: "한수급", role: "수급 분석가", c: "#3b82f6", l: "#93c5fd", d: "#1e3a8a", acc: "headset"},
+  news:  {name: "이슈봇", role: "뉴스·공시 담당", c: "#10b981", l: "#6ee7b7", d: "#065f46", acc: "antenna"},
+  value: {name: "가치온", role: "가치 평가 담당", c: "#8b5cf6", l: "#c4b5fd", d: "#4c1d95", acc: "glasses"},
+  risk:  {name: "조심이", role: "위험 관리 담당", c: "#f59e0b", l: "#fde68a", d: "#92400e", acc: "helmet"},
 };
 const SG_SEAT = {chart: {x: 38, y: 66}, flow: {x: 50, y: 65}, news: {x: 62, y: 66}, value: {x: 23, y: 86, front: 1}, risk: {x: 77, y: 86, front: 1}};
 const SG_BOARD = {x: 7.5, y: 62}, SG_COFFEE = {x: 89, y: 68};
 const SG_FINAL = {chart: {x: 18, y: 95, front: 1}, flow: {x: 34, y: 95, front: 1}, news: {x: 50, y: 95, front: 1}, value: {x: 66, y: 95, front: 1}, risk: {x: 82, y: 95, front: 1}};
 function sgBot(k){
-  const m = SG_CREW[k], c = m.c;
+  const m = SG_CREW[k], c = m.c, d = m.d, j = `sgj_${k}`;
+  const tie = m.acc === "glasses" ? `<path d="M32 46 L25.5 42.5 V49.5 Z M32 46 L38.5 42.5 V49.5 Z" fill="#facc15"/><circle cx="32" cy="46" r="2" fill="#ca8a04"/>`
+    : m.acc === "helmet" ? "" : `<path d="M30.8 44.5 h2.4 l1.6 8 -2.8 3.4 -2.8 -3.4 z" fill="${d}"/>`;
   const acc = {
-    chart: `<rect x="21" y="52" width="18" height="12" rx="2" fill="#fff" opacity=".9"/><polyline points="23,61 27,57 31,59 37,54" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
-    headset: `<path d="M7 26 Q7 2 30 2 Q53 2 53 26" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/><rect x="3" y="21" width="8" height="13" rx="4" fill="#334155"/><rect x="49" y="21" width="8" height="13" rx="4" fill="#334155"/><path d="M52 33 Q50 40 40 40" fill="none" stroke="#334155" stroke-width="2"/><circle cx="39" cy="40" r="2.4" fill="#334155"/>`,
-    antenna: `<line x1="30" y1="6" x2="30" y2="-4" stroke="#475569" stroke-width="2.5"/><circle class="eye" cx="30" cy="-6" r="4" fill="${c}"/><rect x="22" y="53" width="16" height="11" rx="2" fill="#fff" opacity=".9"/><line x1="25" y1="57" x2="35" y2="57" stroke="#94a3b8" stroke-width="1.6"/><line x1="25" y1="61" x2="32" y2="61" stroke="#94a3b8" stroke-width="1.6"/>`,
-    bowtie: `<path d="M30 49 L21 44 L21 54 Z M30 49 L39 44 L39 54 Z" fill="#fde047"/><circle cx="30" cy="49" r="2.6" fill="#eab308"/>`,
-    helmet: `<path d="M6 21 Q6 0 30 0 Q54 0 54 21 Z" fill="#fbbf24"/><rect x="3" y="18" width="54" height="5" rx="2.5" fill="#f59e0b"/><rect x="27" y="1" width="6" height="18" rx="2" fill="#fde68a" opacity=".8"/>`,
+    chart: `<circle cx="51" cy="72" r="3.6" fill="url(#sgh)"/><g transform="rotate(-8 53 66)"><rect x="45" y="55" width="16" height="21" rx="2.5" fill="#0f172a" stroke="#475569" stroke-width="1"/><rect x="47" y="57.5" width="12" height="16" rx="1" fill="#111c33"/><polyline points="48.5,70 51.5,66 54,68 57.5,61" fill="none" stroke="#f87171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.5" cy="61" r="1.3" fill="#fecaca"/></g>`,
+    headset: `<path d="M9 21 Q9 -4 32 -4 Q55 -4 55 21" fill="none" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round"/><rect x="4" y="14" width="8.5" height="14" rx="4.2" fill="#1e293b"/><rect x="51.5" y="14" width="8.5" height="14" rx="4.2" fill="#1e293b"/><circle cx="8.2" cy="21" r="1.6" fill="${m.l}"/><circle cx="55.8" cy="21" r="1.6" fill="${m.l}"/><path d="M55 27 Q54 34 43 33" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><circle cx="42.5" cy="33" r="2.2" fill="${c}"/>`,
+    antenna: `<line x1="32" y1="2" x2="32" y2="-7" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="-9" r="4.6" fill="#67e8f9" opacity=".45" filter="url(#sgg)"/><circle class="eye" cx="32" cy="-9" r="3" fill="url(#sge)"/><rect x="36" y="52" width="9" height="7" rx="1.2" fill="#f8fafc"/><rect x="37.5" y="54" width="6" height="1.2" rx=".6" fill="${c}"/><rect x="37.5" y="56.2" width="4" height="1" rx=".5" fill="#94a3b8"/>`,
+    glasses: `<circle cx="24" cy="20" r="6.6" fill="none" stroke="#fcd34d" stroke-width="1.5"/><circle cx="40" cy="20" r="6.6" fill="none" stroke="#fcd34d" stroke-width="1.5"/><path d="M30.6 19.5 Q32 18 33.4 19.5" fill="none" stroke="#fcd34d" stroke-width="1.5"/>`,
+    helmet: `<path d="M8 17 Q8 -7 32 -7 Q56 -7 56 17 Z" fill="url(#sghat)"/><rect x="4" y="14" width="56" height="5.5" rx="2.75" fill="#d97706"/><rect x="28.5" y="-7" width="7" height="21" rx="3.5" fill="#fef3c7" opacity=".55"/><path d="M14 4 Q20 -3 28 -4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/><rect x="15" y="60" width="34" height="3.2" rx="1" fill="#f1f5f9" opacity=".9"/><rect x="15" y="65" width="34" height="1.6" rx=".8" fill="#f1f5f9" opacity=".6"/>`,
   }[m.acc];
-  return `<svg viewBox="0 -10 60 106" aria-hidden="true">
-    <ellipse cx="30" cy="94" rx="17" ry="3.5" fill="rgba(0,0,0,.18)"/>
-    <g class="lg1"><rect x="19" y="72" width="9" height="20" rx="4.5" fill="#475569"/><rect x="16" y="88" width="13" height="6" rx="3" fill="#1e293b"/></g>
-    <g class="lg2"><rect x="32" y="72" width="9" height="20" rx="4.5" fill="#475569"/><rect x="31" y="88" width="13" height="6" rx="3" fill="#1e293b"/></g>
+  return `<svg viewBox="0 -14 64 114" aria-hidden="true">
+    <defs>
+      <linearGradient id="${j}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.l}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>
+      <linearGradient id="sgh" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dce6"/></linearGradient>
+      <linearGradient id="sgv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#22304a"/></linearGradient>
+      <linearGradient id="sgp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4658"/><stop offset="1" stop-color="#1e2533"/></linearGradient>
+      <linearGradient id="sghat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+      <radialGradient id="sge" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#ecfeff"/><stop offset=".55" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></radialGradient>
+      <filter id="sgg" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="1.6"/></filter>
+    </defs>
+    <ellipse cx="32" cy="98.5" rx="19" ry="3.6" fill="rgba(0,0,0,.22)"/>
+    <g class="lg1"><rect x="21.5" y="72" width="9" height="22" rx="4" fill="url(#sgp)"/><rect x="18" y="92" width="13.5" height="6" rx="3" fill="#0f172a"/><rect x="20" y="93" width="6" height="1.2" rx=".6" fill="#fff" opacity=".25"/></g>
+    <g class="lg2"><rect x="33.5" y="72" width="9" height="22" rx="4" fill="url(#sgp)"/><rect x="32.5" y="92" width="13.5" height="6" rx="3" fill="#0f172a"/><rect x="34.5" y="93" width="6" height="1.2" rx=".6" fill="#fff" opacity=".25"/></g>
     <g class="body">
-      <rect x="3" y="48" width="9" height="22" rx="4.5" fill="${c}"/><rect x="48" y="48" width="9" height="22" rx="4.5" fill="${c}"/>
-      <rect x="11" y="42" width="38" height="34" rx="13" fill="${c}"/>
-      <rect x="11" y="42" width="38" height="34" rx="13" fill="url(#sgsh)" opacity=".35"/>
-      <rect x="25" y="38" width="10" height="7" rx="2" fill="#94a3b8"/>
-      <rect x="7" y="4" width="46" height="38" rx="16" style="fill:var(--sg-head,#f3f5f8)" stroke="rgba(15,23,42,.12)" stroke-width="1.5"/>
-      <rect x="12" y="12" width="36" height="21" rx="10" style="fill:var(--sg-visor,#1e2633)"/>
-      <rect class="eye" x="18" y="16" width="7" height="9" rx="3.5" fill="#67e8f9"/>
-      <rect class="eye" x="35" y="16" width="7" height="9" rx="3.5" fill="#67e8f9"/>
-      <rect class="mouth" x="24" y="27" width="12" height="3.4" rx="1.7" fill="#67e8f9"/>
-      <circle cx="10" cy="30" r="3" fill="${c}" opacity=".55"/><circle cx="50" cy="30" r="3" fill="${c}" opacity=".55"/>
+      <rect x="6.5" y="45" width="9" height="25" rx="4.5" fill="url(#${j})"/><circle cx="11" cy="71" r="3.6" fill="url(#sgh)"/>
+      <rect x="48.5" y="45" width="9" height="25" rx="4.5" fill="url(#${j})"/>${m.acc === "chart" ? "" : `<circle cx="53" cy="71" r="3.6" fill="url(#sgh)"/>`}
+      <path d="M14 50 Q14 41 23 41 H41 Q50 41 50 50 V71 Q50 78 43 78 H21 Q14 78 14 71 Z" fill="url(#${j})"/>
+      <path d="M25.5 41 L32 55 L38.5 41 Z" fill="#f8fafc"/>
+      <path d="M25.5 41 L32 55 L23.5 49 Z" fill="${d}" opacity=".45"/><path d="M38.5 41 L32 55 L40.5 49 Z" fill="${d}" opacity=".45"/>
+      ${tie}
+      <rect x="14" y="70.5" width="36" height="2.2" fill="rgba(0,0,0,.16)"/>
+      <path d="M16 70 V50 Q16 43 23 43" fill="none" stroke="#fff" stroke-width="1.2" opacity=".28" stroke-linecap="round"/>
+      <circle cx="44" cy="49" r="1.6" fill="#67e8f9"/>
+      <rect x="27" y="35" width="10" height="8" rx="3" fill="#475569"/>
+      <rect x="5" y="15" width="7" height="12" rx="3.5" fill="${c}"/><rect x="52" y="15" width="7" height="12" rx="3.5" fill="${c}"/>
+      <rect x="9" y="1" width="46" height="37" rx="17" fill="url(#sgh)" stroke="rgba(15,23,42,.10)" stroke-width="1"/>
+      <ellipse cx="24" cy="6.5" rx="10" ry="2.6" fill="#fff" opacity=".85"/>
+      <rect x="13" y="9" width="38" height="22" rx="11" fill="url(#sgv)"/>
+      <path d="M17 13 Q31 9.5 46 11.5 L44.5 14 Q31 12 18 15.5 Z" fill="#fff" opacity=".13"/>
+      <rect x="20.5" y="14" width="7" height="9" rx="3.5" fill="#67e8f9" opacity=".55" filter="url(#sgg)"/>
+      <rect x="36.5" y="14" width="7" height="9" rx="3.5" fill="#67e8f9" opacity=".55" filter="url(#sgg)"/>
+      <rect class="eye" x="21" y="14.5" width="6" height="8" rx="3" fill="url(#sge)"/>
+      <rect class="eye" x="37" y="14.5" width="6" height="8" rx="3" fill="url(#sge)"/>
+      <rect class="mouth" x="27" y="25" width="10" height="2.6" rx="1.3" fill="#67e8f9"/>
       ${acc}
     </g>
-    <defs><linearGradient id="sgsh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
   </svg>`;
 }
 const SG_SOURCES = SOURCES.map(u => u.replace("signals.json", "surge.json"));
@@ -1074,7 +1105,7 @@ const sg = (() => {
   const clear = () => { clearTimeout(timer); clearInterval(typer); };
   function build(){
     if (built) return; built = true;
-    $("sgcrew").innerHTML = Object.keys(SG_CREW).map(k => `<div class="sg-ch" id="sgc_${k}">${sgBot(k)}<span class="nt">${SG_CREW[k].name}</span><span class="vote"></span></div>`).join("");
+    $("sgcrew").innerHTML = Object.keys(SG_CREW).map(k => `<div class="sg-ch" id="sgc_${k}">${sgBot(k)}<span class="nt"><i style="background:${SG_CREW[k].c};color:${SG_CREW[k].c}"></i>${SG_CREW[k].name}</span><span class="vote"></span></div>`).join("");
     Object.keys(SG_CREW).forEach(k => { el[k] = $("sgc_" + k); place(k, SG_SEAT[k], true); });
     $("sgplay").onclick = () => playing ? pause() : resume();
     $("sgre").onclick = () => { playing = true; setLive(); reset(); };
