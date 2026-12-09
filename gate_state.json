@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 10.69,
       "max_adv": 11.33,
-      "last_candle_ts": 1796799300,
+      "last_candle_ts": 1796799600,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 35.611756079679026,
@@ -79,159 +79,6 @@
       },
       "msg_id": 5287
     },
-    "MU_USDT": {
-      "strategy_version": 6,
-      "direction": "SHORT",
-      "entry_price": 666.5,
-      "entry_time": "2026-12-08T21:01:00.384455+00:00",
-      "leverage": 34,
-      "risk": 10.521828661148929,
-      "atr": 8.76819055095744,
-      "tp1": 653.3477141735639,
-      "tp2": 640.1954283471276,
-      "tp3": 622.6590472452128,
-      "stop_loss": 654.7650011977269,
-      "initial_stop": 677.0218286611489,
-      "tp1_lock_price": 665.1847714173564,
-      "tp2_lock_price": 653.3477141735639,
-      "tp1_reached": true,
-      "tp2_reached": false,
-      "max_fav": 650.8,
-      "max_adv": 669.97,
-      "last_candle_ts": 1796799300,
-      "score": 4,
-      "required_score": 2,
-      "rsi_1h": 35.60440690742203,
-      "rsi_15m": 40.27064024734094,
-      "adx_1h": 36.237309457964486,
-      "volume_surge": 1.0366905198415046,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "1H ADX 36.2 강한 추세 (+2)",
-        "1H EMA20 기울기 -1.06% (+1)",
-        "15M 캔들 몸통 0.76 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 0,
-        "valid": 4,
-        "total": 5,
-        "avg_confidence": 78,
-        "votes": {
-          "Gemini": {
-            "error": "503 서버 혼잡"
-          },
-          "GPT-OSS": {
-            "decision": "SKIP",
-            "confidence": 70,
-            "reason": "RSI가 과매도 수준으로 숏에 부적합, 거래량 부진",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 75,
-            "reason": "거래량 증가 부재와 낮은 승률로 추격 매도 리스크가 큼.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "SKIP",
-            "confidence": 80,
-            "reason": "동일 방향 전략 승률 46.8%에 거래량 증가도 1.04배로 미미해 신뢰도가 낮다.",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "1H RSI가 이미 35.6으로 과매도 구간에 진입해 추가 하락 여력이 부족하다.",
-            "model": "gemini-flash-lite-latest"
-          }
-        }
-      },
-      "msg_id": 5289
-    },
-    "BE_USDT": {
-      "strategy_version": 6,
-      "direction": "SHORT",
-      "entry_price": 188.0,
-      "entry_time": "2026-12-08T21:15:38.782421+00:00",
-      "leverage": 18,
-      "risk": 3.7798172318319154,
-      "atr": 3.149847693193263,
-      "tp1": 183.27522846021012,
-      "tp2": 178.5504569204202,
-      "tp3": 172.2507615340337,
-      "stop_loss": 183.14108336789513,
-      "initial_stop": 191.7798172318319,
-      "tp1_lock_price": 187.52752284602101,
-      "tp2_lock_price": 183.27522846021012,
-      "tp1_reached": true,
-      "tp2_reached": false,
-      "max_fav": 181.0,
-      "max_adv": 188.4,
-      "last_candle_ts": 1796799300,
-      "score": 6,
-      "required_score": 2,
-      "rsi_1h": 36.36381720092926,
-      "rsi_15m": 43.715254685745506,
-      "adx_1h": 32.78156115811766,
-      "volume_surge": 1.868952416187603,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "[필수] BTC 방향 충돌 없음 (FLAT)",
-        "1H ADX 32.8 강한 추세 (+2)",
-        "거래량 급증 1.87배 (+2)",
-        "1H EMA20 기울기 -2.21% (+1)",
-        "15M 캔들 몸통 1.00 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 1,
-        "valid": 5,
-        "total": 5,
-        "avg_confidence": 67,
-        "votes": {
-          "Gemini": {
-            "decision": "SKIP",
-            "confidence": 40,
-            "reason": "24시간 동안 이미 하락한 상태에서 RSI가 과매도권에 근접하여 추격 숏 진입의 위험이 큽니다.",
-            "model": "gemini-flash-lite-latest"
-          },
-          "GPT-OSS": {
-            "decision": "ENTER",
-            "confidence": 65,
-            "reason": "강한 하락 추세와 거래량 급증, 보상비율이 양호해 진입 가능",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 75,
-            "reason": "최근 숏 전략 승률이 46.8%로 부진하여 리스크 대비 수익성이 낮음.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "SKIP",
-            "confidence": 70,
-            "reason": "최근 숏 전략 승률 46.8%, 평균 R 0.12로 기대값이 낮고 24시간 하락 후 추격 진입 리스크가 있다.",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "이미 3.6% 하락하여 RSI가 36대로 과매도권에 진입해 추격 매도 위험이 큽니다.",
-            "model": "gemini-flash-lite-latest"
-          }
-        }
-      },
-      "msg_id": 5292
-    },
     "TIA_USDT": {
       "strategy_version": 6,
       "direction": "SHORT",
@@ -251,7 +98,7 @@
       "tp2_reached": false,
       "max_fav": 0.2409,
       "max_adv": 0.248,
-      "last_candle_ts": 1796799300,
+      "last_candle_ts": 1796799600,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 43.79301460712015,
@@ -329,7 +176,7 @@
       "tp2_reached": false,
       "max_fav": 89.87,
       "max_adv": 92.61,
-      "last_candle_ts": 1796799300,
+      "last_candle_ts": 1796799600,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 40.35978492841712,
@@ -405,8 +252,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 39.13,
-      "max_adv": 39.31,
-      "last_candle_ts": 1796799300,
+      "max_adv": 39.32,
+      "last_candle_ts": 1796799600,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 39.45243269849297,
@@ -484,7 +331,7 @@
       "tp2_reached": false,
       "max_fav": 34.45,
       "max_adv": 34.58,
-      "last_candle_ts": 1796799300,
+      "last_candle_ts": 1796799600,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 34.745627183795406,
@@ -561,8 +408,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 358.71,
-      "max_adv": 359.39,
-      "last_candle_ts": 1796799300,
+      "max_adv": 359.4,
+      "last_candle_ts": 1796799600,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 37.07342357705263,
@@ -622,17 +469,15 @@
     }
   },
   "stats": {
-    "wins": 77,
+    "wins": 79,
     "draws": 0,
     "losses": 92,
-    "total": 169,
-    "r_count": 169,
-    "sum_r": -0.7099999999999986,
-    "win_r": 95.595,
+    "total": 171,
+    "r_count": 171,
+    "sum_r": 1.6270000000000013,
+    "win_r": 97.932,
     "loss_r": 96.30500000000002,
     "recent_r": [
-      1.096,
-      0.666,
       0.943,
       1.213,
       -1.022,
@@ -680,9 +525,11 @@
       0.518,
       -1.053,
       -1.017,
-      1.561
+      1.561,
+      1.119,
+      1.218
     ],
-    "positive_count": 77,
+    "positive_count": 79,
     "directional": {
       "LONG": {
         "total": 73,
@@ -694,34 +541,34 @@
         "pf": 0.6804401527060407
       },
       "SHORT": {
-        "total": 96,
-        "wins": 46,
+        "total": 98,
+        "wins": 48,
         "draws": 0,
         "losses": 50,
-        "win_rate": 47.91666666666667,
-        "avg_r": 0.1408333333333334,
-        "pf": 1.2611298889425393
+        "win_rate": 48.97959183673469,
+        "avg_r": 0.16180612244897966,
+        "pf": 1.3062675036214386
       }
     },
     "strong": {
       "all": {
-        "total": 29,
-        "win_rate": 55.172413793103445,
-        "avg_r": 0.2725862068965517,
-        "sum_r": 7.904999999999999
+        "total": 30,
+        "win_rate": 56.666666666666664,
+        "avg_r": 0.3041,
+        "sum_r": 9.123
       },
       "since": {
-        "total": 29,
-        "win_rate": 55.172413793103445,
-        "avg_r": 0.2725862068965517,
-        "sum_r": 7.904999999999999
+        "total": 30,
+        "win_rate": 56.666666666666664,
+        "avg_r": 0.3041,
+        "sum_r": 9.123
       }
     },
     "strategy_version": 6,
-    "csv_rows": 690,
+    "csv_rows": 692,
     "excluded_other_versions": 521,
     "first_closed_at": "2026-11-30T13:40:32.908923+00:00",
-    "last_closed_at": "2026-12-09T06:25:30.961640+00:00"
+    "last_closed_at": "2026-12-09T07:05:34.508458+00:00"
   },
   "closed_symbols": {
     "PEPE_USDT": {
@@ -738,10 +585,50 @@
       "time": "2026-12-09T06:25:30.961640+00:00",
       "direction": "SHORT",
       "reason": "TP2_PROTECT"
+    },
+    "MU_USDT": {
+      "time": "2026-12-09T07:05:34.508458+00:00",
+      "direction": "SHORT",
+      "reason": "TRAILING_STOP"
+    },
+    "BE_USDT": {
+      "time": "2026-12-09T07:05:34.508458+00:00",
+      "direction": "SHORT",
+      "reason": "TRAILING_STOP"
     }
   },
   "fail_count": 0,
   "last_report_date": "2026-12-09",
   "csv_stats_offset": 20,
-  "strategy_version": 2
+  "strategy_version": 2,
+  "last_scan": {
+    "time": "2026-12-09T07:05:34.508458+00:00",
+    "btc": "FLAT",
+    "movers": 186,
+    "analyzed": 60,
+    "qualified": 0,
+    "funnel": {
+      "1H 추세 불일치": 36,
+      "15M 마감 약함": 12,
+      "1H RSI 범위 밖": 9,
+      "15M 캔들 몸통 약함": 2,
+      "15M RSI 범위 밖": 1
+    }
+  },
+  "scan_agg": {
+    "since": "2026-12-09T07:05:34.508458+00:00",
+    "runs": 1,
+    "analyzed": 60,
+    "qualified": 0,
+    "funnel": {
+      "1H 추세 불일치": 36,
+      "15M 마감 약함": 12,
+      "1H RSI 범위 밖": 9,
+      "15M 캔들 몸통 약함": 2,
+      "15M RSI 범위 밖": 1
+    },
+    "btc": {
+      "FLAT": 1
+    }
+  }
 }
