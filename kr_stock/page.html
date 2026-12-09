@@ -448,6 +448,70 @@ html.locked .nickbox .brand{display:block}
 .sg-hist span{color:var(--muted);font-size:12.5px}
 .sg-src{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.7}
 .sg-src a{color:var(--sub)}
+.sg-mode{display:flex;gap:6px;margin:0 0 10px}
+.sg-mode button{flex:1;border:1px solid var(--border);background:var(--surface);color:var(--sub);font:inherit;font-size:14px;font-weight:700;padding:9px 10px;border-radius:12px;cursor:pointer}
+.sg-mode button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--surface)}
+.sg-mode button:disabled{opacity:.5;cursor:default}
+.sg-mode button small{display:block;font-size:11px;font-weight:600;opacity:.75}
+.sg-scene.eve .sg-win{background:linear-gradient(#1e1b4b,#7c3aed 45%,#f97316 80%,#fbbf24)}
+.sg-scene.eve .sg-wall{background:linear-gradient(#e7e2ef,#d4cde0)}
+.sg-scene.eve .sg-lamp::after{box-shadow:0 10px 34px 12px rgba(253,186,116,.5)}
+.sg-scene.eve .sg-live{background:rgba(124,58,237,.92)}
+.sg-rev{margin-top:12px;padding:16px 18px}
+.sg-rev .h{font-size:12.5px;font-weight:800;color:var(--muted)}
+.sg-rev .px{font-size:22px;font-weight:900;margin:6px 0 4px}
+.sg-rev .px small{font-size:12.5px;color:var(--muted);font-weight:600;margin-left:6px}
+.sg-rev p{margin:6px 0 10px;color:var(--sub);line-height:1.6;font-size:14.5px}
+.sg-vd{display:flex;flex-wrap:wrap;gap:6px}
+.sg-vd span{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface2);color:var(--sub)}
+.sg-vd span.ok{background:#16a34a1f;color:#15803d}
+.sg-sc{padding:16px 18px}
+.sg-sc .mvp{font-size:15.5px;font-weight:800;margin-bottom:12px;line-height:1.5}
+.sg-sc .mvp small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.sg-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
+.sg-row .av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;overflow:hidden}
+.sg-row .av svg{width:28px;height:auto;margin-top:9px}
+.sg-row .nm{font-size:14px;font-weight:800}
+.sg-row .nm small{font-size:12px;color:var(--muted);font-weight:600;margin-left:4px}
+.sg-row .bar{height:7px;border-radius:4px;background:var(--surface2);margin-top:5px;overflow:hidden}
+.sg-row .bar i{display:block;height:100%;border-radius:4px}
+.sg-row .ch{border:1px solid var(--border);background:var(--surface);color:var(--sub);font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.sg-row .ch.on{background:var(--text);color:var(--surface);border-color:var(--text)}
+.sg-sc .note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+.champ{display:inline-block;margin-left:4px;font-size:.95em;line-height:1;vertical-align:0;filter:drop-shadow(0 1px 1px rgba(146,64,14,.35))}
+.lg-me{padding:18px}
+.lg-me .l{font-size:13px;color:var(--muted);font-weight:700}
+.lg-me .v{font-size:30px;font-weight:900;margin:4px 0 2px;letter-spacing:-.5px}
+.lg-me .r{font-size:16px;font-weight:800}
+.lg-me .m{margin-top:8px;font-size:13.5px;color:var(--sub);line-height:1.6}
+.lg-cp{margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;font-size:14px;font-weight:700}
+.lg-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lg-chips button{border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:7px 11px;border-radius:999px;cursor:pointer}
+.lg-chips button small{color:var(--muted);font-weight:600;margin-left:4px;font-size:11.5px}
+.lg-chips button[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
+.lg-chips button[aria-pressed="true"] small{color:inherit;opacity:.75}
+.lg-ord{padding:16px 18px}
+.lg-q{margin:12px 0 0;font-size:15px;font-weight:700;min-height:22px}
+.lg-q small{color:var(--muted);font-weight:600;font-size:12.5px}
+.lg-in{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.lg-in input{flex:1;min-width:90px;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.lg-in button{font:inherit;font-size:14.5px;font-weight:800;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.lg-in .b{background:#e5263b;border-color:#e5263b;color:#fff}.lg-in .s{background:#2463eb;border-color:#2463eb;color:#fff}
+.lg-in button:disabled{opacity:.5;cursor:default}
+.lg-msg{margin-top:8px;font-size:13.5px;min-height:18px;color:var(--sub)}
+.lg-msg.err{color:var(--down)}
+.lg-h{display:grid;gap:6px}
+.lg-h .card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;font-size:14px}
+.lg-h .card span{color:var(--muted);font-size:12.5px}
+.lg-h .card button{font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.lg-rk{padding:4px 0}
+.lg-rk div{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:10px 16px;font-size:14px;border-top:1px solid var(--border)}
+.lg-rk div:first-child{border-top:0}
+.lg-rk div.me{background:var(--surface2);font-weight:800}
+.lg-rk b{font-size:13px;color:var(--muted)}
+.lg-rk .rv{text-align:right;font-weight:800}
+.lg-rk .rv small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.lg-rule{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:14px}
 @media (max-width:600px){.sg-banner{top:30%}.sg-scene{min-height:320px}.sg-live{right:80px}}
 @media (prefers-reduced-motion: reduce){.sg-ch{transition:none}.sg-ch *{animation:none!important}.sg-clock i.m{animation:none}}
 </style>
@@ -483,6 +547,7 @@ html.locked .nickbox .brand{display:block}
     <button data-t="close" aria-pressed="false">종가 베팅</button>
     <button data-t="long" aria-pressed="false">중장기</button>
     <button data-t="surge" aria-pressed="false">🚀 급등</button>
+    <button data-t="league" aria-pressed="false">🏆 리그</button>
   </div>
   <div class="tdesc" id="tdesc"></div>
 
@@ -526,6 +591,7 @@ html.locked .nickbox .brand{display:block}
   <section class="card" id="months"></section>
   </div>
   <section id="surge" hidden>
+    <div class="sg-mode" id="sgmode" role="group" aria-label="토론 보기"><button data-m="am" aria-pressed="true">🗣 오전 토론<small>10시 무렵</small></button><button data-m="pm" aria-pressed="false">📺 장 마감 회고<small>16시 무렵</small></button></div>
     <div class="sg-scene" id="sgscene" aria-label="AI 분석가 토론 화면">
       <div class="sg-wall"></div><div class="sg-panel"></div><div class="sg-floor"></div><div class="sg-base"></div><div class="sg-lamp" style="left:28%"></div><div class="sg-lamp" style="left:72%"></div>
       <div class="sg-win"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><g fill="#94a3b8"><rect x="2" y="30" width="12" height="30"/><rect x="16" y="20" width="10" height="40"/><rect x="28" y="36" width="14" height="24"/><rect x="45" y="14" width="9" height="46"/><rect x="56" y="28" width="13" height="32"/><rect x="72" y="22" width="10" height="38"/><rect x="85" y="34" width="14" height="26"/></g><g fill="#e2e8f0" opacity=".7"><rect x="18" y="24" width="2" height="2"/><rect x="22" y="30" width="2" height="2"/><rect x="47" y="20" width="2" height="2"/><rect x="50" y="28" width="2" height="2"/><rect x="74" y="27" width="2" height="2"/><rect x="78" y="35" width="2" height="2"/></g></svg></div>
@@ -543,6 +609,7 @@ html.locked .nickbox .brand{display:block}
     </div>
     <div id="sgbody"><div class="skeleton"></div></div>
   </section>
+  <section id="league" hidden><div id="lgbody"><div class="skeleton"></div></div></section>
 
   <h2 id="reports">최근 리포트 <small>채널로 보낸 원문</small></h2>
   <details class="card rep repwrap" id="repwrap">
@@ -747,6 +814,7 @@ const pct = (r, d = 2) => r == null || isNaN(r) ? "–" : (r > 0 ? "+" : "") + r
 const tone = r => r == null || Math.abs(r) < 0.005 ? "flat" : r > 0 ? "up" : "down";
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const days = (a, b) => Math.max(0, Math.round((new Date(b.slice(0, 10)) - new Date(a.slice(0, 10))) / 864e5));
+const CHAMP = `<span class="champ" title="지난달 가상 투자 리그 1위">🏆</span>`;
 const ADM = `<span class="adm" title="운영자"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 18h18l-1.6-9.2-4.9 4.1L12 5.5 9.5 12.9 4.6 8.8z"/><rect x="3" y="19.2" width="18" height="2.3" rx="1"/></svg>운영자</span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 let useCost = true;
@@ -792,7 +860,8 @@ let ROWS = [], FILTER = "all", TYPE = "all";
 const TYPES = {swing: "단기", close: "종가 베팅", long: "중장기"};
 const TDESC = {all: "모든 유형의 시그널 성적입니다.", swing: "단기: 시그널 다음 거래일부터 10거래일 안에 목표가를 노립니다.",
   close: "종가 베팅: 당일 종가에 사서 다음 거래일 오전에 정리합니다.", long: "중장기: 실적 개선 종목을 60거래일 동안 보유합니다.",
-  surge: "급등: 서로 다른 기준을 가진 AI 분석가 다섯 명이 토론해 오늘 급등할 만한 종목 하나를 고릅니다."};
+  surge: "급등: 서로 다른 기준을 가진 AI 분석가 다섯 명이 토론해 오늘 급등할 만한 종목 하나를 고르고, 장 마감 뒤 다시 모여 판단을 돌아봅니다.",
+  league: "리그: 가상 자금 1천만원으로 시그널 종목을 사고팔아 이번 달 수익률을 겨룹니다. 지난달 1위는 닉네임 옆에 🏆 가 붙습니다."};
 const view = () => TYPE === "all" ? ROWS : ROWS.filter(r => r.type === TYPE);
 
 function renderSummary(){
@@ -1169,7 +1238,7 @@ const sg = (() => {
   }
   function setLive(){
     $("sglive").classList.toggle("off", !playing);
-    $("sglive").querySelector("span").textContent = playing ? "토론 중" : "일시 정지";
+    $("sglive").querySelector("span").textContent = playing ? (D && D.mode === "pm" ? "장 마감 회고" : "토론 중") : "일시 정지";
     $("sgplay").textContent = playing ? "⏸" : "▶"; $("sgplay").setAttribute("aria-label", playing ? "일시 정지" : "재생");
   }
   function bubble(k, text){
@@ -1217,6 +1286,7 @@ const sg = (() => {
     }, wait);
   }
   function finale(){
+    if (D.mode === "pm") return finalePm();
     $("sgbub").classList.remove("on"); $("sgstep").textContent = "최종 투표";
     setBoard("결론: " + D.pick.name);
     Object.keys(SG_CREW).forEach(k => place(k, SG_FINAL[k]));
@@ -1233,20 +1303,44 @@ const sg = (() => {
       timer = setTimeout(reset, 9000);
     }, RM ? 100 : 1500);
   }
+  function finalePm(){
+    const v = D.review, vd = v.verdicts || {};
+    $("sgbub").classList.remove("on"); $("sgstep").textContent = "오늘의 채점";
+    setBoard(`결과: ${D.pick.name} ${pct(v.ret)}`);
+    Object.keys(SG_CREW).forEach(k => place(k, SG_FINAL[k]));
+    timer = setTimeout(() => {
+      Object.keys(SG_CREW).forEach((k, n) => setTimeout(() => {
+        if (!vd[k]) return;
+        const e = el[k].querySelector(".vote"), ok = vd[k] === "적중";
+        e.textContent = ok ? "⭕ 적중" : "❌ 빗나감"; e.style.background = ok ? "#16a34a" : "#64748b"; e.classList.add("on");
+      }, n * 300));
+      const hit = Object.values(vd).filter(x => x === "적중").length;
+      $("sgban").innerHTML = `<small>장 마감 결과</small><b>${esc(D.pick.name)} <span class="${v.ret > 0 ? "y" : "n"}">${pct(v.ret)}</span></b><div>적중 ${hit} · 빗나감 ${Object.keys(vd).length - hit}</div>`;
+      setTimeout(() => $("sgban").classList.add("on"), 1700);
+      timer = setTimeout(reset, 9000);
+    }, RM ? 100 : 1500);
+  }
   function reset(){
     clear(); if (!D) return;
     $("sgban").classList.remove("on"); $("sgbub").classList.remove("on");
     Object.values(el).forEach(e => { e.classList.remove("talk"); e.querySelector(".vote").classList.remove("on"); });
     Object.keys(SG_CREW).forEach(k => place(k, SG_SEAT[k]));
     presenter = null; wanderer = null; i = -1; board = "";
-    setBoard("오늘의 급등 후보는?"); $("sgstep").textContent = `후보 ${(D.candidates || []).length}종목 검토`;
+    if (D.mode === "pm"){ setBoard("오늘 우리 판단, 맞았을까?"); $("sgstep").textContent = `${D.pick.name} 종가 ${won(D.review.close)}원`; }
+    else { setBoard("오늘의 급등 후보는?"); $("sgstep").textContent = `후보 ${(D.candidates || []).length}종목 검토`; }
     $("sgprog").style.width = "0";
     timer = setTimeout(step, 1800);
   }
   function pause(){ playing = false; clear(); setLive(); }
   function resume(){ playing = true; setLive(); if (i >= (D ? D.dialogue.length : 0)) reset(); else { i--; step(); } }
   return {
-    start(d){ if (active && D === d) return; build(); D = d; active = true; $("sgwbl").textContent = `AI 급등 토론 · ${d.date.slice(5).replace("-", "/")} ${d.time}`; setLive(); if (playing) reset(); },
+    start(d){
+      if (active && D === d) return; build(); D = d; active = true;
+      const pm = d.mode === "pm";
+      $("sgscene").classList.toggle("eve", pm);
+      $("sgwbl").textContent = `${pm ? "장 마감 회고" : "AI 급등 토론"} · ${d.date.slice(5).replace("-", "/")} ${pm ? d.review.time : d.time}`;
+      setLive(); reset(); if (!playing) clear();
+    },
     stop(){ active = false; clear(); },
   };
 })();
@@ -1263,6 +1357,7 @@ function renderSurge(D){
       <p>${esc(p.summary || "")}</p>
       ${(D.candidates || []).length > 1 ? `<div class="sg-cands">함께 검토한 종목 ${D.candidates.filter(c => c.code !== p.code).map(c => `<span>${esc(c.name)} <b class="${tone(c.change)}">${pct(c.change)}</b></span>`).join("")}</div>` : ""}
     </section>
+    ${D.review ? reviewCard(D) : ""}
     <h2>AI 분석가 의견 <small>찬성 ${f.yes ?? ops.filter(o => o.stance === "찬성").length} · 반대 ${f.no ?? ops.filter(o => o.stance !== "찬성").length}</small></h2>
     <div class="sg-ops">${ops.map(o => { const m = SG_CREW[o.who] || {name: o.who, role: "", c: "#888"}; return `
       <div class="card sg-op"><div class="av" style="background:${m.c}22">${SG_CREW[o.who] ? sgBot(o.who) : ""}</div>
@@ -1271,24 +1366,150 @@ function renderSurge(D){
       <div class="bar">${ops.map(o => `<i style="background:${o.stance === "찬성" ? "#ff5a6a" : "#5b8cff"}"></i>`).join("")}</div>
       <div class="t">${esc(f.text || "")}</div></div>
     <details class="card sg-tr"><summary>토론 전체 대화 보기 (${D.dialogue.length})</summary><ol>${D.dialogue.map(d => `<li><b style="color:${(SG_CREW[d.who] || {}).c}">${esc((SG_CREW[d.who] || {name: d.who}).name)}</b> ${esc(d.text)}</li>`).join("")}</ol></details>
-    ${(D.history || []).length ? `<h2>지난 토론 <small>${D.history.length}회</small></h2><div class="sg-hist">${D.history.slice(0, 20).map(h => `<div class="card"><b>${esc(h.name)} <span>${esc(h.code)}</span></b><span>${esc(h.date.slice(5).replace("-", "/"))} ${esc(h.time)} · ${won(h.price)}원 · ${esc(h.votes || "")}</span></div>`).join("")}</div>` : ""}
+    <h2>📊 AI 분석가 성적표</h2><section class="card sg-sc" id="sgsc">${scoreCard(D)}</section>
+    ${(D.history || []).length ? `<h2>지난 토론 <small>${D.history.length}회</small></h2><div class="sg-hist">${D.history.slice(0, 20).map(h => `<div class="card"><b>${esc(h.name)} <span>${esc(h.code)}</span></b><span>${esc(h.date.slice(5).replace("-", "/"))} ${esc(h.time)} · ${won(h.price)}원 · ${esc(h.votes || "")}${h.ret != null ? ` · 종가 <b class="${tone(h.ret)}">${pct(h.ret)}</b>` : ""}</span></div>`).join("")}</div>` : ""}
     <div class="sg-src">${(D.sources || []).length ? "출처: " + D.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(" · ") + "<br>" : ""}AI 분석가들의 토론은 공개 뉴스와 시세를 바탕으로 한 참고용 정보이며 투자 권유가 아닙니다. 급등 후보는 하루 안에도 크게 오르내릴 수 있어 손절 기준을 먼저 정하고 판단하시기 바랍니다.</div>`;
 }
+// 장 마감 회고 카드
+function reviewCard(D){
+  const v = D.review, vd = v.verdicts || {};
+  return `<section class="card sg-rev"><div class="h">📺 장 마감 회고 · ${esc(v.time)}</div>
+    <div class="px num">${esc(D.pick.name)} 종가 ${won(v.close)}원 <b class="${tone(v.ret)}">${pct(v.ret)}</b><small>토론 때 ${won(D.pick.price)}원 대비</small></div>
+    <p>${esc(v.result || "")}</p>
+    <div class="sg-vd">${Object.keys(SG_CREW).filter(k => vd[k]).map(k => `<span class="${vd[k] === "적중" ? "ok" : ""}">${SG_CREW[k].name} ${vd[k] === "적중" ? "⭕ 적중" : "❌ 빗나감"}</span>`).join("")}</div></section>`;
+}
+// AI 성적표: 찬성했는데 종가가 토론 때보다 올랐거나, 반대했는데 오르지 못했으면 적중
+function aiStats(hist, month){
+  const s = Object.fromEntries(Object.keys(SG_CREW).map(k => [k, {n: 0, hit: 0}]));
+  hist.filter(h => h.stances && h.ret != null && (!month || h.date.slice(0, 7) === month)).forEach(h => Object.entries(h.stances).forEach(([k, st]) => {
+    if (!s[k]) return; s[k].n++; if ((st === "찬성") === (h.ret > 0)) s[k].hit++;
+  }));
+  return s;
+}
+let CHEER = null;
+function scoreCard(D){
+  const hist = D.history || [], month = (hist[0] || {date: D.date}).date.slice(0, 7);
+  const all = aiStats(hist), mon = aiStats(hist, month);
+  const acc = x => x.n ? Math.round(x.hit / x.n * 100) : null;
+  const ks = Object.keys(SG_CREW).sort((a, b) => (acc(all[b]) ?? -1) - (acc(all[a]) ?? -1) || all[b].hit - all[a].hit);
+  const mk = Object.keys(SG_CREW).filter(k => mon[k].n).sort((a, b) => acc(mon[b]) - acc(mon[a]) || mon[b].hit - mon[a].hit)[0];
+  const mvp = mk ? `🏅 이번 달 MVP는 <span style="color:${SG_CREW[mk].c}">${SG_CREW[mk].name}</span> (적중률 ${acc(mon[mk])}%)<small>${Number(month.slice(5))}월 ${mon[mk].n}번 채점 중 ${mon[mk].hit}번 적중</small>`
+    : `🏅 아직 채점된 토론이 없습니다<small>장 마감 회고(거래일 16시 무렵)가 끝나면 성적이 쌓입니다.</small>`;
+  const cnt = CHEER ? CHEER.counts || {} : {}, mine = CHEER ? CHEER.mine : "";
+  return `<div class="mvp">${mvp}</div>${ks.map((k, n) => { const m = SG_CREW[k], a = acc(all[k]); return `
+    <div class="sg-row"><div class="av" style="background:${m.c}22">${sgBot(k)}</div>
+      <div><div class="nm">${n + 1}. ${m.name}<small>${m.role} · ${a == null ? "채점 전" : `${all[k].n}번 중 ${all[k].hit}번 적중 · ${a}%`}${cnt[k] ? ` · 응원 ${cnt[k]}명` : ""}</small></div><div class="bar"><i style="width:${a || 0}%;background:${m.c}"></i></div></div>
+      <button class="ch${mine === k ? " on" : ""}" data-cheer="${k}">${mine === k ? "📣 응원 중" : "응원하기"}</button></div>`; }).join("")}
+    <div class="note">찬성한 AI는 종가가 토론 때 가격보다 오르면, 반대한 AI는 오르지 못하면 적중입니다. 응원하는 AI는 한 명만 고를 수 있고, 다시 누르면 취소됩니다.</div>`;
+}
+function surgeView(D, m){
+  if (m === "pm" && D.review) return D._pm || (D._pm = {...D, mode: "pm", dialogue: D.review.dialogue || []});
+  return D;
+}
+let SGM = "am";
+try { if (localStorage.getItem("kr_sgm") === "pm") SGM = "pm"; } catch (e) {}
 async function showSurge(){
   const D = await loadSurge();
   if (TYPE !== "surge") return;
   renderSurge(D);
-  if (D && D.pick) sg.start(D);
+  const hasRev = !!(D && D.review && (D.review.dialogue || []).length);
+  const m = hasRev ? SGM : "am";
+  document.querySelectorAll("#sgmode button").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.m === m);
+    if (b.dataset.m === "pm") b.disabled = !hasRev;
+  });
+  if (D && D.pick) sg.start(surgeView(D, m));
+  if (D && D.pick && window.KR && !CHEER) KR.cheer().then(r => { if (r && r.ok){ CHEER = r; const c = $("sgsc"); if (c) c.innerHTML = scoreCard(D); } }).catch(() => {});
 }
+$("sgmode").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  SGM = b.dataset.m; try { localStorage.setItem("kr_sgm", SGM); } catch (e) {}
+  showSurge();
+};
+$("sgbody").addEventListener("click", async e => {
+  const b = e.target.closest("[data-cheer]"); if (!b || !window.KR) return;
+  const k = b.dataset.cheer, prev = CHEER;
+  b.disabled = true;
+  try {
+    const r = await KR.cheer(CHEER && CHEER.mine === k ? "" : k);
+    if (r && r.ok){ CHEER = r; $("sgsc").innerHTML = scoreCard(SURGE); }
+    else { b.disabled = false; b.textContent = r && r.reason === "expired" ? "다시 로그인 필요" : "잠시 뒤 다시"; }
+  } catch (err) { CHEER = prev; b.disabled = false; b.textContent = "잠시 뒤 다시"; }
+});
+// ───────── 가상 투자 리그 ─────────
+const league = (() => {
+  let S = null, sel = "", busy = false, msg = "", bad = false, loaded = false;
+  const REASON = {closed: "지금은 정규장 시간이 아니라 주문할 수 없습니다. 평일 09:00~15:30에 주문해 주세요.", no_cash: "현금이 부족합니다.",
+    no_stock: "가진 수량보다 많이 팔 수 없습니다.", no_price: "가격을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.", bad_order: "수량을 다시 확인해 주세요.",
+    expired: "로그인이 만료되었습니다. 다시 로그인해 주세요."};
+  const api = b => window.KR ? KR.league(b) : Promise.reject(new Error("no"));
+  function picks(){
+    const m = new Map();
+    if (SURGE && SURGE.pick) m.set(SURGE.pick.code, {code: SURGE.pick.code, name: SURGE.pick.name, tag: "🚀 급등"});
+    ROWS.filter(r => !r.closed && !r.voided).forEach(r => { if (!m.has(r.code)) m.set(r.code, {code: r.code, name: r.name, tag: TYPES[r.type]}); });
+    ((S && S.hold) || []).forEach(h => { if (!m.has(h.code)) m.set(h.code, {code: h.code, name: h.name, tag: "보유"}); });
+    return [...m.values()];
+  }
+  const held = c => ((S && S.hold) || []).find(h => h.code === c);
+  function render(){
+    const b = $("lgbody");
+    if (!S){ b.innerHTML = `<div class="card empty" style="padding:20px">${bad ? "리그 서버를 준비하고 있습니다. 잠시 뒤 다시 열어 주세요." : "불러오는 중입니다…"}</div>`; return; }
+    const mo = Number(S.month.slice(4)), list = picks(), q = S.quote, h = held(sel);
+    const maxQ = q ? Math.floor(S.cash / (q.p * 1.00015)) : 0;
+    b.innerHTML = `
+      <section class="card lg-me"><div class="l">${mo}월 리그 · 내 총자산</div>
+        <div class="v num">${won(S.value)}원</div><div class="r ${tone(S.ret)}">${pct(S.ret)}</div>
+        <div class="m">현금 ${won(S.cash)}원 · ${S.myRank ? `${S.players}명 중 ${S.myRank}위` : "아직 거래 전"} · 거래 ${S.trades}회</div>
+        ${S.champ ? `<div class="lg-cp">🏆 지난달 1위 ${esc(S.champ.nick)}님 (${pct(S.champ.ret)}) · 이번 달 내내 닉네임 옆에 🏆 가 붙습니다</div>` : ""}</section>
+      <h2>주문하기 <small>시그널·급등 종목</small></h2>
+      <section class="card lg-ord">
+        <div class="lg-chips">${list.length ? list.map(x => `<button data-code="${esc(x.code)}" aria-pressed="${x.code === sel}">${esc(x.name)}<small>${esc(x.tag)}</small></button>`).join("") : `<span class="lg-msg">지금 고를 수 있는 시그널 종목이 없습니다.</span>`}</div>
+        <div class="lg-q">${!sel ? `<small>종목을 고르면 현재가가 나옵니다.</small>` : q ? `${esc(q.n)} ${won(q.p)}원 <b class="${tone(q.r)}">${pct(q.r)}</b> <small>${q.o ? "정규장 · 지금 주문 가능" : "장 마감 · 주문은 정규장에만"}${h ? ` · 보유 ${h.qty}주` : ""}</small>` : `<small>현재가 확인 중…</small>`}</div>
+        <div class="lg-in"><input id="lgqty" type="number" inputmode="numeric" min="1" step="1" placeholder="수량(주)"${sel ? "" : " disabled"}>
+          <button id="lgmax"${q ? "" : " disabled"}>최대</button><button class="b" id="lgbuy"${q && !busy ? "" : " disabled"}>매수</button><button class="s" id="lgsell"${q && h && !busy ? "" : " disabled"}>매도</button></div>
+        <div class="lg-msg${msg && msg.startsWith("!") ? " err" : ""}" id="lgmsg">${esc(msg.replace(/^!/, ""))}</div>
+      </section>
+      <h2>내 보유 종목 <small>${S.hold.length}개</small></h2>
+      <div class="lg-h">${S.hold.length ? S.hold.map(x => { const r = (x.price / x.avg - 1) * 100; return `<div class="card"><div><b>${esc(x.name)}</b> <span>${x.qty}주 · 평균 ${won(x.avg)}원</span><br><span>현재 ${won(x.price)}원 · 평가 ${won(x.price * x.qty)}원 <b class="${tone(r)}">${pct(r)}</b></span></div><button data-sell="${esc(x.code)}" data-q="${x.qty}">팔기</button></div>`; }).join("") : `<div class="card empty" style="padding:16px">아직 가진 종목이 없습니다.</div>`}</div>
+      <h2>${mo}월 순위 <small>${S.players}명 참가</small></h2>
+      <section class="card lg-rk">${S.rank.length ? S.rank.map((r, n) => `<div class="${r.me ? "me" : ""}"><b>${n < 3 ? ["🥇", "🥈", "🥉"][n] : n + 1}</b><span>${esc(r.nick)}${S.champ && S.champ.nick === r.nick ? CHAMP : ""}${r.me ? " (나)" : ""}</span><span class="rv ${tone(r.ret)}">${pct(r.ret)}<small>${won(r.value)}원</small></span></div>`).join("") : `<div>아직 참가자가 없습니다. 첫 주문을 넣으면 순위에 오릅니다.</div>`}</section>
+      <div class="lg-rule">· 매달 1일 모두 가상 자금 1천만원으로 새로 시작하고, 월말 총자산 수익률로 순위를 매깁니다.<br>· 주문은 평일 정규장(09:00~15:30)에만 되고, 그 순간 현재가로 바로 체결됩니다. 수수료 매수 0.015%, 매도 0.195%(세금 포함)를 뺍니다.<br>· 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙습니다.<br>· 실제 돈이 오가지 않는 모의 투자이며 투자 권유가 아닙니다.</div>`;
+    if (maxQ) $("lgmax").onclick = () => { $("lgqty").value = maxQ; };
+    $("lgbuy").onclick = () => order("buy"); $("lgsell").onclick = () => order("sell");
+  }
+  async function refresh(code){
+    try { const r = await api({op: "state", code: code || sel || undefined}); if (r && r.ok){ S = r; bad = false; } else if (r && r.reason === "expired"){ msg = "!" + REASON.expired; } else bad = true; }
+    catch (e) { bad = true; }
+    if (TYPE === "league") render();
+  }
+  async function order(op){
+    const q = Math.floor(Number($("lgqty").value));
+    if (!(q > 0)){ msg = "!수량을 입력해 주세요."; render(); return; }
+    busy = true; msg = "주문 중…"; render();
+    try {
+      const r = await api({op, code: sel, qty: q});
+      if (r && r.ok){ S = r; msg = `${S.quote ? S.quote.n : ""} ${q}주를 ${S.quote ? won(S.quote.p) + "원에 " : ""}${op === "buy" ? "샀습니다" : "팔았습니다"}.`; }
+      else msg = "!" + (REASON[r && r.reason] || "주문하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+    } catch (e) { msg = "!주문하지 못했습니다. 잠시 뒤 다시 시도해 주세요."; }
+    busy = false; render();
+  }
+  $("lgbody").addEventListener("click", e => {
+    const c = e.target.closest("[data-code]"), s = e.target.closest("[data-sell]");
+    if (c){ sel = c.dataset.code; msg = ""; if (S) S.quote = null; render(); refresh(sel); }
+    if (s){ sel = s.dataset.sell; msg = ""; if (S) S.quote = null; render(); $("lgqty").value = s.dataset.q; refresh(sel).then(() => { const i = $("lgqty"); if (i) i.value = s.dataset.q; }); }
+  });
+  return { show(){ render(); loadSurge().then(() => refresh()); }, reset(){ S = null; sel = ""; msg = ""; } };
+})();
 function applyMode(){
-  const s = TYPE === "surge";
-  $("recs").hidden = s; $("surge").hidden = !s;
+  const s = TYPE === "surge", l = TYPE === "league";
+  $("recs").hidden = s || l; $("surge").hidden = !s; $("league").hidden = !l;
   if (s) showSurge(); else sg.stop();
+  if (l) league.show();
 }
 function renderTypes(){
   document.querySelectorAll("#tseg button").forEach(b => {
     const t = b.dataset.t, n = t === "all" ? ROWS.length : ROWS.filter(r => r.type === t).length;
-    b.innerHTML = t === "surge" ? "🚀 급등" : (t === "all" ? "전체" : TYPES[t]) + `<small>${n}</small>`;
+    b.innerHTML = t === "surge" ? "🚀 급등" : t === "league" ? "🏆 리그" : (t === "all" ? "전체" : TYPES[t]) + `<small>${n}</small>`;
     b.setAttribute("aria-pressed", t === TYPE);
   });
   $("tdesc").textContent = TDESC[TYPE];
@@ -1299,7 +1520,7 @@ document.querySelectorAll("#tseg button").forEach(b => b.onclick = () => {
   try { localStorage.setItem("kr_type", TYPE); } catch (e) {}
   renderTypes(); renderAll();
 });
-try { const t = localStorage.getItem("kr_type"); if (t && (t === "all" || t === "surge" || TYPES[t])) TYPE = t; } catch (e) {}
+try { const t = localStorage.getItem("kr_type"); if (t && (t === "all" || t === "surge" || t === "league" || TYPES[t])) TYPE = t; } catch (e) {}
 if (TYPE === "surge") renderTypes();
 $("q").oninput = renderList;
 $("sort").onchange = renderList;
@@ -1321,6 +1542,10 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
   const meta = {id, app: !!standalone, dev: /iphone|ipad|ipod/i.test(navigator.userAgent) ? "아이폰" : /android/i.test(navigator.userAgent) ? "안드로이드" : "PC"};
   const call = body => fetch(NICK_API, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({...meta, ...body})}).then(r => r.json());
   const err = t => { $("acerr").textContent = t; };
+  window.KR = {
+    league: b => call({action: "league", token: get("kr_token"), ...b}),
+    cheer: ai => call({action: "cheer", token: get("kr_token"), ...(ai === undefined ? {} : {ai})}),
+  };
   let mode = "login";
   const MSG = {
     no_agree: "개인정보 처리 안내에 동의해야 가입할 수 있습니다.",
@@ -1340,16 +1565,17 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     expired: "로그인이 만료되었습니다. 다시 로그인해 주세요.",
   };
 
-  let hasMail = true, isAdm = get("kr_adm") === "1";
+  let hasMail = true, isAdm = get("kr_adm") === "1", isChamp = get("kr_champ") === "1";
+  const setChamp = v => { isChamp = !!v; isChamp ? set("kr_champ", "1") : del("kr_champ"); };
   const setAdm = v => { isAdm = !!v; isAdm ? set("kr_adm", "1") : del("kr_adm"); $("adminbtn").style.display = isAdm && get("kr_token") ? "inline-flex" : ""; };
   const hello = n => {
     $("adminbtn").style.display = n && isAdm ? "inline-flex" : "";
     if (!n){ $("hello").style.display = "none"; return; }
-    $("hello").innerHTML = `<span class="${isAdm ? "admnick" : ""}">${esc(n)}</span>님${isAdm ? ADM : ""}${hasMail ? "" : `<button id="mailbtn">이메일 등록</button>`}<button id="logout">로그아웃</button>`;
+    $("hello").innerHTML = `<span class="${isAdm ? "admnick" : ""}">${esc(n)}</span>님${isAdm ? ADM : ""}${isChamp ? CHAMP : ""}${hasMail ? "" : `<button id="mailbtn">이메일 등록</button>`}<button id="logout">로그아웃</button>`;
     $("hello").style.display = "";
     if (!hasMail) $("mailbtn").onclick = () => open("email");
     $("logout").onclick = async () => {
-      const t = get("kr_token"); chat.stop(); admin.hide(); del("kr_token"); del("kr_nick"); setAdm(false); hello(""); lock();
+      const t = get("kr_token"); chat.stop(); admin.hide(); del("kr_token"); del("kr_nick"); setAdm(false); setChamp(false); CHEER = null; league.reset(); hello(""); lock();
       try { await call({action: "logout", token: t}); } catch (e) {}
       open("login");
     };
@@ -1396,8 +1622,8 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
       const r = await call({action: "withdraw", token: get("kr_token"), pw});
       if (r.ok && r.withdrawn){
         chat.stop(); admin.hide();
-        ["kr_token", "kr_nick", "kr_member", "kr_saved", "kr_adm", "kr_cr_all", "kr_cr_dm"].forEach(k => del(k));
-        setAdm(false); hello(""); privClose(); lock(); open("signup");
+        ["kr_token", "kr_nick", "kr_member", "kr_saved", "kr_adm", "kr_champ", "kr_cr_all", "kr_cr_dm"].forEach(k => del(k));
+        setAdm(false); setChamp(false); CHEER = null; league.reset(); hello(""); privClose(); lock(); open("signup");
         setMode("signup", "탈퇴가 완료되었습니다. 저장된 회원 정보와 채팅 기록을 모두 삭제했습니다.");
       } else e2(r.reason === "wrong_pw" ? "비밀번호가 맞지 않습니다." : r.reason === "is_admin" ? "운영자 계정은 탈퇴할 수 없습니다. 시트에서 운영자 표시를 먼저 지워 주세요."
         : r.reason === "expired" ? "로그인이 만료되었습니다. 다시 로그인한 뒤 시도해 주세요." : "지금은 탈퇴를 처리하지 못했습니다. 텔레그램 @wjdtks255 로 요청해 주세요.");
@@ -1449,7 +1675,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
     set("kr_token", r.token); set("kr_nick", r.nick); set("kr_member", "1"); del("kr_nick_skip");
     document.documentElement.classList.remove("locked");
     $("acpw").value = $("acpw2").value = $("accode").value = ""; $("acshow").checked = false; $("acpw").type = $("acpw2").type = "password";
-    hasMail = !!r.mail; setAdm(r.adm); hello(r.nick); close(); chat.start();
+    hasMail = !!r.mail; setAdm(r.adm); setChamp(r.champ); hello(r.nick); close(); chat.start();
   };
   const submit = async () => {
     const login = $("aclogin").value.trim(), nick = $("acnick").value.trim(), pw = $("acpw").value, mail = $("acmail").value.trim();
@@ -1532,6 +1758,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
       $("cusers").textContent = users.length ? `참여자 · ${n}명 접속` : "참여자";
     };
     const admOf = id => (users.find(u => u.id === id) || {}).adm;
+    const champOf = id => (users.find(u => u.id === id) || {}).champ ? CHAMP : "";
     const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
     const day = t => { const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
     const nearBottom = () => { const b = $("cbody"); return b.scrollHeight - b.scrollTop - b.clientHeight < 80; };
@@ -1544,7 +1771,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
         if (dd !== lastDay){ html += `<div class="cday">${dd}</div>`; lastDay = dd; }
         const mine = me && m.f === me.id;
         const adm = admOf(m.f) ? ADM : "";
-        html += `<div class="msg${mine ? " me" : ""}${adm ? " fromadm" : ""}">${!mine && view === "all" ? `<div class="who${adm ? " isadm" : ""}" data-id="${esc(m.f)}">${esc(m.n)}${adm}</div>` : ""}<div class="row"><div class="bub">${esc(m.x)}</div><span class="tm">${hm(m.t)}${isAdm ? `<br><button class="del" data-i="${esc(m.i)}">삭제</button>` : ""}</span></div></div>`;
+        html += `<div class="msg${mine ? " me" : ""}${adm ? " fromadm" : ""}">${!mine && view === "all" ? `<div class="who${adm ? " isadm" : ""}" data-id="${esc(m.f)}">${esc(m.n)}${adm}${champOf(m.f)}</div>` : ""}<div class="row"><div class="bub">${esc(m.x)}</div><span class="tm">${hm(m.t)}${isAdm ? `<br><button class="del" data-i="${esc(m.i)}">삭제</button>` : ""}</span></div></div>`;
       });
       b.innerHTML = html;
       if (stick) b.scrollTop = b.scrollHeight;
@@ -1559,7 +1786,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
       if (!users.length){ b.innerHTML = `<div class="cempty">불러오는 중…</div>`; return; }
       const others = users.filter(u => !me || u.id !== me.id)
         .sort((a, c) => (un.includes(c.id) - un.includes(a.id)) || (c.on - a.on) || a.nick.localeCompare(c.nick, "ko"));
-      const row = (u, self) => `<button class="cuser" data-id="${esc(u.id)}"${self ? " disabled" : ""}><i class="dot${u.on ? " on" : ""}"></i><span><span class="nm${u.adm ? " isadm" : ""}">${esc(u.nick)}${u.adm ? ADM : ""}${self ? " (나)" : ""}</span><br><span class="st${u.on ? " on" : ""}">${u.on ? "접속 중" : "미접속"}</span></span>${un.includes(u.id) ? `<span class="ub">새 메시지</span>` : ""}${self ? "" : `<span class="go">1:1 대화</span>`}</button>`;
+      const row = (u, self) => `<button class="cuser" data-id="${esc(u.id)}"${self ? " disabled" : ""}><i class="dot${u.on ? " on" : ""}"></i><span><span class="nm${u.adm ? " isadm" : ""}">${esc(u.nick)}${u.adm ? ADM : ""}${u.champ ? CHAMP : ""}${self ? " (나)" : ""}</span><br><span class="st${u.on ? " on" : ""}">${u.on ? "접속 중" : "미접속"}</span></span>${un.includes(u.id) ? `<span class="ub">새 메시지</span>` : ""}${self ? "" : `<span class="go">1:1 대화</span>`}</button>`;
       const on = others.filter(u => u.on), off = others.filter(u => !u.on);
       const mine = me && users.find(u => u.id === me.id);
       b.innerHTML = (mine ? row({...mine, on: true}, true) : "")
@@ -1671,7 +1898,7 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
         const r = await call({action: "admin", token: get("kr_token"), ...(extra || {})});
         if (r.ok){ data = r; render(); }
         else if (r.reason === "is_admin") alert("운영자 계정은 제한할 수 없습니다.");
-        else if (r.reason === "no_admin"){ setAdm(false); hide(); }
+        else if (r.reason === "no_admin"){ setAdm(false); setChamp(false); CHEER = null; league.reset(); hide(); }
       } catch (e) { if (!data) $("admbody").innerHTML = `<div class="cempty">연결이 원활하지 않습니다.</div>`; }
     }
     function show(){ $("admbg").classList.add("on"); document.body.style.overflow = "hidden"; render(); load(); }
@@ -1686,8 +1913,8 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
   const token = get("kr_token"), nick = get("kr_nick");
   if (token){ hello(nick); chat.start(); }
   call({action: "visit", token}).then(r => {
-    if (r.ok && r.nick){ if (r.nick !== nick){ set("kr_nick", r.nick); } hasMail = r.mail !== false; setAdm(r.adm); hello(r.nick); }
-    else if (r.ok && r.expired){ chat.stop(); admin.hide(); del("kr_token"); del("kr_nick"); setAdm(false); hello(""); set("kr_member", "1"); gate(); if (r.blocked) err(MSG.blocked); }   // 계정이 지워졌거나 로그아웃됨
+    if (r.ok && r.nick){ if (r.nick !== nick){ set("kr_nick", r.nick); } hasMail = r.mail !== false; setAdm(r.adm); setChamp(r.champ); hello(r.nick); }
+    else if (r.ok && r.expired){ chat.stop(); admin.hide(); del("kr_token"); del("kr_nick"); setAdm(false); setChamp(false); CHEER = null; league.reset(); hello(""); set("kr_member", "1"); gate(); if (r.blocked) err(MSG.blocked); }   // 계정이 지워졌거나 로그아웃됨
   }).catch(() => {});
   if (!token) gate();
 })();

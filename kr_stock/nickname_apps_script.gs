@@ -8,7 +8,7 @@
  * 코드를 바꾼 뒤에는: 배포 → 배포 관리 → 연필(수정) → 버전 '새 버전' → 배포 (주소는 그대로 유지)
  *
  * 시트(자동 생성)
- *  - accounts: 계정 ID, 아이디, 닉네임, 비밀번호(암호화된 값), 가입일, 마지막 접속, 접속 횟수, 마지막 기기, 이메일, 운영자, 상태, 개인정보 동의(동의 시각)
+ *  - accounts: 계정 ID, 아이디, 닉네임, 비밀번호(암호화된 값), 가입일, 마지막 접속, 접속 횟수, 마지막 기기, 이메일, 운영자, 상태, 개인정보 동의(동의 시각), 응원 AI
  *  - sessions: 로그인 토큰, 계정 ID, 기기 ID, 로그인 시각
  *  - visits  : 접속 시각, 닉네임, 기기 ID, 앱 설치, 기기
  * 운영자 관리
@@ -27,6 +27,10 @@
  *  - chat: 시각, 보낸 사람 ID, 보낸 닉네임, 받는 사람 ID(비어 있으면 전체 채팅), 받는 닉네임, 내용, 메시지 ID
  *  - 메시지 지우기: chat 시트에서 그 줄을 지운다(5분 안에 모든 화면에서 사라진다).
  *  - 접속: 웹·앱을 열어 둔 사람은 '접속 중'으로 표시된다(닫으면 약 1분 뒤 미접속).
+ * 가상 투자 리그(league 시트): 매달 1천만원으로 시작해 장중(정규장)에만 사고판다. 가격은 네이버 시세를 서버가 직접 읽는다.
+ *  - league: 시각, 계정 ID, 닉네임, 월, 종목코드, 종목명, 구분(매수/매도), 수량, 가격, 금액(매수 수수료 0.015%, 매도 수수료+세금 0.195% 반영)
+ *  - 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙는다. 이 기능 때문에 새 버전 배포 때 '외부 서비스 연결' 권한을 허용해야 한다.
+ * 응원 AI: 회원이 응원하는 AI 분석가(chart·flow·news·value·risk)를 accounts '응원 AI' 칸에 둔다.
  * 회원 탈퇴: 본인이 비밀번호를 확인하면 계정·로그인 기록·보낸 채팅과 1:1 대화가 지워지고, 접속 기록의 닉네임은 '탈퇴 회원'으로 바뀐다.
  * 보관 기간: 채팅은 90일, 접속 기록(visits)은 1년이 지나면 하루 한 번 자동으로 지운다.
  * 비밀번호는 계정마다 다른 값을 섞어 암호화(SHA-256)해 저장하므로 운영자도 원래 비밀번호를 볼 수 없다.
@@ -39,7 +43,9 @@ const MAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 const CODE_SEC = 600;        // 인증번호 유효 시간(초)이자 다시 받기까지 기다리는 시간
 const CODE_DAY = 3;          // 같은 아이디가 하루에 받을 수 있는 인증 메일 수
 const MAIL_NAME = "국내주식 시그널";
-const ACC_HEAD = ["계정 ID", "아이디", "닉네임", "비밀번호(암호화)", "가입일", "마지막 접속", "접속 횟수", "마지막 기기", "이메일", "운영자", "상태", "개인정보 동의"];
+const ACC_HEAD = ["계정 ID", "아이디", "닉네임", "비밀번호(암호화)", "가입일", "마지막 접속", "접속 횟수", "마지막 기기", "이메일", "운영자", "상태", "개인정보 동의", "응원 AI"];
+const AIS = ["chart", "flow", "news", "value", "risk"];
+const LEAGUE_CASH = 10000000, BUY_FEE = 0.00015, SELL_FEE = 0.00195;
 const CHAT_DAYS = 90;        // 채팅 보관 기간(일)
 const VISIT_DAYS = 365;      // 접속 기록 보관 기간(일)
 const isAdm_ = v => /^(y|yes|o|v|운영자|✔|✓|true)$/i.test(String(v).trim());
@@ -111,7 +117,7 @@ function accounts_(cache, fresh) {
   const hit = !fresh && cache.get("accs");
   if (hit) return JSON.parse(hit);
   const rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("accounts").getDataRange().getValues();
-  const list = rows.slice(1).filter(r => r[0]).map(r => ({ id: String(r[0]), nick: String(r[2]), adm: isAdm_(r[9]), st: stOf_(r[10]) }));
+  const list = rows.slice(1).filter(r => r[0]).map(r => ({ id: String(r[0]), nick: String(r[2]), adm: isAdm_(r[9]), st: stOf_(r[10]), ai: String(r[12] || "") }));
   cache.put("accs", JSON.stringify(list), CHAT_TTL);
   return list;
 }
@@ -213,7 +219,7 @@ function chat_(req) {
   const on = cache.getAll(users.map(u => "on_" + u.id));
   const out = {
     ok: true, me: me,
-    users: users.filter(u => u.st !== "차단").map(u => ({ id: u.id, nick: u.nick, on: !!on["on_" + u.id], adm: u.adm })),
+    users: (champ => users.filter(u => u.st !== "차단").map(u => ({ id: u.id, nick: u.nick, on: !!on["on_" + u.id], adm: u.adm, champ: u.id === champ })))(champId_()),
     del: JSON.parse(cache.get("c_del") || "[]"),
     inbox: inbox_(cache, me.id),
   };
@@ -294,12 +300,138 @@ function purge_() {
   });
 }
 
+// ───────── 가상 투자 리그 ─────────
+const leagueSheet_ = () => sheet_("league", ["시각", "계정 ID", "닉네임", "월", "종목코드", "종목명", "구분", "수량", "가격", "금액"]);
+const month_ = d => Utilities.formatDate(d || new Date(), "Asia/Seoul", "yyyyMM");
+const prevMonth_ = m => { const y = Number(m.slice(0, 4)), n = Number(m.slice(4)); return n === 1 ? (y - 1) + "12" : y + String(n - 1).padStart(2, "0"); };
+const txt_ = v => String(v).replace(/^'/, "");
+// 네이버 현재가 {code: {n 종목명, p 가격, r 등락률, o 정규장 중}} (30초 캐시)
+function prices_(codes) {
+  const cache = CacheService.getScriptCache(), out = {}, need = [];
+  codes.forEach(c => { const h = cache.get("px_" + c); if (h) out[c] = JSON.parse(h); else need.push(c); });
+  for (let i = 0; i < need.length; i += 20) {
+    try {
+      const r = UrlFetchApp.fetch("https://polling.finance.naver.com/api/realtime/domestic/stock/" + need.slice(i, i + 20).join(","), { muteHttpExceptions: true });
+      (JSON.parse(r.getContentText()).datas || []).forEach(x => {
+        const v = { n: String(x.stockName), p: Number(String(x.closePrice).replace(/,/g, "")), r: Number(x.fluctuationsRatio || 0), o: x.marketStatus === "OPEN" };
+        if (v.p > 0) { out[x.itemCode] = v; cache.put("px_" + x.itemCode, JSON.stringify(v), 30); }
+      });
+    } catch (err) {}
+  }
+  return out;
+}
+// 한 달 거래 기록 → 회원별 {nick, cash, pos{code: {n, q, cost}}, t 거래 수}
+function book_(rows, month) {
+  const b = {};
+  rows.forEach(r => {
+    if (txt_(r[3]) !== month) return;
+    const id = String(r[1]), code = txt_(r[4]), q = Number(r[7]), amt = Number(r[9]);
+    const u = b[id] || (b[id] = { nick: "", cash: LEAGUE_CASH, pos: {}, t: 0 });
+    u.nick = String(r[2]); u.t++;
+    const p = u.pos[code] || (u.pos[code] = { n: String(r[5]), q: 0, cost: 0 });
+    if (r[6] === "매수") { u.cash -= amt; p.cost += amt; p.q += q; }
+    else { p.cost -= p.q ? p.cost / p.q * q : 0; p.q -= q; u.cash += amt; }
+    if (p.q <= 0) delete u.pos[code];
+  });
+  return b;
+}
+function ranking_(book) {
+  const codes = [];
+  Object.values(book).forEach(u => Object.keys(u.pos).forEach(c => { if (codes.indexOf(c) < 0) codes.push(c); }));
+  const px = prices_(codes);
+  return Object.keys(book).map(id => {
+    const u = book[id]; let v = u.cash;
+    const hold = Object.keys(u.pos).map(c => {
+      const p = u.pos[c], cur = px[c] ? px[c].p : p.cost / p.q;
+      v += cur * p.q;
+      return { code: c, name: p.n, qty: p.q, avg: Math.round(p.cost / p.q), price: cur, rate: px[c] ? px[c].r : 0 };
+    });
+    return { id: id, nick: u.nick, cash: Math.round(u.cash), value: Math.round(v), ret: (v / LEAGUE_CASH - 1) * 100, trades: u.t, hold: hold };
+  }).sort((a, b) => b.value - a.value);
+}
+// 지난달 1위 {id, nick, ret}. 새 달에 처음 물을 때 한 번 계산해 둔다(보유 종목은 그때 가격, 보통 전달 마지막 종가로 평가)
+function champ_(rows, month) {
+  const props = PropertiesService.getScriptProperties(), key = "champ_" + prevMonth_(month);
+  const h = props.getProperty(key);
+  if (h) return h === "none" ? null : JSON.parse(h);
+  if (!rows){ const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("league"); rows = sh ? sh.getDataRange().getValues().slice(1) : []; }
+  const r = ranking_(book_(rows, prevMonth_(month)))[0];
+  const c = r ? { id: r.id, nick: r.nick, ret: r.ret } : null;
+  props.setProperty(key, c ? JSON.stringify(c) : "none");
+  return c;
+}
+function champId_() { const c = champ_(null, month_()); return c ? c.id : ""; }
+function league_(req) {
+  const cache = CacheService.getScriptCache();
+  const me = who_(cache, req.token);
+  if (!me) return { ok: false, reason: "expired" };
+  const sh = leagueSheet_(), month = month_();
+  if (req.op === "buy" || req.op === "sell") {
+    const code = String(req.code || ""), q = Math.floor(Number(req.qty || 0));
+    if (!/^[0-9A-Z]{6}$/.test(code) || !(q > 0) || q > 1e7) return { ok: false, reason: "bad_order" };
+    const px = prices_([code])[code];
+    if (!px) return { ok: false, reason: "no_price" };
+    if (!px.o) return { ok: false, reason: "closed" };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const u = book_(sh.getDataRange().getValues().slice(1), month)[me.id] || { cash: LEAGUE_CASH, pos: {} };
+      if (req.op === "buy") {
+        const amt = Math.round(q * px.p * (1 + BUY_FEE));
+        if (amt > u.cash) return { ok: false, reason: "no_cash" };
+        sh.appendRow([new Date(), me.id, me.nick, "'" + month, "'" + code, px.n, "매수", q, px.p, amt]);
+      } else {
+        if (!u.pos[code] || u.pos[code].q < q) return { ok: false, reason: "no_stock" };
+        sh.appendRow([new Date(), me.id, me.nick, "'" + month, "'" + code, px.n, "매도", q, px.p, Math.round(q * px.p * (1 - SELL_FEE))]);
+      }
+    } finally {
+      lock.releaseLock();
+    }
+  }
+  const rows = sh.getDataRange().getValues().slice(1);
+  const rank = ranking_(book_(rows, month));
+  const k = rank.findIndex(r => r.id === me.id);
+  const mine = k >= 0 ? rank[k] : { cash: LEAGUE_CASH, value: LEAGUE_CASH, ret: 0, hold: [], trades: 0 };
+  let quote = null;
+  if (req.code && /^[0-9A-Z]{6}$/.test(String(req.code))) quote = prices_([String(req.code)])[String(req.code)] || null;
+  return {
+    ok: true, month: month, start: LEAGUE_CASH, cash: mine.cash, value: mine.value, ret: mine.ret, hold: mine.hold, trades: mine.trades,
+    myRank: k + 1, players: rank.length, quote: quote, champ: champ_(rows, month),
+    rank: rank.slice(0, 50).map(r => ({ nick: r.nick, ret: r.ret, value: r.value, trades: r.trades, me: r.id === me.id })),
+  };
+}
+// 응원 AI: ai 를 주면 바꾸고, 회원 수를 돌려준다
+function cheer_(req) {
+  const cache = CacheService.getScriptCache();
+  const me = who_(cache, req.token);
+  if (!me) return { ok: false, reason: "expired" };
+  if (req.ai !== undefined) {
+    const ai = String(req.ai);
+    if (ai && AIS.indexOf(ai) < 0) return { ok: false, reason: "bad" };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const acc = sheet_("accounts", ACC_HEAD), rows = acc.getDataRange().getValues();
+      const k = rows.findIndex((r, i) => i > 0 && String(r[0]) === me.id);
+      if (k > 0) acc.getRange(k + 1, 13).setValue(ai);
+    } finally {
+      lock.releaseLock();
+    }
+    cache.remove("accs");
+  }
+  const list = accounts_(cache), counts = {};
+  list.forEach(u => { if (AIS.indexOf(u.ai) >= 0) counts[u.ai] = (counts[u.ai] || 0) + 1; });
+  return { ok: true, counts: counts, mine: (list.find(u => u.id === me.id) || {}).ai || "" };
+}
+
 function doPost(e) {
   if (e && e.postData) {
     try {
       const q = JSON.parse(e.postData.contents || "{}");
       if (q.action === "chat_poll" || q.action === "chat_send" || q.action === "chat_del") return out_(chat_(q));
       if (q.action === "admin") return out_(admin_(q));
+      if (q.action === "league") return out_(league_(q));
+      if (q.action === "cheer") return out_(cheer_(q));
     } catch (err) {
       return out_({ ok: false, reason: "error" });
     }
@@ -373,7 +505,7 @@ function doPost(e) {
       cache.remove(failKey);
       touch(i);
       visit(rows[i][2]);
-      return out_({ ok: true, nick: String(rows[i][2]), token: newSession(rows[i][0]), mail: !!mailOf(i), adm: isAdm_(rows[i][9]),
+      return out_({ ok: true, nick: String(rows[i][2]), token: newSession(rows[i][0]), mail: !!mailOf(i), adm: isAdm_(rows[i][9]), champ: String(rows[i][0]) === champId_(),
         rtoken: rtoken || (req.remember ? newSession(rows[i][0], "r_") : "") });
     }
 
@@ -460,6 +592,8 @@ function doPost(e) {
       const ch = chatSheet_(), cv = ch.getDataRange().getValues();
       for (let k = cv.length - 1; k >= 1; k--) if (String(cv[k][1]) === id || String(cv[k][3]) === id) ch.deleteRow(k + 1);
       // 접속 기록의 닉네임
+      const lg = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("league");
+      if (lg) { const lv = lg.getDataRange().getValues(); for (let k = lv.length - 1; k >= 1; k--) if (String(lv[k][1]) === id) lg.deleteRow(k + 1); }
       const vs = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("visits");
       if (vs) {
         const vv = vs.getDataRange().getValues();
@@ -488,7 +622,7 @@ function doPost(e) {
       const hit = s.find((r, k) => k > 0 && r[0] === req.token);
       const i = hit ? byId(hit[1]) : -1;
       if (i > 0 && stOf_(rows[i][10]) === "차단") { visit(""); return out_({ ok: true, nick: "", expired: true, blocked: true }); }
-      if (i > 0) { touch(i); visit(rows[i][2]); return out_({ ok: true, nick: String(rows[i][2]), mail: !!mailOf(i), adm: isAdm_(rows[i][9]) }); }
+      if (i > 0) { touch(i); visit(rows[i][2]); return out_({ ok: true, nick: String(rows[i][2]), mail: !!mailOf(i), adm: isAdm_(rows[i][9]), champ: String(rows[i][0]) === champId_() }); }
       visit("");
       return out_({ ok: true, nick: "", expired: true });
     }
