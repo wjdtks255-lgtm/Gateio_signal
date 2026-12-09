@@ -48,18 +48,23 @@ jobs:
       - id: fp
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import hashlib, json, os, time
+          import hashlib, json, os, sys, time
           def load(p):
               try:
                   return json.load(open(p, encoding="utf-8"))
               except Exception:
                   return {}
           a, g = load("auto_state.json"), load("gate_state.json")
-          pos = {k: [v.get("stop"), v.get("tp1_reached"), v.get("tp2_reached")] for k, v in (a.get("positions") or {}).items()}
+          # 손절가처럼 자주 미세하게 바뀌는 값은 빼고, 종목·방향·TP 도달·건수만 (그 외는 30분 갱신으로 충분)
+          pos = sorted((k, v.get("direction"), bool(v.get("tp1_reached")), bool(v.get("tp2_reached")))
+                       for k, v in (a.get("positions") or {}).items())
           parts = [pos, sorted((a.get("foreign") or {}).items()), len(a.get("history") or []),
                    sorted((g.get("active_slots") or {}).keys()),
-                   os.path.getsize("trades.csv") if os.path.exists("trades.csv") else 0, int(time.time() // 1800)]
-          print("fp=" + hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:16])
+                   sum(1 for _ in open("trades.csv", encoding="utf-8")) if os.path.exists("trades.csv") else 0,
+                   int(time.time() // 1800)]
+          h = lambda x: hashlib.sha1(json.dumps(x, sort_keys=True, default=str).encode()).hexdigest()[:6]
+          print("parts=" + ",".join(h(x) for x in parts), file=sys.stderr)  # 어느 부분이 바뀌었는지 진단용(값 노출 없음)
+          print("fp=" + h(parts) + h(parts[::-1]))
           PY
       - id: seen
         uses: actions/cache/restore@v4
