@@ -251,6 +251,10 @@ html.locked .nickbox .brand{display:block}
 .am-stats div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
 .am-stats b{display:block;font-size:20px}
 .am-stats span{font-size:11px;color:var(--muted)}
+.am-sort{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.am-sort button{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.am-sort button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.am-no{font-size:11px;color:var(--muted);font-weight:700;margin-right:2px}
 .am-search{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:9px 11px;font:inherit;font-size:15px;margin-bottom:10px}
 .am{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 12px;margin-bottom:8px}
 .am .top{display:flex;align-items:center;gap:8px}
@@ -318,7 +322,7 @@ html.locked .nickbox .brand{display:block}
     </div>
     <div class="actions">
       <button class="btn" id="install">앱으로 설치</button>
-      <button class="btn admb" id="adminbtn">운영자</button>
+      <button class="btn admb" id="adminbtn">회원 관리</button>
       <button class="btn" id="chatbtn">채팅<span class="ccnt" id="ccnt"></span></button>
       <a class="btn nav" href="#reports">리포트</a>
       <a class="btn nav" href="#updates-h">업데이트</a>
@@ -542,8 +546,8 @@ html.locked .nickbox .brand{display:block}
   </div>
 </div>
 <div class="chatbg" id="admbg">
-  <div class="chat" role="dialog" aria-modal="true" aria-label="운영자 관리">
-    <div class="chead"><b>운영자 관리</b><button class="cicon" id="admref" aria-label="새로고침">↻</button><button class="cicon" id="admclose" aria-label="닫기">✕</button></div>
+  <div class="chat" role="dialog" aria-modal="true" aria-label="회원 관리">
+    <div class="chead"><b>회원 관리</b><button class="cicon" id="admref" aria-label="새로고침">↻</button><button class="cicon" id="admclose" aria-label="닫기">✕</button></div>
     <div class="cbody" id="admbody"></div>
   </div>
 </div>
@@ -1184,25 +1188,29 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
 
   // ───────── 운영자 관리: 회원 목록, 채팅 금지·차단 ─────────
   const admin = (() => {
-    let data = null, q = "";
+    let data = null, q = "", sort = "joined";
+    const SORTS = [["joined", "최근 가입순"], ["old", "오래된 가입순"], ["last", "최근 접속순"], ["count", "접속 많은순"]];
     const ago = t => { if (!t) return "-"; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`; };
     const ymd = t => { if (!t) return "-"; const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
     function render(){
       const b = $("admbody");
       if (!data){ b.innerHTML = `<div class="cempty">불러오는 중…</div>`; return; }
-      const ms = data.members, on = ms.filter(m => m.on).length;
+      const ms = data.members.map((m, i) => ({...m, no: i + 1})), on = ms.filter(m => m.on).length;
       const list = ms.filter(m => !q || (m.nick + " " + m.login).toLowerCase().includes(q.toLowerCase()))
-        .sort((a, c) => (c.on - a.on) || (c.last - a.last));
+        .sort((a, c) => sort === "old" ? a.no - c.no : sort === "last" ? (c.on - a.on) || (c.last - a.last) : sort === "count" ? c.count - a.count : c.no - a.no);
       b.innerHTML = `<div class="am-stats"><div><b>${ms.length}</b><span>전체 회원</span></div><div><b>${on}</b><span>지금 접속</span></div><div><b>${data.today}</b><span>오늘 방문</span></div></div>
-        <input class="am-search" id="amq" placeholder="닉네임·아이디 검색" value="${esc(q)}">`
+        <input class="am-search" id="amq" placeholder="닉네임·아이디 검색" value="${esc(q)}">
+        <div class="am-sort">${SORTS.map(([k, t]) => `<button data-s="${k}" class="${sort === k ? "on" : ""}">${t}</button>`).join("")}</div>
+        <div class="csec">가입 회원 ${ms.length}명${q ? ` · 검색 결과 ${list.length}명` : ""}</div>`
         + list.map(m => {
           const tags = (m.adm ? ADM : "") + (m.st === "채팅금지" ? `<span class="tag mute">채팅 금지</span>` : "") + (m.st === "차단" ? `<span class="tag block">차단</span>` : "");
           const ops = m.adm ? "" : m.st === "차단" ? `<button data-st="">차단 해제</button>`
             : (m.st === "채팅금지" ? `<button data-st="">채팅 허용</button>` : `<button class="warn" data-st="채팅금지">채팅 금지</button>`) + `<button class="warn" data-st="차단">이용 차단</button>`;
-          return `<div class="am" data-id="${esc(m.id)}" data-nick="${esc(m.nick)}"><div class="top"><i class="dot${m.on ? " on" : ""}"></i><span class="nm${m.adm ? " isadm" : ""}">${esc(m.nick)}</span>${tags}</div>
+          return `<div class="am" data-id="${esc(m.id)}" data-nick="${esc(m.nick)}"><div class="top"><i class="dot${m.on ? " on" : ""}"></i><span class="am-no">#${m.no}</span><span class="nm${m.adm ? " isadm" : ""}">${esc(m.nick)}</span>${tags}</div>
             <div class="meta">아이디 ${esc(m.login)} · ${m.on ? "접속 중" : "마지막 접속 " + ago(m.last)}<br>가입 ${ymd(m.joined)} · 접속 ${m.count}회 · 이메일 ${m.mail ? "등록" : "미등록"}${m.dev ? " · " + esc(m.dev) : ""}</div>
             ${ops ? `<div class="ops">${ops}</div>` : ""}</div>`;
         }).join("");
+      b.querySelectorAll(".am-sort button").forEach(x => x.onclick = () => { sort = x.dataset.s; render(); });
       $("amq").oninput = e => { q = e.target.value; const pos = e.target.selectionStart; render(); $("amq").focus(); $("amq").setSelectionRange(pos, pos); };
       b.querySelectorAll(".am .ops button").forEach(x => x.onclick = () => {
         const card = x.closest(".am"), st = x.dataset.st, nk = card.dataset.nick;
