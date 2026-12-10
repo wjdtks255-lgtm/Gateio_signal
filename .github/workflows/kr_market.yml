@@ -1,0 +1,44 @@
+name: KR market strip
+
+# 매매기록 페이지 '시장 한눈에' 띠(코스피·코스닥·나스닥·美 반도체·원/달러·美 10년 금리) 갱신
+# market.json 만 바꾸므로 텔레그램 발송(reports/**.md)은 일어나지 않는다
+on:
+  schedule:
+    - cron: '22 22 * * 1-5'        # 한국시간 화~토 07:22 (미국장 마감 반영)
+    - cron: '22,52 23 * * 0-4'     # 한국시간 평일 08:22, 08:52
+    - cron: '22,52 0-7 * * 1-5'    # 한국시간 평일 09:22 ~ 16:52, 30분마다
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kr-market
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BRANCH: claude/stock-morning-briefing-signals-ev46gr
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python3 kr_stock/market_data.py
+      - name: Commit if changed
+        run: |
+          git diff --quiet kr_stock/market.json && { echo "no change"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kr_stock/market.json
+          git commit -q -m "Update KR market strip [skip ci]"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
