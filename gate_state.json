@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 349.81,
       "max_adv": 354.14,
-      "last_candle_ts": 1796909700,
+      "last_candle_ts": 1796910000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 41.24866685861365,
@@ -95,8 +95,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 6.175,
-      "max_adv": 6.264,
-      "last_candle_ts": 1796909700,
+      "max_adv": 6.273,
+      "last_candle_ts": 1796910000,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 43.58147651353856,
@@ -173,7 +173,7 @@
       "tp2_reached": false,
       "max_fav": 139.62,
       "max_adv": 138.15,
-      "last_candle_ts": 1796909700,
+      "last_candle_ts": 1796910000,
       "score": 6,
       "required_score": 3,
       "rsi_1h": 56.919124343912,
@@ -246,7 +246,7 @@
       "tp2_reached": false,
       "max_fav": 96.45,
       "max_adv": 92.88,
-      "last_candle_ts": 1796909700,
+      "last_candle_ts": 1796910000,
       "score": 5,
       "required_score": 3,
       "rsi_1h": 58.45976619741637,
@@ -302,6 +302,84 @@
         }
       },
       "msg_id": 5460
+    },
+    "GOOGL_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 280.72,
+      "entry_time": "2026-12-10T13:45:36.366339+00:00",
+      "leverage": 37,
+      "risk": 1.9381768975658273,
+      "atr": 1.6151474146381894,
+      "tp1": 278.29727887804273,
+      "tp2": 275.87455775608544,
+      "tp3": 272.64426292680906,
+      "stop_loss": 282.65817689756585,
+      "initial_stop": 282.65817689756585,
+      "tp1_lock_price": 280.4777278878043,
+      "tp2_lock_price": 278.29727887804273,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 280.72,
+      "max_adv": 280.72,
+      "last_candle_ts": 1796910300,
+      "score": 5,
+      "required_score": 2,
+      "rsi_1h": 45.597461110302845,
+      "rsi_15m": 43.42921279690898,
+      "adx_1h": 23.749779183735797,
+      "volume_surge": 2.773189569473121,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 23.7 (+1)",
+        "거래량 급증 2.77배 (+2)",
+        "1H EMA20 기울기 -0.17% (+1)",
+        "15M 캔들 몸통 0.49 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 0,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 72,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 45,
+            "reason": "최근 숏 전략의 승률이 저조하고 ADX가 약해 진입을 보류합니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 65,
+            "reason": "ADX가 낮아 추세가 약하고 승률이 50% 이하라 스킵",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "ADX 23.7로 추세 강도가 약하고, 동일 방향 전략의 승률이 46.5%로 부진하여 리스크가 큼.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 78,
+            "reason": "숏 전략 최근 승률이 46.6%로 낮고 15M 재돌파 신호가 방향과 상충해 진입을 보류한다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 숏 포지션 승률이 46.5%로 저조하고 손실 거래가 더 많아 진입하기 위험하다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      },
+      "msg_id": 5465
     }
   },
   "stats": {
@@ -418,28 +496,28 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-10T13:40:41.846027+00:00",
+    "time": "2026-12-10T13:45:36.366339+00:00",
     "btc": "FLAT",
-    "movers": 158,
+    "movers": 157,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 54,
-      "15M EMA 정렬 안 됨": 2,
+      "1H 추세 불일치": 52,
+      "15M 캔들 몸통 약함": 4,
       "1H RSI 범위 밖": 2,
-      "15M 캔들 몸통 약함": 2
+      "EMA21에서 너무 멂(추격)": 1
     }
   },
   "scan_agg": {
-    "since": "2026-12-10T13:40:41.846027+00:00",
+    "since": "2026-12-10T13:45:36.366339+00:00",
     "runs": 1,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 54,
-      "15M EMA 정렬 안 됨": 2,
+      "1H 추세 불일치": 52,
+      "15M 캔들 몸통 약함": 4,
       "1H RSI 범위 밖": 2,
-      "15M 캔들 몸통 약함": 2
+      "EMA21에서 너무 멂(추격)": 1
     },
     "btc": {
       "FLAT": 1
