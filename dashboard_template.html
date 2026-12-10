@@ -500,7 +500,7 @@ const HELP = {
   "합계": "모든 거래의 R 을 더한 값. 1R = 손절 1번 맞았을 때의 손실 크기.",
   "거래당 평균": "기대값. 한 번 거래할 때 평균적으로 얻는 R. 플러스가 계속되면 길게 볼수록 이겨요.",
   "PF": "이익 합 ÷ 손실 합. 1보다 크면 번 돈이 잃은 돈보다 많아요.",
-  "최대 낙폭": "누적 손익이 가장 높았던 지점에서 가장 많이 떨어졌던 폭.",
+  "최대 낙폭": "누적 손익이 가장 높았던 지점에서 가장 많이 떨어졌던 폭. 자동매매 탭은 봇 거래만의 누적 R 기준(입출금·직접 매매 제외)이고, 아래 하락폭 그래프는 계좌 전체예요.",
   "최근 20건": "가장 최근에 끝난 20건의 R 합계. 요즘 흐름을 봐요.",
   "자동봇 기준분": "시그널 중 자동봇 진입 기준(점수·ADX·거래량·추격 제외)을 통과한 것만의 거래당 평균.",
   "통과 · 평균": "자동봇 기준을 통과한 시그널의 거래당 평균 R.",
@@ -605,10 +605,11 @@ function renderAuto() {
   const rows = A.history.filter(r => inP(r.t)), rs = rows.filter(r => r.r != null).map(r => r.r), s = summary(rs);
   const pnl = rows.reduce((t, r) => t + (r.p || 0), 0);
   let streak = 0, sk = 0; for (let i = A.history.length - 1; i >= 0; i--) { const v = A.history[i].r; if (v == null) continue; const k = v > 0 ? 1 : -1; if (!sk) sk = k; if (k !== sk) break; streak++; }
-  let peak = -Infinity, mdd = 0; eq.forEach(p => { peak = Math.max(peak, p.y); mdd = Math.min(mdd, p.y / peak - 1); });
+  // 최대 낙폭: 계좌 잔고는 입출금·수동 거래가 섞여서 왜곡 → 자동매매 거래만의 누적 R 기준 (고점 대비 R)
+  let cum = 0, peakR = 0, mdd = 0; A.history.filter(h => h.r != null && inP(h.t)).forEach(h => { cum += h.r; peakR = Math.max(peakR, cum); mdd = Math.min(mdd, cum - peakR); });
   $("autoKpi").innerHTML = kpi("실현 손익", fU(pnl), cls(pnl), "USDT · 봇 거래만") + kpi("거래 · 승률", `${s.n} · ${s.n ? Math.round(s.win * 100) + "%" : "–"}`) +
     kpi("합계", fR(s.sum, 1), cls(s.sum)) + kpi("거래당 평균", fR(s.avg), cls(s.avg)) + kpi("PF", pf(s.pf), "", "이익 합 ÷ 손실 합") +
-    kpi("최대 낙폭", eq.length > 1 ? fP(mdd * 100) : "–", mdd < 0 ? "neg" : "", streak ? `현재 ${streak}연${sk > 0 ? "승" : "패"}` : "");
+    kpi("최대 낙폭", s.n ? fR(mdd, 1) : "–", mdd < 0 ? "neg" : "", (streak ? `현재 ${streak}연${sk > 0 ? "승" : "패"} · ` : "") + "봇 거래만");
   smallWarn("autoWarn", s.n);
   monthly("autoMon", A.history.filter(h => h.r != null));
 
