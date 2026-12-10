@@ -1,5 +1,84 @@
 {
-  "active_slots": {},
+  "active_slots": {
+    "CRWV_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 45.11,
+      "entry_time": "2026-12-10T17:45:41.714318+00:00",
+      "leverage": 18,
+      "risk": 1.351868926865554,
+      "atr": 1.1265574390546282,
+      "tp1": 43.42016384141806,
+      "tp2": 41.73032768283611,
+      "tp3": 39.47721280472686,
+      "stop_loss": 46.461868926865556,
+      "initial_stop": 46.461868926865556,
+      "tp1_lock_price": 44.941016384141804,
+      "tp2_lock_price": 43.42016384141806,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 45.11,
+      "max_adv": 45.11,
+      "last_candle_ts": 1796924700,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 48.34746770992888,
+      "rsi_15m": 43.88498676705787,
+      "adx_1h": 26.140747458609372,
+      "volume_surge": 0.6395384225462296,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (SHORT)",
+        "1H ADX 26.1 강한 추세 (+2)",
+        "1H EMA20 기울기 -0.34% (+1)",
+        "15M 캔들 몸통 0.54 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 1,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 77,
+        "votes": {
+          "Gemini": {
+            "decision": "ENTER",
+            "confidence": 82,
+            "reason": "추세와 BTC 방향이 일치하고 손익비 구조가 우수합니다.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "RSI가 과열되지 않아 매도 근거가 약하고 거래량도 부족해",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "단기 거래량 급증 부재와 낮은 승률로 추격 매도 리스크가 큼",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "거래량 증가 없고 동일 방향 전략 승률이 낮아 진입 근거가 약합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 숏 포지션 승률이 45%로 저조하고 손익비가 불리하여 손실 위험이 큽니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      },
+      "msg_id": 5482
+    }
+  },
   "stats": {
     "wins": 89,
     "draws": 0,
@@ -134,32 +213,32 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-10T17:40:39.286676+00:00",
+    "time": "2026-12-10T17:45:41.714318+00:00",
     "btc": "SHORT",
-    "movers": 164,
+    "movers": 162,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 51,
-      "EMA21에서 너무 멂(추격)": 3,
-      "15M EMA 정렬 안 됨": 2,
-      "15M 마감 약함": 2,
-      "BTC 방향 충돌": 1,
-      "15M 캔들 몸통 약함": 1
+      "1H 추세 불일치": 50,
+      "15M 캔들 몸통 약함": 3,
+      "EMA21에서 너무 멂(추격)": 2,
+      "BTC 방향 충돌": 2,
+      "15M 마감 약함": 1,
+      "15M EMA 정렬 안 됨": 1
     }
   },
   "scan_agg": {
-    "since": "2026-12-10T17:40:39.286676+00:00",
+    "since": "2026-12-10T17:45:41.714318+00:00",
     "runs": 1,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 51,
-      "EMA21에서 너무 멂(추격)": 3,
-      "15M EMA 정렬 안 됨": 2,
-      "15M 마감 약함": 2,
-      "BTC 방향 충돌": 1,
-      "15M 캔들 몸통 약함": 1
+      "1H 추세 불일치": 50,
+      "15M 캔들 몸통 약함": 3,
+      "EMA21에서 너무 멂(추격)": 2,
+      "BTC 방향 충돌": 2,
+      "15M 마감 약함": 1,
+      "15M EMA 정렬 안 됨": 1
     },
     "btc": {
       "SHORT": 1
