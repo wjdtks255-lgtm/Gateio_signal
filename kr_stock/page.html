@@ -1573,14 +1573,28 @@ const sg = (() => {
     stop(){ active = false; clear(); },
   };
 })();
-function renderSurge(D){
-  const b = $("sgbody");
+// 지난 토론: kr_stock/surge/{날짜}.json 에 그날 토론·회고 원본을 남긴다
+let SSEL = "";
+const SDAY = {};
+async function loadSurgeDay(day){
+  if (SDAY[day] !== undefined) return SDAY[day];
+  SDAY[day] = null;
+  for (const url of SOURCES.map(u => u.replace("signals.json", `surge/${day}.json`))){
+    try { const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"}); if (r.ok){ SDAY[day] = await r.json(); break; } } catch (e) {}
+  }
+  return SDAY[day];
+}
+function renderSurge(D, L){
+  const b = $("sgbody"), past = !!L && L !== D;
+  L = L || D;
+  const H = (L && L.history) || [];
   if (!D || !D.pick){ b.innerHTML = `<div class="card empty" style="margin-top:14px;padding:20px">아직 토론 기록이 없습니다. 거래일 오전 10시 무렵 첫 토론 결과가 올라옵니다.</div>`; $("sgwb").textContent = "토론 준비 중"; return; }
   const p = D.pick, f = D.final || {}, ops = D.opinions || [];
   const st = o => o.stance === "찬성" ? `<span class="st y">찬성 · 급등 근거</span>` : `<span class="st n">반대 · 아니다</span>`;
   b.innerHTML = `
     <section class="card sg-pick">
-      <span class="sg-tagl">🚀 오늘의 급등 후보 · ${esc(D.date.slice(5).replace("-", "/"))} ${esc(D.time)} 토론</span>
+      ${past ? `<button class="qt-back" data-sday="">← 오늘 토론으로 돌아가기</button>` : ""}
+      <span class="sg-tagl">🚀 ${past ? "지난" : "오늘의"} 급등 후보 · ${esc(D.date.slice(5).replace("-", "/"))} ${esc(D.time)} 토론${past ? " · 다시 보기" : ""}</span>
       <div class="sg-name">${esc(p.name)}<span>${esc(p.code)} · ${p.market === "KOSDAQ" ? "코스닥" : "코스피"}</span></div>
       <div class="sg-px num">${won(p.price)}원 <b class="${tone(p.change)}">${pct(p.change)}</b><small>${esc(p.basis || "")}</small></div>
       <p>${esc(p.summary || "")}</p>
@@ -1595,8 +1609,8 @@ function renderSurge(D){
       <div class="bar">${ops.map(o => `<i style="background:${o.stance === "찬성" ? "#ff5a6a" : "#5b8cff"}"></i>`).join("")}</div>
       <div class="t">${esc(f.text || "")}</div></div>
     <details class="card sg-tr"><summary>토론 전체 대화 보기 (${D.dialogue.length})</summary><ol>${D.dialogue.map(d => `<li><b style="color:${(SG_CREW[d.who] || {}).c}">${esc((SG_CREW[d.who] || {name: d.who}).name)}</b> ${esc(d.text)}</li>`).join("")}</ol></details>
-    <h2>📊 AI 분석가 성적표</h2><section class="card sg-sc" id="sgsc">${scoreCard(D)}</section>
-    ${(D.history || []).length ? `<h2>지난 토론 <small>${D.history.length}회</small></h2><div class="sg-hist">${D.history.slice(0, 20).map(h => `<div class="card"><b>${esc(h.name)} <span>${esc(h.code)}</span></b><span>${esc(h.date.slice(5).replace("-", "/"))} ${esc(h.time)} · ${won(h.price)}원 · ${esc(h.votes || "")}${h.ret != null ? ` · 종가 <b class="${tone(h.ret)}">${pct(h.ret)}</b>` : ""}</span></div>`).join("")}</div>` : ""}
+    <h2>📊 AI 분석가 성적표</h2><section class="card sg-sc" id="sgsc">${scoreCard(L)}</section>
+    ${H.length ? `<h2>지난 토론 <small>누르면 그날 토론을 다시 봅니다</small></h2><div class="sg-hist">${H.slice(0, 30).map(h => `<button class="card qt-h${h.date === D.date ? " on" : ""}" data-sday="${esc(h.date)}"><b>${esc(h.name)} <span>${esc(h.code)}</span>${h.date === D.date ? " <em>보는 중</em>" : ""}</b><span>${esc(h.date.slice(5).replace("-", "/"))} ${esc(h.time)} · ${won(h.price)}원 · ${esc(h.votes || "")}${h.ret != null ? ` · 종가 <b class="${tone(h.ret)}">${pct(h.ret)}</b>` : ""}</span></button>`).join("")}</div>` : ""}
     <div class="sg-src">${(D.sources || []).length ? "출처: " + D.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(" · ") + "<br>" : ""}AI 분석가들의 토론은 공개 뉴스와 시세를 바탕으로 한 참고용 정보이며 투자 권유가 아닙니다. 급등 후보는 하루 안에도 크게 오르내릴 수 있어 손절 기준을 먼저 정하고 판단하시기 바랍니다.</div>`;
 }
 // 장 마감 회고 카드
@@ -1702,9 +1716,11 @@ async function showSurge(){
     if (Q && (Q.dialogue || []).length) sg.start(Q._v || (Q._v = {...Q, mode: "quant"})); else sg.stop();
     return;
   }
-  const D = await loadSurge();
+  const L = await loadSurge();
+  let D = L;
+  if (SSEL && L && SSEL !== L.date) D = await loadSurgeDay(SSEL) || L;
   if (TYPE !== "surge" || ROOM !== "surge") return;
-  renderSurge(D);
+  renderSurge(D, D === L ? null : L);
   const hasRev = !!(D && D.review && (D.review.dialogue || []).length);
   const m = hasRev ? SGM : "am";
   document.querySelectorAll("#sgmode button").forEach(b => {
@@ -1712,7 +1728,7 @@ async function showSurge(){
     if (b.dataset.m === "pm") b.disabled = !hasRev;
   });
   if (D && D.pick) sg.start(surgeView(D, m));
-  if (D && D.pick && window.KR && !CHEER) KR.cheer().then(r => { if (r && r.ok){ CHEER = r; const c = $("sgsc"); if (c) c.innerHTML = scoreCard(D); } }).catch(() => {});
+  if (D && D.pick && window.KR && !CHEER) KR.cheer().then(r => { if (r && r.ok){ CHEER = r; const c = $("sgsc"); if (c) c.innerHTML = scoreCard(L); } }).catch(() => {});
 }
 $("sgroom").onclick = e => {
   const b = e.target.closest("button"); if (!b || b.dataset.r === ROOM) return;
@@ -1721,6 +1737,12 @@ $("sgroom").onclick = e => {
   showSurge();
 };
 $("sgbody").addEventListener("click", e => {
+  const sd = e.target.closest("[data-sday]");
+  if (sd && ROOM === "surge"){
+    SSEL = sd.dataset.sday === ((SURGE || {}).date) ? "" : sd.dataset.sday;
+    $("sgroom").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+    showSurge(); return;
+  }
   const b = e.target.closest("[data-qno]"); if (!b || ROOM !== "quant") return;
   const no = +b.dataset.qno;
   QSEL = no === ((QUANT || {}).no) ? 0 : no;
