@@ -126,6 +126,17 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .exp .h{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.exp .h .sp{flex:1}
 .exp.uni{background:var(--accentbg);border-radius:12px;padding:12px;border:0;margin-bottom:6px}
 .exp .bar{height:6px;background:var(--grid);border-radius:99px;margin:8px 0 6px;overflow:hidden}.exp .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bsum{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 12px}
+.bsum div{background:var(--chip);border-radius:10px;padding:8px 4px;text-align:center;font-size:11px;color:var(--muted)}
+.bsum b{display:block;font-size:18px;color:var(--text);font-weight:600}
+.tseg{overflow-x:auto;max-width:100%;margin-bottom:6px}
+.bstage{margin-top:12px}.bstage>summary{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0;list-style:none;display:flex;gap:6px;align-items:center}
+.bstage>summary::-webkit-details-marker{display:none}.bstage>summary::after{content:"▾";color:var(--muted);margin-left:auto}
+.bstage:not([open])>summary::after{content:"▸"}
+.bitem{padding:9px 0;border-top:1px solid var(--border);font-size:13px}
+.bitem .t{display:flex;gap:6px;align-items:baseline}.bitem .tm{font-size:11px;color:var(--muted);white-space:nowrap}
+.bitem .n{font-size:12px;color:var(--muted);margin-top:2px}
+.bitem .bar{height:5px;background:var(--grid);border-radius:99px;margin-top:6px;overflow:hidden}.bitem .bar i{display:block;height:100%;background:var(--accent)}
 .exp .m{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
 .pager .pi{font-size:12px;color:var(--muted);width:100%;text-align:center}
 .scan{border-top:1px solid var(--grid);margin-top:10px;padding-top:10px;font-size:12.5px;color:var(--muted)}
@@ -356,6 +367,13 @@ tr:last-child td{border-bottom:0}
 
   <!-- 연구 -->
   <section class="view" id="v-lab">
+    <div class="card" id="boardCard" hidden>
+      <h2>연구 진행판 <span class="sub" id="boardSub"></span></h2>
+      <div class="bsum" id="boardSum"></div>
+      <div class="seg tseg" id="boardTeam"></div>
+      <div id="boardList"></div>
+      <div class="note" id="boardNext"></div>
+    </div>
     <div class="card">
       <h2>실험 현황 <span class="sub" id="expSub"></span></h2>
       <div id="expBoard"></div>
@@ -735,8 +753,40 @@ function renderExp() {
   }).join("");
 }
 
+// ── 연구 진행판 ──
+let boardTeam = "all";
+const STAGES = [["verify", "🔬 검증 중", true], ["test", "🧪 시험 중", true], ["wait", "⏳ 대기", false], ["adopt", "✅ 가져간 것", false], ["drop", "🗑 버린 것", false]];
+const TEAM_IC = { ind: "📊", str: "🧭", exit: "🎯", risk: "🛡", ops: "⚙️" };
+function boardProgress(it) {
+  if (it.exp && DATA.exp) { const x = (DATA.exp.list || []).find(e => e.k === it.exp); if (x) return [x.np, 30, `통과 ${x.np}/30건` + (x.ap != null ? ` · ${fR(x.ap)}` : "")]; }
+  if (it.since && it.target) { const n = DATA.signal.filter(r => r.e >= it.since).length; return [n, it.target, `새 거래 ${n}/${it.target}건`]; }
+  return null;
+}
+function renderBoard() {
+  const B = DATA.board; if (!B || !B.items) { $("boardCard").hidden = true; return; }
+  $("boardCard").hidden = false;
+  $("boardSub").textContent = B.updated ? `${B.updated} 갱신` : "";
+  const cnt = k => B.items.filter(i => i.stage === k).length;
+  $("boardSum").innerHTML = STAGES.map(([k, l]) => `<div><b class="num">${cnt(k)}</b>${l.split(" ").slice(1).join(" ")}</div>`).join("");
+  const teams = [["all", "전체"], ...Object.entries(B.teams || {}).map(([k, v]) => [k, (TEAM_IC[k] || "") + " " + v])];
+  $("boardTeam").innerHTML = teams.map(([k, v]) => `<button data-team="${k}" class="${k === boardTeam ? "on" : ""}">${esc(v)}</button>`).join("");
+  const items = B.items.filter(i => boardTeam === "all" || i.team === boardTeam);
+  $("boardList").innerHTML = STAGES.map(([k, l, open]) => {
+    const xs = items.filter(i => i.stage === k); if (!xs.length) return "";
+    return `<details class="bstage" ${open ? "open" : ""}><summary>${l} <span class="muted" style="font-weight:400">${xs.length}</span></summary>` + xs.map(i => {
+      const pg = boardProgress(i);
+      return `<div class="bitem"><div class="t"><span>${TEAM_IC[i.team] || ""}</span><b style="font-weight:500">${esc(i.name)}</b><span class="sp" style="flex:1"></span><span class="tm">${esc((B.teams || {})[i.team] || "")}</span></div>
+        ${i.note || pg ? `<div class="n">${pg ? esc(pg[2]) + (i.note ? " · " : "") : ""}${esc(i.note || "")}</div>` : ""}
+        ${pg ? `<div class="bar"><i style="width:${Math.min(100, pg[0] / pg[1] * 100)}%"></i></div>` : ""}</div>`;
+    }).join("") + "</details>";
+  }).join("");
+  $("boardNext").textContent = B.next ? "다음 연구: " + B.next : "";
+}
+document.addEventListener("click", e => { const b = e.target.closest("#boardTeam button"); if (b) { boardTeam = b.dataset.team; renderBoard(); } });
+
 // ── 연구 ──
 function renderLab() {
+  renderBoard();
   renderExp();
   const cur = DATA.signal.filter(r => r.v >= 5), ap = cur.filter(r => r.a === 1), am = cur.filter(r => r.a === 0);
   const s = summary(ap.map(r => r.r)), half = Math.floor(ap.length / 2);
