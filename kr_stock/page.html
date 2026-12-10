@@ -193,6 +193,10 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .upd .tag.weekly{color:#2563eb;background:rgba(37,99,235,.12)}
 .upd .tag.guide{color:#7c3aed;background:rgba(124,58,237,.12)}
 .upd .ud .tm{display:block;margin-top:2px;font-size:11px}
+#lpager{display:flex;justify-content:center;align-items:center;gap:4px;padding:12px 0 0}#lpager[hidden]{display:none}
+#lpager button{min-width:34px;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--sub);font:inherit;font-size:13px;cursor:pointer}
+#lpager button.on{background:var(--text);border-color:var(--text);color:var(--surface);font-weight:700}
+#lpager button:disabled{opacity:.35;cursor:default}#lpager .gap{color:var(--muted);padding:0 2px}
 .upd .pager{display:flex;justify-content:center;align-items:center;gap:4px;padding:10px 0 8px;border-top:1px solid var(--border)}
 .upd .pager button{min-width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--sub);font:inherit;font-size:13px;cursor:pointer}
 .upd .pager button.on{background:var(--surface2);color:var(--text);font-weight:700}
@@ -590,6 +594,7 @@ html.locked .nickbox .brand{display:block}
     </select>
   </div>
   <div class="list" id="list"><div class="skeleton"></div><div class="skeleton"></div></div>
+  <div class="pager" id="lpager" hidden></div>
 
   <h2>월별 성적</h2>
   <section class="card" id="months"></section>
@@ -963,7 +968,29 @@ function track(r){
     </div>${dist}`;
 }
 
-function renderList(){
+// 기록 목록은 두 줄씩 페이지로 나눈다 (PC 2열 → 4건, 모바일 1열 → 2건)
+let listPage = 0;
+const ONE_COL = matchMedia("(max-width:720px)");
+const listPer = () => (ONE_COL.matches ? 1 : 2) * 2;
+function listPager(pages){
+  const pg = $("lpager");
+  if (pages <= 1){ pg.hidden = true; pg.innerHTML = ""; return; }
+  const cur = listPage, nums = [];
+  for (let i = 0; i < pages; i++) if (i === 0 || i === pages - 1 || Math.abs(i - cur) <= 1) nums.push(i);
+  let html = `<button data-p="${cur - 1}" ${cur === 0 ? "disabled" : ""} aria-label="이전 페이지">‹</button>`, last = -1;
+  nums.forEach(i => { if (i - last > 1) html += `<span class="gap">…</span>`; html += `<button data-p="${i}" class="${i === cur ? "on" : ""}"${i === cur ? ' aria-current="page"' : ""}>${i + 1}</button>`; last = i; });
+  html += `<button data-p="${cur + 1}" ${cur === pages - 1 ? "disabled" : ""} aria-label="다음 페이지">›</button>`;
+  pg.innerHTML = html; pg.hidden = false;
+}
+$("lpager").addEventListener("click", e => {
+  const b = e.target.closest("button[data-p]"); if (!b || b.disabled) return;
+  listPage = +b.dataset.p; renderList(true);
+  const top = $("list").getBoundingClientRect().top;
+  if (top < 0) $("list").scrollIntoView({behavior: "smooth", block: "start"});
+});
+ONE_COL.addEventListener("change", () => renderList(true));
+function renderList(keep){
+  if (!keep) listPage = 0;
   const q = $("q").value.trim().toLowerCase();
   const sort = $("sort").value;
   let rows = view().filter(r => ({
@@ -973,8 +1000,11 @@ function renderList(){
           : sort === "low" ? (a, b) => (net(a) ?? 1e9) - (net(b) ?? 1e9)
           : (a, b) => b.key.localeCompare(a.key));
   $("count").textContent = `${rows.length}건`;
-  if (!rows.length){ $("list").innerHTML = `<div class="card empty" style="grid-column:1/-1">${view().length ? "해당하는 기록이 없습니다." : "아직 등록된 기록이 없습니다."}</div>`; return; }
-  $("list").innerHTML = rows.map(r => {
+  if (!rows.length){ listPager(0); $("list").innerHTML = `<div class="card empty" style="grid-column:1/-1">${view().length ? "해당하는 기록이 없습니다." : "아직 등록된 기록이 없습니다."}</div>`; return; }
+  const per = listPer(), pages = Math.ceil(rows.length / per);
+  listPage = Math.min(Math.max(listPage, 0), pages - 1);
+  listPager(pages);
+  $("list").innerHTML = rows.slice(listPage * per, listPage * per + per).map(r => {
     const n = net(r), rm = rmul(r);
     const sub = [rm != null ? (rm > 0 ? "+" : "") + rm.toFixed(2) + "R" : "", r.bench != null && !r.voided ? `지수 ${pct(r.bench, 1)}` : ""].filter(Boolean).join(" · ");
     return `<article class="card item${r.voided ? " void" : ""}">
@@ -1529,8 +1559,8 @@ document.querySelectorAll("#tseg button").forEach(b => b.onclick = () => {
 });
 try { const t = localStorage.getItem("kr_type"); if (t && (t === "all" || t === "surge" || t === "league" || TYPES[t])) TYPE = t; } catch (e) {}
 if (TYPE === "surge") renderTypes();
-$("q").oninput = renderList;
-$("sort").onchange = renderList;
+$("q").oninput = () => renderList();
+$("sort").onchange = () => renderList();
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href="#glossary"]'); if (a){ $("glossary").open = true; }
   const o = e.target.closest("[data-open]"); if (o){ $(o.dataset.open).open = true; }
