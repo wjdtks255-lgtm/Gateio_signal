@@ -238,6 +238,77 @@ def _unified(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
 EXPERIMENTS.append(Experiment(key="unified_v1", name="통합 매매법 v1", since="2026-12-08", check=_unified))
 
 
+# ── 통합 매매법 v2 (2026-12-10, lab.py 재판정: 시그널 563건, 조건 66개) ──
+# 빠진 것: 1H ZLSMA 깊은눌림·4H CCI복귀(뒤 절반 차이 +0.02 로 기준 미달).
+# 새로 들어온 것: 주말(+1), 4H MACD 히스토그램 진입방향 증가(+1), 15M 지지/저항 추세선 이탈 = 깊은 눌림(+1), 1H ADX>40 과열(-1).
+# 점수≥+2: 361건 +0.262R(앞 +0.39/뒤 +0.11) · 자동기준 50/83건 +0.539R. v1 은 30건 판정까지 함께 기록.
+def _pivots(xs: List[float], i: int, k: int, kind: str, look: int = 120) -> List[int]:
+    out = []
+    for j in range(max(k, i - look), i - k + 1):
+        w = xs[j - k:j + k + 1]
+        if (kind == "low" and xs[j] == min(w)) or (kind == "high" and xs[j] == max(w)):
+            out.append(j)
+    return out
+
+
+def _tl_broken(m15: List[Dict[str, float]], s: int, atr: float) -> bool:
+    """롱=최근 확정 저점 2개가 높아지는 15M 지지선 아래 / 숏=고점 2개가 낮아지는 저항선 위 (lab m15_tl_broken)."""
+    xs = [c["l"] if s > 0 else c["h"] for c in m15]
+    i = len(xs) - 1
+    pv = _pivots(xs, i, 3, "low" if s > 0 else "high")
+    if len(pv) < 2 or not atr:
+        return False
+    j1, j2 = pv[-2], pv[-1]
+    if (xs[j2] - xs[j1]) * s <= 0:
+        return False
+    line = xs[j2] + (xs[j2] - xs[j1]) / (j2 - j1) * (i - j2)
+    return (m15[-1]["c"] - line) * s < 0
+
+
+def _unified_v2(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    from datetime import datetime, timedelta, timezone
+    import bot
+    import features
+    s = 1 if ctx["direction"] == "LONG" else -1
+    sym, now = ctx["symbol"], ctx["now_ts"]
+    m15 = bot.fetch_completed_candles(sym, "15m", 900, now, limit=160)
+    h1 = bot.fetch_completed_candles(sym, "1h", 3600, now, limit=120)
+    h4 = bot.fetch_completed_candles(sym, "4h", 14400, now, limit=80)
+    b4 = bot.fetch_completed_candles("BTC_USDT", "4h", 14400, now, limit=120)
+    if len(m15) < 130 or len(h1) < 80 or len(h4) < 40 or len(b4) < 60:
+        return None, "캔들 부족"
+    c15 = [c["c"] for c in m15]; c1 = [c["c"] for c in h1]; c4 = [c["c"] for c in h4]; cb = [c["c"] for c in b4]
+    cci15 = _cci(m15)
+    st1 = features._supertrend(h1)
+    mh0, mh1 = features._macd_hist(c1), features._macd_hist(c1[:-1])
+    m40, m41 = features._macd_hist(c4), features._macd_hist(c4[:-1])
+    be20, be50 = bot.ema_series(cb, 20)[-1], bot.ema_series(cb, 50)[-1]
+    adx1 = bot.adx_value(h1)
+    kst = datetime.fromtimestamp(now, timezone(timedelta(hours=9)))
+    good = {
+        "15M HMA": (c15[-1] - _hma_last(c15)) * s > 0,
+        "BTC 4H": (cb[-1] - be20) * s > 0 and (be20 - be50) * s > 0,
+        "1H ST": st1 == s,
+        "4H MACD↑": m40 is not None and m41 is not None and (m40 - m41) * s > 0,
+        "주말": kst.weekday() >= 5,
+        "15M 추세선이탈": _tl_broken(m15, s, bot.atr_value(m15) or 0.0),
+    }
+    bad = {
+        "15M ZL반대": (c15[-1] - _zlsma_last(c15)) * s < 0,
+        "15M CCI과열": cci15[-1] * s > 100,
+        "1H MACD이미반등": mh0 is not None and mh1 is not None and (mh0 - mh1) * s > 0,
+        "15M CCI막복귀": min(v * s for v in cci15[-7:-1]) < -100 and cci15[-1] * s > -100,
+        "1H ADX40": adx1 is not None and adx1 > 40,
+    }
+    score = sum(good.values()) - sum(bad.values())
+    plus = [k for k, v in good.items() if v]; minus = [k for k, v in bad.items() if v]
+    detail = f"점수 {score:+d}" + (f" (+{'·'.join(plus)}" if plus else " (") + (f" / -{'·'.join(minus)})" if minus else ")")
+    return score >= UNIFIED_MIN, detail
+
+
+EXPERIMENTS.append(Experiment(key="unified_v2", name="통합 매매법 v2", since="2026-12-10", check=_unified_v2))
+
+
 
 def auto_check(ctx: Dict[str, Any]) -> Tuple[bool, str]:
     """자동봇(auto_trader.py)의 진입 필터를 그대로 적용. 포지션 수·쿨다운 등 계좌 상황은 제외."""
@@ -279,10 +350,10 @@ def message_block(result: Dict[str, Any]) -> str:
         lines.append("🤖 자동봇 진입 기준: ✅ 통과")
     elif result["auto_ok"] is False:
         lines.append(f"🤖 자동봇 진입 기준: ❌ 미달 ({html.escape(result['auto_why'])})")
-    uni = next((t for t in result["tags"] if t["key"] == "unified_v1"), None)
-    if uni and uni["ok"] is not None:
-        lines.append(f"🏁 <b>통합 매매법 v1</b>: {'✅ 통과' if uni['ok'] else '❌ 미달'} · {html.escape(uni['detail'])} (기준 +{UNIFIED_MIN})")
-    tags = [t for t in result["tags"] if t["key"] != "unified_v1"]
+    for uni in (t for t in result["tags"] if t["key"].startswith("unified_")):
+        if uni["ok"] is not None:
+            lines.append(f"🏁 <b>{html.escape(uni['name'])}</b>: {'✅ 통과' if uni['ok'] else '❌ 미달'} · {html.escape(uni['detail'])} (기준 +{UNIFIED_MIN})")
+    tags = [t for t in result["tags"] if not t["key"].startswith("unified_")]
     if tags:   # 실험이 늘어도 메시지가 길어지지 않게 두 줄로 압축 (세부 내용은 experiments.csv)
         ok_n = sum(1 for t in tags if t["ok"] is True)
         marks = " · ".join(("✅" if t["ok"] is True else "❌" if t["ok"] is False else "➖") + html.escape(t["name"])
