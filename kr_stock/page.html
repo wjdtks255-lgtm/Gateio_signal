@@ -499,6 +499,12 @@ html.locked .nickbox .brand{display:block}
 .qt-r .tr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted);opacity:.6}
 .qt-r .tr i{position:absolute;top:0;bottom:0;border-radius:5px}
 .qt-r .s{font-size:12px;color:var(--muted);margin-top:4px}
+.qt-mc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:760px){.qt-mc{grid-template-columns:repeat(4,1fr)}}
+.qt-mc .card{padding:13px 14px;display:flex;flex-direction:column;gap:3px}
+.qt-mc small{font-size:12px;color:var(--muted);font-weight:600}
+.qt-mc b{font-size:22px;font-weight:900}
+.qt-mc span{font-size:11.5px;color:var(--muted);line-height:1.45}
 .qt-note{font-size:12.5px;color:var(--muted);line-height:1.6}
 .qt-yr{display:flex;gap:8px;flex-wrap:wrap}
 .qt-yr span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface2)}
@@ -1639,7 +1645,7 @@ function renderQuant(Q){
   const b = $("sgbody");
   if (!Q || !(Q.dialogue || []).length){ b.innerHTML = `<div class="card empty" style="margin-top:14px;padding:20px">아직 연구 회의 기록이 없습니다.</div>`; $("sgwb").textContent = "회의 준비 중"; return; }
   const R = Q.results || [], mx = Math.max(0.1, ...R.map(r => Math.abs(r.avg)));
-  const TG = {채택: "ok", 폐기: "no"}, KD = {채택: "y", 보류: "h", 폐기: "n"};
+  const TG = {채택: "ok", "가장 좋음": "ok", 폐기: "no"}, KD = {채택: "y", 보류: "h", 폐기: "n"};
   const name = k => (QT_CREW[k] || {name: k}).name;
   b.innerHTML = `
     <section class="card qt-head">
@@ -1647,6 +1653,7 @@ function renderQuant(Q){
       <h3>${esc(Q.title)}</h3><div class="pd">${esc(Q.period || "")}</div>
       <p>${esc(Q.summary || "")}</p>
     </section>
+    ${(Q.mc || []).length ? `<h2>1만 번 가상 테스트</h2><div class="qt-mc">${Q.mc.map(m => `<div class="card"><small>${esc(m.label)}</small><b class="num">${esc(m.value)}</b><span>${esc(m.sub || "")}</span></div>`).join("")}</div>` : ""}
     <h2>실험 결과 <small>거래 한 번당 평균</small></h2>
     <section class="card qt-res">${R.map(r => { const w = Math.abs(r.avg) / mx * 50, up = r.avg > 0; return `
       <div class="qt-r"><div class="t"><span><span class="tg ${TG[r.tag] || ""}">${esc(r.tag || "")}</span>${esc(r.name)}</span><b class="num ${tone(r.avg)}">${pct(r.avg)}</b></div>
