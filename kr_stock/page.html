@@ -505,6 +505,12 @@ html.locked .nickbox .brand{display:block}
 .qt-mc small{font-size:12px;color:var(--muted);font-weight:600}
 .qt-mc b{font-size:22px;font-weight:900}
 .qt-mc span{font-size:11.5px;color:var(--muted);line-height:1.45}
+.sg-hist .qt-h{display:flex;justify-content:space-between;gap:8px;padding:11px 14px;font:inherit;font-size:14px;color:var(--text);text-align:left;width:100%;cursor:pointer}
+@media (max-width:600px){.sg-hist .qt-h{flex-direction:column;gap:3px}}
+.sg-hist .qt-h:hover{border-color:#6366f1}
+.sg-hist .qt-h.on{border-color:#6366f1;box-shadow:0 0 0 1px #6366f1}
+.sg-hist .qt-h em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#6366f1;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.qt-back{display:block;border:0;background:none;color:#4f46e5;font:inherit;font-size:13px;font-weight:700;padding:0 0 8px;cursor:pointer}
 .qt-note{font-size:12.5px;color:var(--muted);line-height:1.6}
 .qt-yr{display:flex;gap:8px;flex-wrap:wrap}
 .qt-yr span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface2)}
@@ -1641,15 +1647,28 @@ async function loadQuant(){
   return QUANT;
 }
 // 퀀트 연구실: 백테스트 숫자로만 회의한다
-function renderQuant(Q){
-  const b = $("sgbody");
+// 지난 회의: kr_stock/quant/meetings/{회차}.json 에 회의 원본을 그대로 남긴다
+let QSEL = 0;
+const QMEET = {};
+async function loadMeeting(no){
+  if (QMEET[no] !== undefined) return QMEET[no];
+  QMEET[no] = null;
+  for (const url of SOURCES.map(u => u.replace("signals.json", `quant/meetings/${no}.json`))){
+    try { const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"}); if (r.ok){ QMEET[no] = await r.json(); break; } } catch (e) {}
+  }
+  return QMEET[no];
+}
+function renderQuant(Q, H){
+  const b = $("sgbody"), latest = !H || H === Q.history;
+  H = H || Q.history || [];
   if (!Q || !(Q.dialogue || []).length){ b.innerHTML = `<div class="card empty" style="margin-top:14px;padding:20px">아직 연구 회의 기록이 없습니다.</div>`; $("sgwb").textContent = "회의 준비 중"; return; }
   const R = Q.results || [], mx = Math.max(0.1, ...R.map(r => Math.abs(r.avg)));
   const TG = {채택: "ok", "가장 좋음": "ok", 폐기: "no"}, KD = {채택: "y", 보류: "h", 폐기: "n"};
   const name = k => (QT_CREW[k] || {name: k}).name;
   b.innerHTML = `
     <section class="card qt-head">
-      <span class="sg-tagl">🧪 ${Q.no ? Q.no + "회 " : ""}연구 회의 · ${esc(Q.date.slice(5).replace("-", "/"))} ${esc(Q.time || "")}</span>
+      ${latest ? "" : `<button class="qt-back" data-qno="0">← 최신 회의로 돌아가기</button>`}
+      <span class="sg-tagl">🧪 ${Q.no ? Q.no + "회 " : ""}연구 회의 · ${esc(Q.date.slice(5).replace("-", "/"))} ${esc(Q.time || "")}${latest ? "" : " · 지난 회의 다시 보기"}</span>
       <h3>${esc(Q.title)}</h3><div class="pd">${esc(Q.period || "")}</div>
       <p>${esc(Q.summary || "")}</p>
     </section>
@@ -1668,16 +1687,18 @@ function renderQuant(Q){
     <section class="card qt-log">${(Q.log || []).map(l => `<div><em class="${KD[l.kind] || "h"}">${esc(l.kind)}</em><div style="border:0;padding:0;display:block"><b>${esc(l.title)}</b><span>${esc(l.why)} · ${esc(l.date.slice(5).replace("-", "/"))}</span></div></div>`).join("")}</section>
     ${(Q.next || []).length ? `<h2>다음 연구 과제</h2><section class="card"><ol class="qt-next">${Q.next.map(x => `<li>${esc(x)}</li>`).join("")}</ol></section>` : ""}
     <details class="card sg-tr"><summary>회의 전체 대화 보기 (${Q.dialogue.length})</summary><ol>${Q.dialogue.map(d => `<li><b style="color:${(QT_CREW[d.who] || {}).c}">${esc(name(d.who))}</b> ${esc(d.text)}</li>`).join("")}</ol></details>
-    ${(Q.history || []).length > 1 ? `<h2>지난 회의 <small>${Q.history.length}회</small></h2><div class="sg-hist">${Q.history.map(h => `<div class="card"><b>${h.no}회 ${esc(h.title)}</b><span>${esc(h.date.slice(5).replace("-", "/"))} · ${esc(h.decision)}</span></div>`).join("")}</div>` : ""}
+    ${H.length > 1 ? `<h2>지난 회의 <small>누르면 그 회의를 다시 봅니다</small></h2><div class="sg-hist">${H.map(h => `<button class="card qt-h${h.no === Q.no ? " on" : ""}" data-qno="${h.no}"><b>${h.no}회 ${esc(h.title)}${h.no === Q.no ? " <em>보는 중</em>" : ""}</b><span>${esc(h.date.slice(5).replace("-", "/"))} · ${esc(h.decision)}</span></button>`).join("")}</div>` : ""}
     <div class="sg-src">퀀트 연구실은 한국거래소 일별 시세로 시그널 규칙을 과거에 적용해 본 결과를 AI 연구원들의 회의 형식으로 보여 줍니다. 과거 성적은 앞으로의 수익을 보장하지 않으며, 실제 매매에서는 체결 가격 차이 등으로 결과가 달라질 수 있습니다. 투자 권유가 아닙니다.</div>`;
 }
 async function showSurge(){
   document.querySelectorAll("#sgroom button").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === ROOM));
   $("sgmode").hidden = ROOM === "quant";
   if (ROOM === "quant"){
-    const Q = await loadQuant();
+    const L = await loadQuant();
+    let Q = L;
+    if (QSEL && L && QSEL !== L.no) Q = await loadMeeting(QSEL) || L;
     if (TYPE !== "surge" || ROOM !== "quant") return;
-    renderQuant(Q);
+    renderQuant(Q, Q === L ? null : (L || {}).history);
     if (Q && (Q.dialogue || []).length) sg.start(Q._v || (Q._v = {...Q, mode: "quant"})); else sg.stop();
     return;
   }
@@ -1699,6 +1720,13 @@ $("sgroom").onclick = e => {
   $("sgbody").innerHTML = `<div class="skeleton"></div>`;
   showSurge();
 };
+$("sgbody").addEventListener("click", e => {
+  const b = e.target.closest("[data-qno]"); if (!b || ROOM !== "quant") return;
+  const no = +b.dataset.qno;
+  QSEL = no === ((QUANT || {}).no) ? 0 : no;
+  $("sgroom").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+  showSurge();
+});
 $("sgmode").onclick = e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   SGM = b.dataset.m; try { localStorage.setItem("kr_sgm", SGM); } catch (e) {}
