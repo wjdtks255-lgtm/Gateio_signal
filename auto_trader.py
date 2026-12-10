@@ -85,6 +85,9 @@ BRAKE_RESUME_R = float(os.getenv("BRAKE_RESUME_R") or "0")     # '주의' 해제
 BRAKE_RISK_SCALE = float(os.getenv("BRAKE_RISK_SCALE") or "0.5")  # '주의' 때 건당 위험 배수
 BRAKE_SL_STREAK = int(os.getenv("BRAKE_SL_STREAK") or "3")     # 자동매매 실거래 연속 손절 N회면 '중지'
 BRAKE_PAUSE_HOURS = float(os.getenv("BRAKE_PAUSE_HOURS") or "6")  # 연속 손절 뒤 신규 진입 쉬는 시간
+# 일일 손실 한도: 최근 24시간 자동매매 실현 손익 합이 -DAILY_LOSS_LIMIT_R(R 단위, 손절 1회 = -1R) 이하이면
+# 신규 진입만 쉼 (보유 포지션 관리는 계속). 브레이크 모드와 상관없이 항상 적용 — 위험을 줄이는 방향만.
+DAILY_LOSS_LIMIT_R = float(os.getenv("DAILY_LOSS_LIMIT_R") or "3")
 
 LOOP_SECONDS = 60                 # 포지션 관리 주기
 SCAN_EVERY_SECONDS = 300          # 신규 시그널 탐색 주기
@@ -818,8 +821,37 @@ def update_brake(state: Dict[str, Any], now: datetime) -> Dict[str, Any]:
     return result
 
 
+def daily_loss_r(state: Dict[str, Any], now: datetime) -> float:
+    """최근 24시간 자동매매 종료 거래의 R 합계."""
+    total = 0.0
+    for h in state.get("history", []):
+        r = h.get("r")
+        if r is None:
+            continue
+        if (now - bot.parse_iso(str(h.get("closed_at", "")), now)).total_seconds() <= 86400:
+            total += float(r)
+    return total
+
+
+def daily_loss_blocked(state: Dict[str, Any], now: datetime) -> bool:
+    if DAILY_LOSS_LIMIT_R <= 0:
+        return False
+    loss = daily_loss_r(state, now)
+    hit = loss <= -DAILY_LOSS_LIMIT_R
+    if hit and not state.get("daily_loss_alerted"):
+        notify(f"🛑 <b>일일 손실 한도</b> 최근 24시간 {loss:+.2f}R (한도 -{DAILY_LOSS_LIMIT_R:g}R)\n"
+               "신규 진입을 쉬어요. 보유 포지션 관리는 계속해요. 24시간 합계가 한도 위로 회복되면 자동 재개.")
+    if not hit and state.get("daily_loss_alerted"):
+        notify(f"✅ 일일 손실 한도 해제 (최근 24시간 {loss:+.2f}R) — 신규 진입 재개")
+    state["daily_loss_alerted"] = hit
+    return hit
+
+
 def scan_and_enter(state: Dict[str, Any], now: datetime) -> None:
     brake = update_brake(state, now)
+    if daily_loss_blocked(state, now):
+        logging.info("scan skipped: 일일 손실 한도 (%.2fR)", daily_loss_r(state, now))
+        return
     risk_pct = RISK_PCT
     if BRAKE_MODE == "on":
         if brake["level"] == "pause":
