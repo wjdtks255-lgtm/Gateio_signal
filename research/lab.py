@@ -90,6 +90,47 @@ def at(o, k, i, back=0):
 NAN = float("nan")
 
 
+def pivots(arr_, i, k, kind, look=120):
+    """진입 직전 완성봉 i 기준, 확정된(양옆 k봉) 피벗 인덱스 목록 (오래된 → 최근). 미래 봉 사용 안 함."""
+    out = []
+    for j in range(max(k, i - look), i - k + 1):
+        w = arr_[j - k:j + k + 1]
+        if (kind == "low" and arr_[j] == w.min()) or (kind == "high" and arr_[j] == w.max()):
+            out.append(j)
+    return out
+
+
+def tl_box(o, i, s, c):
+    """IDEAS 16 트렌드라인 · 17 박스권 조건."""
+    res = {}
+    a = o["atr"][i] if i < len(o["atr"]) else NAN
+    if i < 60 or math.isnan(a) or a <= 0:
+        return res
+    # 트렌드라인: 롱=최근 확정 저점 2개가 높아지는 지지선, 숏=고점 2개가 낮아지는 저항선
+    pv = pivots(o["l"] if s > 0 else o["h"], i, 3, "low" if s > 0 else "high")
+    if len(pv) >= 2:
+        j1, j2 = pv[-2], pv[-1]
+        y1, y2 = (o["l"] if s > 0 else o["h"])[j1], (o["l"] if s > 0 else o["h"])[j2]
+        if (y2 - y1) * s > 0 and j2 > j1:
+            line = y2 + (y2 - y1) / (j2 - j1) * (i - j2)
+            dist = (c - line) * s / a
+            res["tl_exists"] = True
+            res["tl_near"] = bool(0 <= dist <= 1.0)
+            res["tl_far"] = bool(dist > 3.0)
+            res["tl_broken"] = bool(dist < 0)
+        else:
+            res["tl_exists"] = False
+    # 박스권: 직전 30봉 고저폭이 ATR 6배 미만
+    hh, ll = o["h"][i - 30:i].max(), o["l"][i - 30:i].min()
+    box = (hh - ll) / a < 6
+    res["box"] = bool(box)
+    if box and hh > ll:
+        pos = (c - ll) / (hh - ll)
+        res["box_mid"] = bool(0.3 <= pos <= 0.7)
+        res["box_break"] = bool((c > hh) if s > 0 else (c < ll))
+    return res
+
+
 def conds(s, I, t_entry):
     """조건 이름 → True/False/None. s=+1 롱 / -1 숏. I[tf] = (지표, 진입 직전 완성봉 인덱스)."""
     out = {}
@@ -122,6 +163,11 @@ def conds(s, I, t_entry):
             past = [g(tf, "cci", k) * s for k in range(1, 7)]
             out[f"{p}_cci_recovered"] = bool((not any(math.isnan(v) for v in past)) and min(past) < -100 and cc * s > -100)
         out[f"{p}_zlsma_other"] = ok((c - g(tf, "zl")) * s < 0) if not math.isnan(g(tf, "zl")) else None
+    for tf, p in (("1h", "h1"), ("15m", "m15")):
+        o_, i_ = I.get(tf, (None, None))
+        if o_ is not None and i_ is not None and i_ >= 0:
+            for k, v in tl_box(o_, i_, s, o_["c"][i_]).items():
+                out[f"{p}_{k}"] = v
     # 1H 전용
     c = g("1h", "c")
     e20, e50, e200 = g("1h", "e20"), g("1h", "e50"), g("1h", "e200")
@@ -209,7 +255,7 @@ def main():
         if "4h" in b:
             bi = idx_before(b["4h"], "4h", t); bo = b["4h"]
             cs["btc_h4_ema_stack_same"] = bool((bo["c"][bi] - bo["e20"][bi]) * s > 0 and (bo["e20"][bi] - bo["e50"][bi]) * s > 0)
-        recs.append({"r": float(r["net_r"]), "auto": dashboard.auto_pass(r) == 1, "long": s > 0,
+        recs.append({"t": r["entry_time"], "r": float(r["net_r"]), "auto": dashboard.auto_pass(r) == 1, "long": s > 0,
                      "coin": r.get("category") == "코인", "c": cs})
 
     half = len(recs) // 2
@@ -257,6 +303,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(old)
     combos(recs, out)
     score_study(recs, out)
+    versions(recs)
 
 
 def combos(recs, out):
@@ -296,6 +343,29 @@ def score_study(recs, out):
         print(f"  점수≥{k:+d}: {len(y):4d}건 {m([x['r'] for x in y])}R · 앞 {m([x['r'] for x in recs[:half] if x['score'] >= k])} "
               f"뒤 {m([x['r'] for x in recs[half:] if x['score'] >= k])} · 승률 {np.mean([x['r'] > 0 for x in y]) * 100:.0f}% "
               f"· 자동기준 {len(ay)}/{len(autos)}건 {m(ay)}R")
+
+
+# 통합 매매법 버전 정의 (STRATEGY_BOOK ★ 절과 같게 유지)
+VERSIONS = {
+    "v1": (["h1_zlsma_other", "m15_hma15", "btc_h4_ema_stack_same", "h1_supertrend", "h4_cci_recovered"],
+           ["m15_zlsma_other", "m15_cci_extreme", "h1_macd_rising", "m15_cci_recovered"]),
+    "v2": (["m15_hma15", "btc_h4_ema_stack_same", "h1_supertrend", "h4_macd_rising", "weekend", "m15_tl_broken"],
+           ["m15_zlsma_other", "m15_cci_extreme", "h1_macd_rising", "m15_cci_recovered", "h1_adx40"]),
+}
+NEW_SINCE = "2026-12-09"   # v1·청산 연구 이후 새 데이터 (v2 는 2026-12-10~)
+
+
+def versions(recs):
+    """버전별 점수≥2 성적 — 전체·앞/뒤·자동기준, 그리고 버전 확정 이후 새 데이터(표본 밖)."""
+    half = len(recs) // 2
+    m = lambda v: f"{np.mean(v):+.3f}({len(v)})" if v else "  -  "
+    print("\n버전 비교 (점수≥+2, 괄호=건수)")
+    for name, (good, bad) in VERSIONS.items():
+        sc = lambda x: sum(x["c"].get(k) is True for k in good) - sum(x["c"].get(k) is True for k in bad)
+        sel = [x for x in recs if sc(x) >= 2]
+        print(f"  {name}: 전체 {m([x['r'] for x in sel])} · 앞 {m([x['r'] for x in recs[:half] if sc(x) >= 2])} "
+              f"뒤 {m([x['r'] for x in recs[half:] if sc(x) >= 2])} · 자동기준 {m([x['r'] for x in sel if x['auto']])} "
+              f"· {NEW_SINCE}~ 새 데이터 {m([x['r'] for x in sel if x['t'] >= NEW_SINCE])} / 전체 새 {m([x['r'] for x in recs if x['t'] >= NEW_SINCE])}")
 
 
 if __name__ == "__main__":

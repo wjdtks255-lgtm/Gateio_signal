@@ -282,6 +282,67 @@ def s_bb_cci_trend(d, tf):
     return simulate(d, sig, make)
 
 
+def _confirmed_pivots(x, k, kind):
+    """피벗 j 는 j+k 봉이 끝나야 확정 → 확정 시점 배열 (미래 데이터 없음)."""
+    n = len(x); piv = []
+    for j in range(k, n - k):
+        w = x[j - k:j + k + 1]
+        if (kind == "low" and x[j] == w.min()) or (kind == "high" and x[j] == w.max()):
+            piv.append(j)
+    return piv
+
+
+def s_tl_bounce(d, tf, k=3):
+    """IDEAS 16 트렌드라인: 확정 저점 2개가 높아지는 지지선 0~0.5ATR 위에서 양봉 + 종가>EMA50 → 롱 (숏 대칭).
+    손절 = 추세선 - 1ATR, 익절 2R, 30봉 타임아웃."""
+    h, l, c, o = d["h"], d["l"], d["c"], d["o"]
+    a = atr(d, 14); e50 = ema(c, 50)
+    lows, highs = _confirmed_pivots(l, k, "low"), _confirmed_pivots(h, k, "high")
+    sig = np.zeros(len(c), dtype=int); stop = np.full(len(c), NA)
+    for piv, x, side in ((lows, l, 1), (highs, h, -1)):
+        pi = 0; last = []
+        for i in range(len(c)):
+            while pi < len(piv) and piv[pi] + k <= i:
+                last = (last + [piv[pi]])[-2:]; pi += 1
+            if len(last) < 2 or np.isnan(a[i]) or np.isnan(e50[i]):
+                continue
+            j1, j2 = last
+            if (x[j2] - x[j1]) * side <= 0:
+                continue
+            line = x[j2] + (x[j2] - x[j1]) / (j2 - j1) * (i - j2)
+            dist = (c[i] - line) * side / a[i]
+            if 0 <= dist <= 0.5 and (c[i] - o[i]) * side > 0 and (c[i] - e50[i]) * side > 0 and sig[i] == 0:
+                sig[i] = side; stop[i] = line - side * a[i]
+
+    def make(i, s):
+        rk = abs(c[i] - stop[i])
+        if not rk:
+            return None
+        return Trade(i, s, c[i], stop[i], tps=[(c[i] + s * 2 * rk, 1.0, None)], timeout=30)
+    return simulate(d, sig, make)
+
+
+def s_box_break(d, tf, n=30, width=6.0):
+    """IDEAS 17 박스권: 직전 30봉 고저폭 < 6ATR 인 박스를 종가로 돌파 → 돌파 방향 진입.
+    손절 = 박스 중앙, 익절 2R, 30봉 타임아웃."""
+    h, l, c = d["h"], d["l"], d["c"]
+    a = atr(d, 14)
+    hi = np.roll(highest(h, n), 1); lo = np.roll(lowest(l, n), 1)
+    box = (hi - lo) / a < width
+    sig = np.zeros(len(c), dtype=int)
+    sig[box & (c > hi)] = 1; sig[box & (c < lo)] = -1
+    sig[np.isnan(hi) | np.isnan(a)] = 0
+    sig[:n + 1] = 0
+
+    def make(i, s):
+        mid = (hi[i] + lo[i]) / 2
+        rk = abs(c[i] - mid)
+        if not rk:
+            return None
+        return Trade(i, s, c[i], mid, tps=[(c[i] + s * 2 * rk, 1.0, None)], timeout=30)
+    return simulate(d, sig, make)
+
+
 CLASSICS = {
     "EMA_CROSS": s_ema_cross,
     "TURTLE20": s_turtle,
@@ -295,6 +356,8 @@ CLASSICS = {
     "ICT_FVG": s_fvg,
     "BB_CCI_REVERT": s_bb_cci_revert,
     "BB_CCI_TREND": s_bb_cci_trend,
+    "TL_BOUNCE": s_tl_bounce,
+    "BOX_BREAK": s_box_break,
 }
 
 
