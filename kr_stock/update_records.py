@@ -11,7 +11,8 @@ signals.json 에 다음을 채운다 (있는 값은 덮어쓰지 않음, 현재�
   - 시그널 다음 거래일부터 HOLD_DAYS 거래일째 장 마감 뒤: 진입했으면 종가로 closed_expired,
     진입 못 했으면 closed_noentry
 - 시그널 유형(type): swing 단기(기본, 10거래일), long 중장기(60거래일),
-  close 종가 베팅(당일 15:30 이후 종가로 진입 판정, 다음 거래일 10:00 이후 첫 실행 가격으로 정리)
+  close 종가 베팅(당일 16:30 이후 정규장 종가로 진입 판정, 다음 거래일 정규장 시가로 정리;
+        2026-12-10 이전 시그널은 다음 거래일 10:00 이후 첫 실행 가격으로 정리)
 - 휴장일(주말, holidays.json)에는 아무것도 바꾸지 않는다.
 
 사용: python3 kr_stock/update_records.py   (점검 끝, 커밋 전에 실행)
@@ -33,8 +34,11 @@ NAVER = "https://polling.finance.naver.com/api/realtime/domestic/"
 HOLD = {"swing": 10, "close": 1, "long": 60}   # 보유 기한(시그널 다음 거래일부터 거래일 수)
 HOLD_DAYS = HOLD["swing"]
 CLOSE_AFTER = "15:40"   # 이 시각 이후 실행에서 기한 만료 처리(단기·중장기)
-CLOSE_BET_FIX = "15:30" # 종가 베팅: 이 시각 이후 실행에서 당일 종가로 진입 여부 판정
-CLOSE_BET_EXIT = "10:00"  # 종가 베팅: 다음 거래일 이 시각 이후 첫 실행 가격으로 정리
+CLOSE_BET_FIX = "16:30" # 종가 베팅: 이 시각 이후 실행에서 당일 종가로 진입 여부 판정
+                        # (16:30 전에는 네이버 현재가가 장 마감 뒤 NXT 가격을 보여 정규장 종가와 다를 수 있다)
+CLOSE_BET_EXIT = "10:00"  # 종가 베팅(옛 규칙): 다음 거래일 이 시각 이후 첫 실행 가격으로 정리
+CLOSE_OPEN_FROM = "2026-12-11"  # 이날 이후 시그널은 다음 거래일 정규장 시가로 정리 (백테스트 결과 반영)
+CLOSE_OPEN_AT = "09:01"   # 정규장 시가가 정해진 뒤
 
 
 def kind_of(s):
@@ -175,6 +179,10 @@ def main():
                 continue
             if not s.get("entered"):
                 close(s, act, closed, "closed_noentry", None, "시그널 당일 종가로 진입하지 못함(미진입)", now)
+            elif n >= HOLD["close"] and s["signal_date"] >= CLOSE_OPEN_FROM:
+                op = num(x.get("openPriceRaw") or x.get("openPrice") or 0)
+                if hhmm >= CLOSE_OPEN_AT and op > 0 and x.get("marketSessionType") != "preMarket":
+                    close(s, act, closed, "closed_expired", int(op), "종가 베팅: 다음 거래일 시가로 정리", now)
             elif n >= HOLD["close"] and hhmm >= CLOSE_BET_EXIT:
                 close(s, act, closed, "closed_expired", int(cur), "종가 베팅: 다음 거래일 오전 10시 이후 가격으로 정리", now)
             continue
