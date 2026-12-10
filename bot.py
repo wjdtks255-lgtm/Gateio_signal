@@ -112,6 +112,7 @@ ROTATE_MIN_PROFIT_PCT = 0.5
 TIME_STOP_HOURS = 24
 SL_OPPOSITE_COOLDOWN_SECONDS = 900
 MAX_PER_THEME = 1
+SHADOW_MAX_PER_RUN = 10      # 그림자 기록(shadow.py) 한 번 실행 최대 건수
 
 DAILY_REPORT_ENABLED = True
 DAILY_REPORT_HOUR_UTC = 0
@@ -1452,9 +1453,24 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
     )
     crypto_slots = sum(1 for symbol in active if get_asset_category(symbol) == "코인")
 
+    shadow_n = 0
+
+    def shadow(item: Dict[str, Any], why: str) -> None:
+        # 기록만 남김 (알림·trades.csv·자동매매 영향 없음). 한 번 실행에 최대 SHADOW_MAX_PER_RUN 건
+        nonlocal shadow_n
+        if shadow_n >= SHADOW_MAX_PER_RUN:
+            return
+        try:
+            import shadow as shadow_mod
+            if shadow_mod.record(state, now, dict(item, btc_bias=btc_bias, now_ts=now_ts), why):
+                shadow_n += 1
+        except Exception:
+            logging.exception("shadow record failed for %s", item.get("symbol"))
+
     for item in qualified:
         if len(active) >= MAX_SLOTS:
-            break
+            shadow(item, "슬롯 가득")
+            continue
         symbol = item["symbol"]
         direction = item["direction"]
         price = item["price"]
@@ -1466,9 +1482,11 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
         category = item["category"]
 
         if category == "코인" and crypto_slots >= MAX_CRYPTO_SLOTS:
+            shadow(item, "코인 슬롯 가득")
             continue
         theme, theme_sign = theme_exposure(symbol, direction)
         if theme and count_theme_slots(active, theme, theme_sign) >= MAX_PER_THEME:
+            shadow(item, f"테마 제한({theme})")
             continue
 
         try:
