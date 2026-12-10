@@ -476,10 +476,39 @@ html.locked .nickbox .brand{display:block}
 .sg-src{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.7}
 .sg-src a{color:var(--sub)}
 .sg-mode{display:flex;gap:6px;margin:0 0 10px}
+.sg-mode[hidden]{display:none}
 .sg-mode button{flex:1;border:1px solid var(--border);background:var(--surface);color:var(--sub);font:inherit;font-size:14px;font-weight:700;padding:9px 10px;border-radius:12px;cursor:pointer}
 .sg-mode button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--surface)}
 .sg-mode button:disabled{opacity:.5;cursor:default}
 .sg-mode button small{display:block;font-size:11px;font-weight:600;opacity:.75}
+.sg-room button[aria-pressed="true"]{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.sg-scene.lab .sg-wall{background:linear-gradient(#e6f0ee,#d3e2df)}
+.sg-scene.lab .sg-live{background:rgba(13,148,136,.92)}
+.sg-scene.lab .sg-wb::before{background:linear-gradient(#14b8a6,#6366f1)}
+.qt-head{margin-top:14px;padding:16px 18px}
+.qt-head .sg-tagl{color:#0d9488;background:#14b8a61f}
+.qt-head h3{margin:8px 0 4px;font-size:20px;font-weight:900;letter-spacing:-.2px}
+.qt-head .pd{font-size:12.5px;color:var(--muted)}
+.qt-head p{margin:10px 0 0;color:var(--sub);line-height:1.6;font-size:14.5px}
+.qt-res{padding:14px 16px;display:grid;gap:12px}
+.qt-r .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;align-items:baseline}
+.qt-r .t small{font-weight:600;color:var(--muted);font-size:12px;margin-left:4px}
+.qt-r .tg{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;margin-right:6px;background:var(--surface2);color:var(--sub);vertical-align:1px}
+.qt-r .tg.ok{background:#16a34a1f;color:#15803d}.qt-r .tg.no{background:#64748b1f;color:#64748b}
+.qt-r .tr{position:relative;height:10px;border-radius:5px;background:var(--surface2);margin-top:6px;overflow:hidden}
+.qt-r .tr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted);opacity:.6}
+.qt-r .tr i{position:absolute;top:0;bottom:0;border-radius:5px}
+.qt-r .s{font-size:12px;color:var(--muted);margin-top:4px}
+.qt-note{font-size:12.5px;color:var(--muted);line-height:1.6}
+.qt-yr{display:flex;gap:8px;flex-wrap:wrap}
+.qt-yr span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface2)}
+.qt-log{padding:6px 16px}
+.qt-log div{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.qt-log div:last-child{border-bottom:0}
+.qt-log em{flex:none;font-style:normal;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px}
+.qt-log em.y{background:#16a34a1f;color:#15803d}.qt-log em.h{background:#f59e0b24;color:#b45309}.qt-log em.n{background:#64748b1f;color:#64748b}
+.qt-log b{display:block;font-size:14px}.qt-log span{font-size:12.5px;color:var(--muted)}
+.qt-next{margin:0;padding:12px 16px 12px 34px;line-height:1.8;font-size:14px;color:var(--sub)}
 .sg-scene.eve .sg-win{background:linear-gradient(#1e1b4b,#7c3aed 45%,#f97316 80%,#fbbf24)}
 .sg-scene.eve .sg-wall{background:linear-gradient(#e7e2ef,#d4cde0)}
 .sg-scene.eve .sg-lamp::after{box-shadow:0 10px 34px 12px rgba(253,186,116,.5)}
@@ -600,7 +629,7 @@ html.locked .nickbox .brand{display:block}
     <button data-t="swing" aria-pressed="false">단기</button>
     <button data-t="close" aria-pressed="false">종가 베팅</button>
     <button data-t="long" aria-pressed="false">중장기</button>
-    <button data-t="surge" aria-pressed="false">🚀 급등</button>
+    <button data-t="surge" aria-pressed="false">🤖 AI 사무실</button>
     <button data-t="league" aria-pressed="false">🏆 리그</button>
   </div>
   <div class="tdesc" id="tdesc"></div>
@@ -646,6 +675,7 @@ html.locked .nickbox .brand{display:block}
   <section class="card" id="months"></section>
   </div>
   <section id="surge" hidden>
+    <div class="sg-mode sg-room" id="sgroom" role="group" aria-label="사무실 고르기"><button data-r="surge" aria-pressed="true">🚀 급등 토론<small>매일 · 종목 하나 고르기</small></button><button data-r="quant" aria-pressed="false">🧪 퀀트 연구실<small>매주 · 규칙 검증</small></button></div>
     <div class="sg-mode" id="sgmode" role="group" aria-label="토론 보기"><button data-m="am" aria-pressed="true">🗣 오전 토론<small>10시 무렵</small></button><button data-m="pm" aria-pressed="false">📺 장 마감 회고<small>16시 무렵</small></button></div>
     <div class="sg-scene" id="sgscene" aria-label="AI 분석가 토론 화면">
       <div class="sg-wall"></div><div class="sg-panel"></div><div class="sg-floor"></div><div class="sg-base"></div><div class="sg-lamp" style="left:28%"></div><div class="sg-lamp" style="left:72%"></div>
@@ -685,12 +715,13 @@ html.locked .nickbox .brand{display:block}
         <li><b>시그널 유형</b>: 제목 앞의 [단기], [종가], [중장기]로 구분합니다.
           <ul>
             <li><b>단기</b>: 며칠에서 2주(10거래일) 안에 목표가를 노립니다.</li>
-            <li><b>종가 베팅</b>: 장 마감 직전 종가 부근에 사서 다음 거래일 오전에 정리하는 하루짜리 매매입니다.</li>
+            <li><b>종가 베팅</b>: 장 마감 직전 종가 부근에 사서 다음 거래일 아침 시가(09:00)에 정리하는 하루짜리 매매입니다.</li>
             <li><b>중장기</b>: 실적이 좋아지는 종목을 몇 달(60거래일) 동안 들고 가는 시그널입니다. 손절 폭이 넓습니다.</li>
           </ul>
         </li>
         <li><b>종가 베팅 (15:07)</b>: 장 마감 직전에 종가 부근에서 살 만한 종목을 보냅니다.</li>
-        <li><b>🚀 급등 (평일 10:07 무렵)</b>: 서로 다른 기준을 가진 AI 분석가 다섯 명이 토론해 오늘 급등할 만한 종목 하나를 고릅니다. 결과는 텔레그램이 아니라 이 페이지의 '급등' 탭에서 토론 장면, 각자의 의견, 최종 결론으로 확인할 수 있습니다.</li>
+        <li><b>🚀 급등 (평일 10:07 무렵)</b>: 서로 다른 기준을 가진 AI 분석가 다섯 명이 토론해 오늘 급등할 만한 종목 하나를 고릅니다. 결과는 텔레그램이 아니라 이 페이지의 'AI 사무실' 탭에서 토론 장면, 각자의 의견, 최종 결론으로 확인할 수 있습니다.</li>
+        <li><b>🧪 퀀트 연구실 (매주)</b>: AI 연구원 네 명이 한국거래소 과거 시세로 시그널 규칙을 검증하고, 규칙을 채택·보류·폐기한 과정을 'AI 사무실' 탭에서 회의 장면과 숫자로 보여 줍니다.</li>
         <li><b>중장기 후보 (주초 08:23)</b>: 매주 첫 거래일 장 시작 전에 몇 달 보유할 종목을 보냅니다.</li>
         <li><b>장중 점검 (09:37 ~ 14:37, 매시)</b>: 🎯 목표가 도달, ⚠️ 조건 깨짐 알림, 📌 장중 주목 이슈, 🏢 기업 뉴스(🟢 호재·🔴 악재), 🆕 새 매수 후보를 알릴 내용이 있을 때만 보냅니다.</li>
         <li><b>주간 결산 (금요일 16:17)</b>: 한 주 동안 나간 시그널의 결과와 수익률 통계를 손절 종목까지 모두 담아 보냅니다.</li>
@@ -726,7 +757,7 @@ html.locked .nickbox .brand{display:block}
         <li><b>1차 목표가</b>는 감수한 손실 폭의 2배, <b>2차 목표가</b>는 3배 또는 주요 저항 가격입니다. 종가 베팅은 하루짜리라 1차 목표가를 손실 폭과 같은 크기, 2차 목표가를 2배로 잡습니다.</li>
         <li>2차 목표가에 도달하거나 시그널 근거가 사라지면 종료합니다.</li>
         <li><b>보유 기한</b>은 시그널 다음 거래일부터 단기 10거래일, 중장기 60거래일입니다. 그때까지 목표가나 손절가에 닿지 않으면 마지막 날 종가로 정리합니다.</li>
-        <li><b>종가 베팅</b>은 시그널 당일 종가에 산 것으로 봅니다. 종가가 진입 구간 위에서 끝나면 미진입, 손절가 아래에서 끝나면 무효입니다. 다음 거래일에 목표가나 손절가에 닿지 않으면 오전 10시 이후 첫 확인 가격(10시 30분 무렵)으로 정리합니다.</li>
+        <li><b>종가 베팅</b>은 시그널 당일 종가에 산 것으로 봅니다. 종가가 진입 구간 위에서 끝나면 미진입, 손절가 아래에서 끝나면 무효입니다. 다음 거래일 <b>정규장 시가(09:00 동시호가)</b>로 정리합니다. 지난 3년 백테스트에서 종가 베팅의 수익은 대부분 밤사이 시가에 나왔고 장중에는 다시 빠졌기 때문입니다(2026-12-10까지 나온 시그널은 다음 거래일 오전 10시 이후 첫 확인 가격으로 정리).</li>
         <li>성적은 맨 위의 유형 버튼으로 단기·종가 베팅·중장기를 나눠 볼 수 있습니다.</li>
         <li>진입 구간에 한 번도 닿지 않은 채 1차 목표가 위로 오르거나 보유 기한이 끝나면 실제로 살 수 없었던 시그널이므로 <b>미진입</b>으로 처리하고 통계에서 제외합니다.</li>
         <li>진입 구간에 닿기 전에 손절가를 먼저 이탈하면(시가 갭 하락 등) <b>무효</b>로 처리하고 통계에서 제외합니다.</li>
@@ -744,7 +775,7 @@ html.locked .nickbox .brand{display:block}
         <li>이 중 여러 근거가 겹치는 종목만 올립니다.</li>
         <li>이미 크게 급등했거나 상한가인 종목, 최근 목표주가가 내려간 종목, 악재 공시가 있는 종목은 제외합니다.</li>
         <li>매수 후보만 올리며, 관망·주의 종목은 올리지 않습니다.</li>
-        <li><b>종가 베팅</b>: 오늘 강하게 오르면서 장 마감 직전까지 고가 부근을 지키고, 거래량이 평소보다 크게 늘었으며, 외국인이나 기관이 사들이고 뚜렷한 호재가 있는 종목을 고릅니다. 상한가·과도한 급등 종목은 제외합니다.</li>
+        <li><b>종가 베팅</b>: 오늘 강하게 오르면서 장 마감 직전까지 고가 부근을 지키고, 거래량이 최근 20일 평균의 3배 이상으로 크게 늘었으며, 외국인이나 기관이 사들이고 뚜렷한 호재가 있는 종목을 고릅니다. 상한가·과도한 급등 종목은 제외합니다.</li>
         <li><b>중장기</b>: 최근 분기 실적(매출·영업이익)이 전년보다 좋아지고, 실적에 비해 주가가 비싸지 않으며, 주가가 장기 추세 위에 있는 종목을 고릅니다. 최근 증자·전환사채 발행이 있거나 적자인 종목은 제외합니다.</li>
       </ul></div>
     </details>
@@ -769,7 +800,7 @@ html.locked .nickbox .brand{display:block}
         <li><b>08:23 (주초 첫 거래일)</b> 중장기 후보</li>
         <li><b>08:47</b> 장 시작 전 단기 매수 후보</li>
         <li><b>09:37 ~ 14:37</b> 매시 장중 점검: 목표가·조건 깨짐 알림, 장중 이슈, 기업 뉴스, 새 매수 후보 (알릴 내용이 있을 때만)</li>
-        <li><b>10:07 무렵</b> 🚀 급등 토론 (페이지 '급등' 탭)</li>
+        <li><b>10:07 무렵</b> 🚀 급등 토론 (페이지 'AI 사무실' 탭)</li>
         <li><b>15:07</b> 종가 베팅 후보</li>
         <li><b>금요일 16:17</b> 주간 결산: 한 주 시그널 결과와 유형별 통계</li>
         <li>주말과 한국거래소 휴장일에는 발송하지 않습니다.</li>
@@ -903,7 +934,7 @@ function normalize(s, closed){
   const t1hit = ["closed_t1", "closed_t2"].includes(s.status) || (s.alerts || []).some(a => /^t[12]_hit/.test(a));
   const type = TYPES[s.type] ? s.type : "swing";
   let [label, cls] = STATUS[closed ? s.status : "open"] || STATUS.closed;
-  if (type === "close" && s.status === "closed_expired") label = "다음 날 오전 정리";
+  if (type === "close" && s.status === "closed_expired") label = /시가/.test(s.exit_reason || "") ? "다음 날 시가 정리" : "다음 날 오전 정리";
   if (waiting) label = "종가 진입 대기";
   return {...s, type, closed, voided, entryMid: entry, exitPx: exit, gross, risk, bench, t1hit, label, cls,
           key: s.signal_date + " " + (s.signal_time || "08:47")};
@@ -914,8 +945,8 @@ const rmul = r => r.gross == null || r.risk <= 0 ? null : (r.exitPx - r.entryMid
 let ROWS = [], FILTER = "all", TYPE = "all";
 const TYPES = {swing: "단기", close: "종가 베팅", long: "중장기"};
 const TDESC = {all: "모든 유형의 시그널 성적입니다.", swing: "단기: 시그널 다음 거래일부터 10거래일 안에 목표가를 노립니다.",
-  close: "종가 베팅: 당일 종가에 사서 다음 거래일 오전에 정리합니다.", long: "중장기: 실적 개선 종목을 60거래일 동안 보유합니다.",
-  surge: "급등: 서로 다른 기준을 가진 AI 분석가 다섯 명이 토론해 오늘 급등할 만한 종목 하나를 고르고, 장 마감 뒤 다시 모여 판단을 돌아봅니다.",
+  close: "종가 베팅: 당일 종가에 사서 다음 거래일 시가에 정리합니다.", long: "중장기: 실적 개선 종목을 60거래일 동안 보유합니다.",
+  surge: "AI 사무실: 급등 토론에서는 AI 분석가 다섯 명이 오늘 급등할 만한 종목 하나를 고르고 장 마감 뒤 판단을 돌아봅니다. 퀀트 연구실에서는 AI 연구원 네 명이 과거 데이터로 시그널 규칙을 검증합니다.",
   league: "리그: 가상 자금 1천만원으로 시그널 종목은 물론 코스피·코스닥 모든 종목을 사고팔아 이번 달 수익률을 겨룹니다. 지난달 1위는 닉네임 옆에 🏆 가 붙습니다."};
 const view = () => TYPE === "all" ? ROWS : ROWS.filter(r => r.type === TYPE);
 
@@ -1232,8 +1263,16 @@ const SG_CREW = {
 const SG_SEAT = {chart: {x: 38, y: 66}, flow: {x: 50, y: 65}, news: {x: 62, y: 66}, value: {x: 23, y: 86, front: 1}, risk: {x: 77, y: 86, front: 1}};
 const SG_BOARD = {x: 7.5, y: 62}, SG_COFFEE = {x: 89, y: 68};
 const SG_FINAL = {chart: {x: 18, y: 95, front: 1}, flow: {x: 34, y: 95, front: 1}, news: {x: 50, y: 95, front: 1}, value: {x: 66, y: 95, front: 1}, risk: {x: 82, y: 95, front: 1}};
-function sgBot(k){
-  const m = SG_CREW[k], c = m.c, d = m.d, j = `sgj_${k}`;
+const QT_CREW = {
+  lead:  {name: "퀀장", role: "연구 팀장", c: "#6366f1", l: "#a5b4fc", d: "#312e81", acc: "glasses"},
+  data:  {name: "모아", role: "데이터 담당", c: "#14b8a6", l: "#99f6e4", d: "#115e59", acc: "antenna"},
+  bt:    {name: "되감기", role: "백테스트 담당", c: "#ec4899", l: "#f9a8d4", d: "#831843", acc: "chart"},
+  guard: {name: "검증이", role: "검증·위험 담당", c: "#f59e0b", l: "#fde68a", d: "#92400e", acc: "helmet"},
+};
+const QT_SEAT = {data: {x: 41, y: 66}, bt: {x: 59, y: 66}, lead: {x: 25, y: 86, front: 1}, guard: {x: 75, y: 86, front: 1}};
+const QT_FINAL = {lead: {x: 20, y: 95, front: 1}, data: {x: 40, y: 95, front: 1}, bt: {x: 60, y: 95, front: 1}, guard: {x: 80, y: 95, front: 1}};
+function sgBot(k, crew){
+  const m = (crew || SG_CREW)[k], c = m.c, d = m.d, j = `sgj_${k}`;
   const tie = m.acc === "glasses" ? `<path d="M32 46 L25.5 42.5 V49.5 Z M32 46 L38.5 42.5 V49.5 Z" fill="#facc15"/><circle cx="32" cy="46" r="2" fill="#ca8a04"/>`
     : m.acc === "helmet" ? "" : `<path d="M30.8 44.5 h2.4 l1.6 8 -2.8 3.4 -2.8 -3.4 z" fill="${d}"/>`;
   const acc = {
@@ -1364,17 +1403,23 @@ async function loadSurge(){
 }
 const sg = (() => {
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let CREW = SG_CREW, SEAT = SG_SEAT, FINAL = SG_FINAL, room = "";
   let D = null, i = -1, timer = null, typer = null, playing = true, active = false, board = "", presenter = null, wanderer = null, built = false;
   const el = {}, pos = {};
   const clear = () => { clearTimeout(timer); clearInterval(typer); };
   function build(){
     if (built) return; built = true;
-    $("sgcrew").innerHTML = Object.keys(SG_CREW).map(k => `<div class="sg-ch" id="sgc_${k}">${sgBot(k)}<span class="nt"><i style="background:${SG_CREW[k].c};color:${SG_CREW[k].c}"></i>${SG_CREW[k].name}</span><span class="vote"></span></div>`).join("");
-    Object.keys(SG_CREW).forEach(k => { el[k] = $("sgc_" + k); place(k, SG_SEAT[k], true); });
     $("sgplay").onclick = () => playing ? pause() : resume();
     $("sgre").onclick = () => { playing = true; setLive(); reset(); };
     document.addEventListener("visibilitychange", () => { if (!active) return; if (document.hidden) clear(); else if (playing) step(); });
     addEventListener("resize", () => $("sgbub").classList.remove("on"));
+  }
+  function crew(r){
+    if (room === r) return; room = r;
+    const q = r === "quant"; CREW = q ? QT_CREW : SG_CREW; SEAT = q ? QT_SEAT : SG_SEAT; FINAL = q ? QT_FINAL : SG_FINAL;
+    Object.keys(el).forEach(k => delete el[k]); Object.keys(pos).forEach(k => delete pos[k]);
+    $("sgcrew").innerHTML = Object.keys(CREW).map(k => `<div class="sg-ch" id="sgc_${k}">${sgBot(k, CREW)}<span class="nt"><i style="background:${CREW[k].c};color:${CREW[k].c}"></i>${CREW[k].name}</span><span class="vote"></span></div>`).join("");
+    Object.keys(CREW).forEach(k => { el[k] = $("sgc_" + k); place(k, SEAT[k], true); });
   }
   function place(k, p, instant){
     const e = el[k], c = pos[k];
@@ -1392,12 +1437,12 @@ const sg = (() => {
   }
   function setLive(){
     $("sglive").classList.toggle("off", !playing);
-    $("sglive").querySelector("span").textContent = playing ? (D && D.mode === "pm" ? "장 마감 회고" : "토론 다시 보기") : "일시 정지";
+    $("sglive").querySelector("span").textContent = playing ? (D && D.mode === "pm" ? "장 마감 회고" : D && D.mode === "quant" ? "연구 회의 다시 보기" : "토론 다시 보기") : "일시 정지";
     $("sgplay").textContent = playing ? "⏸" : "▶"; $("sgplay").setAttribute("aria-label", playing ? "일시 정지" : "재생");
   }
   function bubble(k, text){
     const b = $("sgbub"), sc = $("sgscene").getBoundingClientRect(), r = el[k].getBoundingClientRect();
-    b.innerHTML = `<b style="color:${SG_CREW[k].c}">${SG_CREW[k].name} · ${SG_CREW[k].role}</b><span class="t"></span><span class="r" style="visibility:hidden">${esc(text)}</span>`;
+    b.innerHTML = `<b style="color:${CREW[k].c}">${CREW[k].name} · ${CREW[k].role}</b><span class="t"></span><span class="r" style="visibility:hidden">${esc(text)}</span>`;
     const bw = b.offsetWidth, bh = b.offsetHeight, cx = r.left + r.width / 2 - sc.left;
     const L = Math.min(Math.max(cx, bw / 2 + 6), sc.width - bw / 2 - 6);
     let T = el[k].querySelector(".nt").getBoundingClientRect().top - sc.top - 4; if (T - bh < 4) T = bh + 4;
@@ -1421,32 +1466,33 @@ const sg = (() => {
     $("sgbub").classList.remove("on");
     Object.values(el).forEach(e => e.classList.remove("talk"));
     $("sgstep").textContent = `발언 ${i + 1} / ${L.length}`;
-    if (wanderer && wanderer !== presenter){ place(wanderer, SG_SEAT[wanderer]); } wanderer = null;
+    if (wanderer && wanderer !== presenter){ place(wanderer, SEAT[wanderer]); } wanderer = null;
     let wait = 250;
     if (d.board && d.board !== board){
       setBoard(d.board);
-      if (presenter && presenter !== k) place(presenter, SG_SEAT[presenter]);
+      if (presenter && presenter !== k) place(presenter, SEAT[presenter]);
       if (presenter !== k){ if (place(k, SG_BOARD)) wait = 1400; presenter = k; }
     }
     if (!RM && Math.random() < .35){
-      const c = Object.keys(SG_CREW).filter(x => x !== k && x !== presenter);
+      const c = Object.keys(CREW).filter(x => x !== k && x !== presenter);
       wanderer = c[Math.floor(Math.random() * c.length)]; place(wanderer, SG_COFFEE);
     }
     timer = setTimeout(() => {
       el[k].classList.add("talk");
       const typing = bubble(k, d.text);
-      setTimeout(() => el[k].classList.remove("talk"), typing + 200);
+      setTimeout(() => el[k] && el[k].classList.remove("talk"), typing + 200);
       timer = setTimeout(step, Math.max(3400, typing + 2300));
     }, wait);
   }
   function finale(){
     if (D.mode === "pm") return finalePm();
+    if (D.mode === "quant") return finaleQuant();
     $("sgbub").classList.remove("on"); $("sgstep").textContent = "최종 투표";
     setBoard("결론: " + D.pick.name);
-    Object.keys(SG_CREW).forEach(k => place(k, SG_FINAL[k]));
+    Object.keys(CREW).forEach(k => place(k, FINAL[k]));
     const st = Object.fromEntries((D.opinions || []).map(o => [o.who, o.stance]));
     timer = setTimeout(() => {
-      Object.keys(SG_CREW).forEach((k, n) => setTimeout(() => {
+      Object.keys(CREW).forEach((k, n) => setTimeout(() => {
         const v = el[k].querySelector(".vote"), y = st[k] === "찬성";
         if (!st[k]) return;
         v.textContent = y ? "찬성" : "반대"; v.style.background = y ? "#e5263b" : "#2463eb"; v.classList.add("on");
@@ -1461,9 +1507,9 @@ const sg = (() => {
     const v = D.review, vd = v.verdicts || {};
     $("sgbub").classList.remove("on"); $("sgstep").textContent = "오늘의 채점";
     setBoard(`결과: ${D.pick.name} ${pct(v.ret)}`);
-    Object.keys(SG_CREW).forEach(k => place(k, SG_FINAL[k]));
+    Object.keys(CREW).forEach(k => place(k, FINAL[k]));
     timer = setTimeout(() => {
-      Object.keys(SG_CREW).forEach((k, n) => setTimeout(() => {
+      Object.keys(CREW).forEach((k, n) => setTimeout(() => {
         if (!vd[k]) return;
         const e = el[k].querySelector(".vote"), ok = vd[k] === "적중";
         e.textContent = ok ? "⭕ 적중" : "❌ 빗나감"; e.style.background = ok ? "#16a34a" : "#64748b"; e.classList.add("on");
@@ -1474,13 +1520,30 @@ const sg = (() => {
       timer = setTimeout(reset, 9000);
     }, RM ? 100 : 1500);
   }
+  function finaleQuant(){
+    const vt = D.votes || {}, dc = D.decision || {};
+    $("sgbub").classList.remove("on"); $("sgstep").textContent = "최종 결정";
+    setBoard("결정: " + (dc.title || ""));
+    Object.keys(CREW).forEach(k => place(k, FINAL[k]));
+    timer = setTimeout(() => {
+      Object.keys(CREW).forEach((k, n) => setTimeout(() => {
+        if (!vt[k]) return;
+        const e = el[k].querySelector(".vote"), y = vt[k] === "찬성";
+        e.textContent = vt[k]; e.style.background = y ? "#0d9488" : vt[k] === "반대" ? "#2463eb" : "#d97706"; e.classList.add("on");
+      }, n * 300));
+      $("sgban").innerHTML = `<small>${D.no ? D.no + "회 " : ""}연구 회의 결정</small><b>🧪 ${esc(dc.title || "")}</b>`;
+      setTimeout(() => $("sgban").classList.add("on"), 1700);
+      timer = setTimeout(reset, 9000);
+    }, RM ? 100 : 1500);
+  }
   function reset(){
     clear(); if (!D) return;
     $("sgban").classList.remove("on"); $("sgbub").classList.remove("on");
     Object.values(el).forEach(e => { e.classList.remove("talk"); e.querySelector(".vote").classList.remove("on"); });
-    Object.keys(SG_CREW).forEach(k => place(k, SG_SEAT[k]));
+    Object.keys(CREW).forEach(k => place(k, SEAT[k]));
     presenter = null; wanderer = null; i = -1; board = "";
-    if (D.mode === "pm"){ setBoard("오늘 우리 판단, 맞았을까?"); $("sgstep").textContent = `${D.pick.name} 종가 ${won(D.review.close)}원`; }
+    if (D.mode === "quant"){ setBoard(D.title || "이번 주 연구 주제"); $("sgstep").textContent = `실험 ${(D.results || []).length}개 검토`; }
+    else if (D.mode === "pm"){ setBoard("오늘 우리 판단, 맞았을까?"); $("sgstep").textContent = `${D.pick.name} 종가 ${won(D.review.close)}원`; }
     else { setBoard("오늘의 급등 후보는?"); $("sgstep").textContent = `후보 ${(D.candidates || []).length}종목 검토`; }
     $("sgprog").style.width = "0";
     timer = setTimeout(step, 1800);
@@ -1489,10 +1552,10 @@ const sg = (() => {
   function resume(){ playing = true; setLive(); if (i >= (D ? D.dialogue.length : 0)) reset(); else { i--; step(); } }
   return {
     start(d){
-      if (active && D === d) return; build(); D = d; active = true;
-      const pm = d.mode === "pm";
-      $("sgscene").classList.toggle("eve", pm);
-      $("sgwbl").textContent = `${pm ? "장 마감 회고" : "AI 급등 토론"} · ${d.date.slice(5).replace("-", "/")} ${pm ? d.review.time : d.time}`;
+      if (active && D === d) return; build(); clear(); crew(d.mode === "quant" ? "quant" : "surge"); D = d; active = true;
+      const pm = d.mode === "pm", q = d.mode === "quant";
+      $("sgscene").classList.toggle("eve", pm); $("sgscene").classList.toggle("lab", q);
+      $("sgwbl").textContent = `${pm ? "장 마감 회고" : q ? "퀀트 연구실" : "AI 급등 토론"} · ${d.date.slice(5).replace("-", "/")} ${pm ? d.review.time : d.time}`;
       setLive(); reset(); if (!playing) clear();
     },
     stop(){ active = false; clear(); },
@@ -1560,11 +1623,59 @@ function surgeView(D, m){
   if (m === "pm" && D.review) return D._pm || (D._pm = {...D, mode: "pm", dialogue: D.review.dialogue || []});
   return D;
 }
-let SGM = "am";
-try { if (localStorage.getItem("kr_sgm") === "pm") SGM = "pm"; } catch (e) {}
+let SGM = "am", ROOM = "surge", QUANT = undefined;
+try { if (localStorage.getItem("kr_sgm") === "pm") SGM = "pm"; if (localStorage.getItem("kr_room") === "quant") ROOM = "quant"; } catch (e) {}
+const QT_SOURCES = SOURCES.map(u => u.replace("signals.json", "quant.json"));
+async function loadQuant(){
+  if (QUANT !== undefined) return QUANT;
+  QUANT = null;
+  for (const url of QT_SOURCES){
+    try { const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"}); if (r.ok){ QUANT = await r.json(); break; } } catch (e) {}
+  }
+  return QUANT;
+}
+// 퀀트 연구실: 백테스트 숫자로만 회의한다
+function renderQuant(Q){
+  const b = $("sgbody");
+  if (!Q || !(Q.dialogue || []).length){ b.innerHTML = `<div class="card empty" style="margin-top:14px;padding:20px">아직 연구 회의 기록이 없습니다.</div>`; $("sgwb").textContent = "회의 준비 중"; return; }
+  const R = Q.results || [], mx = Math.max(0.1, ...R.map(r => Math.abs(r.avg)));
+  const TG = {채택: "ok", 폐기: "no"}, KD = {채택: "y", 보류: "h", 폐기: "n"};
+  const name = k => (QT_CREW[k] || {name: k}).name;
+  b.innerHTML = `
+    <section class="card qt-head">
+      <span class="sg-tagl">🧪 ${Q.no ? Q.no + "회 " : ""}연구 회의 · ${esc(Q.date.slice(5).replace("-", "/"))} ${esc(Q.time || "")}</span>
+      <h3>${esc(Q.title)}</h3><div class="pd">${esc(Q.period || "")}</div>
+      <p>${esc(Q.summary || "")}</p>
+    </section>
+    <h2>실험 결과 <small>거래 한 번당 평균</small></h2>
+    <section class="card qt-res">${R.map(r => { const w = Math.abs(r.avg) / mx * 50, up = r.avg > 0; return `
+      <div class="qt-r"><div class="t"><span><span class="tg ${TG[r.tag] || ""}">${esc(r.tag || "")}</span>${esc(r.name)}</span><b class="num ${tone(r.avg)}">${pct(r.avg)}</b></div>
+        <div class="tr"><i style="${up ? "left:50%" : `left:${50 - w}%`};width:${w}%;background:var(--${up ? "up" : "down"})"></i></div>
+        <div class="s">${Number(r.n).toLocaleString("ko-KR")}건 · 승률 ${r.win}%</div></div>`; }).join("")}
+      ${(Q.years || []).length ? `<div class="qt-yr">${Q.years.map(y => `<span>${esc(y.y)}년 <b class="${tone(y.v)}">${pct(y.v)}</b></span>`).join("")}</div>` : ""}
+      <div class="qt-note">${esc(Q.cost || "")}${(Q.years || []).length ? " 연도별 숫자는 채택한 규칙 기준입니다." : ""}</div>
+    </section>
+    <div class="sg-final"><div class="h">🗳 회의 결정 · ${Object.entries(Q.votes || {}).map(([k, v]) => `${esc(name(k))} ${esc(v)}`).join(" · ")}</div>
+      <div class="t" style="margin-top:8px"><b>${esc((Q.decision || {}).title || "")}</b><br>${esc((Q.decision || {}).text || "")}</div></div>
+    <h2>결정 기록 <small>채택 · 보류 · 폐기</small></h2>
+    <section class="card qt-log">${(Q.log || []).map(l => `<div><em class="${KD[l.kind] || "h"}">${esc(l.kind)}</em><div style="border:0;padding:0;display:block"><b>${esc(l.title)}</b><span>${esc(l.why)} · ${esc(l.date.slice(5).replace("-", "/"))}</span></div></div>`).join("")}</section>
+    ${(Q.next || []).length ? `<h2>다음 연구 과제</h2><section class="card"><ol class="qt-next">${Q.next.map(x => `<li>${esc(x)}</li>`).join("")}</ol></section>` : ""}
+    <details class="card sg-tr"><summary>회의 전체 대화 보기 (${Q.dialogue.length})</summary><ol>${Q.dialogue.map(d => `<li><b style="color:${(QT_CREW[d.who] || {}).c}">${esc(name(d.who))}</b> ${esc(d.text)}</li>`).join("")}</ol></details>
+    ${(Q.history || []).length > 1 ? `<h2>지난 회의 <small>${Q.history.length}회</small></h2><div class="sg-hist">${Q.history.map(h => `<div class="card"><b>${h.no}회 ${esc(h.title)}</b><span>${esc(h.date.slice(5).replace("-", "/"))} · ${esc(h.decision)}</span></div>`).join("")}</div>` : ""}
+    <div class="sg-src">퀀트 연구실은 한국거래소 일별 시세로 시그널 규칙을 과거에 적용해 본 결과를 AI 연구원들의 회의 형식으로 보여 줍니다. 과거 성적은 앞으로의 수익을 보장하지 않으며, 실제 매매에서는 체결 가격 차이 등으로 결과가 달라질 수 있습니다. 투자 권유가 아닙니다.</div>`;
+}
 async function showSurge(){
+  document.querySelectorAll("#sgroom button").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === ROOM));
+  $("sgmode").hidden = ROOM === "quant";
+  if (ROOM === "quant"){
+    const Q = await loadQuant();
+    if (TYPE !== "surge" || ROOM !== "quant") return;
+    renderQuant(Q);
+    if (Q && (Q.dialogue || []).length) sg.start(Q._v || (Q._v = {...Q, mode: "quant"})); else sg.stop();
+    return;
+  }
   const D = await loadSurge();
-  if (TYPE !== "surge") return;
+  if (TYPE !== "surge" || ROOM !== "surge") return;
   renderSurge(D);
   const hasRev = !!(D && D.review && (D.review.dialogue || []).length);
   const m = hasRev ? SGM : "am";
@@ -1575,6 +1686,12 @@ async function showSurge(){
   if (D && D.pick) sg.start(surgeView(D, m));
   if (D && D.pick && window.KR && !CHEER) KR.cheer().then(r => { if (r && r.ok){ CHEER = r; const c = $("sgsc"); if (c) c.innerHTML = scoreCard(D); } }).catch(() => {});
 }
+$("sgroom").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.r === ROOM) return;
+  ROOM = b.dataset.r; try { localStorage.setItem("kr_room", ROOM); } catch (e) {}
+  $("sgbody").innerHTML = `<div class="skeleton"></div>`;
+  showSurge();
+};
 $("sgmode").onclick = e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   SGM = b.dataset.m; try { localStorage.setItem("kr_sgm", SGM); } catch (e) {}
@@ -1734,7 +1851,7 @@ function applyMode(){
 function renderTypes(){
   document.querySelectorAll("#tseg button").forEach(b => {
     const t = b.dataset.t, n = t === "all" ? ROWS.length : ROWS.filter(r => r.type === t).length;
-    b.innerHTML = t === "surge" ? "🚀 급등" : t === "league" ? "🏆 리그" : (t === "all" ? "전체" : TYPES[t]) + `<small>${n}</small>`;
+    b.innerHTML = t === "surge" ? "🤖 AI 사무실" : t === "league" ? "🏆 리그" : (t === "all" ? "전체" : TYPES[t]) + `<small>${n}</small>`;
     b.setAttribute("aria-pressed", t === TYPE);
   });
   $("tdesc").textContent = TDESC[TYPE];
