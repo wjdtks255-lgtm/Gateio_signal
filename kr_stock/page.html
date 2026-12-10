@@ -102,6 +102,7 @@ h2 small{font-size:12px;font-weight:500;color:var(--muted)}
 .seg{display:flex;background:var(--surface2);border-radius:999px;padding:3px;overflow-x:auto;max-width:100%;scrollbar-width:none}
 .seg button{border:0;background:none;color:var(--sub);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a;margin-right:5px;vertical-align:1px;animation:sglive 1.6s infinite}
 .mk{margin:0 0 14px}
 .mk-h{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px}
 .mk-h b{font-size:14px}.mk-h small{font-size:11.5px;color:var(--muted)}
@@ -760,7 +761,7 @@ html.locked .nickbox .brand{display:block}
         <li>종목 기본 정보: 한국거래소(KRX) 정보데이터</li>
         <li>공시: 금융감독원 전자공시시스템(DART)</li>
         <li>뉴스·증권사 의견: 언론 보도 (각 리포트에 출처 링크)</li>
-        <li>이 페이지의 가격은 평일 장중 매시 자동으로 갱신됩니다. 맨 위의 '가격 기준' 시각을 확인해 주세요.</li>
+        <li>보유 중인 시그널 종목 가격과 코스피·코스닥은 평일 장중(09:00~15:30) 페이지를 열어 둔 동안 30초마다 실시간으로 갱신됩니다. 맨 위의 '실시간 가격' 시각을 확인해 주세요. 목표가·손절가 도달 판정과 청산 기록은 매 30분 자동 점검에서 확정됩니다.</li>
       </ul></div>
     </details>
     <details>
@@ -1299,13 +1300,27 @@ const SG_SOURCES = SOURCES.map(u => u.replace("signals.json", "surge.json"));
   let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (open) big(); }, 200); });
   function render(){
     if (!M || !M.items || !M.items.length) return;
-    $("mkat").textContent = `${M.updated.slice(5).replace("-", "/")} 기준 · 누르면 3개월 차트`;
+    $("mkat").textContent = `${M.live ? "국내 지수 실시간 · " + M.live.slice(11, 16) : M.updated.slice(5).replace("-", "/") + " 기준"} · 누르면 3개월 차트`;
     $("mkrow").innerHTML = M.items.map(i => {
       const r = i.k === "us10y" ? i.chg : i.pct, s = line(i.h.slice(-22), 120, 28, {l: 1, r: 1, t: 3, b: 3}, colOf(r), false);
       return `<button class="mk-t" data-k="${i.k}" aria-pressed="${i.k === open}"><div class="n">${esc(i.name)}</div><div class="v num">${fmt(i, i.v)}</div><div class="c num ${tone(r)}">${chg(i)}</div><svg viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true">${s.svg}</svg></button>`;
     }).join("");
     $("mk").hidden = false; big();
   }
+  // 장중 실시간 지수(코스피·코스닥)를 받아 띠의 값과 오늘 칸을 바꾼다
+  window.MKLIVE = (idx, at) => {
+    if (!M || !idx) return;
+    let hit = false;
+    M.items.forEach(i => {
+      const x = idx[i.k.toUpperCase()]; if (!x || !(x.v > 0)) return;
+      const day = at.slice(0, 10), prev = +(x.v - x.c).toFixed(i.dp);
+      if (i.h.length && i.h[i.h.length - 1][0] === day) i.h[i.h.length - 1][1] = x.v;
+      else if (!i.h.length || day > i.h[i.h.length - 1][0]) i.h.push([day, x.v]);
+      Object.assign(i, {v: x.v, prev, chg: +x.c.toFixed(i.dp), pct: x.r, date: day, asof: at.slice(0, 16)});
+      hit = true;
+    });
+    if (hit){ M.live = at; render(); }
+  };
   $("mkrow").addEventListener("click", e => {
     const t = e.target.closest(".mk-t"); if (!t) return;
     open = open === t.dataset.k ? "" : t.dataset.k; render();
@@ -2039,11 +2054,44 @@ const NICK_API = "https://script.google.com/macros/s/AKfycbyreL8L9P3TrzloZwsxWeJ
 if (CONTACT_ID){ const c = $("contactlink"); c.href = "https://t.me/" + CONTACT_ID; c.textContent = "@" + CONTACT_ID; $("contact").style.display = ""; }
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderSummary, 150); });
 
+// ───────── 실시간 가격: 장중 30초마다 보유 중 시그널 종목 현재가와 코스피·코스닥 지수를 받아 바로 반영 ─────────
+const live = (() => {
+  let timer = null, busy = false, last = "";
+  const kst = () => new Date(Date.now() + 9 * 3600e3);
+  const inSession = () => { const d = kst(), w = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return w > 0 && w < 6 && m >= 8 * 60 + 55 && m <= 15 * 60 + 45; };
+  async function tick(){
+    if (busy || !NICK_API || document.hidden) return;
+    const codes = [...new Set(ROWS.filter(r => !r.closed).map(r => r.code))].slice(0, 30);
+    busy = true;
+    try {
+      const r = await fetch(NICK_API, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({action: "px", codes})}).then(x => x.json());
+      if (!r || !r.ok || !r.at) return;   // 서버가 아직 예전 버전이면 조용히 넘어간다
+      let changed = false;
+      ROWS = ROWS.map(x => {
+        const q = !x.closed && r.s && r.s[x.code];
+        if (!q || !(q.p > 0) || q.p === x.last_price) return x;
+        changed = true; return normalize({...x, last_price: q.p, live_rate: q.r}, false);
+      });
+      last = r.at;
+      $("updated").innerHTML = `<span class="live-dot"></span>실시간 가격 ${esc(r.at.slice(5, 10).replace("-", "/"))} ${esc(r.at.slice(11, 19))}`;
+      if (changed){ renderSummary(); renderList(true); }
+      if (window.MKLIVE) MKLIVE(r.i, r.at);
+    } catch (e) {} finally { busy = false; }
+  }
+  function plan(){
+    clearInterval(timer); timer = null;
+    if (inSession()) timer = setInterval(() => { if (inSession()) tick(); else plan(); }, 30000);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden){ tick(); plan(); } });
+  return { start(){ tick(); plan(); } };
+})();
+
 load().then(d => {
   ROWS = [...(d.active || []).map(s => normalize(s, false)), ...(d.closed || []).map(s => normalize(s, true))];
   const lc = (d.active || []).map(s => (s.last_check || "").slice(0, 16)).sort().pop();
   $("updated").textContent = lc ? `가격 기준 ${lc.slice(5).replace("-", "/")}` : `기록 ${ROWS.length}건`;
   renderTypes(); renderAll();
+  live.start();
 }).catch(() => {
   $("updated").textContent = "기록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.";
   $("list").innerHTML = ""; $("chart").innerHTML = "";

@@ -320,6 +320,28 @@ function prices_(codes) {
   }
   return out;
 }
+// 네이버 코스피·코스닥 지수 {KOSPI: {v, c 전일 대비, r 등락률, o 정규장 중}} (20초 캐시)
+function index_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get("idx");
+  if (hit) return JSON.parse(hit);
+  const out = {};
+  try {
+    const r = UrlFetchApp.fetch("https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ", { muteHttpExceptions: true });
+    (JSON.parse(r.getContentText()).datas || []).forEach(x => {
+      const down = ["4", "5"].indexOf(String((x.compareToPreviousPrice || {}).code)) >= 0;
+      const c = Math.abs(Number(x.compareToPreviousClosePriceRaw || 0)), rr = Math.abs(Number(x.fluctuationsRatioRaw || 0));
+      const v = Number(x.closePriceRaw || 0);
+      if (v > 0) out[x.itemCode] = { v: v, c: down ? -c : c, r: down ? -rr : rr, o: x.marketStatus === "OPEN" };
+    });
+    if (Object.keys(out).length) cache.put("idx", JSON.stringify(out), 20);
+  } catch (err) {}
+  return out;
+}
+// 공개 시세: 페이지가 장중에 시그널 종목 현재가와 지수를 30초마다 받아 간다 (로그인 불필요, 최대 30종목)
+function px_(req) {
+  const codes = (Array.isArray(req.codes) ? req.codes : []).map(String).filter(c => /^[0-9A-Z]{6}$/.test(c)).slice(0, 30);
+  return { ok: true, at: Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"), s: codes.length ? prices_(codes) : {}, i: index_() };
+}
 // 한 달 거래 기록 → 회원별 {nick, cash, pos{code: {n, q, cost}}, t 거래 수}
 function book_(rows, month) {
   const b = {};
@@ -431,6 +453,7 @@ function doPost(e) {
       if (q.action === "chat_poll" || q.action === "chat_send" || q.action === "chat_del") return out_(chat_(q));
       if (q.action === "admin") return out_(admin_(q));
       if (q.action === "league") return out_(league_(q));
+      if (q.action === "px") return out_(px_(q));
       if (q.action === "cheer") return out_(cheer_(q));
     } catch (err) {
       return out_({ ok: false, reason: "error" });
