@@ -525,6 +525,13 @@ html.locked .nickbox .brand{display:block}
 .lg-in button{font:inherit;font-size:14.5px;font-weight:800;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
 .lg-in .b{background:#e5263b;border-color:#e5263b;color:#fff}.lg-in .s{background:#2463eb;border-color:#2463eb;color:#fff}
 .lg-in button:disabled{opacity:.5;cursor:default}
+.lg-calc{margin-top:10px;border-radius:12px;background:var(--bg);border:1px solid var(--border);padding:10px 12px;font-size:13.5px}
+.lg-calc:empty{display:none}
+.lg-calc div{display:flex;justify-content:space-between;gap:10px;padding:2px 0;color:var(--sub)}
+.lg-calc b{color:var(--text);font-variant-numeric:tabular-nums}
+.lg-calc .t{border-top:1px dashed var(--border);margin-top:4px;padding-top:6px}
+.lg-calc .t b{font-size:15px}
+.lg-calc .err b,.lg-calc .err{color:#d97706}
 .lg-msg{margin-top:8px;font-size:13.5px;min-height:18px;color:var(--sub)}
 .lg-msg.err{color:var(--down)}
 .lg-h{display:grid;gap:6px}
@@ -1588,7 +1595,7 @@ const league = (() => {
     const b = $("lgbody");
     if (!S){ b.innerHTML = `<div class="card empty" style="padding:20px">${bad ? "리그 서버를 준비하고 있습니다. 잠시 뒤 다시 열어 주세요." : "불러오는 중입니다…"}</div>`; return; }
     const mo = Number(S.month.slice(4)), list = picks(), q = S.quote, h = held(sel);
-    const maxQ = q ? Math.floor(S.cash / (q.p * 1.00015)) : 0;
+    const maxQ = q ? Math.floor(S.cash / (q.p * 1.00015)) : 0, keepQ = $("lgqty") ? $("lgqty").value : "";
     b.innerHTML = `
       <section class="card lg-me"><div class="l">${mo}월 리그 · 내 총자산</div>
         <div class="v num">${won(S.value)}원</div><div class="r ${tone(S.ret)}">${pct(S.ret)}</div>
@@ -1600,6 +1607,7 @@ const league = (() => {
         <div class="lg-q">${!sel ? `<small>종목을 고르면 현재가가 나옵니다.</small>` : q ? `${esc(q.n)} ${won(q.p)}원 <b class="${tone(q.r)}">${pct(q.r)}</b> <small>${q.o ? "정규장 · 지금 주문 가능" : "장 마감 · 주문은 정규장에만"}${h ? ` · 보유 ${h.qty}주` : ""}</small>` : `<small>현재가 확인 중…</small>`}</div>
         <div class="lg-in"><input id="lgqty" type="number" inputmode="numeric" min="1" step="1" placeholder="수량(주)"${sel ? "" : " disabled"}>
           <button id="lgmax"${q ? "" : " disabled"}>최대</button><button class="b" id="lgbuy"${q && !busy ? "" : " disabled"}>매수</button><button class="s" id="lgsell"${q && h && !busy ? "" : " disabled"}>매도</button></div>
+        <div class="lg-calc" id="lgcalc"></div>
         <div class="lg-msg${msg && msg.startsWith("!") ? " err" : ""}" id="lgmsg">${esc(msg.replace(/^!/, ""))}</div>
       </section>
       <h2>내 보유 종목 <small>${S.hold.length}개</small></h2>
@@ -1607,8 +1615,27 @@ const league = (() => {
       <h2>${mo}월 순위 <small>${S.players}명 참가</small></h2>
       <section class="card lg-rk">${S.rank.length ? S.rank.map((r, n) => `<div class="${r.me ? "me" : ""}"><b>${n < 3 ? ["🥇", "🥈", "🥉"][n] : n + 1}</b><span>${esc(r.nick)}${S.champ && S.champ.nick === r.nick ? CHAMP : ""}${r.me ? " (나)" : ""}</span><span class="rv ${tone(r.ret)}">${pct(r.ret)}<small>${won(r.value)}원</small></span></div>`).join("") : `<div>아직 참가자가 없습니다. 첫 주문을 넣으면 순위에 오릅니다.</div>`}</section>
       <div class="lg-rule">· 매달 1일 모두 가상 자금 1천만원으로 새로 시작하고, 월말 총자산 수익률로 순위를 매깁니다.<br>· 주문은 평일 정규장(09:00~15:30)에만 되고, 그 순간 현재가로 바로 체결됩니다. 수수료 매수 0.015%, 매도 0.195%(세금 포함)를 뺍니다.<br>· 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙습니다.<br>· 실제 돈이 오가지 않는 모의 투자이며 투자 권유가 아닙니다.</div>`;
-    if (maxQ) $("lgmax").onclick = () => { $("lgqty").value = maxQ; };
+    if (maxQ) $("lgmax").onclick = () => { $("lgqty").value = maxQ; calc(); };
+    if ($("lgqty")){ $("lgqty").oninput = calc; if (keepQ && sel && !busy) $("lgqty").value = keepQ; calc(); }
     $("lgbuy").onclick = () => order("buy"); $("lgsell").onclick = () => order("sell");
+  }
+  // 수량을 넣으면 주문 금액과 주문 뒤 현금을 미리 보여 준다 (서버와 같은 계산: 매수 금액·수수료 0.015%, 매도 수수료+세금 0.195%)
+  function calc(){
+    const box = $("lgcalc"), i = $("lgqty"); if (!box || !i) return;
+    const q = Math.floor(Number(i.value)), p = S && S.quote ? S.quote.p : 0;
+    if (!(q > 0) || !p){ box.innerHTML = ""; return; }
+    const row = (k, v, c) => `<div${c ? ` class="${c}"` : ""}><span>${k}</span><b>${v}</b></div>`;
+    const base = q * p, buy = Math.round(base * 1.00015), left = S.cash - buy, h = held(sel);
+    let html = row(`매수 금액 (${won(q)}주 × ${won(p)}원)`, won(base) + "원")
+      + row("수수료", won(buy - base) + "원")
+      + row("총 결제 금액", won(buy) + "원")
+      + row("매수 전 현금", won(S.cash) + "원")
+      + (left >= 0 ? row("매수 후 남은 현금", won(left) + "원", "t") : row("현금 부족", won(-left) + "원 모자랍니다", "t err"));
+    if (h){
+      const qs = Math.min(q, h.qty), get = Math.round(qs * p * (1 - 0.00195));
+      html += row(`팔면 받는 돈 (${won(qs)}주, 수수료·세금 뺀 금액)`, won(get) + "원", "t") + row("매도 후 현금", won(S.cash + get) + "원");
+    }
+    box.innerHTML = html;
   }
   async function refresh(code){
     try { const r = await api({op: "state", code: code || sel || undefined}); if (r && r.ok && r.month){ S = r; bad = false; } else if (r && r.reason === "expired"){ msg = "!" + REASON.expired; } else bad = true; }
@@ -1621,7 +1648,7 @@ const league = (() => {
     busy = true; msg = "주문 중…"; render();
     try {
       const r = await api({op, code: sel, qty: q});
-      if (r && r.ok && r.month){ S = r; msg = `${S.quote ? S.quote.n : ""} ${q}주를 ${S.quote ? won(S.quote.p) + "원에 " : ""}${op === "buy" ? "샀습니다" : "팔았습니다"}.`; }
+      if (r && r.ok && r.month){ S = r; msg = `${S.quote ? S.quote.n : ""} ${q}주를 ${S.quote ? won(S.quote.p) + "원에 " : ""}${op === "buy" ? "샀습니다" : "팔았습니다"}.`; const i = $("lgqty"); if (i) i.value = ""; }
       else msg = "!" + (REASON[r && r.reason] || "주문하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
     } catch (e) { msg = "!주문하지 못했습니다. 잠시 뒤 다시 시도해 주세요."; }
     busy = false; render();
@@ -1629,7 +1656,7 @@ const league = (() => {
   $("lgbody").addEventListener("click", e => {
     const c = e.target.closest("[data-code]"), s = e.target.closest("[data-sell]");
     if (c){ sel = c.dataset.code; msg = ""; if (S) S.quote = null; render(); refresh(sel); }
-    if (s){ sel = s.dataset.sell; msg = ""; if (S) S.quote = null; render(); $("lgqty").value = s.dataset.q; refresh(sel).then(() => { const i = $("lgqty"); if (i) i.value = s.dataset.q; }); }
+    if (s){ sel = s.dataset.sell; msg = ""; if (S) S.quote = null; render(); $("lgqty").value = s.dataset.q; refresh(sel).then(() => { const i = $("lgqty"); if (i){ i.value = s.dataset.q; calc(); } }); }
   });
   return { show(){ render(); loadSurge().then(() => refresh()); }, reset(){ S = null; sel = ""; msg = ""; } };
 })();
