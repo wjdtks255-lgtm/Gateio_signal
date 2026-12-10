@@ -216,10 +216,19 @@ def load_updates():
         return []
 
 
+def load_board():
+    """연구 진행판 (research_board.json). 연구 세션이 매 회 갱신한다."""
+    p = Path(__file__).with_name("research_board.json")
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
 def main():
     data = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "version": bot.STRATEGY_VERSION, "signal": signal_rows(), "ict": ict_rows(), "ict_open": ict_open(),
-            "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates(), "exp": experiment_board()}
+            "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates(), "exp": experiment_board(), "board": load_board()}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("dashboard_template.html").read_text(encoding="utf-8")
     html = html.replace("/*__DATA__*/null", blob)
