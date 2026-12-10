@@ -1,90 +1,15 @@
 {
-  "active_slots": {
-    "SPCX_USDT": {
-      "strategy_version": 6,
-      "direction": "LONG",
-      "entry_price": 138.2,
-      "entry_time": "2026-12-10T09:15:38.119904+00:00",
-      "leverage": 42,
-      "risk": 1.7314619329170706,
-      "atr": 1.4428849440975589,
-      "tp1": 140.36432741614632,
-      "tp2": 142.52865483229266,
-      "tp3": 145.41442472048777,
-      "stop_loss": 140.36432741614632,
-      "initial_stop": 136.46853806708293,
-      "tp1_lock_price": 138.4164327416146,
-      "tp2_lock_price": 140.36432741614632,
-      "tp1_reached": true,
-      "tp2_reached": true,
-      "max_fav": 143.39,
-      "max_adv": 137.55,
-      "last_candle_ts": 1796915700,
-      "score": 6,
-      "required_score": 3,
-      "rsi_1h": 56.919124343912,
-      "rsi_15m": 54.18922981634048,
-      "adx_1h": 30.78584938937586,
-      "volume_surge": 1.9903605490203427,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "[필수] BTC 방향 충돌 없음 (FLAT)",
-        "1H ADX 30.8 강한 추세 (+2)",
-        "거래량 급증 1.99배 (+2)",
-        "1H EMA20 기울기 +0.44% (+1)",
-        "15M 캔들 몸통 0.71 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 0,
-        "valid": 3,
-        "total": 5,
-        "avg_confidence": 83,
-        "votes": {
-          "Gemini": {
-            "error": "503 서버 혼잡"
-          },
-          "GPT-OSS": {
-            "decision": "SKIP",
-            "confidence": 70,
-            "reason": "최근 동일 방향 전략 승률·수익률 저조",
-            "model": "openai/gpt-oss-120b"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 95,
-            "reason": "최근 롱 전략 성과가 부진하고 손익비가 낮아 리스크가 큼.",
-            "model": "qwen/qwen3.8-27b"
-          },
-          "OpenRouter": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "최근 동일 방향 전략 PF 0.63, 승률 40.7%로 기대 수익이 음수라 SKIP.",
-            "model": "nvidia/nemotron-3.5-super-vl:free",
-            "label": "OpenRouter(nemotron-3.5-super-vl)"
-          },
-          "반론위원": {
-            "error": "503 서버 혼잡"
-          }
-        }
-      },
-      "msg_id": 5455
-    }
-  },
+  "active_slots": {},
   "stats": {
-    "wins": 88,
+    "wins": 89,
     "draws": 0,
     "losses": 113,
-    "total": 201,
-    "r_count": 201,
-    "sum_r": -12.288999999999998,
-    "win_r": 106.58200000000001,
+    "total": 202,
+    "r_count": 202,
+    "sum_r": -11.118999999999998,
+    "win_r": 107.75200000000001,
     "loss_r": 118.87100000000004,
     "recent_r": [
-      -1.063,
       0.979,
       -1.029,
       -1.118,
@@ -133,18 +58,19 @@
       -1.111,
       -1.145,
       0.705,
-      -1.049
+      -1.049,
+      1.17
     ],
-    "positive_count": 88,
+    "positive_count": 89,
     "directional": {
       "LONG": {
-        "total": 82,
-        "wins": 34,
+        "total": 83,
+        "wins": 35,
         "draws": 0,
         "losses": 48,
-        "win_rate": 41.46341463414634,
-        "avg_r": -0.22237804878048772,
-        "pf": 0.641170451414853
+        "win_rate": 42.168674698795186,
+        "avg_r": -0.2056024096385541,
+        "pf": 0.6641937896021095
       },
       "SHORT": {
         "total": 119,
@@ -158,23 +84,23 @@
     },
     "strong": {
       "all": {
-        "total": 38,
-        "win_rate": 44.73684210526316,
-        "avg_r": 0.009210526315789459,
-        "sum_r": 0.3499999999999994
+        "total": 39,
+        "win_rate": 46.15384615384615,
+        "avg_r": 0.038974358974358955,
+        "sum_r": 1.5199999999999994
       },
       "since": {
-        "total": 38,
-        "win_rate": 44.73684210526316,
-        "avg_r": 0.009210526315789459,
-        "sum_r": 0.3499999999999994
+        "total": 39,
+        "win_rate": 46.15384615384615,
+        "avg_r": 0.038974358974358955,
+        "sum_r": 1.5199999999999994
       }
     },
     "strategy_version": 6,
-    "csv_rows": 722,
+    "csv_rows": 723,
     "excluded_other_versions": 521,
     "first_closed_at": "2026-11-30T13:40:32.908923+00:00",
-    "last_closed_at": "2026-12-10T15:10:36.014064+00:00"
+    "last_closed_at": "2026-12-10T15:25:41.358434+00:00"
   },
   "closed_symbols": {
     "TSLA_USDT": {
@@ -196,6 +122,11 @@
       "time": "2026-12-10T15:10:36.014064+00:00",
       "direction": "SHORT",
       "reason": "SL"
+    },
+    "SPCX_USDT": {
+      "time": "2026-12-10T15:25:41.358434+00:00",
+      "direction": "LONG",
+      "reason": "TP2_PROTECT"
     }
   },
   "fail_count": 0,
@@ -203,27 +134,25 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-10T15:20:42.632752+00:00",
+    "time": "2026-12-10T15:25:41.358434+00:00",
     "btc": "FLAT",
-    "movers": 182,
+    "movers": 188,
     "analyzed": 60,
     "qualified": 0,
     "funnel": {
       "1H 추세 불일치": 57,
-      "EMA21에서 너무 멂(추격)": 1,
-      "15M 캔들 몸통 약함": 1,
+      "EMA21에서 너무 멂(추격)": 2,
       "1H RSI 범위 밖": 1
     }
   },
   "scan_agg": {
-    "since": "2026-12-10T15:20:42.632752+00:00",
+    "since": "2026-12-10T15:25:41.358434+00:00",
     "runs": 1,
     "analyzed": 60,
     "qualified": 0,
     "funnel": {
       "1H 추세 불일치": 57,
-      "EMA21에서 너무 멂(추격)": 1,
-      "15M 캔들 몸통 약함": 1,
+      "EMA21에서 너무 멂(추격)": 2,
       "1H RSI 범위 밖": 1
     },
     "btc": {
