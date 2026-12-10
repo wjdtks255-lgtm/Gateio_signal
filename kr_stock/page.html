@@ -75,6 +75,10 @@ h2[id]{scroll-margin-top:12px}
 .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
 .pill.flat{background:var(--surface2);color:var(--sub)}
 .sample{margin-top:14px;font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:8px 10px}
+.sample.none{color:var(--muted);background:var(--soft,rgba(127,127,127,.08))}
+.list>.empty{padding:16px}
+.item.void{background:transparent;border-style:dashed;box-shadow:none;opacity:.72}
+.item.void:hover{opacity:1}
 .chartbox{min-height:200px}
 .chartbox svg{display:block}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
@@ -398,7 +402,7 @@ html.locked .nickbox .brand{display:block}
 .sg-bub.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
 .sg-bub b{display:block;font-size:.82em;margin-bottom:1px}
 .sg-bub::after{content:"";position:absolute;left:var(--tail,50%);bottom:-7px;width:14px;height:14px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:2px}
-.sg-live{position:absolute;right:86px;top:8px;z-index:70;font-size:11.5px;font-weight:800;color:#fff;background:rgba(229,38,59,.92);padding:3px 9px;border-radius:999px;display:flex;align-items:center;gap:5px}
+.sg-live{position:absolute;right:86px;top:8px;z-index:70;font-size:11.5px;font-weight:800;color:#fff;background:rgba(30,64,175,.9);padding:3px 9px;border-radius:999px;display:flex;align-items:center;gap:5px}
 .sg-live i{width:6px;height:6px;border-radius:50%;background:#fff;animation:sglive 1.2s infinite}
 .sg-live.off{background:rgba(71,85,105,.9)}.sg-live.off i{animation:none}
 @keyframes sglive{50%{opacity:.25}}
@@ -604,7 +608,7 @@ html.locked .nickbox .brand{display:block}
       <div class="sg-bub" id="sgbub"></div>
       <div class="sg-banner" id="sgban"></div>
       <div class="sg-prog" id="sgprog"></div>
-      <div class="sg-live" id="sglive"><i></i><span>토론 중</span></div>
+      <div class="sg-live" id="sglive"><i></i><span>토론 다시 보기</span></div>
       <div class="sg-ctrl"><button id="sgplay" aria-label="일시 정지">⏸</button><button id="sgre" aria-label="처음부터">↺</button></div>
     </div>
     <div id="sgbody"><div class="skeleton"></div></div>
@@ -878,8 +882,11 @@ function renderSummary(){
   $("vs").innerHTML = bseq.length
     ? `<span>같은 기간 지수 <b class="num ${tone(btotal)}">${pct(btotal)}</b></span><span class="pill ${alpha >= 0 ? "up" : "down"} num">지수 대비 ${pct(alpha)}p</span>`
     : "";
-  $("sample").innerHTML = rows.length < MIN_SAMPLE
-    ? `<div class="sample">기록 ${rows.length}건으로 아직 표본이 적습니다. 통계는 ${MIN_SAMPLE}건 이상 쌓인 뒤부터 의미가 커집니다.</div>` : "";
+  const nx = all.length - rows.length;   // 무효·미진입은 통계에서 뺀다
+  $("sample").innerHTML = !all.length ? `<div class="sample none">아직 등록된 기록이 없습니다.</div>`
+    : !rows.length ? `<div class="sample">통계에 넣을 기록이 아직 없습니다. 무효·미진입 ${nx}건은 통계에서 뺍니다.</div>`
+    : rows.length < MIN_SAMPLE
+    ? `<div class="sample">${nx ? `무효·미진입 ${nx}건을 뺀 ` : ""}통계 기록 ${rows.length}건으로 아직 표본이 적습니다. 통계는 ${MIN_SAMPLE}건 이상 쌓인 뒤부터 의미가 커집니다.</div>` : "";
 
   const cr = closed.map(net).filter(v => v != null);
   const wins = cr.filter(v => v > 0), losses = cr.filter(v => v <= 0);
@@ -966,11 +973,11 @@ function renderList(){
           : sort === "low" ? (a, b) => (net(a) ?? 1e9) - (net(b) ?? 1e9)
           : (a, b) => b.key.localeCompare(a.key));
   $("count").textContent = `${rows.length}건`;
-  if (!rows.length){ $("list").innerHTML = '<div class="card empty" style="grid-column:1/-1">해당하는 기록이 없습니다.</div>'; return; }
+  if (!rows.length){ $("list").innerHTML = `<div class="card empty" style="grid-column:1/-1">${view().length ? "해당하는 기록이 없습니다." : "아직 등록된 기록이 없습니다."}</div>`; return; }
   $("list").innerHTML = rows.map(r => {
     const n = net(r), rm = rmul(r);
     const sub = [rm != null ? (rm > 0 ? "+" : "") + rm.toFixed(2) + "R" : "", r.bench != null && !r.voided ? `지수 ${pct(r.bench, 1)}` : ""].filter(Boolean).join(" · ");
-    return `<article class="card item">
+    return `<article class="card item${r.voided ? " void" : ""}">
       <div class="row">
         <div>
           <div class="name"><span class="tbadge ${r.type}">${TYPES[r.type]}</span>${esc(r.name)}</div>
@@ -1238,7 +1245,7 @@ const sg = (() => {
   }
   function setLive(){
     $("sglive").classList.toggle("off", !playing);
-    $("sglive").querySelector("span").textContent = playing ? (D && D.mode === "pm" ? "장 마감 회고" : "토론 중") : "일시 정지";
+    $("sglive").querySelector("span").textContent = playing ? (D && D.mode === "pm" ? "장 마감 회고" : "토론 다시 보기") : "일시 정지";
     $("sgplay").textContent = playing ? "⏸" : "▶"; $("sgplay").setAttribute("aria-label", playing ? "일시 정지" : "재생");
   }
   function bubble(k, text){
