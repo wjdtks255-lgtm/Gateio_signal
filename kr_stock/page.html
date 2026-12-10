@@ -519,6 +519,14 @@ html.locked .nickbox .brand{display:block}
 .lg-me .m{margin-top:8px;font-size:13.5px;color:var(--sub);line-height:1.6}
 .lg-cp{margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;font-size:14px;font-weight:700}
 .lg-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lg-find{position:relative;margin-bottom:10px}
+.lg-find input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px 10px 36px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.lg-find::before{content:"🔍";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.6}
+.lg-sr{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);overflow:hidden}
+.lg-sr:empty{display:none}
+.lg-sr button{display:flex;width:100%;justify-content:space-between;gap:10px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;font-size:14.5px;padding:10px 12px;cursor:pointer;text-align:left}
+.lg-sr button:last-child{border-bottom:0}.lg-sr button:hover,.lg-sr button.on{background:var(--bg)}
+.lg-sr small{color:var(--muted);font-size:12.5px}.lg-sr .none{padding:10px 12px;font-size:13.5px;color:var(--muted)}
 .lg-chips button{border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:7px 11px;border-radius:999px;cursor:pointer}
 .lg-chips button small{color:var(--muted);font-weight:600;margin-left:4px;font-size:11.5px}
 .lg-chips button[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
@@ -908,7 +916,7 @@ const TYPES = {swing: "단기", close: "종가 베팅", long: "중장기"};
 const TDESC = {all: "모든 유형의 시그널 성적입니다.", swing: "단기: 시그널 다음 거래일부터 10거래일 안에 목표가를 노립니다.",
   close: "종가 베팅: 당일 종가에 사서 다음 거래일 오전에 정리합니다.", long: "중장기: 실적 개선 종목을 60거래일 동안 보유합니다.",
   surge: "급등: 서로 다른 기준을 가진 AI 분석가 다섯 명이 토론해 오늘 급등할 만한 종목 하나를 고르고, 장 마감 뒤 다시 모여 판단을 돌아봅니다.",
-  league: "리그: 가상 자금 1천만원으로 시그널 종목을 사고팔아 이번 달 수익률을 겨룹니다. 지난달 1위는 닉네임 옆에 🏆 가 붙습니다."};
+  league: "리그: 가상 자금 1천만원으로 시그널 종목은 물론 코스피·코스닥 모든 종목을 사고팔아 이번 달 수익률을 겨룹니다. 지난달 1위는 닉네임 옆에 🏆 가 붙습니다."};
 const view = () => TYPE === "all" ? ROWS : ROWS.filter(r => r.type === TYPE);
 
 function renderSummary(){
@@ -1584,7 +1592,42 @@ $("sgbody").addEventListener("click", async e => {
 });
 // ───────── 가상 투자 리그 ─────────
 const league = (() => {
-  let S = null, sel = "", busy = false, msg = "", bad = false, loaded = false;
+  let S = null, sel = "", busy = false, msg = "", bad = false, loaded = false, STOCKS = null, hit = 0;
+  const extra = new Map();   // 검색으로 고른 종목
+  const ST_SOURCES = SOURCES.map(u => u.replace("signals.json", "stocks.json"));
+  async function loadStocks(){
+    if (STOCKS) return STOCKS;
+    for (const url of ST_SOURCES){
+      try { const r = await fetch(url + "?d=" + new Date().toISOString().slice(0, 10)); if (r.ok){ STOCKS = (await r.json()).list || []; break; } } catch (e) {}
+    }
+    return STOCKS || [];
+  }
+  const norm = t => String(t || "").toLowerCase().replace(/\s+/g, "");
+  function find(q){
+    q = norm(q); if (!q || !STOCKS) return [];
+    const a = [], b = [];
+    for (const x of STOCKS){
+      const n = norm(x[1]);
+      if (x[0] === q || n === q) a.unshift(x); else if (n.startsWith(q) || x[0].startsWith(q)) a.push(x); else if (n.includes(q)) b.push(x);
+      if (a.length >= 8) break;
+    }
+    return a.concat(b).slice(0, 8);
+  }
+  function showFind(){
+    const i = $("lgfind"), box = $("lgsr"); if (!i || !box) return;
+    const q = i.value.trim();
+    if (!q){ box.innerHTML = ""; return; }
+    if (!STOCKS){ box.innerHTML = `<div class="none">종목 목록을 불러오는 중입니다…</div>`; loadStocks().then(showFind); return; }
+    const r = find(q); hit = Math.min(hit, Math.max(r.length - 1, 0));
+    box.innerHTML = r.length ? r.map((x, k) => `<button data-pick="${esc(x[0])}" data-n="${esc(x[1])}"${k === hit ? ' class="on"' : ""}><span>${esc(x[1])}</span><small>${esc(x[0])} · ${x[2] === "K" ? "코스피" : "코스닥"}</small></button>`).join("")
+      : `<div class="none">'${esc(q)}' 종목을 찾지 못했습니다.</div>`;
+  }
+  function pick(code, name){
+    if (!picks().some(x => x.code === code)) extra.set(code, {code, name, tag: "검색"});
+    sel = code; msg = ""; if (S) S.quote = null;
+    const i = $("lgfind"); if (i) i.value = "";
+    render(); refresh(sel);
+  }
   const REASON = {closed: "지금은 정규장 시간이 아니라 주문할 수 없습니다. 평일 09:00~15:30에 주문해 주세요.", no_cash: "현금이 부족합니다.",
     no_stock: "가진 수량보다 많이 팔 수 없습니다.", no_price: "가격을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.", bad_order: "수량을 다시 확인해 주세요.",
     expired: "로그인이 만료되었습니다. 다시 로그인해 주세요."};
@@ -1594,6 +1637,7 @@ const league = (() => {
     if (SURGE && SURGE.pick) m.set(SURGE.pick.code, {code: SURGE.pick.code, name: SURGE.pick.name, tag: "🚀 급등"});
     ROWS.filter(r => !r.closed && !r.voided).forEach(r => { if (!m.has(r.code)) m.set(r.code, {code: r.code, name: r.name, tag: TYPES[r.type]}); });
     ((S && S.hold) || []).forEach(h => { if (!m.has(h.code)) m.set(h.code, {code: h.code, name: h.name, tag: "보유"}); });
+    extra.forEach((v, k) => { if (!m.has(k)) m.set(k, v); });
     return [...m.values()];
   }
   const held = c => ((S && S.hold) || []).find(h => h.code === c);
@@ -1608,9 +1652,10 @@ const league = (() => {
         <div class="lg-bd"><div class="c"><span>주문 가능 현금</span><b>${won(S.cash)}원</b></div><div><span>보유 주식 평가</span><b>${won(S.value - S.cash)}원</b></div></div>
         <div class="m">${S.myRank ? `${S.players}명 중 ${S.myRank}위` : "아직 거래 전"} · 거래 ${S.trades}회</div>
         ${S.champ ? `<div class="lg-cp">🏆 지난달 1위 ${esc(S.champ.nick)}님 (${pct(S.champ.ret)}) · 이번 달 내내 닉네임 옆에 🏆 가 붙습니다</div>` : ""}</section>
-      <h2>주문하기 <small>시그널·급등 종목</small></h2>
+      <h2>주문하기 <small>모든 종목</small></h2>
       <section class="card lg-ord">
-        <div class="lg-chips">${list.length ? list.map(x => `<button data-code="${esc(x.code)}" aria-pressed="${x.code === sel}">${esc(x.name)}<small>${esc(x.tag)}</small></button>`).join("") : `<span class="lg-msg">지금 고를 수 있는 시그널 종목이 없습니다.</span>`}</div>
+        <div class="lg-find"><input id="lgfind" type="search" autocomplete="off" placeholder="종목 이름이나 코드로 검색 (예: 삼성전자, 005930)"><div class="lg-sr" id="lgsr"></div></div>
+        <div class="lg-chips">${list.length ? list.map(x => `<button data-code="${esc(x.code)}" aria-pressed="${x.code === sel}">${esc(x.name)}<small>${esc(x.tag)}</small></button>`).join("") : `<span class="lg-msg">위에서 종목을 검색해 주세요.</span>`}</div>
         <div class="lg-q">${!sel ? `<small>종목을 고르면 현재가가 나옵니다.</small>` : q ? `${esc(q.n)} ${won(q.p)}원 <b class="${tone(q.r)}">${pct(q.r)}</b> <small>${q.o ? "정규장 · 지금 주문 가능" : "장 마감 · 주문은 정규장에만"}${h ? ` · 보유 ${h.qty}주` : ""}</small>` : `<small>현재가 확인 중…</small>`}</div>
         <div class="lg-cash">주문 가능 현금 <b>${won(S.cash)}원</b>${q ? ` · 최대 <b>${won(maxQ)}주</b>까지 살 수 있습니다` : ""}</div>
         <div class="lg-in"><input id="lgqty" type="number" inputmode="numeric" min="1" step="1" placeholder="수량(주)"${sel ? "" : " disabled"}>
@@ -1625,6 +1670,15 @@ const league = (() => {
       <div class="lg-rule">· 매달 1일 모두 가상 자금 1천만원으로 새로 시작하고, 월말 총자산 수익률로 순위를 매깁니다.<br>· 주문은 평일 정규장(09:00~15:30)에만 되고, 그 순간 현재가로 바로 체결됩니다. 수수료 매수 0.015%, 매도 0.195%(세금 포함)를 뺍니다.<br>· 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙습니다.<br>· 실제 돈이 오가지 않는 모의 투자이며 투자 권유가 아닙니다.</div>`;
     if (maxQ) $("lgmax").onclick = () => { $("lgqty").value = maxQ; calc(); };
     if ($("lgqty")){ $("lgqty").oninput = calc; if (keepQ && sel && !busy) $("lgqty").value = keepQ; calc(); }
+    const fi = $("lgfind");
+    fi.oninput = () => { hit = 0; showFind(); };
+    fi.onfocus = () => { loadStocks(); };
+    fi.onkeydown = e => {
+      const bs = [...document.querySelectorAll("#lgsr button")];
+      if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); if (bs.length){ hit = (hit + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length; showFind(); } }
+      else if (e.key === "Enter"){ e.preventDefault(); const b = bs[hit]; if (b) pick(b.dataset.pick, b.dataset.n); }
+      else if (e.key === "Escape"){ fi.value = ""; showFind(); }
+    };
     $("lgbuy").onclick = () => order("buy"); $("lgsell").onclick = () => order("sell");
   }
   // 수량을 넣으면 주문 금액과 주문 뒤 현금을 미리 보여 준다 (서버와 같은 계산: 매수 금액·수수료 0.015%, 매도 수수료+세금 0.195%)
@@ -1661,7 +1715,10 @@ const league = (() => {
     } catch (e) { msg = "!주문하지 못했습니다. 잠시 뒤 다시 시도해 주세요."; }
     busy = false; render();
   }
+  document.addEventListener("click", e => { if (!e.target.closest(".lg-find")){ const b = $("lgsr"); if (b) b.innerHTML = ""; } });
   $("lgbody").addEventListener("click", e => {
+    const pk = e.target.closest("[data-pick]");
+    if (pk){ pick(pk.dataset.pick, pk.dataset.n); return; }
     const c = e.target.closest("[data-code]"), s = e.target.closest("[data-sell]");
     if (c){ sel = c.dataset.code; msg = ""; if (S) S.quote = null; render(); refresh(sel); }
     if (s){ sel = s.dataset.sell; msg = ""; if (S) S.quote = null; render(); $("lgqty").value = s.dataset.q; refresh(sel).then(() => { const i = $("lgqty"); if (i){ i.value = s.dataset.q; calc(); } }); }
