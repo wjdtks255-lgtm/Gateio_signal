@@ -1478,7 +1478,7 @@ const league = (() => {
     $("lgbuy").onclick = () => order("buy"); $("lgsell").onclick = () => order("sell");
   }
   async function refresh(code){
-    try { const r = await api({op: "state", code: code || sel || undefined}); if (r && r.ok){ S = r; bad = false; } else if (r && r.reason === "expired"){ msg = "!" + REASON.expired; } else bad = true; }
+    try { const r = await api({op: "state", code: code || sel || undefined}); if (r && r.ok && r.month){ S = r; bad = false; } else if (r && r.reason === "expired"){ msg = "!" + REASON.expired; } else bad = true; }
     catch (e) { bad = true; }
     if (TYPE === "league") render();
   }
@@ -1488,7 +1488,7 @@ const league = (() => {
     busy = true; msg = "주문 중…"; render();
     try {
       const r = await api({op, code: sel, qty: q});
-      if (r && r.ok){ S = r; msg = `${S.quote ? S.quote.n : ""} ${q}주를 ${S.quote ? won(S.quote.p) + "원에 " : ""}${op === "buy" ? "샀습니다" : "팔았습니다"}.`; }
+      if (r && r.ok && r.month){ S = r; msg = `${S.quote ? S.quote.n : ""} ${q}주를 ${S.quote ? won(S.quote.p) + "원에 " : ""}${op === "buy" ? "샀습니다" : "팔았습니다"}.`; }
       else msg = "!" + (REASON[r && r.reason] || "주문하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
     } catch (e) { msg = "!주문하지 못했습니다. 잠시 뒤 다시 시도해 주세요."; }
     busy = false; render();
