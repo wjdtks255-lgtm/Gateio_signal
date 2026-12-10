@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 93.2,
       "max_adv": 90.54,
-      "last_candle_ts": 1796883600,
+      "last_candle_ts": 1796883900,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 59.23318226676326,
@@ -77,6 +77,83 @@
         }
       },
       "msg_id": 5416
+    },
+    "TSLA_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 351.19,
+      "entry_time": "2026-12-10T06:30:41.902053+00:00",
+      "leverage": 50,
+      "risk": 3.1535902449154425,
+      "atr": 2.6279918707628687,
+      "tp1": 347.2480121938557,
+      "tp2": 343.3060243877114,
+      "tp3": 338.05004064618566,
+      "stop_loss": 354.34359024491545,
+      "initial_stop": 354.34359024491545,
+      "tp1_lock_price": 350.79580121938557,
+      "tp2_lock_price": 347.2480121938557,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 351.19,
+      "max_adv": 351.19,
+      "last_candle_ts": 1796884200,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 41.24866685861365,
+      "rsi_15m": 47.587947428063245,
+      "adx_1h": 45.69940949115182,
+      "volume_surge": 0.35845832713436215,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 45.7 강한 추세 (+2)",
+        "1H EMA20 기울기 -0.53% (+1)",
+        "15M 캔들 몸통 0.67 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 2,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 70,
+        "votes": {
+          "Gemini": {
+            "decision": "ENTER",
+            "confidence": 85,
+            "reason": "강한 하락 추세와 유리한 리스크 보상비로 진입 가치가 높음",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 40,
+            "reason": "거래량 부진과 최근 전략 승률 저조로 진입 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "거래량 증가 부재와 낮은 수익률 기대치로 리스크 대비 이점이 부족함.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "거래량 미확인과 동일 방향 전략 승률 47%로 근거가 부족합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "ENTER",
+            "confidence": 75,
+            "reason": "1시간봉 ADX가 매우 강하고 추세 정렬이 완벽해 숏 포지션 진입에 무리가 없습니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      },
+      "msg_id": 5443
     }
   },
   "stats": {
@@ -198,28 +275,26 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-10T06:25:28.736780+00:00",
+    "time": "2026-12-10T06:30:41.902053+00:00",
     "btc": "FLAT",
-    "movers": 198,
+    "movers": 196,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
       "1H 추세 불일치": 55,
       "1H RSI 범위 밖": 3,
-      "15M EMA 정렬 안 됨": 1,
-      "15M 캔들 몸통 약함": 1
+      "15M EMA 정렬 안 됨": 1
     }
   },
   "scan_agg": {
-    "since": "2026-12-10T06:25:28.736780+00:00",
+    "since": "2026-12-10T06:30:41.902053+00:00",
     "runs": 1,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
       "1H 추세 불일치": 55,
       "1H RSI 범위 밖": 3,
-      "15M EMA 정렬 안 됨": 1,
-      "15M 캔들 몸통 약함": 1
+      "15M EMA 정렬 안 됨": 1
     },
     "btc": {
       "FLAT": 1
