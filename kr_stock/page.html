@@ -510,6 +510,12 @@ html.locked .nickbox .brand{display:block}
 .lg-me .l{font-size:13px;color:var(--muted);font-weight:700}
 .lg-me .v{font-size:30px;font-weight:900;margin:4px 0 2px;letter-spacing:-.5px}
 .lg-me .r{font-size:16px;font-weight:800}
+.lg-bd{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.lg-bd div{border-radius:12px;background:var(--bg);border:1px solid var(--border);padding:10px 12px}
+.lg-bd span{display:block;font-size:12.5px;color:var(--muted);font-weight:700}
+.lg-bd b{display:block;font-size:18px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums}
+.lg-bd .c{border-color:var(--text)}
+.lg-cash{margin-top:8px;font-size:13.5px;color:var(--sub)}.lg-cash b{color:var(--text)}
 .lg-me .m{margin-top:8px;font-size:13.5px;color:var(--sub);line-height:1.6}
 .lg-cp{margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;font-size:14px;font-weight:700}
 .lg-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -1599,12 +1605,14 @@ const league = (() => {
     b.innerHTML = `
       <section class="card lg-me"><div class="l">${mo}월 리그 · 내 총자산</div>
         <div class="v num">${won(S.value)}원</div><div class="r ${tone(S.ret)}">${pct(S.ret)}</div>
-        <div class="m">현금 ${won(S.cash)}원 · ${S.myRank ? `${S.players}명 중 ${S.myRank}위` : "아직 거래 전"} · 거래 ${S.trades}회</div>
+        <div class="lg-bd"><div class="c"><span>주문 가능 현금</span><b>${won(S.cash)}원</b></div><div><span>보유 주식 평가</span><b>${won(S.value - S.cash)}원</b></div></div>
+        <div class="m">${S.myRank ? `${S.players}명 중 ${S.myRank}위` : "아직 거래 전"} · 거래 ${S.trades}회</div>
         ${S.champ ? `<div class="lg-cp">🏆 지난달 1위 ${esc(S.champ.nick)}님 (${pct(S.champ.ret)}) · 이번 달 내내 닉네임 옆에 🏆 가 붙습니다</div>` : ""}</section>
       <h2>주문하기 <small>시그널·급등 종목</small></h2>
       <section class="card lg-ord">
         <div class="lg-chips">${list.length ? list.map(x => `<button data-code="${esc(x.code)}" aria-pressed="${x.code === sel}">${esc(x.name)}<small>${esc(x.tag)}</small></button>`).join("") : `<span class="lg-msg">지금 고를 수 있는 시그널 종목이 없습니다.</span>`}</div>
         <div class="lg-q">${!sel ? `<small>종목을 고르면 현재가가 나옵니다.</small>` : q ? `${esc(q.n)} ${won(q.p)}원 <b class="${tone(q.r)}">${pct(q.r)}</b> <small>${q.o ? "정규장 · 지금 주문 가능" : "장 마감 · 주문은 정규장에만"}${h ? ` · 보유 ${h.qty}주` : ""}</small>` : `<small>현재가 확인 중…</small>`}</div>
+        <div class="lg-cash">주문 가능 현금 <b>${won(S.cash)}원</b>${q ? ` · 최대 <b>${won(maxQ)}주</b>까지 살 수 있습니다` : ""}</div>
         <div class="lg-in"><input id="lgqty" type="number" inputmode="numeric" min="1" step="1" placeholder="수량(주)"${sel ? "" : " disabled"}>
           <button id="lgmax"${q ? "" : " disabled"}>최대</button><button class="b" id="lgbuy"${q && !busy ? "" : " disabled"}>매수</button><button class="s" id="lgsell"${q && h && !busy ? "" : " disabled"}>매도</button></div>
         <div class="lg-calc" id="lgcalc"></div>
@@ -1629,7 +1637,7 @@ const league = (() => {
     let html = row(`매수 금액 (${won(q)}주 × ${won(p)}원)`, won(base) + "원")
       + row("수수료", won(buy - base) + "원")
       + row("총 결제 금액", won(buy) + "원")
-      + row("매수 전 현금", won(S.cash) + "원")
+      + row("주문 가능 현금", won(S.cash) + "원")
       + (left >= 0 ? row("매수 후 남은 현금", won(left) + "원", "t") : row("현금 부족", won(-left) + "원 모자랍니다", "t err"));
     if (h){
       const qs = Math.min(q, h.qty), get = Math.round(qs * p * (1 - 0.00195));
