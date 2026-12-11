@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-11T18:56:14+09:00",
+ "generated_at": "2026-12-11T19:47:09+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,162 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 5,
+  "crypto": 7,
   "kr_stock": 2
  },
  "signals": [
+  {
+   "id": "crypto-XRP_USDT-2026-12-11T10:45:38.599685+00:00",
+   "market": "crypto",
+   "symbol": "XRP_USDT",
+   "name": "XRP",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 67,
+   "similar_cases": {
+    "n": 63,
+    "win_rate": 0.46,
+    "avg_r": 0.023,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.7792,
+   "stop": 0.789,
+   "targets": [
+    0.7669,
+    0.7547,
+    0.7383
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 25.7 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.55% (+1)",
+    "15M 캔들 몸통 0.62 (+1)"
+   ],
+   "votes": {
+    "for": 2,
+    "against": 3,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 66
+   },
+   "dissent": "거래량이 다소 부족하나 모든 필수 조건과 추세 지표가 완벽히 정렬되었습니다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 75,
+     "reason": "추세와 BTC 방향이 일치하고 리스크 대비 보상 비율이 적절합니다."
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 30,
+     "reason": "거래량 부진과 전략 승률 미달로 신뢰 부족"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "거래량 부재와 낮은 ADX로 추세 강도가 약해 추격 리스크가 큼."
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "거래량 증가 없고 전략 승률 48%로 근거가 불충분합니다."
+    },
+    "반론위원": {
+     "decision": "ENTER",
+     "confidence": 75,
+     "reason": "거래량이 다소 부족하나 모든 필수 조건과 추세 지표가 완벽히 정렬되었습니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-11T10:45:38.599685+00:00"
+  },
+  {
+   "id": "crypto-PUMP_USDT-2026-12-11T10:45:38.599685+00:00",
+   "market": "crypto",
+   "symbol": "PUMP_USDT",
+   "name": "PUMP",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 67,
+   "similar_cases": {
+    "n": 63,
+    "win_rate": 0.46,
+    "avg_r": 0.023,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.0023,
+   "stop": 0.0024,
+   "targets": [
+    0.0023,
+    0.0022,
+    0.0022
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 25.1 강한 추세 (+2)",
+    "1H EMA20 기울기 -1.25% (+1)",
+    "15M 캔들 몸통 1.00 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 4,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 80
+   },
+   "dissent": "최근 숏 포지션 승률이 48%로 저조하고 밈코인 특성상 급반등 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 82,
+     "reason": "모든 필수 조건 충족 및 BTC 방향 일치로 진입 가치가 높음."
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 80,
+     "reason": "RSI 과열 부재와 거래량 부진으로 진입 위험"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "거래량 급증 부재와 낮은 승률로 추격 매도 리스크가 큼."
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 80,
+     "reason": "15M 재돌파는 숏 방향과 모순되며 거래량 부진과 전략 승률 48%로 진입 근거가 부족합니다."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "최근 숏 포지션 승률이 48%로 저조하고 밈코인 특성상 급반등 위험이 큽니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-11T10:45:38.599685+00:00"
+  },
   {
    "id": "crypto-BTC_USDT-2026-12-11T09:00:54.257503+00:00",
    "market": "crypto",
