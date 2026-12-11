@@ -20,16 +20,17 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-TEAM_VERSION = "1.0"
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import history as team_history  # noqa: E402
+
+TEAM_VERSION = "1.1"
 KST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
 TEAM_DIR = ROOT / "team"
 
 COIN_MAX_SCORE = 6  # bot.py MAX_SCORE
-
-# 등급 기준 (1단계 임시 기준 — 채점 데이터가 쌓이면 조정)
-GRADE_A = 70
-GRADE_B = 45
 
 # ai_trades.csv 의 위원별 열 이름 → 표시 이름
 MEMBER_COLUMNS = {
@@ -59,16 +60,6 @@ def to_float(value: Any) -> Optional[float]:
 
 def rnd(value: Optional[float], digits: int = 4) -> Optional[float]:
     return None if value is None else round(value, digits)
-
-
-def grade_of(score: Optional[int]) -> Optional[str]:
-    if score is None:
-        return None
-    if score >= GRADE_A:
-        return "A"
-    if score >= GRADE_B:
-        return "B"
-    return "C"
 
 
 # ───────────────────────── 코인 ─────────────────────────
@@ -108,9 +99,11 @@ def coin_team_score(slot: Dict[str, Any]) -> Dict[str, Any]:
 
 def coin_signals(state: Dict[str, Any]) -> List[Dict[str, Any]]:
     out = []
+    hist = team_history.load_history(ROOT)
     for symbol, slot in (state.get("active_slots") or {}).items():
         direction = str(slot.get("direction") or "").lower()
         team = coin_team_score(slot)
+        stats = team_history.similar(hist, slot.get("strategy_version"), slot.get("score"), slot.get("direction"))
         entry_time = slot.get("entry_time")
         out.append({
             "id": f"crypto-{symbol}-{entry_time}",
@@ -118,8 +111,9 @@ def coin_signals(state: Dict[str, Any]) -> List[Dict[str, Any]]:
             "symbol": symbol,
             "name": symbol.replace("_USDT", ""),
             "direction": direction,
-            "grade": grade_of(team["score"]),
+            "grade": team_history.grade(stats),
             "score": team["score"],
+            "similar_cases": stats,
             "rule_score": slot.get("score"),
             "rule_score_max": COIN_MAX_SCORE,
             "entry": rnd(to_float(slot.get("entry_price"))),
@@ -265,8 +259,11 @@ def main() -> None:
     changed = write_if_changed(TEAM_DIR / "signals.json", {
         "team_version": TEAM_VERSION,
         "generated_at": now,
-        "grade_rule": {"A": f">= {GRADE_A}", "B": f">= {GRADE_B}", "C": f"< {GRADE_B}",
-                       "crypto_score": "규칙 점수(0~6)를 100점 환산. AI 의견은 votes에만 기록"},
+        "grade_rule": {
+            "crypto": (f"같은 버전·방향·점수 과거 거래 {team_history.MIN_N}건 이상일 때 평균 "
+                       f"+{team_history.GRADE_A_R}R 이상 A, 0R 이상 B, 미만 C. 부족하면 null"),
+            "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
+            "kr_stock": "아직 등급 없음 (3단계)"},
         "count": {"crypto": sum(s["market"] == "crypto" for s in signals),
                   "kr_stock": sum(s["market"] == "kr_stock" for s in signals)},
         "signals": signals,
