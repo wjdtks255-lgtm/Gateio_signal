@@ -321,6 +321,9 @@ def load_state() -> Dict[str, Any]:
         for key in ("fail_count", "last_report_date", "csv_stats_offset", "strategy_version"):
             if key in saved:
                 state[key] = saved[key]
+        for key in ("last_scan", "scan_agg", "shadow_recent"):  # 표시·리포트·그림자 기록 중복 방지용 (예전엔 매번 지워졌음)
+            if isinstance(saved.get(key), dict):
+                state[key] = saved[key]
     except Exception as exc:
         logging.exception("Unable to load state file: %s", exc)
         try:
@@ -1716,11 +1719,10 @@ def run_bot() -> None:
     }
 
     changed_positions = manage_positions(state, tickers, now)
-    changed_new = False
-    if len(state["active_slots"]) < MAX_SLOTS:
-        btc = get_hourly_bias("BTC_USDT", int(now.timestamp()))
-        btc_bias = btc["direction"] if btc else "FLAT"
-        changed_new = identify_new_signals(state, raw_tickers, now, start_time, btc_bias)
+    # 슬롯이 가득 차도 스캔은 한다: 새 진입은 없고 통과한 신호는 그림자 기록(shadow.py)으로만 남는다
+    btc = get_hourly_bias("BTC_USDT", int(now.timestamp()))
+    btc_bias = btc["direction"] if btc else "FLAT"
+    changed_new = identify_new_signals(state, raw_tickers, now, start_time, btc_bias)
 
     stats = sync_stats_from_csv(state)
     if changed_positions or changed_new:

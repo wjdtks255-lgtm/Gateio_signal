@@ -122,6 +122,9 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .guide summary::-webkit-details-marker{display:none}.guide summary::after{content:"+";margin-left:auto;color:var(--muted);font-weight:400}
 .guide details[open] summary::after{content:"−"}
 .guide .gb{padding:0 2px 14px;font-size:13px;line-height:1.7;color:var(--ink)}.guide .gb ul{margin:0;padding-left:18px}.guide .gb b{color:var(--text)}
+.gtable{width:100%;border-collapse:collapse;font-size:13px}.gtable td,.gtable th{padding:7px 4px;border-top:1px solid var(--border);text-align:right}.gtable th{color:var(--muted);font-weight:500;font-size:12px;border-top:0}.gtable td:first-child,.gtable th:first-child{text-align:left}
+.scan .why{margin-top:6px;color:var(--ink)}
+.expwrap>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}.expwrap>summary::-webkit-details-marker{display:none}.expwrap>summary::after{content:"펼치기 ▸";margin-left:auto;white-space:nowrap;color:var(--accent);font-size:12px}.expwrap[open]>summary::after{content:"접기 ▾"}.expwrap[open]>summary{margin-bottom:10px}
 .exp{padding:12px 0;border-top:1px solid var(--border)}.exp:first-child{border-top:0;padding-top:0}
 .exp .h{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.exp .h .sp{flex:1}
 .exp.uni{background:var(--accentbg);border-radius:12px;padding:12px;border:0;margin-bottom:6px}
@@ -299,7 +302,7 @@ tr:last-child td{border-bottom:0}
     <div id="autoBody">
       <div class="grid lay">
         <div class="card hero">
-          <div class="lbl">계좌 잔고 <span class="pill" id="brake"></span></div>
+          <div class="lbl">계좌 잔고 <span class="pill" id="brake"></span> <span class="pill" id="dloss" hidden></span></div>
           <div class="big num" id="bal">–</div>
           <div class="row" id="deltas"></div>
           <div class="chart" style="margin-top:12px"><canvas id="eq" aria-label="계좌 잔고 추이"></canvas></div>
@@ -357,6 +360,11 @@ tr:last-child td{border-bottom:0}
         <div class="cal" id="cal2"></div><div class="note">시그널 봇 일별 손익 (R, 한국 날짜)</div></div>
       <div class="card"><h2>성적 분석 <span class="sub">거래당 평균 R</span></h2><div class="bars" id="sigBars"></div></div>
     </div>
+    <div class="card" id="teamCard" hidden>
+      <h2>AI 분석팀 등급 성적 <span class="sub" id="teamSub"></span></h2>
+      <div id="teamBody"></div>
+      <div class="note">등급은 진입 때 '같은 버전·방향·점수였던 과거 거래'의 실제 성적으로 매겨요 (A: 평균 +0.2R 이상, B: 0R 이상, C: 손실). 등급 기능을 켠 12/11 이후 신호만 채점해요.</div>
+    </div>
     <div class="card">
       <h2>최근 종료 <span class="sub"><span class="seg" id="sflt"><button data-v="all" class="on">전체</button><button data-v="a">자동봇 기준</button></span></span></h2>
       <input class="qbox" id="sigQ" type="search" placeholder="종목 검색 (예: BTC, ETH)" autocomplete="off">
@@ -376,7 +384,7 @@ tr:last-child td{border-bottom:0}
     </div>
     <div class="card">
       <h2>실험 현황 <span class="sub" id="expSub"></span></h2>
-      <div id="expBoard"></div>
+      <details class="expwrap" id="expWrap"><summary id="expSum"></summary><div id="expBoard"></div></details>
       <div class="note">통과 = 그 조건을 만족한 시그널 · 30건 쌓이고 미달보다 확실히 좋으면 자동매매에 적용 검토</div>
     </div>
     <div class="card">
@@ -549,6 +557,8 @@ function areaFill(color) {
 function mk(id, cfg) { if (!window.Chart) return; charts[id] && charts[id].destroy(); charts[id] = new Chart($(id), cfg); }
 
 // ── 포지션 카드 ──
+const GRADE_CLS = { A: "pos", B: "acc", C: "warn" };
+function gradePill(g) { return `<span class="pill ${GRADE_CLS[g] || ""}" title="AI 분석팀 등급: 같은 버전·방향·점수의 과거 실제 성적">등급 ${esc(g)}</span>`; }
 function rNow(p) { const px = prices[p.sym]; if (!px || !p.risk) return null; return (px - p.e) * (p.d === "L" ? 1 : -1) / p.risk; }
 function posCard(p, auto) {
   const px = prices[p.sym], sign = p.d === "L" ? 1 : -1;
@@ -565,7 +575,7 @@ function posCard(p, auto) {
   const reasons = (p.why || []).length ? `<details class="why"><summary>진입 근거 ${p.why.length}개 보기</summary><ul>${p.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : "";
   const ai = "";  // AI 위원회 판정은 성적을 못 가려 표시하지 않음 (기록만 유지)
   return `<div class="pcard"><div class="h"><span class="sym">${esc(p.s)}</span><span class="side ${p.d}">${p.d === "L" ? "롱" : "숏"} ${p.lv || ""}x</span>
-      ${p.tp1 ? `<span class="pill pos">1차 익절${p.tp2 ? "·2차" : ""}</span>` : ""}
+      ${p.tp1 ? `<span class="pill pos">1차 익절${p.tp2 ? "·2차" : ""}</span>` : ""}${!auto && p.gr ? gradePill(p.gr) : ""}
       <div class="r"><div class="v num ${cls(r)}">${r == null ? "…" : fR(r)}</div>${usdt}</div></div>
     <div class="track"><div class="fill" style="left:${at(fillFrom)};width:calc(${at(fillTo)} - ${at(fillFrom)});background:${r >= 0 ? "var(--pos)" : "var(--neg)"}"></div>${ticks}
       ${r == null ? "" : `<div class="mk" style="left:${at(r)}"></div>`}</div>
@@ -592,6 +602,11 @@ function renderAuto() {
   $("deltas").innerHTML = dh;
   const bk = { normal: ["정상 매매", "pos"], caution: ["브레이크 주의 · 위험 축소", "warn"], pause: ["브레이크 중지", "neg"] }[A.brake];
   $("brake").className = "pill " + (bk ? bk[1] : ""); $("brake").textContent = bk ? bk[0] : "상태 –";
+  const dlim = A.dl;  // 일일 손실 한도: 최근 24시간 실현 R 합계가 -한도 이하면 신규 진입 쉼
+  $("dloss").hidden = !dlim;
+  if (dlim) { const hit = dlim.r <= -dlim.lim;
+    $("dloss").className = "pill " + (hit ? "neg" : dlim.r <= -dlim.lim / 2 ? "warn" : "");
+    $("dloss").textContent = hit ? `🛑 일일 손실 한도 도달 · 신규 진입 쉼 (${fR(dlim.r, 1)})` : `24시간 ${fR(dlim.r, 1)} / 한도 -${dlim.lim}R`; }
 
   // 잔고 + 낙폭 (각각 다른 차트, 같은 시간축)
   if (eq.length >= 2) {
@@ -711,9 +726,20 @@ function renderSignal() {
   const sq = ($("sigQ").value || "").trim().toUpperCase();
   const list = [...a].reverse().filter(r => (sflt === "all" || r.a === 1) && (!sq || r.s.toUpperCase().includes(sq)));
   sigCur = list;
-  $("sigList").innerHTML = list.length ? list.slice(0, sigShow).map((r, i) => trow(r, `${why(r.x)}${r.sc != null ? ` · 점수 ${r.sc}` : ""}${r.a === 1 ? " · 자동봇 기준 ✓" : ""}`, r.r, r.c || "", i)).join("") +
+  $("sigList").innerHTML = list.length ? list.slice(0, sigShow).map((r, i) => trow(r, `${why(r.x)}${r.sc != null ? ` · 점수 ${r.sc}` : ""}${r.gr ? ` · 등급 ${r.gr}` : ""}${r.a === 1 ? " · 자동봇 기준 ✓" : ""}`, r.r, r.c || "", i)).join("") +
     (list.length > sigShow ? `<button class="more" data-more="s">더 보기 (${list.length - sigShow}건)</button>` : "") : `<div class="empty">이 기간 종료된 시그널이 없어요</div>`;
   renderSlots();
+  renderTeam();
+}
+function renderTeam() {
+  const T = DATA.team; $("teamCard").hidden = !T;
+  if (!T) return;
+  const g = T.g || {}, rows = ["A", "B", "C", "-"].filter(k => g[k]);
+  const total = rows.reduce((t, k) => t + (g[k].n || 0), 0);
+  $("teamSub").textContent = `종료 ${total}건 채점`;
+  $("teamBody").innerHTML = total ? `<table class="gtable"><tr><th>등급</th><th>건수</th><th>승률</th><th>거래당 평균</th></tr>` +
+    rows.map(k => `<tr><td>${k === "-" ? "등급 없음" : gradePill(k)}</td><td class="num">${g[k].n}건</td><td class="num">${g[k].win_rate != null ? Math.round(g[k].win_rate * 100) + "%" : "–"}</td><td class="num ${cls(g[k].avg)}">${g[k].avg != null ? fR(g[k].avg) : "–"}</td></tr>`).join("") + "</table>"
+    : `<div class="empty">아직 채점된 거래가 없어요 · 등급을 매긴 신호가 끝나면 여기에 쌓여요</div>`;
 }
 function renderSlots() {
   const slots = liveSlots || DATA.slots || [];
@@ -728,16 +754,26 @@ function renderScan() {
   const btc = { LONG: "상승", SHORT: "하락", FLAT: "횡보" }[sc.btc] || sc.btc;
   const f = Object.entries(sc.funnel || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
   const n = sc.analyzed || 0;
+  const slotsN = (liveSlots || DATA.slots || []).length;
+  let why = "";
+  if (!sc.qualified && f.length && n) why = `💡 지금 신호가 없는 이유: 분석한 ${n}개 중 <b>${Math.round(f[0][1] / n * 100)}%</b>가 '${esc(f[0][0])}'에서 걸렸어요` +
+    (sc.btc === "FLAT" ? " · BTC가 횡보라 추세가 뚜렷한 종목이 적어요" : "") + ". 조건을 낮추지 않고 맞는 자리가 올 때까지 쉬어요.";
+  else if (slotsN >= 8) why = "💡 슬롯 8개가 모두 차 있어요. 이때 나온 신호는 연구용 그림자 기록으로만 남겨요.";
   $("scanInfo").innerHTML = `🔭 <b>마지막 스캔</b> ${ago < 1 ? "방금" : ago + "분 전"} · 움직인 종목 ${sc.movers} → 분석 ${n} → <b>통과 ${sc.qualified}</b> · BTC ${esc(btc)}` +
-    (f.length && n ? `<div class="chips">${f.map(([k, v]) => `<span>${esc(k)} ${Math.round(v / n * 100)}%</span>`).join("")}</div>` : "");
+    (f.length && n ? `<div class="chips">${f.map(([k, v]) => `<span>${esc(k)} ${Math.round(v / n * 100)}%</span>`).join("")}</div>` : "") +
+    (why ? `<div class="why">${why}</div>` : "");
 }
 
 // ── 실험 현황 ──
 function renderExp() {
   const E = DATA.exp;
   if (!E || !E.list.length) { $("expBoard").innerHTML = '<div class="empty">실험 기록이 아직 없어요</div>'; $("expSub").textContent = ""; return; }
-  $("expSub").textContent = `기록 ${E.rows}건 · 종료 ${E.closed}건`;
+  const SH = DATA.shadow || { n: 0 };
+  $("expSub").textContent = `기록 ${E.rows}건 · 종료 ${E.closed}건` + (SH.n ? ` · 그림자 +${SH.n}건` : "");
   const list = [...E.list].sort((a, b) => (b.k.startsWith("unified") ? 1 : 0) - (a.k.startsWith("unified") ? 1 : 0));
+  const verdict = x => { const d = x.ap != null && x.af != null ? x.ap - x.af : null; return x.np >= 30 && d != null ? (d >= 0.1 ? "good" : d <= -0.1 ? "bad" : "flat") : "wip"; };
+  const vc = k => list.filter(x => verdict(x) === k).length;
+  $("expSum").innerHTML = `<span>실험 ${list.length}개 · <b class="pos" style="font-weight:500">유망 ${vc("good")}</b> · <b class="neg" style="font-weight:500">효과 없음 ${vc("bad")}</b> · 차이 작음 ${vc("flat")} · 수집 중 ${vc("wip")}</span>`;
   $("expBoard").innerHTML = list.map(x => {
     const diff = x.ap != null && x.af != null ? x.ap - x.af : null;
     let badge = '<span class="pill">수집 중</span>';
@@ -759,6 +795,7 @@ const STAGES = [["verify", "🔬 검증 중", true], ["test", "🧪 시험 중",
 const TEAM_IC = { ind: "📊", str: "🧭", exit: "🎯", risk: "🛡", ops: "⚙️" };
 function boardProgress(it) {
   if (it.exp && DATA.exp) { const x = (DATA.exp.list || []).find(e => e.k === it.exp); if (x) return [x.np, 30, `통과 ${x.np}/30건` + (x.ap != null ? ` · ${fR(x.ap)}` : "")]; }
+  if (it.shadow) { const n = (DATA.shadow || {}).n || 0; return [n, it.target || 100, `기록 ${n}건` + (it.target ? `/${it.target}` : "")]; }
   if (it.since && it.target) { const n = DATA.signal.filter(r => r.e >= it.since).length; return [n, it.target, `새 거래 ${n}/${it.target}건`]; }
   return null;
 }
@@ -858,7 +895,7 @@ async function pollSlots() {
     liveSlots = Object.entries(st.active_slots || {}).map(([sym, p]) => { const stop0 = +(p.initial_stop || p.stop_loss);
       return { sym, s: sym.replace("_USDT", ""), d: p.direction === "LONG" ? "L" : "S", e: +p.entry_price, t: String(p.entry_time).slice(0, 19) + "Z", sl: +p.stop_loss,
         risk: Math.abs(p.entry_price - stop0), tp: [+p.tp1, +p.tp2, +p.tp3], lv: p.leverage, sc: p.score, tp1: !!p.tp1_reached, tp2: !!p.tp2_reached,
-        why: p.reasons || [], ai: (p.ai || {}).verdict || "" }; });
+        why: p.reasons || [], ai: (p.ai || {}).verdict || "", gr: (p.team || {}).grade || null }; });
     liveScan = st.last_scan || null;
     if (tab === "signal") renderSlots();
     pollPrices();
@@ -984,6 +1021,11 @@ function openInstall(txt, link) {
   $("installBtn").hidden = !!link || !deferred; $("installLink").hidden = !link;
   if (link) { $("installLink").href = link[0]; $("installLink").textContent = link[1]; }
   $("install").hidden = false;
+  clearTimeout(openInstall.t); openInstall.t = setTimeout(() => { $("install").hidden = true; }, 15000);  // 화면을 오래 가리지 않게 15초 뒤 자동으로 숨김
+}
+function autoInstall() {  // 자동으로 띄우는 건 최대 3번까지 (상단 설치 버튼은 언제든 사용 가능)
+  const n = +(store.get("installN") || 0); if (store.get("installX") || n >= 3) return;
+  store.set("installN", String(n + 1)); installGuide();
 }
 function installGuide() {
   const here = location.href.split("#")[0];
@@ -1000,7 +1042,7 @@ function installGuide() {
   if (isAndroid) return openInstall("오른쪽 위 ⋮ 메뉴 → '앱 설치' 또는 '홈 화면에 추가'. (메뉴의 '데스크톱 사이트'가 켜져 있으면 꺼주세요)");
   return openInstall("주소창 오른쪽의 설치 아이콘(⊕) 또는 브라우저 메뉴 → '앱 설치'를 눌러주세요.");
 }
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; if (!store.get("installX")) installGuide(); });
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; autoInstall(); });
 window.addEventListener("appinstalled", () => { deferred = null; openInstall("설치됐어요! 홈 화면(또는 앱 목록)에서 '게이트봇'을 찾아보세요. 1~2분 걸릴 수 있어요."); $("installBtn").hidden = true; $("installTop").hidden = true; });
 $("installBtn").addEventListener("click", async () => {
   if (!deferred) return installGuide();
@@ -1015,7 +1057,7 @@ $("installBtn").addEventListener("click", async () => {
 $("installTop").addEventListener("click", installGuide);
 $("installX").addEventListener("click", () => { $("install").hidden = true; store.set("installX", "1"); });
 if (!standalone) $("installTop").hidden = false;
-if (!standalone && !store.get("installX") && (isIOS || inApp)) setTimeout(installGuide, 2500);
+if (!standalone && (isIOS || inApp)) setTimeout(autoInstall, 2500);
 
 // ── 시그널 상세 (종료된 시그널을 누르면 진입~종료 구간 캔들과 목표가) ──
 const CANDLE = "https://api.gateio.ws/api/v4/futures/usdt/candlesticks";
