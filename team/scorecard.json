@@ -1,0 +1,74 @@
+{
+ "team_version": "1.0",
+ "generated_at": "2026-12-11T15:12:37+09:00",
+ "crypto": {
+  "market": "crypto",
+  "source": "ai_trades.csv",
+  "overall": {
+   "n": 583,
+   "win_rate": 0.513,
+   "avg_r": 0.09,
+   "total_r": 52.5
+  },
+  "by_ai_verdict": {
+   "APPROVE": {
+    "n": 123,
+    "win_rate": 0.463,
+    "avg_r": 0.034,
+    "total_r": 4.14
+   },
+   "NONE": {
+    "n": 4,
+    "win_rate": 0.75,
+    "avg_r": 0.388,
+    "total_r": 1.55
+   },
+   "REJECT": {
+    "n": 434,
+    "win_rate": 0.516,
+    "avg_r": 0.088,
+    "total_r": 38.4
+   },
+   "SPLIT": {
+    "n": 19,
+    "win_rate": 0.632,
+    "avg_r": 0.28,
+    "total_r": 5.33
+   },
+   "UNAVAILABLE": {
+    "n": 3,
+    "win_rate": 1.0,
+    "avg_r": 1.026,
+    "total_r": 3.08
+   }
+  },
+  "members": {
+   "GPT-OSS": {
+    "n": 576,
+    "accuracy": 0.47,
+    "enter_rate": 0.118
+   },
+   "Gemini": {
+    "n": 515,
+    "accuracy": 0.526,
+    "enter_rate": 0.594
+   },
+   "OpenRouter": {
+    "n": 572,
+    "accuracy": 0.477,
+    "enter_rate": 0.073
+   },
+   "Qwen": {
+    "n": 532,
+    "accuracy": 0.481,
+    "enter_rate": 0.222
+   },
+   "반론위원": {
+    "n": 540,
+    "accuracy": 0.507,
+    "enter_rate": 0.383
+   }
+  },
+  "note": "accuracy = ENTER 후 승리 또는 SKIP 후 패배 비율. 표본이 적은 항목은 참고만."
+ }
+}

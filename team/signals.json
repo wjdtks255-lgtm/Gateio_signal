@@ -1,0 +1,629 @@
+{
+ "team_version": "1.0",
+ "generated_at": "2026-12-11T15:13:08+09:00",
+ "grade_rule": {
+  "A": ">= 70",
+  "B": ">= 45",
+  "C": "< 45",
+  "crypto_score": "규칙 점수(0~6)를 100점 환산. AI 의견은 votes에만 기록"
+ },
+ "count": {
+  "crypto": 8,
+  "kr_stock": 2
+ },
+ "signals": [
+  {
+   "id": "crypto-WLD_USDT-2026-12-11T06:00:53.878753+00:00",
+   "market": "crypto",
+   "symbol": "WLD_USDT",
+   "name": "WLD",
+   "direction": "short",
+   "grade": "B",
+   "score": 50,
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 0.2003,
+   "stop": 0.2036,
+   "targets": [
+    0.1961,
+    0.192,
+    0.1864
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 21.1 (+1)",
+    "1H EMA20 기울기 -0.64% (+1)",
+    "15M 캔들 몸통 0.60 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 4,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 79
+   },
+   "dissent": "최근 숏 포지션 승률이 46%로 저조하고 1H ADX가 약해 추세 지속력이 부족합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 75,
+     "reason": "BTC 방향과 일치하며 숏 포지션의 손익비가 유리해 진입을 승인합니다."
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "거래량 부진과 최근 승률 저조로 진입 회피"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 21로 추세 약하고 거래량 급증 부재, 최근 숏 승률 46%로 기대수익 낮음."
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 80,
+     "reason": "약한 추세(ADX 21.1)와 거래량 증가 없음, 낮은 규칙 점수로 진입 가치가 부족합니다."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "최근 숏 포지션 승률이 46%로 저조하고 1H ADX가 약해 추세 지속력이 부족합니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-11T06:00:53.878753+00:00"
+  },
+  {
+   "id": "crypto-SOL_USDT-2026-12-11T04:45:36.601824+00:00",
+   "market": "crypto",
+   "symbol": "SOL_USDT",
+   "name": "SOL",
+   "direction": "short",
+   "grade": "B",
+   "score": 67,
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 57.95,
+   "stop": 58.7902,
+   "targets": [
+    56.8997,
+    55.8495,
+    54.4491
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 26.7 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.96% (+1)",
+    "15M 캔들 몸통 0.91 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 4,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 80
+   },
+   "dissent": "1시간 RSI가 34로 과매도 근처라 추가 하락 여력이 부족합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 82,
+     "reason": "정배열 추세, BTC 방향 일치 및 우수한 손익비 구조를 갖춤."
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "RSI 과매도와 거래량 부진으로 진입 위험"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "24시간 급락 후 RSI 과매도 영역에서 추격 숏 진입은 리스크가 크고, 최근 동일 방향 전략의 승률이 낮아 기대수익이 불확실합니다."
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 80,
+     "reason": "24시간 5% 하락 후 추격 숏이고 RSI 34 과매도 근접, 거래량 증가 없어 진입 부적합"
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1시간 RSI가 34로 과매도 근처라 추가 하락 여력이 부족합니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-11T04:45:36.601824+00:00"
+  },
+  {
+   "id": "crypto-TAO_USDT-2026-12-11T01:45:36.189028+00:00",
+   "market": "crypto",
+   "symbol": "TAO_USDT",
+   "name": "TAO",
+   "direction": "short",
+   "grade": "B",
+   "score": 67,
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 144.9,
+   "stop": 147.136,
+   "targets": [
+    142.105,
+    139.31,
+    135.5833
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 27.0 강한 추세 (+2)",
+    "1H EMA20 기울기 -1.08% (+1)",
+    "15M 캔들 몸통 0.50 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 4,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 79
+   },
+   "dissent": "1시간 RSI가 36으로 과매도 구간에 근접하여 추가 하락 여력이 제한적입니다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 85,
+     "reason": "모든 필수 조건 충족 및 BTC 방향 일치, 손익비가 유리함."
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "RSI 저조와 거래량 부진, 최근 승률 낮아 신중"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "거래량 급증 부재와 낮은 전략 승률로 추격 매도 리스크가 큼"
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "거래량 미확인과 동방향 전략 승률 45.8%로 신뢰가 낮아 SKIP합니다."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1시간 RSI가 36으로 과매도 구간에 근접하여 추가 하락 여력이 제한적입니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-11T01:45:36.189028+00:00"
+  },
+  {
+   "id": "crypto-MSTR_USDT-2026-12-11T01:35:34.681704+00:00",
+   "market": "crypto",
+   "symbol": "MSTR_USDT",
+   "name": "MSTR",
+   "direction": "short",
+   "grade": "B",
+   "score": 67,
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 63.88,
+   "stop": 65.252,
+   "targets": [
+    62.165,
+    60.4499,
+    58.1632
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 20.6 (+1)",
+    "거래량 급증 1.98배 (+2)",
+    "1H EMA20 기울기 -1.36% (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 5,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 70
+   },
+   "dissent": "이미 24시간 동안 6.7% 하락하여 추가 숏 진입은 과매도 구간 추격 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 40,
+     "reason": "-6% 이상 하락하여 이미 급락이 진행된 상태이며 최근 승률이 낮아 추격 숏 진입은 부적절합니다."
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "RSI 과매도와 약한 ADX, 승률 저조로 진입 위험"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 20.6로 추세 강도가 약하고, 동일 방향 전략의 승률이 45.8%로 부진하여 리스크가 큼."
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "24시간 6.72% 하락 후 추격 숏이고 ADX 약세 및 동일 방향 전략 승률이 낮아 진입을 보류한다."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 24시간 동안 6.7% 하락하여 추가 숏 진입은 과매도 구간 추격 위험이 큽니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-11T01:35:34.681704+00:00"
+  },
+  {
+   "id": "crypto-HBAR_USDT-2026-12-11T01:15:36.107547+00:00",
+   "market": "crypto",
+   "symbol": "HBAR_USDT",
+   "name": "HBAR",
+   "direction": "short",
+   "grade": "B",
+   "score": 50,
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 0.0468,
+   "stop": 0.0474,
+   "targets": [
+    0.0461,
+    0.0454,
+    0.0444
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 22.1 (+1)",
+    "1H EMA20 기울기 -0.90% (+1)",
+    "15M 캔들 몸통 0.52 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 5,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 72
+   },
+   "dissent": "1시간 RSI가 37.3으로 이미 과매도권에 근접하여 추가 하락 여력이 부족합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 40,
+     "reason": "이미 24시간 하락한 상태이며 거래량과 ADX가 낮아 숏 추격 실익이 적습니다."
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "RSI 과매도와 약한 ADX 등으로 신뢰 부족"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 22로 추세 약하고 거래량 부족, 최근 숏 전략 승률 45%로 기대수익 낮음."
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 80,
+     "reason": "추세 약화(ADX 22.1), 거래량 미확인, 숏 전략 최근 성과 부진으로 진입 보류합니다."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1시간 RSI가 37.3으로 이미 과매도권에 근접하여 추가 하락 여력이 부족합니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-11T01:15:36.107547+00:00"
+  },
+  {
+   "id": "crypto-AMZN_USDT-2026-12-10T23:45:45.828679+00:00",
+   "market": "crypto",
+   "symbol": "AMZN_USDT",
+   "name": "AMZN",
+   "direction": "short",
+   "grade": "B",
+   "score": 67,
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 249.78,
+   "stop": 251.8252,
+   "targets": [
+    247.2235,
+    244.6671,
+    241.2585
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 32.9 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.75% (+1)",
+    "15M 캔들 몸통 1.00 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 4,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 81
+   },
+   "dissent": "이미 3% 이상 하락하여 1시간 RSI가 35로 과매도 구간에 진입해 추격 매도 시 손실 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 85,
+     "reason": "강한 1H 추세와 BTC 방향 일치, 우수한 손익비 구조로 숏 진입 가치 있음."
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "RSI 과매도와 거래량 부진, 전략 승률 저조로 위험"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "24시간 급락 후 추격 숏이며 거래량 증가가 미미해 리스크가 큼"
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 80,
+     "reason": "이미 24시간 -3.37% 하락 후 추격 공매도이며 거래량 증가도 미미해 리스크가 큼"
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 3% 이상 하락하여 1시간 RSI가 35로 과매도 구간에 진입해 추격 매도 시 손실 위험이 큽니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-10T23:45:45.828679+00:00"
+  },
+  {
+   "id": "crypto-TSLA_USDT-2026-12-10T21:55:36.013763+00:00",
+   "market": "crypto",
+   "symbol": "TSLA_USDT",
+   "name": "TSLA",
+   "direction": "short",
+   "grade": "B",
+   "score": 67,
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 346.83,
+   "stop": 350.9177,
+   "targets": [
+    341.7204,
+    336.6108,
+    329.798
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 30.0 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.52% (+1)",
+    "15M 캔들 몸통 0.89 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 75
+   },
+   "dissent": "1시간봉 ADX가 강하고 추세 정렬이 완벽해 숏 진입에 무리가 없다.",
+   "members": {
+    "Gemini": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "거래량 부진과 RSI 과열 부족, 전략 승률 저조"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "단기 숏 전략의 승률이 45%로 부진하고 거래량 증가가 미미해 추격 매도 리스크가 큼."
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "숏 전략 최근 승률 45%·PF 1.09로 우위 약하고 거래량 증가도 미미합니다."
+    },
+    "반론위원": {
+     "decision": "ENTER",
+     "confidence": 75,
+     "reason": "1시간봉 ADX가 강하고 추세 정렬이 완벽해 숏 진입에 무리가 없다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-10T21:55:36.013763+00:00"
+  },
+  {
+   "id": "crypto-BNB_USDT-2026-12-10T18:00:59.937873+00:00",
+   "market": "crypto",
+   "symbol": "BNB_USDT",
+   "name": "BNB",
+   "direction": "short",
+   "grade": "B",
+   "score": 50,
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 443.4,
+   "stop": 449.0016,
+   "targets": [
+    436.398,
+    429.396,
+    420.06
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 21.3 (+1)",
+    "1H EMA20 기울기 -0.42% (+1)",
+    "15M 캔들 몸통 0.71 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 5,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 66
+   },
+   "dissent": "1시간 ADX가 21.3으로 낮고 승률이 45% 미만이어서 추세 반전 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 45,
+     "reason": "ADX가 약하고 거래량 증가가 부족해 숏 추세 신뢰도가 낮습니다."
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 35,
+     "reason": "ADX 약하고 거래량 부진, 최근 승률 낮아 진입 회피"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 21로 추세 강도가 약하고, 숏 전략 승률이 45%로 부진하며 거래량 증가도 없어 리스크가 큼."
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 80,
+     "reason": "ADX 약세, 거래량 부족, SHORT에 부합하지 않는 재돌파, 전략 승률 45%로 진입 부적절."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1시간 ADX가 21.3으로 낮고 승률이 45% 미만이어서 추세 반전 위험이 큽니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-10T18:00:59.937873+00:00"
+  },
+  {
+   "id": "kr_stock-277810-2026-12-10",
+   "market": "kr_stock",
+   "symbol": "277810",
+   "name": "레인보우로보틱스",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "type": "swing",
+   "entry": [
+    523000,
+    532000
+   ],
+   "stop": 497000,
+   "targets": [
+    589000,
+    619000
+   ],
+   "reasons": [
+    "로봇주 강세 속 전날 상승, 기관 약 86억원 순매수",
+    "iM증권 목표주가 65만→68만원 상향(현재가 대비 약 29% 위)",
+    "삼성전자향 매출 분기 최대, CES 2027 앞둔 로봇 업종 강세"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 552000,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/86ff0072d94581ee95855580e273435af94bacb9/kr_stock/reports/2026-12-10/0848_signal.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-10T08:47:00+09:00"
+  },
+  {
+   "id": "kr_stock-004020-2026-12-08",
+   "market": "kr_stock",
+   "symbol": "004020",
+   "name": "현대제철",
+   "exchange": "KOSPI",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "type": "swing",
+   "entry": [
+    29800,
+    30400
+   ],
+   "stop": 28800,
+   "targets": [
+    32700,
+    34000
+   ],
+   "reasons": [
+    "철강 업종 실적 회복 기대로 동반 강세",
+    "신영증권 목표주가 41,000원(매수 유지)",
+    "내년 영업이익 큰 폭 증가 전망"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 29500,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/2111b0af0150c9a75487e9edfa6b01ae151b0757/kr_stock/reports/2026-12-08/0937_alert.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-08T09:37:00+09:00"
+  }
+ ]
+}
