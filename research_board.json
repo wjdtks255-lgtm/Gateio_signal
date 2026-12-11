@@ -3,11 +3,11 @@
  "next": "12/12(토) 14:47 — 펀딩비·미결제약정(OI) 지표",
  "teams": {"ind": "지표", "str": "매매법", "exit": "청산", "risk": "리스크", "ops": "운영"},
  "items": [
-  {"name": "그림자 기록(슬롯 가득 신호)", "team": "ops", "stage": "test", "shadow": 1, "target": 100, "note": "슬롯·테마 제한으로 못 잡은 신호를 shadow_signals.csv 에 기록 → 연구에서 5분봉 재생으로 결과 계산"},
+  {"name": "그림자 기록(슬롯 가득 신호)", "team": "ops", "stage": "test", "shadow": 1, "target": 100, "note": "슬롯이 차서 못 잡은 신호도 기록 → 5분봉으로 같은 청산 규칙 재생(실제 거래 40건 대조 100% 일치) → 검증·실험 게이지에 합산"},
   {"name": "통합 매매법 v2", "team": "str", "stage": "verify", "exp": "unified_v2", "note": "좋은점 6·피할점 5, 점수 +2 이상. 과거 361건 +0.26R"},
   {"name": "통합 매매법 v1", "team": "str", "stage": "verify", "exp": "unified_v1", "note": "과거 345건 +0.29R. 새 데이터에서는 아직 부진"},
   {"name": "TP1 2.0R (첫 익절 늦추기)", "team": "exit", "stage": "verify", "since": "2026-12-09", "target": 100, "note": "과거 528건 +0.11 → +0.23R. 새 거래로 재확인 중"},
-  {"name": "일일 손실 한도 -3R", "team": "risk", "stage": "test", "note": "24시간 -3R 이면 신규 진입 쉼 (PR 검토 중)"},
+  {"name": "일일 손실 한도 -3R", "team": "risk", "stage": "adopt", "note": "최근 24시간 -3R 이면 신규 진입 쉼 (12/10 적용, 자동매매 탭에 표시)"},
   {"name": "대시보드 즉시 갱신", "team": "ops", "stage": "adopt", "note": "포지션 바뀌면 5~10분 안에 반영"},
   {"name": "15M HMA15 방향", "team": "ind", "stage": "adopt", "note": "좋은점 · 앞 +0.22 / 뒤 +0.20"},
   {"name": "BTC 4H 같은 방향", "team": "ind", "stage": "adopt", "note": "좋은점 · 앞 +0.14 / 뒤 +0.27"},

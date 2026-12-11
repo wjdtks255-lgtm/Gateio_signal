@@ -55,13 +55,20 @@ jobs:
           PYTHONUNBUFFERED: '1'
         run: python -u ict_shadow.py
 
+      # 그림자 기록(슬롯 가득으로 못 잡은 신호) 결과 계산 — 5분봉으로 현행 청산 규칙 재생, 주문·알림 없음
+      - name: Shadow resolve
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: python -u shadow_resolve.py
+
       - name: Commit and push state
         if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # 아직 생성되지 않은 파일이 있어도 실패하지 않도록 있는 파일만 추가
-          for f in gate_state.json trades.csv trades_audit.csv ai_trades.csv ict_state.json ict_trades.csv experiments.csv signal_features.csv shadow_signals.csv; do
+          for f in gate_state.json trades.csv trades_audit.csv ai_trades.csv ict_state.json ict_trades.csv experiments.csv signal_features.csv shadow_signals.csv shadow_results.csv; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           if ! git diff --cached --quiet; then

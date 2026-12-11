@@ -782,7 +782,7 @@ function renderExp() {
     const pct = Math.min(100, x.np / 30 * 100);
     return `<div class="exp ${x.k.startsWith("unified") ? "uni" : ""}"><div class="h">${x.k.startsWith("unified") ? "🏁 " : ""}${esc(x.n)}<span class="sp"></span>${badge}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="m"><span>통과 <b class="num ${cls(x.ap)}">${x.np}건 ${fR(x.ap)}</b>${x.wp != null ? ` · 승률 ${Math.round(x.wp * 100)}%` : ""}</span>
+      <div class="m"><span>통과 <b class="num ${cls(x.ap)}">${x.np}건 ${fR(x.ap)}</b>${x.sp ? ` <span class="muted">(그림자 ${x.sp})</span>` : ""}${x.wp != null ? ` · 승률 ${Math.round(x.wp * 100)}%` : ""}</span>
         <span>미달 <span class="num ${cls(x.af)}">${x.nf}건 ${fR(x.af)}</span></span>
         ${x.naa ? `<span>자동기준+통과 <span class="num ${cls(x.aa)}">${x.naa}건 ${fR(x.aa)}</span></span>` : ""}
         ${x.open ? `<span>진행 중 ${x.open}건</span>` : ""}<span>${x.np}/30</span></div></div>`;
@@ -795,8 +795,10 @@ const STAGES = [["verify", "🔬 검증 중", true], ["test", "🧪 시험 중",
 const TEAM_IC = { ind: "📊", str: "🧭", exit: "🎯", risk: "🛡", ops: "⚙️" };
 function boardProgress(it) {
   if (it.exp && DATA.exp) { const x = (DATA.exp.list || []).find(e => e.k === it.exp); if (x) return [x.np, 30, `통과 ${x.np}/30건` + (x.ap != null ? ` · ${fR(x.ap)}` : "")]; }
-  if (it.shadow) { const n = (DATA.shadow || {}).n || 0; return [n, it.target || 100, `기록 ${n}건` + (it.target ? `/${it.target}` : "")]; }
-  if (it.since && it.target) { const n = DATA.signal.filter(r => r.e >= it.since).length; return [n, it.target, `새 거래 ${n}/${it.target}건`]; }
+  const SR = DATA.shadowRows || [];
+  if (it.shadow) { const n = (DATA.shadow || {}).n || 0; return [n, it.target || 100, `기록 ${n}건 · 결과 나옴 ${SR.length}건` + (it.target ? ` (목표 ${it.target})` : "")]; }
+  if (it.since && it.target) { const ns = SR.filter(r => r.e >= it.since).length, n = DATA.signal.filter(r => r.e >= it.since).length + ns;
+    return [n, it.target, `새 거래 ${n}/${it.target}건` + (ns ? ` (그림자 ${ns})` : "")]; }
   return null;
 }
 function renderBoard() {
@@ -825,13 +827,16 @@ document.addEventListener("click", e => { const b = e.target.closest("#boardTeam
 function renderLab() {
   renderBoard();
   renderExp();
-  const cur = DATA.signal.filter(r => r.v >= 5), ap = cur.filter(r => r.a === 1), am = cur.filter(r => r.a === 0);
+  // 그림자 기록 결과(슬롯 가득으로 못 잡은 신호, 같은 청산 규칙으로 재생)도 검증 표본에 합산
+  const SR = (DATA.shadowRows || []).map(r => ({ ...r, v: DATA.version, sh: 1 }));
+  const cur = [...DATA.signal.filter(r => r.v >= 5), ...SR].sort((p, q) => p.t < q.t ? -1 : 1), ap = cur.filter(r => r.a === 1), am = cur.filter(r => r.a === 0);
+  const shN = SR.filter(r => r.a === 1).length;
   const s = summary(ap.map(r => r.r)), half = Math.floor(ap.length / 2);
   const h1 = summary(ap.slice(0, half).map(r => r.r)), h2 = summary(ap.slice(half).map(r => r.r));
   const longs = summary(ap.filter(r => r.d === "L").map(r => r.r));
   const real = DATA.auto ? summary(DATA.auto.history.filter(r => r.r != null).map(r => r.r)) : summary([]);
   const crit = [
-    ["자동봇 기준 시그널 100건", s.n, 100, `${s.n}/100건`],
+    ["자동봇 기준 시그널 100건", s.n, 100, `${s.n}/100건` + (shN ? ` (그림자 ${shN})` : "")],
     ["거래당 평균 +0.2R 이상", Math.max(0, s.avg), 0.2, fR(s.avg)],
     ["롱도 플러스", longs.sum > 0 ? 1 : 0, 1, `${longs.n}건 ${fR(longs.sum, 1)}`],
     ["자동봇 실거래 30건 · 플러스", Math.min(real.n, 30) / 30 * (real.sum > 0 ? 1 : 0.5), 1, `${real.n}/30건 ${fR(real.sum, 1)}`],
@@ -842,7 +847,7 @@ function renderLab() {
   const sm = summary(am.map(r => r.r));
   $("filterKpi").innerHTML = kpi("통과 · 평균", fR(s.avg), cls(s.avg), `${s.n}건 · 승률 ${Math.round(s.win * 100)}%`) +
     kpi("미달 · 평균", fR(sm.avg), cls(sm.avg), `${sm.n}건 · 승률 ${Math.round(sm.win * 100)}%`) + kpi("차이", fR(s.avg - sm.avg), cls(s.avg - sm.avg), "거래당");
-  $("filterNote").textContent = "v5 이후 전체 기간 · 점수·ADX·거래량·추격 제외 기준 (자동봇과 같은 계산)";
+  $("filterNote").textContent = "v5 이후 전체 기간 · 점수·ADX·거래량·추격 제외 기준 (자동봇과 같은 계산)" + (SR.length ? ` · 그림자 기록 결과 ${SR.length}건 포함` : "");
   const ic = summary(DATA.ict.map(r => r.r)), ia = summary(DATA.ict.filter(r => r.g === "A").map(r => r.r));
   $("ictKpi").innerHTML = kpi("종료", ic.n + "건", "", `승률 ${ic.n ? Math.round(ic.win * 100) : 0}%`) + kpi("합계", fR(ic.sum, 1), cls(ic.sum)) + kpi("A급 (4H 오더블록)", fR(ia.sum, 1), cls(ia.sum), `${ia.n}건`);
   $("ictNote").textContent = `기록 전용 실험 · 진행 중 ${DATA.ict_open}개 · 40건 쌓이면 시그널 봇과 비교해요`;

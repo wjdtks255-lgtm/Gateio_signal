@@ -214,6 +214,15 @@ def experiment_board():
                 st["pass" if ok else "fail"].append(res[0])
                 if ok and res[1] == 1:
                     st["apass"].append(res[0])
+    for sr in shadow_results():   # 그림자 결과도 같은 실험 게이지에 합산 (sp = 그중 그림자 건수)
+        for k, ok in sr["tags"].items():
+            if ok is None:
+                continue
+            st = stats.setdefault(k, {"pass": [], "fail": [], "open": 0, "apass": []})
+            st["pass" if ok else "fail"].append(sr["r"])
+            st["sp" if ok else "sf"] = st.get("sp" if ok else "sf", 0) + 1
+            if ok and sr["a"] == 1:
+                st["apass"].append(sr["r"])
     out = []
     order = list(meta) + [k for k in stats if k not in meta]
     for k in order:
@@ -223,7 +232,7 @@ def experiment_board():
         avg = lambda v: round(sum(v) / len(v), 3) if v else None
         out.append({"k": k, "n": meta[k][0], "since": meta[k][1], "np": len(st["pass"]), "nf": len(st["fail"]),
                     "ap": avg(st["pass"]), "af": avg(st["fail"]), "wp": round(sum(x > 0 for x in st["pass"]) / len(st["pass"]), 3) if st["pass"] else None,
-                    "naa": len(st["apass"]), "aa": avg(st["apass"]), "open": st["open"]})
+                    "naa": len(st["apass"]), "aa": avg(st["apass"]), "open": st["open"], "sp": st.get("sp", 0), "sf": st.get("sf", 0)})
     return {"rows": n_rows, "closed": n_closed, "list": out}
 
 
@@ -234,6 +243,27 @@ def team_grades():
         return {"g": d["by_grade"]["crypto"], "at": d.get("generated_at", "")}
     except Exception:
         return None
+
+
+def shadow_results():
+    """그림자 기록 중 결과가 나온 것 (shadow_resolve.py 가 5분봉 재생으로 계산, 현행 청산 규칙)."""
+    path, out = Path("shadow_results.csv"), []
+    if not path.exists():
+        return out
+    from datetime import timedelta
+    with path.open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                et = bot.parse_iso(r["entry_time"])
+                tags = json.loads(r.get("tags") or "{}")
+            except Exception:
+                continue
+            out.append({"e": str(r["entry_time"])[:19] + "Z", "t": (et + timedelta(hours=bot.safe_float(r.get("hours")))).isoformat()[:19] + "Z",
+                        "s": r["symbol"].replace("_USDT", ""), "d": "L" if r["direction"] == "LONG" else "S",
+                        "c": r.get("category", ""), "r": round(bot.safe_float(r.get("net_r")), 3), "x": r.get("exit", ""),
+                        "a": int(r["auto_ok"]) if r.get("auto_ok") in ("0", "1") else None, "tags": tags})
+    out.sort(key=lambda x: x["t"])
+    return out
 
 
 def shadow_info():
@@ -274,6 +304,7 @@ def main():
             "version": bot.STRATEGY_VERSION, "signal": signal_rows(), "ict": ict_rows(), "ict_open": ict_open(),
             "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates(), "exp": experiment_board(), "board": load_board(),
             "team": team_grades(), "shadow": shadow_info()}
+    data["shadowRows"] = [{k: v for k, v in r.items() if k != "tags"} for r in shadow_results()]
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("dashboard_template.html").read_text(encoding="utf-8")
     html = html.replace("/*__DATA__*/null", blob)
