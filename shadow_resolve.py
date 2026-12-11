@@ -109,6 +109,9 @@ def resolve(now: Optional[datetime] = None) -> int:
     with SRC.open(encoding="utf-8") as f:
         pending = [r for r in csv.DictReader(f) if (r["entry_time"], r["symbol"]) not in done_keys]
     added, checked = [], 0
+    if pending:  # 대기 건이 많아도 골고루 확인되게 실행마다 시작 위치를 돌림
+        k = (now_ts // 300) * MAX_PER_RUN % len(pending)
+        pending = pending[k:] + pending[:k]
     for r in pending:
         if checked >= MAX_PER_RUN:
             break
