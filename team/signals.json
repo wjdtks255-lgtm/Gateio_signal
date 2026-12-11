@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-11T18:31:19+09:00",
+ "generated_at": "2026-12-11T18:41:28+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 7,
   "kr_stock": 2
  },
  "signals": [
@@ -246,13 +246,13 @@
    "symbol": "SOL_USDT",
    "name": "SOL",
    "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
+   "grade": "B",
+   "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 61,
-    "win_rate": 0.443,
-    "avg_r": -0.007,
+    "n": 62,
+    "win_rate": 0.452,
+    "avg_r": 0.009,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -322,13 +322,13 @@
    "symbol": "MSTR_USDT",
    "name": "MSTR",
    "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
+   "grade": "B",
+   "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 61,
-    "win_rate": 0.443,
-    "avg_r": -0.007,
+    "n": 62,
+    "win_rate": 0.452,
+    "avg_r": 0.009,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -473,13 +473,13 @@
    "symbol": "AMZN_USDT",
    "name": "AMZN",
    "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
+   "grade": "B",
+   "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 61,
-    "win_rate": 0.443,
-    "avg_r": -0.007,
+    "n": 62,
+    "win_rate": 0.452,
+    "avg_r": 0.009,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -541,81 +541,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-10T23:45:45.828679+00:00"
-  },
-  {
-   "id": "crypto-TSLA_USDT-2026-12-10T21:55:36.013763+00:00",
-   "market": "crypto",
-   "symbol": "TSLA_USDT",
-   "name": "TSLA",
-   "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 61,
-    "win_rate": 0.443,
-    "avg_r": -0.007,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 346.83,
-   "stop": 343.3731,
-   "targets": [
-    341.7204,
-    336.6108,
-    329.798
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 30.0 강한 추세 (+2)",
-    "1H EMA20 기울기 -0.52% (+1)",
-    "15M 캔들 몸통 0.89 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 75
-   },
-   "dissent": "1시간봉 ADX가 강하고 추세 정렬이 완벽해 숏 진입에 무리가 없다.",
-   "members": {
-    "Gemini": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "GPT-OSS": {
-     "decision": "SKIP",
-     "confidence": 70,
-     "reason": "거래량 부진과 RSI 과열 부족, 전략 승률 저조"
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "단기 숏 전략의 승률이 45%로 부진하고 거래량 증가가 미미해 추격 매도 리스크가 큼."
-    },
-    "OpenRouter": {
-     "decision": "SKIP",
-     "confidence": 70,
-     "reason": "숏 전략 최근 승률 45%·PF 1.09로 우위 약하고 거래량 증가도 미미합니다."
-    },
-    "반론위원": {
-     "decision": "ENTER",
-     "confidence": 75,
-     "reason": "1시간봉 ADX가 강하고 추세 정렬이 완벽해 숏 진입에 무리가 없다."
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-10T21:55:36.013763+00:00"
   },
   {
    "id": "kr_stock-277810-2026-12-10",
