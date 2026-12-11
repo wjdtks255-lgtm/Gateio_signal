@@ -1,0 +1,54 @@
+name: AI Team Editor
+
+# AI 분석팀 편집장: 코인 봇·주식 기록 결과를 team/ 에 공통 형식으로 정리 (주문·알림 없음)
+# 기존 파일은 읽기만 하고, team/signals.json · team/scorecard.json · team/grade_log.csv 만 커밋한다
+on:
+  workflow_run:
+    workflows: ["Gateio Signal Bot", "KR stock records"]
+    types: [completed]
+  schedule:
+    - cron: '13,43 * * * *'   # 예약 실행은 자주 밀려서 보조용
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: team-editor
+  cancel-in-progress: false
+
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      KR_BRANCH: claude/stock-morning-briefing-signals-ev46gr
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      # 주식 기록·퀀트 데이터는 주식 브랜치가 최신본이라 거기서 풀어 온다 (실패하면 main 의 파일 사용)
+      - name: Get latest KR data
+        run: |
+          mkdir -p "$RUNNER_TEMP/kr"
+          if git fetch -q --depth 1 origin "$KR_BRANCH" && git archive FETCH_HEAD kr_stock/signals.json kr_stock/quant | tar -x -C "$RUNNER_TEMP/kr"; then
+            echo "KR_ROOT=$RUNNER_TEMP/kr" >> "$GITHUB_ENV"
+          else
+            echo "KR_ROOT=." >> "$GITHUB_ENV"
+          fi
+      - run: python3 team/editor.py --kr-root "$KR_ROOT"
+      - name: Commit if changed
+        run: |
+          git add team/signals.json team/scorecard.json team/grade_log.csv
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Update AI team data [skip ci]"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

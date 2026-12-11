@@ -1540,6 +1540,15 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
             if not AI_IN_MESSAGE:
                 # 527건 분석상 AI 찬성/반대가 성적을 못 가려서 메시지에서는 뺀다 (기록은 실험용으로 계속)
                 ai_block = ""
+            try:
+                # AI 분석팀 등급: 같은 버전·방향·점수의 과거 실제 성적 (team/history.py). 실패해도 시그널은 그대로 나감
+                from team import history as team_history
+                team_stats = team_history.similar(
+                    team_history.load_history(), STRATEGY_VERSION, analysis["score"], direction)
+                active[symbol]["team"] = {"grade": team_history.grade(team_stats), **team_stats}
+                ai_block = (ai_block or "") + team_history.telegram_block(team_stats)
+            except Exception:
+                logging.exception("team grade failed for %s", symbol)
 
             exp_block = ""
             exp_result = None
