@@ -11,7 +11,7 @@
       "tp1": 43.42016384141806,
       "tp2": 41.73032768283611,
       "tp3": 39.47721280472686,
-      "stop_loss": 42.95005083622881,
+      "stop_loss": 42.93574739179049,
       "initial_stop": 46.461868926865556,
       "tp1_lock_price": 44.941016384141804,
       "tp2_lock_price": 43.42016384141806,
@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 42.4,
       "max_adv": 45.11,
-      "last_candle_ts": 1796963700,
+      "last_candle_ts": 1796964000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 48.34746770992888,
@@ -97,7 +97,7 @@
       "tp2_reached": false,
       "max_fav": 437.05,
       "max_adv": 445.35,
-      "last_candle_ts": 1796963700,
+      "last_candle_ts": 1796964000,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 42.11061196221709,
@@ -175,7 +175,7 @@
       "tp2_reached": false,
       "max_fav": 342.9,
       "max_adv": 347.85,
-      "last_candle_ts": 1796963700,
+      "last_candle_ts": 1796964000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 41.508471546598805,
@@ -249,7 +249,7 @@
       "tp2_reached": false,
       "max_fav": 249.05,
       "max_adv": 250.34,
-      "last_candle_ts": 1796963700,
+      "last_candle_ts": 1796964000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 35.24456987475081,
@@ -326,7 +326,7 @@
       "tp2_reached": false,
       "max_fav": 0.04609,
       "max_adv": 0.0469,
-      "last_candle_ts": 1796963700,
+      "last_candle_ts": 1796964000,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 37.323483248863944,
@@ -404,7 +404,7 @@
       "tp2_reached": false,
       "max_fav": 62.98,
       "max_adv": 64.13,
-      "last_candle_ts": 1796963700,
+      "last_candle_ts": 1796964000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 41.18977419053358,
@@ -481,7 +481,7 @@
       "tp2_reached": false,
       "max_fav": 142.5,
       "max_adv": 144.9,
-      "last_candle_ts": 1796963700,
+      "last_candle_ts": 1796964000,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 36.156413002777924,
@@ -539,6 +539,84 @@
         }
       },
       "msg_id": 5515
+    },
+    "SOL_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 57.95,
+      "entry_time": "2026-12-11T04:45:36.601824+00:00",
+      "leverage": 29,
+      "risk": 0.8402193640459524,
+      "atr": 0.7001828033716271,
+      "tp1": 56.89972579494256,
+      "tp2": 55.84945158988512,
+      "tp3": 54.44908598314187,
+      "stop_loss": 58.79021936404595,
+      "initial_stop": 58.79021936404595,
+      "tp1_lock_price": 57.84497257949426,
+      "tp2_lock_price": 56.89972579494256,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 57.95,
+      "max_adv": 57.95,
+      "last_candle_ts": 1796964300,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 33.969637449705516,
+      "rsi_15m": 43.50955779033399,
+      "adx_1h": 26.652579273655274,
+      "volume_surge": 0.7045546918007316,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (SHORT)",
+        "1H ADX 26.7 강한 추세 (+2)",
+        "1H EMA20 기울기 -0.96% (+1)",
+        "15M 캔들 몸통 0.91 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 1,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 80,
+        "votes": {
+          "Gemini": {
+            "decision": "ENTER",
+            "confidence": 82,
+            "reason": "정배열 추세, BTC 방향 일치 및 우수한 손익비 구조를 갖춤.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 70,
+            "reason": "RSI 과매도와 거래량 부진으로 진입 위험",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "24시간 급락 후 RSI 과매도 영역에서 추격 숏 진입은 리스크가 크고, 최근 동일 방향 전략의 승률이 낮아 기대수익이 불확실합니다.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "24시간 5% 하락 후 추격 숏이고 RSI 34 과매도 근접, 거래량 증가 없어 진입 부적합",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "1시간 RSI가 34로 과매도 근처라 추가 하락 여력이 부족합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      },
+      "msg_id": 5522
     }
   },
   "stats": {
@@ -660,33 +738,43 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-11T04:40:36.769330+00:00",
+    "time": "2026-12-11T04:45:36.601824+00:00",
     "btc": "SHORT",
-    "movers": 214,
+    "movers": 219,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 7,
     "funnel": {
-      "1H 추세 불일치": 27,
+      "1H 추세 불일치": 28,
       "1H RSI 범위 밖": 12,
-      "15M EMA 정렬 안 됨": 11,
-      "15M 캔들 몸통 약함": 9,
-      "EMA21에서 너무 멂(추격)": 1
+      "15M EMA 정렬 안 됨": 8,
+      "현재가 EMA9 반대편": 3,
+      "15M RSI 범위 밖": 1,
+      "15M 캔들 몸통 약함": 1
     }
   },
   "scan_agg": {
-    "since": "2026-12-11T04:40:36.769330+00:00",
+    "since": "2026-12-11T04:45:36.601824+00:00",
     "runs": 1,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 7,
     "funnel": {
-      "1H 추세 불일치": 27,
+      "1H 추세 불일치": 28,
       "1H RSI 범위 밖": 12,
-      "15M EMA 정렬 안 됨": 11,
-      "15M 캔들 몸통 약함": 9,
-      "EMA21에서 너무 멂(추격)": 1
+      "15M EMA 정렬 안 됨": 8,
+      "현재가 EMA9 반대편": 3,
+      "15M RSI 범위 밖": 1,
+      "15M 캔들 몸통 약함": 1
     },
     "btc": {
       "SHORT": 1
     }
+  },
+  "shadow_recent": {
+    "SOXL_USDT": "2026-12-11T04:45:36.601824+00:00",
+    "QQQ_USDT": "2026-12-11T04:45:36.601824+00:00",
+    "UNI_USDT": "2026-12-11T04:45:36.601824+00:00",
+    "PUMP_USDT": "2026-12-11T04:45:36.601824+00:00",
+    "INJ_USDT": "2026-12-11T04:45:36.601824+00:00",
+    "ONDO_USDT": "2026-12-11T04:45:36.601824+00:00"
   }
 }
