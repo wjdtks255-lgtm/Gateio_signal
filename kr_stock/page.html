@@ -212,6 +212,7 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .upd .tag.intraday{color:#0f766e;background:rgba(15,118,110,.12)}
 .upd .tag.weekly{color:#2563eb;background:rgba(37,99,235,.12)}
 .upd .tag.guide{color:#7c3aed;background:rgba(124,58,237,.12)}
+.upd .tag.fix{color:#b91c1c;background:rgba(185,28,28,.12)}
 .upd .ud .tm{display:block;margin-top:2px;font-size:11px}
 #lpager{display:flex;justify-content:center;align-items:center;gap:4px;padding:12px 0 0}#lpager[hidden]{display:none}
 #lpager button{min-width:34px;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--sub);font:inherit;font-size:13px;cursor:pointer}
@@ -1150,7 +1151,7 @@ const UPD_SOURCES = SOURCES.map(u => u.replace("signals.json", "updates.json"));
 const linkify = t => esc(t).replace(/https?:\/\/[^\s)]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 let UPD = [], updPage = 0, updCat = "all";
 const UPD_PER = 5;
-const UPD_CATS = {web: "웹", briefing: "모닝 브리핑", signal: "매수 후보", intraday: "장중 점검", weekly: "주간 결산", rule: "매매 기준", guide: "운영 안내"};
+const UPD_CATS = {web: "웹", briefing: "모닝 브리핑", signal: "매수 후보", intraday: "장중 점검", weekly: "주간 결산", rule: "매매 기준", guide: "운영 안내", fix: "오류 수리"};
 const catsOf = u => [].concat(u.cat || []);
 function renderUpdates(scroll){
   if (!UPD.length){ $("updates").innerHTML = '<div class="empty">업데이트 내역을 불러오지 못했습니다.</div>'; return; }
