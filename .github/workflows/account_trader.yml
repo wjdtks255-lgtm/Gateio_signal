@@ -67,10 +67,11 @@ jobs:
           # 성과 악화 브레이크: alert = 알림만(기본) / on = 실제 적용 / off = 끔 (저장소 변수 BRAKE_MODE)
           BRAKE_MODE: ${{ vars.BRAKE_MODE || 'alert' }}
           # 건당 위험 % (손절 1회당 계좌 손실). 바꾸려면 저장소 변수 RISK_PCT 설정
-          RISK_PCT: ${{ vars.RISK_PCT || '3' }}
-          # 최대 동시 포지션 상한 (기본 2). 잔고별: 100 미만 1개 / 100 이상 2개
-          MAX_POSITIONS: ${{ vars.MAX_POSITIONS || '2' }}
-          POSITION_TIERS: ${{ vars.POSITION_TIERS || '100:2' }}
+          # 12/11: 3% × 1개 → 1% × 최대 3개 (비중 작게 여러 개, 전부 손절돼도 합계 3% 로 예전 1개와 같음)
+          RISK_PCT: ${{ vars.RISK_PCT || '1' }}
+          # 최대 동시 포지션 상한 (기본 3). 잔고와 상관없이 3개 (같은 방향은 MAX_SAME_DIRECTION=2 개까지)
+          MAX_POSITIONS: ${{ vars.MAX_POSITIONS || '3' }}
+          POSITION_TIERS: ${{ vars.POSITION_TIERS || '0:3' }}
           # 자동매매 최소 거래량 배수 (기본 1.0, 코인은 1.5)
           STRICT_MIN_VOLUME: ${{ vars.STRICT_MIN_VOLUME || '1.0' }}
           STRICT_MIN_VOLUME_COIN: ${{ vars.STRICT_MIN_VOLUME_COIN || '1.5' }}
