@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-12T02:31:32+09:00",
+ "generated_at": "2026-12-12T02:46:20+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 5,
   "kr_stock": 2
  },
  "signals": [
@@ -90,156 +90,6 @@
    "created_at": "2026-12-11T16:45:40.414733+00:00"
   },
   {
-   "id": "crypto-ARB_USDT-2026-12-11T16:40:44.313056+00:00",
-   "market": "crypto",
-   "symbol": "ARB_USDT",
-   "name": "ARB",
-   "direction": "short",
-   "grade": "A",
-   "grade_at_entry": "A",
-   "score": 33,
-   "similar_cases": {
-    "n": 26,
-    "win_rate": 0.654,
-    "avg_r": 0.305,
-    "basis": "v5~v6"
-   },
-   "rule_score": 2,
-   "rule_score_max": 6,
-   "entry": 0.0958,
-   "stop": 0.0976,
-   "targets": [
-    0.0935,
-    0.0913,
-    0.0883
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (SHORT)",
-    "1H ADX 24.7 (+1)",
-    "1H EMA20 기울기 -0.47% (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 75
-   },
-   "dissent": null,
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "거래량 유입이 매우 저조하고 1H ADX가 약해 추세 지속력이 부족함"
-    },
-    "GPT-OSS": {
-     "decision": "SKIP",
-     "confidence": 70,
-     "reason": "RSI가 과열되지 않아 매도 근거가 약하고, ADX·거래량도 부족해 신뢰도가 낮음."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "ADX 24.7로 추세 강도가 약하고 거래량 증가가 미미하여 신뢰도가 낮음."
-    },
-    "OpenRouter": {
-     "decision": "SKIP",
-     "confidence": 80,
-     "reason": "이미 24시간 -5.1% 하락했고 ADX 약세·거래량 부족으로 숏 진입 근거가 불충분합니다."
-    },
-    "반론위원": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-11T16:40:44.313056+00:00"
-  },
-  {
-   "id": "crypto-APT_USDT-2026-12-11T16:30:48.227269+00:00",
-   "market": "crypto",
-   "symbol": "APT_USDT",
-   "name": "APT",
-   "direction": "short",
-   "grade": "A",
-   "grade_at_entry": "A",
-   "score": 50,
-   "similar_cases": {
-    "n": 35,
-    "win_rate": 0.6,
-    "avg_r": 0.279,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 0.3379,
-   "stop": 0.343,
-   "targets": [
-    0.3316,
-    0.3253,
-    0.3168
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (SHORT)",
-    "1H ADX 30.5 강한 추세 (+2)",
-    "1H EMA20 기울기 -0.51% (+1)"
-   ],
-   "votes": {
-    "for": 2,
-    "against": 3,
-    "valid": 5,
-    "verdict": "REJECT",
-    "avg_confidence": 71
-   },
-   "dissent": "필수 조건이 완벽히 충족되었고 결정적인 약점이 없어 진입합니다.",
-   "members": {
-    "Gemini": {
-     "decision": "ENTER",
-     "confidence": 70,
-     "reason": "BTC 숏 방향과 1H 추세가 일치하고 손익비가 양호함."
-    },
-    "GPT-OSS": {
-     "decision": "SKIP",
-     "confidence": 55,
-     "reason": "거래량 급증이 없어 진입 근거가 약함"
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "거래량 급증 부재와 50% 승률의 낮은 기대값으로 리스크 대비 수익이 불확실합니다."
-    },
-    "OpenRouter": {
-     "decision": "SKIP",
-     "confidence": 80,
-     "reason": "숏 방향과 추세는 맞지만 재돌파 조건이 모호하고 거래량 증가 및 전략 승률이 부족합니다."
-    },
-    "반론위원": {
-     "decision": "ENTER",
-     "confidence": 75,
-     "reason": "필수 조건이 완벽히 충족되었고 결정적인 약점이 없어 진입합니다."
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-11T16:30:48.227269+00:00"
-  },
-  {
    "id": "crypto-ZEC_USDT-2026-12-11T16:30:48.227269+00:00",
    "market": "crypto",
    "symbol": "ZEC_USDT",
@@ -249,9 +99,9 @@
    "grade_at_entry": "A",
    "score": 33,
    "similar_cases": {
-    "n": 26,
-    "win_rate": 0.654,
-    "avg_r": 0.305,
+    "n": 27,
+    "win_rate": 0.63,
+    "avg_r": 0.255,
     "basis": "v5~v6"
    },
    "rule_score": 2,
@@ -484,7 +334,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 63.88,
-   "stop": 62.3109,
+   "stop": 62.2318,
    "targets": [
     62.165,
     60.4499,
