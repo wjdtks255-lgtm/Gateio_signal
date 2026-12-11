@@ -106,6 +106,18 @@ def ict_open():
         return 0
 
 
+def one_r_usdt(h):
+    """거래 1건의 1R 금액(USDT). 실제 체결 기준 → 계획값 → 옛 기록은 손익 ÷ R 로 역산."""
+    for k in ("risk_real", "risk_usdt"):
+        v = bot.safe_float(h.get(k))
+        if v > 0:
+            return round(v, 4)
+    p, r = h.get("pnl"), h.get("r")
+    if p is not None and r not in (None, 0):
+        return round(abs(float(p) / float(r)), 4)
+    return None
+
+
 def auto_data():
     try:
         st = json.loads(Path("auto_state.json").read_text(encoding="utf-8"))
@@ -121,7 +133,7 @@ def auto_data():
                      "p": None if h.get("pnl") is None else round(float(h["pnl"]), 2),
                      "en": h.get("entry"), "ex": h.get("exit"), "lv": h.get("leverage"),
                      "et": str(h.get("entry_time") or "")[:19] + ("Z" if h.get("entry_time") else ""),
-                     "tp1": bool(h.get("tp1"))})
+                     "tp1": bool(h.get("tp1")), "eq": h.get("eq"), "ru": one_r_usdt(h)})
     hist.sort(key=lambda x: x["t"])
     eq = [[str(t)[:19] + "Z", round(float(v), 2)] for t, v in st.get("equity_log", [])]
     opn = []
@@ -133,7 +145,8 @@ def auto_data():
                     "lv": int(f(p.get("leverage"))), "sc": p.get("score"),
                     "tp1": bool(p.get("tp1_reached")), "tp2": bool(p.get("tp2_reached")),
                     "notional": round(f(p.get("margin")) * f(p.get("leverage")), 4),
-                    "risk_usdt": round(f(p.get("equity_at_entry")) * f(p.get("risk_pct"), 3) / 100.0, 4)})
+                    "risk_usdt": round(f(p.get("risk_usdt")) or f(p.get("equity_at_entry")) * f(p.get("risk_pct"), 3) / 100.0, 4),
+                    "eq": round(f(p.get("equity_at_entry")), 2) or None})
     brake = st.get("brake") or {}
     try:
         import auto_trader as at

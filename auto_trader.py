@@ -48,6 +48,9 @@ MAX_POSITIONS = int(os.getenv("MAX_POSITIONS") or "2")   # 절대 상한 (12/04:
 # 기본: 100 미만 1개 / 100 이상 2개 (MAX_POSITIONS 를 넘지 않음)
 POSITION_TIERS = os.getenv("POSITION_TIERS") or "100:2"
 RISK_PCT = float(os.getenv("RISK_PCT") or "3")        # 손절 1회당 계좌 손실 % (저장소 변수 RISK_PCT 로 조절)
+# 레버리지 상한 (12/11): 손절폭 기준 계산값이 46~50배까지 나와 장 마감 뒤 갭에 청산 위험 → 20배로 제한.
+# 손절 시 잃는 금액은 그대로이고, 증거금을 더 쓰는 대신 청산가가 훨씬 멀어짐 (위험 축소 방향만 허용)
+MAX_AUTO_LEVERAGE = max(1, min(20, int(os.getenv("MAX_AUTO_LEVERAGE") or "20")))
 
 # '확실한 시그널' 기준 (bot.py 의 기본 진입 조건을 모두 통과한 뒤 추가로 적용)
 STRICT_MIN_SCORE = int(os.getenv("STRICT_MIN_SCORE", "4"))        # 품질 점수 6점 만점 중
@@ -433,6 +436,7 @@ def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, lim
     notional = equity * risk_pct / 100.0 / (sl_pct / 100.0)
     leverage, _, _ = bot.calculate_reference_leverage(symbol, sl_pct, sig["volume"], sig["change"],
                                                       a.get("atr_ratio", 1.0))
+    leverage = min(leverage, MAX_AUTO_LEVERAGE)
     # 남은 자리 수만큼 가용 증거금을 나눠서, 이 포지션 증거금이 그 몫을 넘지 않게 제한
     free_slots = max(1, limit - occupied(state))
     max_margin = available * 0.95 / free_slots
@@ -471,6 +475,8 @@ def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, lim
         "score": a["score"],
         "margin": fill * filled * multiplier / leverage, "equity_at_entry": equity,
         "risk_pct": risk_pct,
+        # 실제 1R 금액 = 체결 수량 기준 손절 시 손실 (증거금 부족으로 수량이 줄면 계좌 % 보다 작아짐)
+        "risk_usdt": round(filled * multiplier * risk_dist, 4),
     }
     save_state(state)
     notify(
@@ -666,7 +672,9 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
              f" (가격 {pct:+.2f}%)",
              f"레버리지 {leverage}배 반영 <b>{pct * leverage:+.1f}%</b> (증거금 대비, 분할익절 전 기준)"]
     pnl = realized_pnl(symbol, bot.parse_iso(info.get("entry_time", ""), now))
-    risk_usdt = bot.safe_float(info.get("equity_at_entry")) * bot.safe_float(info.get("risk_pct"), RISK_PCT) / 100.0
+    risk_plan = bot.safe_float(info.get("equity_at_entry")) * bot.safe_float(info.get("risk_pct"), RISK_PCT) / 100.0
+    # R 은 실제 체결 수량의 1R 기준 (12/11 부터 기록). 없으면 계획 1R(잔고 × 위험%)
+    risk_usdt = bot.safe_float(info.get("risk_usdt")) or risk_plan
     state.setdefault("history", []).append({
         "closed_at": now.isoformat(), "symbol": symbol, "direction": info["direction"],
         "reason": final_reason, "entry": info["entry_price"], "exit": price, "leverage": leverage,
@@ -674,6 +682,9 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
         "tp1": bool(info.get("tp1_reached")), "tp2": bool(info.get("tp2_reached")),
         "pnl": round(pnl, 4) if pnl is not None else None,
         "r": round(pnl / risk_usdt, 3) if pnl is not None and risk_usdt > 0 else None,
+        "eq": round(bot.safe_float(info.get("equity_at_entry")), 2),           # 진입 당시 잔고
+        "risk_usdt": round(risk_plan, 4),                                        # 계획 1R (잔고 × 위험%)
+        "risk_real": info.get("risk_usdt"),                                      # 실제 1R (체결 수량 기준)
     })
     state["history"] = state["history"][-500:]
     state["trade_count"] = int(state.get("trade_count", 0)) + 1
@@ -1059,7 +1070,7 @@ def run_once() -> None:
             notify("⚠️ 양방향(dual) 포지션 모드입니다. 단방향(one-way) 모드로 바꿔야 자동매매가 동작합니다.")
             raise SystemExit("dual mode")
         notify(f"🤖 자동매매 시작 (약 5분마다 확인) | 잔고 {bot.safe_float(account.get('total')):.2f} USDT | "
-               f"최대 {max_positions_for(bot.safe_float(account.get('total')))}포지션 ({tiers_text()}) · 건당 위험 {RISK_PCT:g}% · 같은 방향 최대 {MAX_SAME_DIRECTION}개 · 추격 진입 제외 · AI 필터 {'ON' if ai_required() else 'OFF'} · 브레이크 {BRAKE_MODE}")
+               f"최대 {max_positions_for(bot.safe_float(account.get('total')))}포지션 ({tiers_text()}) · 건당 위험 {RISK_PCT:g}% · 레버리지 최대 {MAX_AUTO_LEVERAGE}배 · 같은 방향 최대 {MAX_SAME_DIRECTION}개 · 추격 진입 제외 · AI 필터 {'ON' if ai_required() else 'OFF'} · 브레이크 {BRAKE_MODE}")
     now = bot.utcnow()
     try:
         key_age_reminder(state, API_KEY, "자동매매(매매용)", now, notify)
@@ -1081,7 +1092,7 @@ def main() -> None:
     mode = "실거래" if LIVE else "테스트넷"
     logging.info("auto trader start: %s, equity %s USDT, dry_run=%s", mode, account.get("total"), DRY_RUN)
     notify(f"🤖 자동매매 시작 | 잔고 {bot.safe_float(account.get('total')):.2f} USDT | "
-           f"최대 {max_positions_for(bot.safe_float(account.get('total')))}포지션 ({tiers_text()}) · 건당 위험 {RISK_PCT:g}% · 같은 방향 최대 {MAX_SAME_DIRECTION}개 · 추격 진입 제외 · AI 필터 {'ON' if ai_required() else 'OFF'} · 브레이크 {BRAKE_MODE}")
+           f"최대 {max_positions_for(bot.safe_float(account.get('total')))}포지션 ({tiers_text()}) · 건당 위험 {RISK_PCT:g}% · 레버리지 최대 {MAX_AUTO_LEVERAGE}배 · 같은 방향 최대 {MAX_SAME_DIRECTION}개 · 추격 진입 제외 · AI 필터 {'ON' if ai_required() else 'OFF'} · 브레이크 {BRAKE_MODE}")
 
     state = load_state()
     last_scan = 0.0
