@@ -74,6 +74,7 @@ h2[id]{scroll-margin-top:12px}
 .pill.up{background:var(--up-soft);color:var(--up)} .pill.down{background:var(--down-soft);color:var(--down)}
 .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
 .pill.flat{background:var(--surface2);color:var(--sub)}
+.pill.grade{border:1px solid currentColor;background:none} .pill.grade.A{color:var(--ok)} .pill.grade.B{color:var(--sub)} .pill.grade.C{color:var(--warn)}
 .sample{margin-top:14px;font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:8px 10px}
 .sample.none{color:var(--muted);background:var(--soft,rgba(127,127,127,.08))}
 .list>.empty{padding:16px}
@@ -770,6 +771,7 @@ html.locked .nickbox .brand{display:block}
         <li>2차 목표가에 도달하거나 시그널 근거가 사라지면 종료합니다.</li>
         <li><b>보유 기한</b>은 시그널 다음 거래일부터 단기 10거래일, 중장기 60거래일입니다. 그때까지 목표가나 손절가에 닿지 않으면 마지막 날 종가로 정리합니다.</li>
         <li><b>종가 베팅</b>은 시그널 당일 종가에 산 것으로 봅니다. 종가가 진입 구간 위에서 끝나면 미진입, 손절가 아래에서 끝나면 무효입니다. 다음 거래일 <b>정규장 시가(09:00 동시호가)</b>로 정리합니다. 지난 3년 백테스트에서 종가 베팅의 수익은 대부분 밤사이 시가에 나왔고 장중에는 다시 빠졌기 때문입니다(2026-12-10까지 나온 시그널은 다음 거래일 오전 10시 이후 첫 확인 가격으로 정리).</li>
+        <li>종가 베팅 카드의 <b>등급</b>은 시그널을 낼 때 확인한 과거 비슷한 사례의 성적입니다. 다음 날 시가 정리 거래당 평균이 +0.5% 이상이면 A, 0% 초과면 B, 그 밖에는 C입니다. 과거 성적이라 앞으로의 결과를 보장하지 않습니다.</li>
         <li>성적은 맨 위의 유형 버튼으로 단기·종가 베팅·중장기를 나눠 볼 수 있습니다.</li>
         <li>진입 구간에 한 번도 닿지 않은 채 1차 목표가 위로 오르거나 보유 기한이 끝나면 실제로 살 수 없었던 시그널이므로 <b>미진입</b>으로 처리하고 통계에서 제외합니다.</li>
         <li>진입 구간에 닿기 전에 손절가를 먼저 이탈하면(시가 갭 하락 등) <b>무효</b>로 처리하고 통계에서 제외합니다.</li>
@@ -951,6 +953,14 @@ function normalize(s, closed){
   return {...s, type, closed, voided, entryMid: entry, exitPx: exit, gross, risk, bench, t1hit, label, cls,
           key: s.signal_date + " " + (s.signal_time || "08:47")};
 }
+// AI 분석팀 등급: 종가 베팅은 15:07 과거 사례 점검(similar.py) 평균으로 (team/kr_grade.py 와 같은 기준)
+function closeGrade(r){
+  const b = r.type === "close" && r.backtest;
+  if (!b || typeof b.avg !== "number") return "";
+  const g = b.result === "FAIL" ? "C" : b.avg >= 0.5 ? "A" : b.avg > 0 ? "B" : "C";
+  const info = `과거 비슷한 사례 ${(b.n || 0).toLocaleString("ko-KR")}번, 다음 날 시가 정리 거래당 평균 ${pct(b.avg)}`;
+  return ` <span class="pill grade ${g}" title="${info}" aria-label="AI 분석팀 등급 ${g}: ${info}">등급 ${g} · 과거 평균 ${pct(b.avg)}</span>`;
+}
 const net = r => r.gross == null ? null : r.gross - (useCost ? COST : 0);
 const rmul = r => r.gross == null || r.risk <= 0 ? null : (r.exitPx - r.entryMid - (useCost ? r.entryMid * COST / 100 : 0)) / r.risk;
 
@@ -1107,7 +1117,7 @@ function renderList(keep){
           <div class="r num">${sub}</div>
         </div>
       </div>
-      <div><span class="pill ${r.cls}">${r.label}</span>${r.t1hit && !r.closed ? ' <span class="pill ok">1차 목표 도달</span>' : ""}</div>
+      <div><span class="pill ${r.cls}">${r.label}</span>${r.t1hit && !r.closed ? ' <span class="pill ok">1차 목표 도달</span>' : ""}${closeGrade(r)}</div>
       <div class="prices">
         <div><span>진입</span><b class="num">${won(r.entryMid)}</b></div>
         <div><span>${r.closed ? "청산" : "현재"}</span><b class="num">${won(r.exitPx)}</b></div>
