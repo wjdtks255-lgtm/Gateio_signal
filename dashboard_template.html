@@ -1028,10 +1028,6 @@ function openInstall(txt, link) {
   $("install").hidden = false;
   clearTimeout(openInstall.t); openInstall.t = setTimeout(() => { $("install").hidden = true; }, 15000);  // 화면을 오래 가리지 않게 15초 뒤 자동으로 숨김
 }
-function autoInstall() {  // 자동으로 띄우는 건 최대 3번까지 (상단 설치 버튼은 언제든 사용 가능)
-  const n = +(store.get("installN") || 0); if (store.get("installX") || n >= 3) return;
-  store.set("installN", String(n + 1)); installGuide();
-}
 function installGuide() {
   const here = location.href.split("#")[0];
   if (deferred) return openInstall("홈 화면에 추가하면 앱처럼 바로 열려요.");
@@ -1047,7 +1043,7 @@ function installGuide() {
   if (isAndroid) return openInstall("오른쪽 위 ⋮ 메뉴 → '앱 설치' 또는 '홈 화면에 추가'. (메뉴의 '데스크톱 사이트'가 켜져 있으면 꺼주세요)");
   return openInstall("주소창 오른쪽의 설치 아이콘(⊕) 또는 브라우저 메뉴 → '앱 설치'를 눌러주세요.");
 }
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; autoInstall(); });
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });  // 하단 안내는 자동으로 띄우지 않음 (상단 설치 버튼으로만)
 window.addEventListener("appinstalled", () => { deferred = null; openInstall("설치됐어요! 홈 화면(또는 앱 목록)에서 '게이트봇'을 찾아보세요. 1~2분 걸릴 수 있어요."); $("installBtn").hidden = true; $("installTop").hidden = true; });
 $("installBtn").addEventListener("click", async () => {
   if (!deferred) return installGuide();
@@ -1062,7 +1058,6 @@ $("installBtn").addEventListener("click", async () => {
 $("installTop").addEventListener("click", installGuide);
 $("installX").addEventListener("click", () => { $("install").hidden = true; store.set("installX", "1"); });
 if (!standalone) $("installTop").hidden = false;
-if (!standalone && (isIOS || inApp)) setTimeout(autoInstall, 2500);
 
 // ── 시그널 상세 (종료된 시그널을 누르면 진입~종료 구간 캔들과 목표가) ──
 const CANDLE = "https://api.gateio.ws/api/v4/futures/usdt/candlesticks";
