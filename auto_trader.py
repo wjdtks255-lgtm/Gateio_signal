@@ -274,7 +274,8 @@ def tiers_text() -> str:
     parts, low = [], 0.0
     tiers = parse_tiers(POSITION_TIERS)
     for threshold, count in tiers:
-        parts.append(f"{low:g}~{threshold:g}$ {max_positions_for(low)}개")
+        if threshold > low:  # "0:3" 처럼 0 부터 시작하면 빈 구간은 생략
+            parts.append(f"{low:g}~{threshold:g}$ {max_positions_for(low)}개")
         low = threshold
     parts.append(f"{low:g}$ 이상 {max_positions_for(low)}개")
     return " / ".join(parts)
