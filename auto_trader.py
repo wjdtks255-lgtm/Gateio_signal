@@ -414,6 +414,20 @@ def ai_approves(sig: Dict[str, Any]) -> Tuple[bool, str]:
 
 
 # ───────────────────────────── 진입 ─────────────────────────────
+def experiment_tags(sig: Dict[str, Any], now: datetime) -> Dict[str, Any]:
+    """진입 시점의 실험 판정 (experiments.py) — 실거래 결과를 실험별로 비교하려고 기록만 함."""
+    try:
+        import experiments
+        res = experiments.evaluate({
+            "symbol": sig["symbol"], "direction": sig["direction"],
+            "category": bot.get_asset_category(sig["symbol"]), "price": sig["price"],
+            "analysis": sig["analysis"], "btc_bias": sig.get("btc_bias"), "now_ts": int(now.timestamp())})
+        return {t["key"]: (None if t["ok"] is None else int(t["ok"])) for t in res["tags"]}
+    except Exception:
+        logging.exception("experiment tags failed for %s", sig.get("symbol"))
+        return {}
+
+
 def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, limit: int = MAX_POSITIONS,
                   risk_pct: float = RISK_PCT) -> None:
     symbol, direction, a = sig["symbol"], sig["direction"], sig["analysis"]
@@ -477,6 +491,7 @@ def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, lim
         "risk_pct": risk_pct,
         # 실제 1R 금액 = 체결 수량 기준 손절 시 손실 (증거금 부족으로 수량이 줄면 계좌 % 보다 작아짐)
         "risk_usdt": round(filled * multiplier * risk_dist, 4),
+        "tags": experiment_tags(sig, now),  # 실험 판정 (기록만, 매매에는 영향 없음)
     }
     save_state(state)
     notify(
@@ -685,6 +700,7 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
         "eq": round(bot.safe_float(info.get("equity_at_entry")), 2),           # 진입 당시 잔고
         "risk_usdt": round(risk_plan, 4),                                        # 계획 1R (잔고 × 위험%)
         "risk_real": info.get("risk_usdt"),                                      # 실제 1R (체결 수량 기준)
+        "tags": info.get("tags") or {},                                          # 진입 시 실험 판정
     })
     state["history"] = state["history"][-500:]
     state["trade_count"] = int(state.get("trade_count", 0)) + 1

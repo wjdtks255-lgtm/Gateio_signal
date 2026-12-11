@@ -503,6 +503,11 @@ body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 
         <div class="note" id="filterNote"></div>
       </div>
     </div>
+    <div class="card" id="rejCard" hidden>
+      <h2>필터 검증 <span class="sub">탈락한 신호가 들어갔다면</span></h2>
+      <div id="rejBody"></div>
+      <div class="note" id="rejNote"></div>
+    </div>
     <div class="card">
       <h2><span class="dot" style="background:var(--s2)"></span>새 매매법 실험 · ICT 스윕 1H</h2>
       <div class="kpis" id="ictKpi"></div>
@@ -969,8 +974,21 @@ function renderExp() {
       <div class="m"><span>통과 <b class="num ${cls(x.ap)}">${x.np}건 ${fR(x.ap)}</b>${x.sp ? ` <span class="muted">(그림자 ${x.sp})</span>` : ""}${x.wp != null ? ` · 승률 ${Math.round(x.wp * 100)}%` : ""}</span>
         <span>미달 <span class="num ${cls(x.af)}">${x.nf}건 ${fR(x.af)}</span></span>
         ${x.naa ? `<span>자동기준+통과 <span class="num ${cls(x.aa)}">${x.naa}건 ${fR(x.aa)}</span></span>` : ""}
+        ${x.nr ? `<span>실거래 통과 <span class="num ${cls(x.ar)}">${x.nr}건 ${fR(x.ar)}</span></span>` : ""}
         ${x.open ? `<span>진행 중 ${x.open}건</span>` : ""}<span>${x.np}/30</span></div></div>`;
   }).join("");
+}
+
+// ── 필터 검증: 필터에 걸려 탈락한 신호를 그대로 들어갔다고 치고 계산한 결과 ──
+function renderReject() {
+  const J = DATA.reject; $("rejCard").hidden = !J;
+  if (!J) return;
+  const rows = J.rows || [];
+  const verdict = x => x.n < 30 ? '<span class="muted">수집 중</span>' : x.avg <= -0.1 ? '<span class="pos">잘 거름 ✅</span>' : x.avg >= 0.1 ? '<span class="neg">좋은 신호 막음 ⚠️</span>' : '<span class="muted">차이 작음</span>';
+  $("rejBody").innerHTML = rows.length ? `<table class="gtable"><tr><th>필터</th><th>건수</th><th>승률</th><th>평균</th><th>판정</th></tr>` +
+    rows.map(x => `<tr><td>${esc(x.k)}</td><td class="num">${x.n}</td><td class="num">${Math.round(x.w * 100)}%</td><td class="num ${cls(x.avg)}">${fR(x.avg)}</td><td>${verdict(x)}</td></tr>`).join("") + "</table>"
+    : `<div class="empty">결과 계산 중이에요 (신호 뒤 최대 24시간)</div>`;
+  $("rejNote").textContent = `필터에 걸려 탈락한 신호도 "그때 들어갔다면" 결과를 현행 청산 규칙으로 계산해요. 평균이 마이너스면 필터가 나쁜 거래를 잘 거르는 것, 플러스면 좋은 신호까지 막고 있을 수 있어요. 30건 이상부터 판정.` + (J.pending ? ` · 결과 대기 ${J.pending}건` : "");
 }
 
 // ── 연구 진행판 ──
@@ -1010,7 +1028,7 @@ document.addEventListener("click", e => { const b = e.target.closest("#boardTeam
 // ── 연구 ──
 function renderLab() {
   renderBoard();
-  renderExp();
+  renderExp(); renderReject();
   // 그림자 기록 결과(슬롯 가득으로 못 잡은 신호, 같은 청산 규칙으로 재생)도 검증 표본에 합산
   const SR = (DATA.shadowRows || []).map(r => ({ ...r, v: DATA.version, sh: 1 }));
   const cur = [...DATA.signal.filter(r => r.v >= 5), ...SR].sort((p, q) => p.t < q.t ? -1 : 1), ap = cur.filter(r => r.a === 1), am = cur.filter(r => r.a === 0);
