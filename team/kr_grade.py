@@ -115,6 +115,11 @@ def _close_grade(sim: Optional[Dict[str, Any]]) -> Optional[str]:
 def grade_signal(s: Dict[str, Any], live: Dict[str, Dict[str, Any]], quant_dir: Path) -> Dict[str, Any]:
     kind = s.get("type") or "swing"
     if kind == "close":
+        bt = s.get("backtest")
+        if isinstance(bt, dict) and bt.get("avg") is not None:
+            # 15:07 시그널 때 similar.py 로 점검한 결과 (통과한 종목만 시그널이 나감)
+            sim = {**bt, "result": bt.get("result", "PASS")}
+            return {"grade": _close_grade(sim), "basis": "backtest", "similar_cases": sim}
         sim = close_bet_similar(quant_dir, str(s.get("signal_date") or ""), str(s.get("code") or ""))
         return {"grade": _close_grade(sim), "basis": "backtest" if sim else "backtest_pending", "similar_cases": sim}
     rec = live.get(kind) or {}
