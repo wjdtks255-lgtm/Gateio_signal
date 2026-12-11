@@ -194,6 +194,43 @@ def slots_from_state(st):
     return out
 
 
+EXP_N = 30        # 판정에 필요한 통과 건수
+EXP_MIN_FAIL = 10  # 미달이 이보다 적으면 '거의 다 통과' = 거르는 효과 없음
+EXP_DIFF = 0.1     # 통과 평균 - 미달 평균 이 이 이상이어야 유망
+
+
+def exp_stage(seq):
+    """실험 단계 판정 (시간순). 통과 30건까지 = 1차, 그 뒤 = 재확인.
+    1차에서 유망(차이 ≥ +0.1R)이면 그 뒤 새 데이터로 30건 더 재확인해야 채택 후보.
+    1차에서 효과 없음·차이 작음, 또는 재확인 실패면 끝 → 화면에서 '끝난 실험'으로 치움 (연구 때 코드에서도 뺌)."""
+    seq = sorted(seq)
+    avg = lambda v: round(sum(v) / len(v), 3) if v else None
+    n_pass, cut = 0, len(seq)
+    for i, (_, ok, _) in enumerate(seq):
+        n_pass += ok
+        if n_pass >= EXP_N:
+            cut = i + 1
+            break
+    d, c = seq[:cut], seq[cut:]
+    dp, df = [r for _, ok, r in d if ok], [r for _, ok, r in d if not ok]
+    cp, cf = [r for _, ok, r in c if ok], [r for _, ok, r in c if not ok]
+    out = {"cp": len(cp), "cap": avg(cp), "cf": len(cf), "caf": avg(cf), "dap": avg(dp), "daf": avg(df)}
+    if len(dp) < EXP_N:
+        return {**out, "st": "wip"}
+    if len(df) < EXP_MIN_FAIL:
+        return {**out, "st": "drop", "why": f"미달 {len(df)}건뿐 — 거의 다 통과해서 거르는 효과 없음"}
+    diff = avg(dp) - avg(df)
+    if diff <= -EXP_DIFF:
+        return {**out, "st": "drop", "why": f"통과 {avg(dp):+.2f}R < 미달 {avg(df):+.2f}R"}
+    if diff < EXP_DIFF:
+        return {**out, "st": "drop", "why": f"차이 작음 ({diff:+.2f}R)"}
+    if len(cp) < EXP_N:
+        return {**out, "st": "recheck"}
+    if len(cf) >= EXP_MIN_FAIL // 2 and avg(cp) - avg(cf) >= EXP_DIFF and avg(cp) > 0:
+        return {**out, "st": "adopt", "why": f"재확인 통과 {avg(cp):+.2f}R vs 미달 {avg(cf):+.2f}R"}
+    return {**out, "st": "drop", "why": f"재확인 실패 ({avg(cp):+.2f}R vs {avg(cf) if cf else 0:+.2f}R)"}
+
+
 def experiment_board():
     """실험 현황: experiments.csv(진입 시 판정) + trades.csv(종료 결과)를 entry_time·symbol 로 합쳐 실험별 성적."""
     path = Path("experiments.csv")
@@ -225,6 +262,7 @@ def experiment_board():
                 if res is None:
                     st["open"] += 1
                     continue
+                st.setdefault("seq", []).append((row["entry_time"][:19], bool(ok), res[0]))
                 st["pass" if ok else "fail"].append(res[0])
                 if ok and res[1] == 1:
                     st["apass"].append(res[0])
@@ -244,6 +282,7 @@ def experiment_board():
                 continue
             st = stats.setdefault(k, {"pass": [], "fail": [], "open": 0, "apass": []})
             st["pass" if ok else "fail"].append(sr["r"])
+            st.setdefault("seq", []).append((sr["e"][:19], bool(ok), sr["r"]))
             st["sp" if ok else "sf"] = st.get("sp" if ok else "sf", 0) + 1
             if ok and sr["a"] == 1:
                 st["apass"].append(sr["r"])
@@ -254,7 +293,8 @@ def experiment_board():
             continue
         st = stats.get(k, {"pass": [], "fail": [], "open": 0, "apass": []})
         avg = lambda v: round(sum(v) / len(v), 3) if v else None
-        out.append({"k": k, "n": meta[k][0], "since": meta[k][1], "np": len(st["pass"]), "nf": len(st["fail"]),
+        out.append({**exp_stage(st.get("seq", [])),
+                    "k": k, "n": meta[k][0], "since": meta[k][1], "np": len(st["pass"]), "nf": len(st["fail"]),
                     "ap": avg(st["pass"]), "af": avg(st["fail"]), "wp": round(sum(x > 0 for x in st["pass"]) / len(st["pass"]), 3) if st["pass"] else None,
                     "naa": len(st["apass"]), "aa": avg(st["apass"]), "open": st["open"], "sp": st.get("sp", 0), "sf": st.get("sf", 0),
                     "nr": len(st.get("real", [])), "ar": avg(st.get("real", []))})

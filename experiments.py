@@ -79,12 +79,8 @@ def _zl1h_pullback(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     return ok, f"1H ZLSMA {'반대편(깊은 눌림)' if ok else '같은편'}"
 
 
-EXPERIMENTS.append(Experiment(
-    key="zl1h_pullback",
-    name="1H ZLSMA 깊은 눌림",
-    since="2026-12-08",
-    check=_zl1h_pullback,
-))
+# 12/11 정리: 30건 넘게 쌓여 '효과 없음' → 실험 목록에서 뺌 (함수는 통합 매매법이 씀)
+#   1H ZLSMA 깊은 눌림  통과 58건 -0.44R vs 미달 17건 +0.25R
 
 
 # ── research/lab.py (2026-12-08, 시그널 526건 · 조건 34개 시험) 에서 앞·뒤 절반 모두 +0.10R 이상 우세했던 조건 ──
@@ -184,10 +180,9 @@ def _cci_check(ctx: Dict[str, Any], tf: str, sec: int, mode: str) -> Tuple[Optio
     return ok, f"4H CCI {cc[-1]:.0f}"
 
 
-for _k, _n, _f in (("m15_resume", "15M 추세 재개", _m15_resume),
-                   ("h1_supertrend", "1H 슈퍼트렌드 일치", _h1_supertrend),
-                   ("h1_macd_pullback", "1H MACD 눌림 중", _h1_macd_not_rising),
-                   ("btc_h4_same", "BTC 4H 같은 방향", _btc_h4_same),
+# 12/11 정리 ('효과 없음'으로 뺌): 15M 추세 재개 통과 49건 -0.40R vs 미달 26건 -0.06R ·
+#   1H 슈퍼트렌드 일치 70건 -0.33R vs 5건 +0.37R · 1H MACD 눌림 중 63건 -0.43R vs 12건 +0.47R
+for _k, _n, _f in (("btc_h4_same", "BTC 4H 같은 방향", _btc_h4_same),
                    ("h4_cci_recovered", "4H CCI 눌림 복귀", lambda ctx: _cci_check(ctx, "4h", 14400, "recovered")),
                    ("m15_cci_calm", "15M CCI 과열 아님", lambda ctx: _cci_check(ctx, "15m", 900, "calm"))):
     EXPERIMENTS.append(Experiment(key=_k, name=_n, since="2026-12-08", check=_f))
@@ -235,7 +230,7 @@ def _unified(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     return score >= UNIFIED_MIN, detail
 
 
-EXPERIMENTS.append(Experiment(key="unified_v1", name="통합 매매법 v1", since="2026-12-08", check=_unified))
+# 12/11 정리: 통합 매매법 v1 통과 52건 -0.36R vs 미달 20건 -0.14R → 실험 목록에서 뺌 (v2 가 이어받음)
 
 
 # ── 통합 매매법 v2 (2026-12-10, lab.py 재판정: 시그널 563건, 조건 66개) ──

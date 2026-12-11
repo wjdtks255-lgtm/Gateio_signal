@@ -480,7 +480,7 @@ body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 
     <div class="card">
       <h2>실험 현황 <span class="sub" id="expSub"></span></h2>
       <details class="expwrap" id="expWrap"><summary id="expSum"></summary><div id="expBoard"></div></details>
-      <div class="note">통과 = 그 조건을 만족한 시그널 · 30건 쌓이고 미달보다 확실히 좋으면 자동매매에 적용 검토</div>
+      <div class="note">통과 = 그 조건을 만족한 시그널 · 통과 30건이 차면 판정: 미달보다 +0.1R 이상 좋으면 새 데이터로 30건 재확인, 아니면 치움 · 재확인도 통과해야 자동매매 적용 검토</div>
     </div>
     <div class="card">
       <h2>매매법 완성 과정</h2>
@@ -959,24 +959,30 @@ function renderExp() {
   if (!E || !E.list.length) { $("expBoard").innerHTML = '<div class="empty">실험 기록이 아직 없어요</div>'; $("expSub").textContent = ""; return; }
   const SH = DATA.shadow || { n: 0 };
   $("expSub").textContent = `기록 ${E.rows}건 · 종료 ${E.closed}건` + (SH.n ? ` · 그림자 +${SH.n}건` : "");
-  const list = [...E.list].sort((a, b) => (b.k.startsWith("unified") ? 1 : 0) - (a.k.startsWith("unified") ? 1 : 0));
-  const verdict = x => { const d = x.ap != null && x.af != null ? x.ap - x.af : null; return x.np >= 30 && d != null ? (d >= 0.1 ? "good" : d <= -0.1 ? "bad" : "flat") : "wip"; };
-  const vc = k => list.filter(x => verdict(x) === k).length;
-  $("expSum").innerHTML = `<span>실험 ${list.length}개 · <b class="pos" style="font-weight:500">유망 ${vc("good")}</b> · <b class="neg" style="font-weight:500">효과 없음 ${vc("bad")}</b> · 차이 작음 ${vc("flat")} · 수집 중 ${vc("wip")}</span>`;
-  $("expBoard").innerHTML = list.map(x => {
-    const diff = x.ap != null && x.af != null ? x.ap - x.af : null;
-    let badge = '<span class="pill">수집 중</span>';
-    if (x.np >= 30 && diff != null) badge = diff >= 0.1 ? '<span class="pill pos">유망 · 자동봇 검토</span>' : diff <= -0.1 ? '<span class="pill neg">효과 없음</span>' : '<span class="pill">차이 작음</span>';
-    else if (x.np >= 10 && diff != null) badge = diff > 0 ? '<span class="pill acc">좋은 출발</span>' : '<span class="pill warn">지켜보는 중</span>';
-    const pct = Math.min(100, x.np / 30 * 100);
+  // 단계: wip(1차 수집) → recheck(유망 → 새 데이터로 재확인) → adopt(채택 후보) / drop(치움). 끝난 것은 아래 접힘으로
+  const st = x => x.st || "wip";
+  const live = E.list.filter(x => st(x) === "wip" || st(x) === "recheck").sort((a, b) => (st(b) === "recheck") - (st(a) === "recheck") || b.np - a.np);
+  const done = E.list.filter(x => st(x) === "adopt" || st(x) === "drop");
+  const cnt = k => E.list.filter(x => st(x) === k).length;
+  $("expSum").innerHTML = `<span>진행 ${live.length}개 · 1차 수집 ${cnt("wip")} · <b class="acc" style="font-weight:500">재확인 ${cnt("recheck")}</b> · <b class="pos" style="font-weight:500">채택 후보 ${cnt("adopt")}</b> · 치운 것 ${cnt("drop")}</span>`;
+  const row = x => {
+    const rc = st(x) === "recheck";
+    let badge = '<span class="pill">1차 수집 중</span>';
+    if (rc) badge = '<span class="pill acc">유망 · 새 데이터로 재확인</span>';
+    else if (x.np >= 10 && x.ap != null && x.af != null) badge = x.ap - x.af > 0 ? '<span class="pill acc">좋은 출발</span>' : '<span class="pill warn">지켜보는 중</span>';
+    const n = rc ? x.cp : x.np, pct = Math.min(100, n / 30 * 100);
+    const main = rc ? `재확인 통과 <b class="num ${cls(x.cap)}">${x.cp}건 ${fR(x.cap)}</b> · 미달 <span class="num ${cls(x.caf)}">${x.cf}건 ${fR(x.caf)}</span> <span class="muted">(1차 ${fR(x.dap)} vs ${fR(x.daf)})</span>`
+      : `통과 <b class="num ${cls(x.ap)}">${x.np}건 ${fR(x.ap)}</b>${x.sp ? ` <span class="muted">(그림자 ${x.sp})</span>` : ""}${x.wp != null ? ` · 승률 ${Math.round(x.wp * 100)}%` : ""}</span><span>미달 <span class="num ${cls(x.af)}">${x.nf}건 ${fR(x.af)}</span>`;
     return `<div class="exp ${x.k.startsWith("unified") ? "uni" : ""}"><div class="h">${x.k.startsWith("unified") ? "🏁 " : ""}${esc(x.n)}<span class="sp"></span>${badge}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="m"><span>통과 <b class="num ${cls(x.ap)}">${x.np}건 ${fR(x.ap)}</b>${x.sp ? ` <span class="muted">(그림자 ${x.sp})</span>` : ""}${x.wp != null ? ` · 승률 ${Math.round(x.wp * 100)}%` : ""}</span>
-        <span>미달 <span class="num ${cls(x.af)}">${x.nf}건 ${fR(x.af)}</span></span>
-        ${x.naa ? `<span>자동기준+통과 <span class="num ${cls(x.aa)}">${x.naa}건 ${fR(x.aa)}</span></span>` : ""}
+      <div class="m"><span>${main}</span>
         ${x.nr ? `<span>실거래 통과 <span class="num ${cls(x.ar)}">${x.nr}건 ${fR(x.ar)}</span></span>` : ""}
-        ${x.open ? `<span>진행 중 ${x.open}건</span>` : ""}<span>${x.np}/30</span></div></div>`;
-  }).join("");
+        ${x.open ? `<span>진행 중 ${x.open}건</span>` : ""}<span>${rc ? "재확인 " : ""}${n}/30</span></div></div>`;
+  };
+  const doneRow = x => `<div class="exp"><div class="h">${esc(x.n)}<span class="sp"></span>${st(x) === "adopt" ? '<span class="pill pos">채택 후보 · 자동봇 검토</span>' : '<span class="pill">치움</span>'}</div>
+      <div class="m"><span>${esc(x.why || "")}</span><span>통과 ${x.np}건 ${fR(x.ap)} · 미달 ${x.nf}건 ${fR(x.af)}</span></div></div>`;
+  $("expBoard").innerHTML = (live.length ? live.map(row).join("") : '<div class="empty">진행 중인 실험이 없어요</div>') +
+    (done.length ? `<details class="bstage"><summary>끝난 실험 <span class="muted" style="font-weight:400">${done.length}</span></summary>${done.map(doneRow).join("")}</details>` : "");
 }
 
 // ── 필터 검증: 필터에 걸려 탈락한 신호를 그대로 들어갔다고 치고 계산한 결과 ──
@@ -996,7 +1002,10 @@ let boardTeam = "all";
 const STAGES = [["verify", "🔬 검증 중", true], ["test", "🧪 시험 중", true], ["wait", "⏳ 대기", false], ["adopt", "✅ 가져간 것", false], ["drop", "🗑 버린 것", false]];
 const TEAM_IC = { ind: "📊", str: "🧭", exit: "🎯", risk: "🛡", ops: "⚙️" };
 function boardProgress(it) {
-  if (it.exp && DATA.exp) { const x = (DATA.exp.list || []).find(e => e.k === it.exp); if (x) return [x.np, 30, `통과 ${x.np}/30건` + (x.ap != null ? ` · ${fR(x.ap)}` : "")]; }
+  if (it.exp && DATA.exp) { const x = (DATA.exp.list || []).find(e => e.k === it.exp);
+    if (x && x.st === "recheck") return [x.cp, 30, `재확인 ${x.cp}/30건` + (x.cap != null ? ` · ${fR(x.cap)}` : "") + ` (1차 ${fR(x.dap)})`];
+    if (x && (x.st === "drop" || x.st === "adopt")) return [30, 30, (x.st === "adopt" ? "채택 후보 · " : "끝남 · ") + (x.why || "")];
+    if (x) return [x.np, 30, `통과 ${x.np}/30건` + (x.ap != null ? ` · ${fR(x.ap)}` : "")]; }
   const SR = DATA.shadowRows || [];
   if (it.shadow) { const n = (DATA.shadow || {}).n || 0; return [n, it.target || 100, `기록 ${n}건 · 결과 나옴 ${SR.length}건` + (it.target ? ` (목표 ${it.target})` : "")]; }
   if (it.since && it.target) { const ns = SR.filter(r => r.e >= it.since).length, n = DATA.signal.filter(r => r.e >= it.since).length + ns;
