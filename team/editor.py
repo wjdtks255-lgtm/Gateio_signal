@@ -24,8 +24,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import history as team_history  # noqa: E402
+import kr_grade  # noqa: E402
 
-TEAM_VERSION = "1.1"
+TEAM_VERSION = "1.2"
 KST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
 TEAM_DIR = ROOT / "team"
@@ -134,9 +135,11 @@ def coin_signals(state: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 # ───────────────────────── 주식 ─────────────────────────
 
-def kr_signals(data: Dict[str, Any]) -> List[Dict[str, Any]]:
+def kr_signals(data: Dict[str, Any], quant_dir: Path) -> List[Dict[str, Any]]:
     out = []
+    live = kr_grade.live_record(data.get("closed") or [])
     for item in data.get("active") or []:
+        g = kr_grade.grade_signal(item, live, quant_dir)
         code = str(item.get("code") or "")
         when = f"{item.get('signal_date', '')} {item.get('signal_time', '')}".strip()
         try:
@@ -151,8 +154,10 @@ def kr_signals(data: Dict[str, Any]) -> List[Dict[str, Any]]:
             "name": item.get("name"),
             "exchange": item.get("market"),
             "direction": "long",
-            "grade": None,  # 주식 팀 점수는 3단계에서 붙임
+            "grade": g["grade"],
             "score": None,
+            "grade_basis": g["basis"],
+            "similar_cases": g["similar_cases"],
             "type": item.get("type"),
             "entry": entry if isinstance(entry, list) else [entry],
             "stop": item.get("stop"),
@@ -244,15 +249,16 @@ def write_if_changed(path: Path, payload: Dict[str, Any]) -> bool:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kr-signals", default=str(ROOT / "kr_stock" / "signals.json"),
-                    help="주식 signals.json 경로 (워크플로에서는 주식 브랜치 최신본을 넘김)")
+    ap.add_argument("--kr-root", default=str(ROOT),
+                    help="kr_stock/ 이 있는 폴더 (워크플로에서는 주식 브랜치 최신본을 풀어서 넘김)")
     args = ap.parse_args()
+    kr_root = Path(args.kr_root)
 
     now = datetime.now(KST).isoformat(timespec="seconds")
     state = load_json(ROOT / "gate_state.json") or {}
-    kr = load_json(Path(args.kr_signals)) or {}
+    kr = load_json(kr_root / "kr_stock" / "signals.json") or {}
 
-    signals = coin_signals(state) + kr_signals(kr)
+    signals = coin_signals(state) + kr_signals(kr, kr_root / "kr_stock" / "quant")
     signals.sort(key=lambda s: str(s.get("created_at") or ""), reverse=True)
 
     TEAM_DIR.mkdir(exist_ok=True)
@@ -263,7 +269,10 @@ def main() -> None:
             "crypto": (f"같은 버전·방향·점수 과거 거래 {team_history.MIN_N}건 이상일 때 평균 "
                        f"+{team_history.GRADE_A_R}R 이상 A, 0R 이상 B, 미만 C. 부족하면 null"),
             "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
-            "kr_stock": "아직 등급 없음 (3단계)"},
+            "kr_stock_close": (f"종가 베팅: 퀀트 백테스트 비슷한 사례(similar.py) 통과 + 거래당 평균 "
+                               f"+{kr_grade.CLOSE_A}% 이상 A, 0% 초과 B, 그 외 C. 당일 데이터 갱신 전이면 null"),
+            "kr_stock_swing_long": (f"단기·중장기: 같은 유형 실전 종료 {kr_grade.MIN_N_LIVE}건 이상일 때 "
+                                    f"거래당 평균 +{kr_grade.LIVE_A}% 이상 A, 0% 이상 B, 미만 C. 부족하면 null")},
         "count": {"crypto": sum(s["market"] == "crypto" for s in signals),
                   "kr_stock": sum(s["market"] == "kr_stock" for s in signals)},
         "signals": signals,
@@ -272,6 +281,8 @@ def main() -> None:
         "team_version": TEAM_VERSION,
         "generated_at": now,
         "crypto": scorecard(ROOT / "ai_trades.csv"),
+        "kr_stock": {"source": "kr_stock/signals.json closed (무효·미진입 제외, 왕복 비용 0.23% 반영)",
+                     "by_type": kr_grade.live_record(kr.get("closed") or [])},
     })
     print(f"signals: {len(signals)} (changed={changed})")
 

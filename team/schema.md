@@ -1,4 +1,4 @@
-# AI 분석팀 데이터 형식 (team_version 1.1)
+# AI 분석팀 데이터 형식 (team_version 1.2)
 
 분석팀은 이 폴더에 결과만 씁니다. 텔레그램 발송과 주문은 각 앱이 합니다.
 앱은 `https://raw.githubusercontent.com/wjdtks255-lgtm/Gateio_signal/main/team/<파일>` 로 읽습니다.
@@ -9,6 +9,7 @@
 | `scorecard.json` | AI 위원회 판정별·위원별 성적표 | 같음 |
 | `editor.py` | 위 파일을 만드는 편집장 스크립트 | — |
 | `history.py` | 코인 팀 등급 계산 (bot.py 시그널 카드와 같이 씀) | — |
+| `kr_grade.py` | 주식 팀 등급과 실전 성적표 계산 | — |
 
 ## signals.json
 
@@ -44,7 +45,7 @@
 | `created_at` | 시그널 시각 (ISO 8601) |
 
 코인에만 있는 필드: `similar_cases`(`{n, win_rate, avg_r, basis}`), `rule_score`, `rule_score_max`, `members`(위원별 의견), `progress`, `strategy_version`.
-주식에만 있는 필드: `exchange`, `type`(swing·close·long), `last_price`, `report_url`.
+주식에만 있는 필드: `grade_basis`(`backtest`·`backtest_pending`·`live_record`), `similar_cases`, `exchange`, `type`(swing·close·long), `last_price`, `report_url`.
 
 ## 지금 기준
 
@@ -53,7 +54,11 @@
   규칙 점수가 높다고 성과가 좋지 않아서(v6 점수 4 숏 평균 -0.02R, 점수 3 숏 +0.22R) 점수 대신 실제 결과를 씁니다.
 - 같은 등급이 시그널 카드(`bot.py`)에도 표시되고, 슬롯의 `team` 필드에 저장됩니다.
 - AI 위원회 의견은 `votes`에 기록만 하고 등급에는 넣지 않습니다.
-- 주식 `grade`·`score`는 아직 `null`입니다 (3단계에서 붙임).
+- 주식 종가 베팅 `grade`: 시그널 당일 조건으로 퀀트 연구실 `similar.py`를 돌려, 통과하고 거래당 평균 +0.5% 이상이면 A, 0% 초과 B, 그 외 C.
+  백테스트 데이터에 당일이 아직 없으면 `null`(`grade_basis: backtest_pending`)이고, 데이터가 갱신되면 다음 실행 때 채워집니다.
+- 주식 단기·중장기 `grade`: 비교할 백테스트가 없어서 같은 유형 실전 종료 기록이 20건 이상일 때 거래당 평균 +1% 이상 A, 0% 이상 B, 미만 C. 그 전에는 `null`이고 `similar_cases`에 지금까지 기록이 들어갑니다.
+- 주식 `score`는 쓰지 않습니다 (`null`).
+- `scorecard.json`의 `kr_stock.by_type`: 유형별 실전 성적 (무효·미진입 제외, 왕복 비용 0.23% 반영, `avg_excess_pct`는 지수 대비 초과 수익).
 - `generated_at`이 오래됐거나 파일이 깨졌으면, 앱은 팀 정보를 무시하고 기존 방식으로 동작해야 합니다.
 
 ## 형식을 바꿀 때

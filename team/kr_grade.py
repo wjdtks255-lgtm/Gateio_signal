@@ -1,0 +1,121 @@
+"""AI 분석팀 주식 담당: 주식 시그널 등급과 실전 성적표.
+
+- 종가 베팅(close): 퀀트 연구실 백테스트(kr_stock/quant/trades.csv.gz)에서 시그널 당일과
+  조건이 비슷했던 과거 사례를 kr_stock/quant/similar.py 로 찾고, 다음 날 시가 정리 평균으로 등급.
+- 단기(swing)·중장기(long): 비교할 백테스트가 없어서, 같은 유형의 실전 종료 기록이
+  20건 이상 쌓이면 그 평균으로 등급. 그 전에는 null (표본 부족).
+
+수익률은 웹앱 매매기록 페이지와 같은 방식(진입 구간 중간값 또는 실제 진입가, 왕복 비용 0.23%).
+표준 라이브러리만 사용.
+"""
+from __future__ import annotations
+
+import csv
+import gzip
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+COST_PCT = 0.23
+MIN_N_LIVE = 20
+# 실전 기록 기준 (거래당 비용 뺀 평균 %)
+LIVE_A, LIVE_B = 1.0, 0.0
+# 종가 베팅 백테스트 기준 (similar.py: 사례 100건 이상, 다음 날 시가 정리 거래당 평균 %)
+CLOSE_A, CLOSE_B = 0.5, 0.0
+
+TYPE_LABEL = {"swing": "단기", "close": "종가 베팅", "long": "중장기"}
+VOID = {"closed_void", "closed_noentry"}
+
+
+def _entry(s: Dict[str, Any]) -> Optional[float]:
+    if s.get("entry_price"):
+        return float(s["entry_price"])
+    e = s.get("entry")
+    if isinstance(e, list) and len(e) == 2:
+        return (float(e[0]) + float(e[1])) / 2
+    return None
+
+
+def _exit(s: Dict[str, Any]) -> Optional[float]:
+    if s.get("status") in VOID:
+        return None
+    if s.get("exit_price") is not None:
+        return float(s["exit_price"])
+    return {"closed_t2": s.get("t2"), "closed_stop": s.get("stop"), "closed_t1": s.get("t1")}.get(s.get("status"))
+
+
+def live_record(closed: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """유형별 실전 종료 성적 (무효·미진입 제외)."""
+    out: Dict[str, Dict[str, Any]] = {}
+    for kind in ("swing", "close", "long"):
+        rets, excess = [], []
+        for s in closed:
+            if (s.get("type") or "swing") != kind:
+                continue
+            en, ex = _entry(s), _exit(s)
+            if not en or ex is None:
+                continue
+            r = (ex / en - 1) * 100 - COST_PCT
+            rets.append(r)
+            if s.get("bench_base") and s.get("bench_exit"):
+                excess.append(r - (s["bench_exit"] / s["bench_base"] - 1) * 100)
+        n = len(rets)
+        out[kind] = {
+            "label": TYPE_LABEL[kind], "n": n,
+            "win_rate": round(sum(r > 0 for r in rets) / n, 3) if n else None,
+            "avg_pct": round(sum(rets) / n, 2) if n else None,
+            "avg_excess_pct": round(sum(excess) / len(excess), 2) if excess else None,
+        }
+    return out
+
+
+def _live_grade(rec: Dict[str, Any]) -> Optional[str]:
+    if rec.get("n", 0) < MIN_N_LIVE or rec.get("avg_pct") is None:
+        return None
+    return "A" if rec["avg_pct"] >= LIVE_A else "B" if rec["avg_pct"] >= LIVE_B else "C"
+
+
+def _signal_day_row(quant_dir: Path, date: str, code: str) -> Optional[Dict[str, str]]:
+    path = quant_dir / "trades.csv.gz"
+    if not path.exists():
+        return None
+    key = (date.replace("-", ""), code)
+    with gzip.open(path, "rt") as fh:
+        for r in csv.DictReader(fh):
+            if (r.get("date"), r.get("code")) == key:
+                return r
+    return None
+
+
+def close_bet_similar(quant_dir: Path, date: str, code: str) -> Optional[Dict[str, Any]]:
+    """시그널 당일 조건으로 similar.py 를 돌린 결과. 당일 데이터가 아직 없으면 None."""
+    row = _signal_day_row(quant_dir, date, code)
+    script = quant_dir / "similar.py"
+    if not row or not script.exists():
+        return None
+    args = [sys.executable, str(script), "--chg", row["chg"], "--volx", row["volx"],
+            "--high-ratio", row["close_vs_high"], "--market", row["mkt"]]
+    try:
+        out = subprocess.run(args, capture_output=True, text=True, timeout=60).stdout
+        return json.loads(out.strip().splitlines()[-1])
+    except Exception:
+        return None
+
+
+def _close_grade(sim: Optional[Dict[str, Any]]) -> Optional[str]:
+    if not sim or sim.get("avg") is None:
+        return None
+    if sim.get("result") != "PASS":
+        return "C"
+    return "A" if sim["avg"] >= CLOSE_A else "B" if sim["avg"] > CLOSE_B else "C"
+
+
+def grade_signal(s: Dict[str, Any], live: Dict[str, Dict[str, Any]], quant_dir: Path) -> Dict[str, Any]:
+    kind = s.get("type") or "swing"
+    if kind == "close":
+        sim = close_bet_similar(quant_dir, str(s.get("signal_date") or ""), str(s.get("code") or ""))
+        return {"grade": _close_grade(sim), "basis": "backtest" if sim else "backtest_pending", "similar_cases": sim}
+    rec = live.get(kind) or {}
+    return {"grade": _live_grade(rec), "basis": "live_record", "similar_cases": rec}
