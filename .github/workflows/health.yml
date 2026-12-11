@@ -1,0 +1,40 @@
+name: Health Check
+
+# 엔지니어팀 감시 담당: 워크플로 실패·멈춤, 사이트 접속, 데이터 파일을 점검
+# 문제가 있으면 GitHub 이슈(라벨 health)를 만들고, 풀리면 스스로 닫는다. 코드는 고치지 않는다.
+# 운영 알림을 텔레그램으로 받으려면 Secrets 에 OPS_TELEGRAM_TOKEN, OPS_TELEGRAM_CHAT_ID 추가 (시그널 채널과 분리)
+on:
+  # 예약 실행은 자주 건너뛰어지므로, 자주 도는 대시보드 배포가 끝날 때마다도 점검
+  workflow_run:
+    workflows: ["Dashboard"]
+    types: [completed]
+  schedule:
+    - cron: '5,35 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: health-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: eng
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python3 eng/health_check.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPS_TELEGRAM_TOKEN: ${{ secrets.OPS_TELEGRAM_TOKEN }}
+          OPS_TELEGRAM_CHAT_ID: ${{ secrets.OPS_TELEGRAM_CHAT_ID }}

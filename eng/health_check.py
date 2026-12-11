@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""엔지니어팀 감시 담당: 두 앱(게이트 봇·주식)과 사이트가 정상인지 점검한다.
+
+문제가 생기면 GitHub 이슈(라벨 health)를 만들고, 설정돼 있으면 운영용 텔레그램으로 알린다.
+문제가 풀리면 그 이슈를 스스로 닫는다. 코드를 고치지는 않는다 (수리는 수리 담당이 PR로).
+
+환경 변수
+    GITHUB_TOKEN, GITHUB_REPOSITORY   (Actions 가 넣어 줌)
+    OPS_TELEGRAM_TOKEN, OPS_TELEGRAM_CHAT_ID   (선택: 운영 알림 전용. 시그널 채널과 분리)
+    DRY_RUN=1   이슈·알림 없이 결과만 출력
+표준 라이브러리만 사용.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+REPO = os.getenv("GITHUB_REPOSITORY", "wjdtks255-lgtm/Gateio_signal")
+TOKEN = os.getenv("GITHUB_TOKEN", "")
+API = f"https://api.github.com/repos/{REPO}"
+RAW = f"https://raw.githubusercontent.com/{REPO}"
+KR_BRANCH = "claude/stock-morning-briefing-signals-ev46gr"
+SITES = {
+    "코인 대시보드": "https://wjdtks255-lgtm.github.io/Gateio_signal/",
+    "주식 매매기록": "https://wjdtks255-lgtm.github.io/Gateio_signal/kr/",
+}
+LABEL = "health"
+KST = timezone(timedelta(hours=9))
+NOW = datetime.now(timezone.utc)
+
+# 워크플로 이름 → 마지막 성공 후 허용 시간(분). None 이면 실패만 보고 멈춤은 안 본다
+# (주식 워크플로는 GitHub 예약 실행이 거의 건너뛰어지고, 실제 갱신은 주식 브리핑 작업이 하므로
+#  멈춤 여부는 아래 check_data 의 주식 데이터 갱신 시각으로 본다)
+WORKFLOWS: Dict[str, Optional[int]] = {
+    "Gateio Signal Bot": 30,
+    "Account Bot & Auto Trader": 40,
+    "AI Team Editor": 90,
+    "Dashboard": 120,
+    "KR stock records": None,
+    "KR market strip": None,
+    "KR Stock Report to Telegram": None,
+}
+KR_MAX_AGE_MIN = 120  # 평일 장중 주식 현재가 갱신 허용 간격
+
+
+def http(url: str, method: str = "GET", body: Optional[dict] = None, auth: bool = False,
+         timeout: int = 20) -> Tuple[int, bytes]:
+    headers = {"User-Agent": "health-check", "Accept": "application/vnd.github+json"}
+    if auth and TOKEN:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    data = json.dumps(body).encode() if body is not None else None
+    if data:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+    except Exception as e:  # 네트워크 오류
+        return 0, str(e).encode()
+
+
+def gh(path: str, method: str = "GET", body: Optional[dict] = None) -> Any:
+    code, raw = http(API + path, method, body, auth=True)
+    if code >= 300 or code == 0:
+        raise RuntimeError(f"GitHub API {method} {path} → {code}: {raw[:200]!r}")
+    return json.loads(raw or b"null")
+
+
+def ts(s: str) -> datetime:
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def in_market_hours() -> bool:
+    k = NOW.astimezone(KST)
+    return k.weekday() < 5 and (9, 40) <= (k.hour, k.minute) <= (17, 0)
+
+
+# ───────────────────────── 점검 ─────────────────────────
+
+def check_workflows() -> List[Dict[str, str]]:
+    problems = []
+    flows = {w["name"]: w["id"] for w in gh("/actions/workflows?per_page=100")["workflows"]}
+    for name, max_age in WORKFLOWS.items():
+        wid = flows.get(name)
+        if wid is None:
+            continue
+        runs = gh(f"/actions/workflows/{wid}/runs?per_page=15")["workflow_runs"]
+        done = [r for r in runs if r["status"] == "completed" and r["conclusion"] not in ("cancelled", "skipped")]
+        if done and done[0]["conclusion"] != "success":
+            r = done[0]
+            # 연속 2번 이상 실패했을 때만 문제로 본다 (한 번은 GitHub 일시 오류일 수 있음)
+            if len(done) > 1 and done[1]["conclusion"] != "success":
+                problems.append({"key": f"workflow-fail:{name}",
+                                 "title": f"'{name}' 워크플로 연속 실패",
+                                 "detail": f"최근 실행 {r['html_url']} 결과: {r['conclusion']} ({r['created_at']})"})
+        if max_age is None:
+            continue
+        ok = [r for r in done if r["conclusion"] == "success"]
+        last = ts(ok[0]["updated_at"]) if ok else None
+        if last is None or NOW - last > timedelta(minutes=max_age):
+            age = "기록 없음" if last is None else f"{int((NOW - last).total_seconds() // 60)}분 전"
+            problems.append({"key": f"workflow-stale:{name}",
+                             "title": f"'{name}' 워크플로가 멈춤",
+                             "detail": f"마지막 성공: {age} (허용 {max_age}분)"})
+    return problems
+
+
+def check_sites() -> List[Dict[str, str]]:
+    problems = []
+    for name, url in SITES.items():
+        code, raw = http(url)
+        if code != 200 or b"<html" not in raw[:3000].lower():
+            problems.append({"key": f"site:{name}", "title": f"사이트 '{name}' 접속 오류",
+                             "detail": f"{url} → HTTP {code}"})
+    return problems
+
+
+def _json(url: str) -> Tuple[Optional[Any], str]:
+    code, raw = http(f"{url}?t={int(NOW.timestamp())}")
+    if code != 200:
+        return None, f"HTTP {code}"
+    try:
+        return json.loads(raw), ""
+    except ValueError as e:
+        return None, f"JSON 깨짐: {e}"
+
+
+def check_data() -> List[Dict[str, str]]:
+    problems = []
+    files = {
+        "코인 상태 gate_state.json": f"{RAW}/main/gate_state.json",
+        "AI팀 team/signals.json": f"{RAW}/main/team/signals.json",
+        "주식 signals.json": f"{RAW}/{urllib.parse.quote(KR_BRANCH, safe='')}/kr_stock/signals.json",
+    }
+    data = {}
+    for name, url in files.items():
+        d, err = _json(url)
+        data[name] = d
+        if d is None:
+            problems.append({"key": f"data:{name}", "title": f"데이터 파일 오류: {name}", "detail": f"{url} → {err}"})
+    kr = data.get("주식 signals.json")
+    if isinstance(kr, dict) and kr.get("active") and in_market_hours():
+        checks = []
+        for s in kr["active"]:
+            try:
+                checks.append(datetime.strptime(str(s.get("last_check", ""))[:16], "%Y-%m-%d %H:%M").replace(tzinfo=KST))
+            except ValueError:
+                pass
+        if checks and NOW - max(checks) > timedelta(minutes=KR_MAX_AGE_MIN):
+            problems.append({"key": "data-stale:kr", "title": "주식 현재가 갱신이 멈춤",
+                             "detail": f"마지막 갱신 {max(checks):%m-%d %H:%M} (장중 허용 {KR_MAX_AGE_MIN}분)"})
+    team = data.get("AI팀 team/signals.json")
+    if isinstance(team, dict) and team.get("generated_at"):
+        age = NOW - ts(team["generated_at"])
+        # 편집장은 내용이 바뀔 때만 커밋하므로, 오래됐다고 바로 문제는 아님 → 워크플로 멈춤 점검이 담당
+        if age > timedelta(hours=12):
+            problems.append({"key": "data-stale:team", "title": "AI팀 데이터가 12시간 넘게 그대로",
+                             "detail": f"generated_at {team['generated_at']}"})
+    return problems
+
+
+# ───────────────────────── 보고 ─────────────────────────
+
+def notify(text: str) -> None:
+    tok, chat = os.getenv("OPS_TELEGRAM_TOKEN"), os.getenv("OPS_TELEGRAM_CHAT_ID")
+    if not tok or not chat:
+        return
+    http(f"https://api.telegram.org/bot{tok}/sendMessage", "POST",
+         {"chat_id": chat, "text": text, "disable_web_page_preview": True})
+
+
+def marker(key: str) -> str:
+    return f"<!-- health-key: {key} -->"
+
+
+def sync_issues(problems: List[Dict[str, str]], errors: List[str]) -> None:
+    open_issues = gh(f"/issues?state=open&labels={LABEL}&per_page=100")
+    by_key = {}
+    for i in open_issues:
+        body = i.get("body") or ""
+        if "<!-- health-key: " in body:
+            by_key[body.split("<!-- health-key: ", 1)[1].split(" -->", 1)[0]] = i
+    now_kst = NOW.astimezone(KST).strftime("%Y-%m-%d %H:%M")
+    current = {p["key"] for p in problems}
+    for p in problems:
+        if p["key"] in by_key:
+            continue
+        body = (f"{p['detail']}\n\n발견: {now_kst} (감시 담당 자동 점검)\n\n"
+                "수리 담당이 원인을 찾아 PR을 올립니다. 문제가 풀리면 이 이슈는 자동으로 닫힙니다.\n\n"
+                + marker(p["key"]))
+        issue = gh("/issues", "POST", {"title": f"[감시] {p['title']}", "body": body, "labels": [LABEL]})
+        notify(f"🚨 {p['title']}\n{p['detail']}\n{issue.get('html_url', '')}")
+    # 점검이 아예 실패한 항목(API 오류 등)은 '풀림'으로 판단하지 않는다
+    if errors:
+        return
+    for key, issue in by_key.items():
+        if key not in current:
+            gh(f"/issues/{issue['number']}/comments", "POST",
+               {"body": f"{now_kst} 점검에서 정상으로 확인되어 닫습니다."})
+            gh(f"/issues/{issue['number']}", "PATCH", {"state": "closed", "state_reason": "completed"})
+            notify(f"✅ 해결됨: {issue['title']}")
+
+
+def main() -> int:
+    problems: List[Dict[str, str]] = []
+    errors: List[str] = []
+    for check in (check_workflows, check_sites, check_data):
+        try:
+            problems += check()
+        except Exception as e:
+            errors.append(f"{check.__name__}: {e}")
+    for p in problems:
+        print(f"PROBLEM {p['key']}: {p['detail']}")
+    for e in errors:
+        print(f"CHECK ERROR {e}")
+    if not problems and not errors:
+        print("all good")
+    if os.getenv("DRY_RUN") != "1":
+        sync_issues(problems, errors)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
