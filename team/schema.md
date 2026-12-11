@@ -1,4 +1,4 @@
-# AI 분석팀 데이터 형식 (team_version 1.2)
+# AI 분석팀 데이터 형식 (team_version 1.3)
 
 분석팀은 이 폴더에 결과만 씁니다. 텔레그램 발송과 주문은 각 앱이 합니다.
 앱은 `https://raw.githubusercontent.com/wjdtks255-lgtm/Gateio_signal/main/team/<파일>` 로 읽습니다.
@@ -10,6 +10,8 @@
 | `editor.py` | 위 파일을 만드는 편집장 스크립트 | — |
 | `history.py` | 코인 팀 등급 계산 (bot.py 시그널 카드와 같이 씀) | — |
 | `kr_grade.py` | 주식 팀 등급과 실전 성적표 계산 | — |
+| `grade_log.csv` | 시그널마다 처음 본 순간의 등급 기록 (채점용, 한 번 쓰면 안 고침) | 새 시그널이 보일 때 |
+| `grader.py` | 채점관: 등급별 실제 성적 계산, 주간 리뷰 글 | — |
 
 ## signals.json
 
@@ -44,7 +46,7 @@
 | `source` | 원본 파일 |
 | `created_at` | 시그널 시각 (ISO 8601) |
 
-코인에만 있는 필드: `similar_cases`(`{n, win_rate, avg_r, basis}`), `rule_score`, `rule_score_max`, `members`(위원별 의견), `progress`, `strategy_version`.
+코인에만 있는 필드: `grade_at_entry`(진입 순간 봇이 매긴 등급), `similar_cases`(`{n, win_rate, avg_r, basis}`), `rule_score`, `rule_score_max`, `members`(위원별 의견), `progress`, `strategy_version`.
 주식에만 있는 필드: `grade_basis`(`backtest`·`backtest_pending`·`live_record`), `similar_cases`, `exchange`, `type`(swing·close·long), `last_price`, `report_url`.
 
 ## 지금 기준
@@ -60,6 +62,12 @@
 - 주식 `score`는 쓰지 않습니다 (`null`).
 - `scorecard.json`의 `kr_stock.by_type`: 유형별 실전 성적 (무효·미진입 제외, 왕복 비용 0.23% 반영, `avg_excess_pct`는 지수 대비 초과 수익).
 - `generated_at`이 오래됐거나 파일이 깨졌으면, 앱은 팀 정보를 무시하고 기존 방식으로 동작해야 합니다.
+
+## 채점 (scorecard.json `by_grade`)
+
+`grade_log.csv`에 남은 "그때 매긴 등급"과 종료된 거래를 묶어 등급별 건수·승률·평균을 냅니다 (코인 R, 주식 비용 뺀 %).
+등급 기능을 켠 2026-12-11 이후 시그널만 채점합니다. 과거 거래에 소급하면 기준을 만든 데이터로 다시 채점하는 셈이라 넣지 않습니다.
+매주 월요일 주간 리뷰에 "AI팀 등급 채점" 메시지로 함께 올라갑니다.
 
 ## 형식을 바꿀 때
 
