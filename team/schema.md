@@ -1,4 +1,4 @@
-# AI 분석팀 데이터 형식 (team_version 1.0)
+# AI 분석팀 데이터 형식 (team_version 1.1)
 
 분석팀은 이 폴더에 결과만 씁니다. 텔레그램 발송과 주문은 각 앱이 합니다.
 앱은 `https://raw.githubusercontent.com/wjdtks255-lgtm/Gateio_signal/main/team/<파일>` 로 읽습니다.
@@ -8,6 +8,7 @@
 | `signals.json` | 진행 중 시그널 (코인 + 주식) | 코인 봇·주식 기록이 돌 때마다, 그리고 30분마다 |
 | `scorecard.json` | AI 위원회 판정별·위원별 성적표 | 같음 |
 | `editor.py` | 위 파일을 만드는 편집장 스크립트 | — |
+| `history.py` | 코인 팀 등급 계산 (bot.py 시그널 카드와 같이 씀) | — |
 
 ## signals.json
 
@@ -30,8 +31,8 @@
 | `symbol` | 코인 `BTC_USDT`, 주식 종목코드 `005930` |
 | `name` | 표시용 이름 |
 | `direction` | `long` / `short` |
-| `grade` | `A` / `B` / `C`, 아직 평가 안 했으면 `null` |
-| `score` | 0~100 팀 점수, 없으면 `null` |
+| `grade` | `A` 우세 / `B` 보통 / `C` 불리, 표본 부족이나 미평가면 `null` |
+| `score` | 0~100 규칙 점수 환산값 (참고용, 등급과 무관), 없으면 `null` |
 | `entry` | 진입가 (코인은 숫자, 주식은 `[하단, 상단]`) |
 | `stop` | 손절가 |
 | `targets` | 목표가 목록 |
@@ -42,13 +43,16 @@
 | `source` | 원본 파일 |
 | `created_at` | 시그널 시각 (ISO 8601) |
 
-코인에만 있는 필드: `rule_score`, `rule_score_max`, `members`(위원별 의견), `progress`, `strategy_version`.
+코인에만 있는 필드: `similar_cases`(`{n, win_rate, avg_r, basis}`), `rule_score`, `rule_score_max`, `members`(위원별 의견), `progress`, `strategy_version`.
 주식에만 있는 필드: `exchange`, `type`(swing·close·long), `last_price`, `report_url`.
 
-## 지금 기준 (1단계)
+## 지금 기준
 
-- 코인 `score` = 봇 규칙 점수(0~6)를 100점으로 환산. AI 의견은 `votes`에 기록만 하고 점수에는 넣지 않습니다.
-  `scorecard.json`에서 AI 찬성 거래가 반대 거래보다 나은 게 확인되면 가중치를 줍니다.
+- 코인 `grade`: 같은 전략 버전·방향·규칙 점수였던 과거 거래(`trades.csv` + `trades_audit.csv`)의 실제 결과로 정합니다.
+  20건 이상일 때 평균 +0.20R 이상 A, 0R 이상 B, 0R 미만 C. 현재 버전 표본이 20건 미만이면 v5 이후를 합쳐서 보고(`basis`에 표시), 그래도 부족하면 `null`입니다.
+  규칙 점수가 높다고 성과가 좋지 않아서(v6 점수 4 숏 평균 -0.02R, 점수 3 숏 +0.22R) 점수 대신 실제 결과를 씁니다.
+- 같은 등급이 시그널 카드(`bot.py`)에도 표시되고, 슬롯의 `team` 필드에 저장됩니다.
+- AI 위원회 의견은 `votes`에 기록만 하고 등급에는 넣지 않습니다.
 - 주식 `grade`·`score`는 아직 `null`입니다 (3단계에서 붙임).
 - `generated_at`이 오래됐거나 파일이 깨졌으면, 앱은 팀 정보를 무시하고 기존 방식으로 동작해야 합니다.
 
