@@ -931,7 +931,7 @@ function lastPrice(s){
 }
 
 function normalize(s, closed){
-  const entry = (s.entry[0] + s.entry[1]) / 2;
+  const entry = s.entry_price || (s.entry[0] + s.entry[1]) / 2;   // 종가 베팅은 실제 종가 진입가
   const voided = s.status === "closed_void" || s.status === "closed_noentry";
   let exit = closed
     ? (s.exit_price ?? ({closed_t2: s.t2, closed_stop: s.stop, closed_t1: s.t1})[s.status] ?? null)
