@@ -138,9 +138,10 @@ def auto_data():
     try:
         import auto_trader as at
         dl = {"r": round(at.daily_loss_r(st, datetime.now(timezone.utc)), 2), "lim": at.DAILY_LOSS_LIMIT_R}
+        minsc = at.STRICT_MIN_SCORE
     except Exception:
-        dl = None
-    return {"dl": dl, "history": hist, "equity": eq, "open": opn, "brake": brake.get("level", ""),
+        dl, minsc = None, None
+    return {"dl": dl, "minsc": minsc, "history": hist, "equity": eq, "open": opn, "brake": brake.get("level", ""),
             "brake_since": brake.get("since", ""), "foreign": sorted((st.get("foreign") or {}).keys()),
             "manual": [{"sym": k, "s": k.replace("_USDT", ""), "d": "L" if v.get("d") == "LONG" else "S", "e": v.get("entry"),
                         "lv": v.get("lev"), "upnl": v.get("upnl"), "liq": v.get("liq"), "value": v.get("value"),
@@ -174,7 +175,7 @@ def slots_from_state(st):
         out.append({"sym": sym, "s": sym.replace("_USDT", ""), "d": "L" if p.get("direction") == "LONG" else "S",
                     "c": bot.get_asset_category(sym), "e": entry, "t": str(p.get("entry_time", ""))[:19] + "Z",
                     "sl": f(p.get("stop_loss")), "risk": abs(entry - stop0), "tp": [f(p.get("tp1")), f(p.get("tp2")), f(p.get("tp3"))],
-                    "lv": int(f(p.get("leverage"))), "sc": p.get("score"), "tp1": bool(p.get("tp1_reached")),
+                    "lv": int(f(p.get("leverage"))), "sc": p.get("score"), "rq": p.get("required_score"), "tp1": bool(p.get("tp1_reached")),
                     "tp2": bool(p.get("tp2_reached")), "why": p.get("reasons") or [],
                     "ai": (p.get("ai") or {}).get("verdict", ""), "gr": (p.get("team") or {}).get("grade")})
     return out

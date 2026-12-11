@@ -270,6 +270,63 @@ tr:last-child td{border-bottom:0}
 @media (min-width:860px){.install{bottom:20px}}
 .foot{color:var(--faint);font-size:12px;margin-top:18px;text-align:center}
 .foot a{color:var(--muted)}
+
+/* 자동매매 콕핏: 이 탭에서는 밝기 설정과 무관하게 네온 다크 (css() 는 body 기준으로 읽음) */
+body:has(#v-auto.on){
+  --bg:#07050f; --surface:#0e0a1c; --surface2:#160f2a; --border:#2b1f4d; --text:#ece6ff; --muted:#a397cf; --faint:#6d6199;
+  --grid:#1b1433; --chip:#1a1230; --shadow:none;
+  --s1:#38bdf8; --s2:#ff8a3d; --s3:#c084fc; --pos:#3dffa8; --neg:#ff4d6d; --warn:#ffb020;
+  --posbg:rgba(61,255,168,.12); --negbg:rgba(255,77,109,.13); --accent:#ff3df0; --accentbg:rgba(255,61,240,.12);
+  background:radial-gradient(1200px 600px at 20% -10%,#1d0d3a 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#0b2340 0,transparent 55%),var(--bg);
+}
+body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 24px rgba(120,60,255,.06)}
+.cy-tape{overflow:hidden;white-space:nowrap;border:1px solid var(--border);border-radius:10px;background:var(--surface);margin-bottom:12px;
+  font-family:var(--mono);font-size:12px;position:relative}
+.cy-tape::before{content:"LIVE FEED";position:absolute;left:0;top:0;bottom:0;z-index:1;display:flex;align-items:center;padding:0 10px;
+  background:var(--neg);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 0 14px var(--neg)}
+.cy-tape-in{display:inline-block;padding:7px 0 7px 100%;animation:cyTape 60s linear infinite}
+.cy-tape-in span{margin-right:26px}
+@keyframes cyTape{to{transform:translateX(-100%)}}
+.cy{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+@media (min-width:760px){.cy{grid-template-columns:1fr 1fr}}
+.cy-p{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 0 22px rgba(140,70,255,.07)}
+.cy-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.cy-h b{color:var(--text);font-family:"Noto Sans KR",sans-serif;font-size:13px;letter-spacing:.02em}
+.cy-h b::before{content:"●";color:var(--accent);margin-right:6px;font-size:9px;vertical-align:2px;text-shadow:0 0 8px var(--accent)}
+.cy-h span{margin-left:auto;text-align:right}
+.cy-live{color:var(--pos)!important;text-shadow:0 0 8px var(--pos)}
+.cy-tach{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px}
+#cyGauge svg{width:150px;height:118px;display:block}
+.cy-gl{font-size:11px;color:var(--faint);font-family:var(--mono)}
+.cy-gn{font-size:64px;font-weight:700;line-height:1;color:var(--s2);text-shadow:0 0 18px rgba(255,138,61,.6)}
+.cy-bal{font-size:24px;font-weight:700;color:var(--pos);text-shadow:0 0 14px rgba(61,255,168,.45)}
+.cy-bal small{font-size:12px;margin-left:4px;color:var(--muted)}
+.cy-side .row{margin-top:6px;gap:4px}
+.cy-side .pill{font-size:11px}
+@media (max-width:420px){.cy-tach{grid-template-columns:auto 1fr}.cy-side{grid-column:1/-1}.cy-gn{font-size:52px}}
+.cy-blocks{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0 8px}
+.cy-blocks i{height:18px;border-radius:3px;background:var(--surface2);border:1px solid var(--border)}
+.cy-blocks i.w{background:var(--pos);box-shadow:0 0 10px var(--pos);border-color:transparent}
+.cy-blocks i.l{background:var(--neg);box-shadow:0 0 10px var(--neg);border-color:transparent}
+#cyAgents svg,#cyTrade svg{width:100%;height:auto;display:block}
+.cy-edge{stroke-dasharray:4 5;animation:cyFlow 1.4s linear infinite}
+@keyframes cyFlow{to{stroke-dashoffset:-18}}
+.cy-core{animation:cyGlow 2.4s ease-in-out infinite}
+@keyframes cyGlow{50%{opacity:.55}}
+.cy-lad{display:grid;grid-template-columns:34px 58px 1fr 64px;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border);font-size:12px}
+.cy-lad:last-child{border-bottom:0}
+.cy-lad .sc{font-family:var(--mono);font-weight:700;text-align:center;border-radius:4px;padding:3px 0;color:#0b0716}
+.cy-lad .nm{font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cy-lad .nm small{display:block;color:var(--faint);font-size:10px}
+.cy-lad .bar{position:relative;height:6px;border-radius:3px;background:var(--surface2)}
+.cy-lad .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.cy-lad .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);opacity:.6}
+.cy-lad .rv{text-align:right;font-family:var(--mono)}
+.cy-log{font-size:11.5px;line-height:1.7;max-height:190px;overflow:auto}
+.cy-log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cy-log .t{color:var(--faint)} .cy-log .x{display:inline-block;padding:0 5px;margin:0 6px;border-radius:3px;background:var(--accentbg);color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.cy-tape-in,.cy-edge,.cy-core{animation:none}.cy-tape-in{padding-left:12px;white-space:normal}}
 </style>
 </head>
 <body>
@@ -300,22 +357,50 @@ tr:last-child td{border-bottom:0}
   <section class="view on" id="v-auto">
     <div id="autoNone" class="card empty" hidden>자동매매 기록을 아직 불러오지 못했어요.</div>
     <div id="autoBody">
-      <div class="grid lay">
-        <div class="card hero">
-          <div class="lbl">계좌 잔고 <span class="pill" id="brake"></span> <span class="pill" id="dloss" hidden></span></div>
-          <div class="big num" id="bal">–</div>
-          <div class="row" id="deltas"></div>
-          <div class="chart" style="margin-top:12px"><canvas id="eq" aria-label="계좌 잔고 추이"></canvas></div>
+      <!-- 콕핏: 한 화면에 봇 상태 전체 -->
+      <div class="cy-tape" aria-label="최근 거래 흐름"><div class="cy-tape-in" id="cyTape"></div></div>
+      <div class="cy">
+        <div class="cy-p">
+          <div class="cy-h"><b>타코미터 · 기어</b><span id="cyGearTxt"></span></div>
+          <div class="cy-tach">
+            <div id="cyGauge"></div>
+            <div class="cy-gear"><div class="cy-gl">기어</div><div class="cy-gn num" id="cyGear">–</div></div>
+            <div class="cy-side">
+              <div class="cy-gl">계좌 잔고</div><div class="cy-bal num" id="bal">–</div>
+              <div class="row" id="deltas"></div>
+            </div>
+          </div>
+          <div class="cy-blocks" id="cyBlocks" title="최근 10건 (왼쪽이 오래된 것)"></div>
+          <div class="row"><span class="pill" id="brake"></span> <span class="pill" id="dloss" hidden></span></div>
+        </div>
+        <div class="cy-p">
+          <div class="cy-h"><b>봇 자산</b><span>잔고 · 하락폭</span></div>
+          <div class="chart"><canvas id="eq" aria-label="계좌 잔고 추이"></canvas></div>
           <div class="chart sm"><canvas id="dd" aria-label="고점 대비 하락폭"></canvas></div>
           <div class="note" id="eqNote"></div>
         </div>
-        <div class="card">
-          <h2>보유 포지션 <span class="sub" id="openSub"></span></h2>
+        <div class="cy-p">
+          <div class="cy-h"><b>필터 에이전트 → 진입 판정</b><span id="cyScanTxt"></span></div>
+          <div id="cyAgents"></div>
+          <div class="note">숫자 = 마지막 스캔에서 그 필터에 걸려 탈락한 종목 수</div>
+        </div>
+        <div class="cy-p">
+          <div class="cy-h"><b>점수 사다리</b><span id="cyLadTxt"></span></div>
+          <div id="cyLadder"></div>
+        </div>
+        <div class="cy-p">
+          <div class="cy-h"><b>청산 경로 · 보유 포지션</b><span id="openSub"></span></div>
           <div class="pos-list" id="openList"></div>
           <div id="manualBox" hidden>
-            <h2 style="margin-top:14px">직접 잡은 포지션 <span class="sub">자동매매 성적·자리 계산 제외</span></h2>
+            <div class="cy-h" style="margin-top:12px"><b>직접 잡은 포지션</b><span>성적 계산 제외</span></div>
             <div class="tlist" id="manualList"></div>
           </div>
+        </div>
+        <div class="cy-p">
+          <div class="cy-h"><b>트레이드 테이프</b><span>최근 40건 누적 R</span></div>
+          <div id="cyTrade"></div>
+          <div class="cy-h" style="margin-top:10px"><b>에이전트 로그</b><span class="cy-live">LIVE</span></div>
+          <div class="cy-log num" id="cyLog"></div>
         </div>
       </div>
       <div class="kpis six" id="autoKpi"></div>
@@ -489,7 +574,7 @@ let DATA = /*__DATA__*/null;
 const REPO_RAW = "https://raw.githubusercontent.com/wjdtks255-lgtm/Gateio_signal/main/";
 const GATE = "https://api.gateio.ws/api/v4/futures/usdt/tickers?contract=";
 const $ = id => document.getElementById(id);
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();  // body 기준: 자동매매 탭은 body 에서 네온 색을 덮어씀
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = { get(k) { try { return localStorage.getItem("gb2_" + k); } catch (_) { return null; } },
                 set(k, v) { try { localStorage.setItem("gb2_" + k, v); } catch (_) {} } };
@@ -660,6 +745,86 @@ function renderAuto() {
   const list = [...rows].reverse().filter(r => aflt === "all" || (aflt === "w" ? (r.r || 0) > 0 : (r.r || 0) <= 0));
   $("autoList").innerHTML = list.length ? list.slice(0, autoShow).map(r => trow(r, `${why(r.x)}${r.lv ? ` · ${r.lv}x` : ""}${r.en && r.ex ? ` · ${fPx(r.en)}→${fPx(r.ex)}` : ""}`, r.r, r.p == null ? "" : fU(r.p) + " USDT")).join("") +
     (list.length > autoShow ? `<button class="more" data-more="a">더 보기 (${list.length - autoShow}건)</button>` : "") : `<div class="empty">이 기간 거래가 없어요</div>`;
+  renderCockpit(A);
+}
+
+// ── 자동매매 콕핏 (전부 실제 기록에서 계산, 꾸밈용 가짜 숫자 없음) ──
+function renderCockpit(A) {
+  const H = A.history.filter(h => h.r != null);
+  $("cyTape").innerHTML = H.slice(-15).reverse().map(h => `<span class="${cls(h.r)}">BOT ${esc(why(h.x))} ${esc(h.s)} ${h.d === "L" ? "롱" : "숏"} ${fR(h.r)}${h.p != null ? ` (${fU(h.p)} USDT)` : ""}</span>`).join("") || "<span>아직 거래 기록이 없어요</span>";
+  // 타코미터: 최근 24시간 실현 R. 가운데 = 0R, 왼쪽 끝 = 일일 손실 한도
+  const dl = A.dl, v = dl && dl.lim ? Math.max(0, Math.min(10, 5 + 5 * dl.r / dl.lim)) : 5;
+  $("cyGauge").innerHTML = gaugeSvg(v, dl ? fR(dl.r, 1) : "–");
+  const g = { normal: ["D", "정상 매매"], caution: ["2", "위험 축소"], pause: ["P", "신규 진입 중지"] }[A.brake] || ["N", "상태 없음"];
+  $("cyGear").textContent = g[0]; $("cyGearTxt").textContent = g[1];
+  $("cyBlocks").innerHTML = Array.from({ length: 10 }, (_, i) => { const h = H[H.length - 10 + i];
+    return `<i class="${h ? (h.r > 0 ? "w" : "l") : ""}" title="${h ? esc(h.s) + " " + fR(h.r) : ""}"></i>`; }).join("");
+  renderAgents(); renderLadder(); tradeTape(H.slice(-40)); agentLog(A, H);
+}
+function gaugeSvg(v, label) {
+  const cx = 75, cy = 72, R = 58, a = d => (210 - d * 24) * Math.PI / 180;
+  const P = (d, r) => [(cx + r * Math.cos(a(d))).toFixed(1), (cy - r * Math.sin(a(d))).toFixed(1)];
+  const arc = (d0, d1, c, w) => { const [x0, y0] = P(d0, R), [x1, y1] = P(d1, R);
+    return `<path d="M${x0} ${y0}A${R} ${R} 0 ${(d1 - d0) * 24 > 180 ? 1 : 0} 1 ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; };
+  let t = "";
+  for (let i = 0; i <= 10; i++) { const [x0, y0] = P(i, R - 6), [x1, y1] = P(i, R - (i % 5 ? 11 : 15));
+    t += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="var(--muted)" stroke-width="${i % 5 ? 1 : 2}"/>`; }
+  const [nx, ny] = P(v, R - 12), nc = v < 2.5 ? "var(--neg)" : v > 5 ? "var(--pos)" : "var(--s2)";
+  return `<svg viewBox="0 0 150 118" role="img" aria-label="최근 24시간 실현 ${esc(label)}">${arc(0, 10, "var(--surface2)", 6)}${arc(0, 2, "var(--neg)", 6)}${arc(8, 10, "var(--pos)", 6)}${t}
+    <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${nc}" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${nc})"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="var(--surface)" stroke="${nc}" stroke-width="2"/>
+    <text x="${cx}" y="102" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="14" font-weight="700">${esc(label)}</text>
+    <text x="${cx}" y="115" text-anchor="middle" fill="var(--faint)" font-size="9">24시간 실현</text></svg>`;
+}
+function renderAgents() {
+  const sc = liveScan || DATA.scan;
+  if (!sc) { $("cyAgents").innerHTML = `<div class="empty">스캔 기록이 아직 없어요</div>`; $("cyScanTxt").textContent = ""; return; }
+  const f = Object.entries(sc.funnel || {}).sort((p, q) => q[1] - p[1]), n = f.length, mx = Math.max(1, ...f.map(e => e[1]));
+  const W = 320, Hh = 250, cx = 160, cy = 125, R = 96;
+  let edges = "", nodes = "";
+  f.forEach(([k, c], i) => {
+    const ang = (-90 + i * 360 / n) * Math.PI / 180;
+    const x = Math.max(50, Math.min(W - 50, cx + R * 1.25 * Math.cos(ang))), y = Math.max(18, Math.min(Hh - 18, cy + R * Math.sin(ang)));
+    const col = c ? "var(--neg)" : "var(--pos)", op = (0.35 + 0.65 * c / mx).toFixed(2);
+    edges += `<line class="cy-edge" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-opacity="${op}" stroke-width="1.4"/>`;
+    nodes += `<g><title>${esc(k)}: ${c}개 탈락</title><rect x="${(x - 48).toFixed(1)}" y="${(y - 14).toFixed(1)}" width="96" height="28" rx="5" fill="var(--surface)" stroke="${col}" stroke-opacity="${op}"/>
+      <text x="${x.toFixed(1)}" y="${(y - 1).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="9.5">${esc(k.replace(/\(.*\)/, "").slice(0, 11))}</text>
+      <text x="${x.toFixed(1)}" y="${(y + 10).toFixed(1)}" text-anchor="middle" fill="${col}" font-family="var(--mono)" font-size="9.5" font-weight="700">−${c}</text></g>`;
+  });
+  $("cyAgents").innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="필터별 탈락 수">${edges}
+    <circle class="cy-core" cx="${cx}" cy="${cy}" r="36" fill="none" stroke="var(--accent)" stroke-opacity=".5" stroke-width="6"/>
+    <circle cx="${cx}" cy="${cy}" r="31" fill="var(--surface2)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="${cx}" y="${cy - 3}" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="15" font-weight="700">${+sc.qualified || 0}/${+sc.analyzed || 0}</text>
+    <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="var(--muted)" font-size="9">통과/분석</text>${nodes}</svg>`;
+  $("cyScanTxt").textContent = `${sc.time ? ago(sc.time) : ""} · BTC ${sc.btc === "LONG" ? "상승" : sc.btc === "SHORT" ? "하락" : esc(sc.btc || "–")}`;
+}
+function renderLadder() {
+  const A = DATA.auto || {}, mine = new Set((A.open || []).map(p => p.sym)), m = new Map();
+  (liveSlots || DATA.slots || []).forEach(p => m.set(p.sym, p));
+  (A.open || []).forEach(p => { if (!m.has(p.sym)) m.set(p.sym, p); });
+  const rows = [...m.values()].sort((p, q) => (q.sc || 0) - (p.sc || 0)), ms = A.minsc, MAX = 6;  // 품질 점수 6점 만점
+  $("cyLadTxt").textContent = ms != null ? `자동 진입 ≥ ${ms}점 / ${MAX}` : `${MAX}점 만점`;
+  $("cyLadder").innerHTML = rows.length ? rows.map(p => { const s = +p.sc || 0, ok = ms == null || s >= ms, r = rNow(p);
+    return `<div class="cy-lad"><div class="sc" style="background:${ok ? "var(--pos)" : "var(--warn)"}">${p.sc ?? "–"}</div>
+      <div class="nm">${esc(p.s)}<small>${mine.has(p.sym) ? "자동 보유" : "시그널"} · ${p.d === "L" ? "롱" : "숏"}</small></div>
+      <div class="bar"><i style="width:${Math.min(100, s / MAX * 100)}%;background:${ok ? "var(--pos)" : "var(--warn)"};box-shadow:0 0 8px ${ok ? "var(--pos)" : "var(--warn)"}"></i>${ms != null ? `<u style="left:${ms / MAX * 100}%"></u>` : ""}</div>
+      <div class="rv ${cls(r)}">${r == null ? "…" : fR(r)}</div></div>`; }).join("") : `<div class="empty">지금 점수를 매길 보유 종목이 없어요</div>`;
+}
+function tradeTape(H) {
+  if (H.length < 2) { $("cyTrade").innerHTML = `<div class="empty">거래가 2건 이상 쌓이면 보여요</div>`; return; }
+  let c = 0; const pts = H.map(h => (c += h.r));
+  const lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), W = 320, Hh = 100, pad = 10;
+  const X = i => pad + i * (W - 2 * pad) / (pts.length - 1), Y = v => pad + (hi - v) / ((hi - lo) || 1) * (Hh - 2 * pad);
+  const path = pts.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
+  const dots = H.map((h, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(pts[i]).toFixed(1)}" r="${(2 + Math.min(4, Math.abs(h.r) * 2)).toFixed(1)}" fill="${h.r > 0 ? "var(--pos)" : "var(--neg)"}" style="filter:drop-shadow(0 0 3px ${h.r > 0 ? "var(--pos)" : "var(--neg)"})"><title>${esc(h.s)} ${fR(h.r)} · 누적 ${fR(pts[i], 1)}</title></circle>`).join("");
+  $("cyTrade").innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="최근 거래 누적 R"><line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="var(--faint)" stroke-dasharray="3 4"/>
+    <path d="${path}" fill="none" stroke="var(--s3)" stroke-width="1.5" stroke-opacity=".7"/>${dots}
+    <text x="${W - 4}" y="12" text-anchor="end" fill="${pts[pts.length - 1] >= 0 ? "var(--pos)" : "var(--neg)"}" font-family="var(--mono)" font-size="12" font-weight="700">${fR(pts[pts.length - 1], 1)}</text></svg>`;
+}
+function agentLog(A, H) {
+  const open = (A.open || []).map(p => `<div><span class="t">${kTime(p.t)}</span><span class="x">보유</span>${esc(p.s)} ${p.d === "L" ? "롱" : "숏"} ${p.lv || ""}x${p.sc != null ? ` · 점수 ${esc(p.sc)}` : ""}</div>`);
+  const done = H.slice(-14).reverse().map(h => `<div><span class="t">${kTime(h.t)}</span><span class="x">종료</span>${esc(h.s)} ${h.d === "L" ? "롱" : "숏"}${h.lv ? ` ${h.lv}x` : ""} · ${esc(why(h.x))} · <span class="${cls(h.r)}">${fR(h.r)}</span>${h.p != null ? ` <span class="${cls(h.p)}">${fU(h.p)} USDT</span>` : ""}</div>`);
+  $("cyLog").innerHTML = [...open, ...done].join("") || `<div class="t">기록 없음</div>`;
 }
 
 function trow(r, sub, rv, extra, idx) {
@@ -889,7 +1054,7 @@ async function pollPrices() {
   const list = syms(); if (!list.length || document.hidden) return;
   await Promise.all(list.map(s => fetch(GATE + s, { cache: "no-store" }).then(r => r.json()).then(j => { const t = Array.isArray(j) ? j[0] : j; if (t && t.last) prices[s] = +t.last; }).catch(() => {})));
   if (tab === "auto" && DATA.auto) renderManual();
-  if (tab === "auto" && DATA.auto) { $("openList").innerHTML = (DATA.auto.open || []).length ? DATA.auto.open.map(p => posCard(p, true)).join("") : $("openList").innerHTML; }
+  if (tab === "auto" && DATA.auto) { $("openList").innerHTML = (DATA.auto.open || []).length ? DATA.auto.open.map(p => posCard(p, true)).join("") : $("openList").innerHTML; renderLadder(); }
   if (tab === "signal") renderSlots();
   setLive();
 }
@@ -899,10 +1064,11 @@ async function pollSlots() {
     const st = await fetch(REPO_RAW + "gate_state.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
     liveSlots = Object.entries(st.active_slots || {}).map(([sym, p]) => { const stop0 = +(p.initial_stop || p.stop_loss);
       return { sym, s: sym.replace("_USDT", ""), d: p.direction === "LONG" ? "L" : "S", e: +p.entry_price, t: String(p.entry_time).slice(0, 19) + "Z", sl: +p.stop_loss,
-        risk: Math.abs(p.entry_price - stop0), tp: [+p.tp1, +p.tp2, +p.tp3], lv: p.leverage, sc: p.score, tp1: !!p.tp1_reached, tp2: !!p.tp2_reached,
+        risk: Math.abs(p.entry_price - stop0), tp: [+p.tp1, +p.tp2, +p.tp3], lv: p.leverage, sc: p.score, rq: p.required_score, tp1: !!p.tp1_reached, tp2: !!p.tp2_reached,
         why: p.reasons || [], ai: (p.ai || {}).verdict || "", gr: (p.team || {}).grade || null }; });
     liveScan = st.last_scan || null;
     if (tab === "signal") renderSlots();
+    if (tab === "auto" && DATA.auto) { renderAgents(); renderLadder(); }
     pollPrices();
   } catch (_) {}
 }
