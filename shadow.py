@@ -57,3 +57,48 @@ def record(state: Dict[str, Any], now: datetime, item: Dict[str, Any], why: str)
     recent[symbol] = now.isoformat()
     logging.info("Shadow signal recorded: %s %s (%s)", symbol, direction, why)
     return True
+
+
+# ───────────── 필터 탈락 신호 (필터 검증용) ─────────────
+# analyze_signal 에서 탈락한 후보도 "그때 들어갔다면" 결과를 남겨, 필터마다
+# 탈락시킨 신호의 평균 R 을 본다 (마이너스면 필터가 잘 거르는 것, 플러스면 좋은 신호를 막는 것).
+# 신호 성적·실험 게이지에는 섞지 않음 (reject_signals.csv / reject_results.csv 따로).
+REJECT_FILE = Path("reject_signals.csv")
+REJECT_FIELDS = ["entry_time", "symbol", "direction", "category", "price", "stop", "atr", "stage"]
+REJECT_SKIP = {"15M 데이터 부족"}
+
+
+def record_reject(state: Dict[str, Any], now: datetime, symbol: str, direction: str, price: float,
+                  info: Dict[str, Any]) -> bool:
+    import bot
+    stage, h1 = info.get("stage"), info.get("h1")
+    if not stage or stage in REJECT_SKIP or not h1 or price <= 0:
+        return False
+    recent = state.setdefault("reject_recent", {})
+    cutoff = now - timedelta(hours=DEDUPE_HOURS)
+    for sym in [s for s, t in recent.items() if datetime.fromisoformat(t) < cutoff]:
+        recent.pop(sym, None)
+    if symbol in recent:
+        return False
+    atr = bot.atr_value(h1, 14)
+    if not atr or atr <= 0:
+        return False
+    sign = 1 if direction == "LONG" else -1
+    risk = atr * bot.ATR_SL
+    stop = price - sign * risk
+    if stop <= 0 or risk / price * 100.0 > bot.MAX_SL_PCT:
+        return False
+    exists = REJECT_FILE.exists() and REJECT_FILE.stat().st_size > 0
+    try:
+        with REJECT_FILE.open("a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=REJECT_FIELDS)
+            if not exists:
+                w.writeheader()
+            w.writerow({"entry_time": now.isoformat(), "symbol": symbol, "direction": direction,
+                        "category": bot.get_asset_category(symbol), "price": price, "stop": stop,
+                        "atr": atr, "stage": stage})
+    except OSError:
+        logging.exception("reject_signals.csv write failed")
+        return False
+    recent[symbol] = now.isoformat()
+    return True

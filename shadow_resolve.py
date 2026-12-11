@@ -21,6 +21,11 @@ FIELDS = ["entry_time", "symbol", "direction", "category", "net_r", "exit", "hou
 PRE, POST = 8 * 3600, 25 * 3600
 MAX_PER_RUN = 25       # 한 번 실행에 확인할 최대 건수 (API 호출 제한)
 MIN_AGE = 30 * 60      # 진입 후 30분 지난 것부터 확인
+# 필터 탈락 신호 (shadow.record_reject) — 같은 방식으로 결과 계산, 따로 저장
+REJ_SRC = Path("reject_signals.csv")
+REJ_OUT = Path("reject_results.csv")
+REJ_FIELDS = ["entry_time", "symbol", "direction", "category", "stage", "net_r", "exit", "hours", "resolved_at"]
+REJ_MAX_PER_RUN = 15
 
 
 def candles(sym: str, t0: int, t1: int) -> List[Dict[str, float]]:
@@ -97,7 +102,9 @@ def simulate(entry: float, sign: int, risk: float, cs, ema, t_entry: int, now_ts
     return None
 
 
-def resolve(now: Optional[datetime] = None) -> int:
+def resolve(now: Optional[datetime] = None, src: Path = SRC, out: Path = OUT, fields: List[str] = FIELDS,
+            max_per_run: int = MAX_PER_RUN, carry=("auto_ok", "tags"), label: str = "shadow") -> int:
+    SRC, OUT, MAX_PER_RUN = src, out, max_per_run  # noqa: N806 (아래 코드가 이 이름을 씀)
     if not SRC.exists():
         return 0
     now = now or datetime.now(timezone.utc)
@@ -128,22 +135,25 @@ def resolve(now: Optional[datetime] = None) -> int:
             res = simulate(entry, sign, risk, cs, ema15(cs), te, now_ts)
             if res is None:
                 continue
-            added.append({"entry_time": r["entry_time"], "symbol": r["symbol"], "direction": r["direction"],
-                          "category": r.get("category", ""), "net_r": res[0], "exit": res[1], "hours": res[2],
-                          "auto_ok": r.get("auto_ok", ""), "tags": r.get("tags", "{}"), "resolved_at": now.isoformat()})
+            row = {"entry_time": r["entry_time"], "symbol": r["symbol"], "direction": r["direction"],
+                   "category": r.get("category", ""), "net_r": res[0], "exit": res[1], "hours": res[2],
+                   "resolved_at": now.isoformat()}
+            row.update({k: r.get(k, "") for k in carry})
+            added.append(row)
         except Exception:
             logging.exception("shadow resolve failed for %s", r.get("symbol"))
     if added:
         exists = OUT.exists() and OUT.stat().st_size > 0
         with OUT.open("a", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=FIELDS)
+            w = csv.DictWriter(f, fieldnames=fields)
             if not exists:
                 w.writeheader()
             w.writerows(added)
-    logging.info("shadow resolve: pending %d, checked %d, finished %d", len(pending), checked, len(added))
+    logging.info("%s resolve: pending %d, checked %d, finished %d", label, len(pending), checked, len(added))
     return len(added)
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
     resolve()
+    resolve(src=REJ_SRC, out=REJ_OUT, fields=REJ_FIELDS, max_per_run=REJ_MAX_PER_RUN, carry=("stage",), label="reject")

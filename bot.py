@@ -113,6 +113,7 @@ TIME_STOP_HOURS = 24
 SL_OPPOSITE_COOLDOWN_SECONDS = 900
 MAX_PER_THEME = 1
 SHADOW_MAX_PER_RUN = 10      # 그림자 기록(shadow.py) 한 번 실행 최대 건수
+REJECT_SHADOW_MAX_PER_RUN = 8  # 필터 탈락 신호 그림자 기록 한 번 실행 최대 건수 (필터 검증용)
 
 DAILY_REPORT_ENABLED = True
 DAILY_REPORT_HOUR_UTC = 0
@@ -321,7 +322,7 @@ def load_state() -> Dict[str, Any]:
         for key in ("fail_count", "last_report_date", "csv_stats_offset", "strategy_version"):
             if key in saved:
                 state[key] = saved[key]
-        for key in ("last_scan", "scan_agg", "shadow_recent"):  # 표시·리포트·그림자 기록 중복 방지용 (예전엔 매번 지워졌음)
+        for key in ("last_scan", "scan_agg", "shadow_recent", "reject_recent"):  # 표시·리포트·그림자 기록 중복 방지용 (예전엔 매번 지워졌음)
             if isinstance(saved.get(key), dict):
                 state[key] = saved[key]
     except Exception as exc:
@@ -842,17 +843,22 @@ def get_hourly_bias(symbol: str, now_ts: int) -> Optional[Dict[str, Any]]:
 
 
 SCAN_FUNNEL: "collections.Counter[str]" = collections.Counter()
+# 마지막 analyze_signal 탈락 정보 (필터 탈락 그림자 기록용 — 판단 로직에는 영향 없음)
+LAST_REJECT: Dict[str, Any] = {}
 
 
 def _reject(stage: str) -> None:
     """탈락 단계를 세기만 한다 (판단 로직에는 영향 없음 — 시장 스캐너 표시용)."""
     SCAN_FUNNEL[stage] += 1
+    LAST_REJECT["stage"] = stage
     return None
 
 
 def analyze_signal(symbol: str, direction: str, now_ts: int,
                    current_price: float, btc_bias: str) -> Optional[Dict[str, Any]]:
+    LAST_REJECT.clear()
     hourly = get_hourly_bias(symbol, now_ts)
+    LAST_REJECT["h1"] = hourly["candles"] if hourly else None
     if not hourly or hourly["direction"] != direction:
         return _reject("1H 추세 불일치")
 
@@ -1409,6 +1415,7 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
     qualified: List[Dict[str, Any]] = []
     SCAN_FUNNEL.clear()
     analyzed = 0
+    reject_n = 0
     for volume, symbol, price, change, direction in candidates[:MAX_CANDIDATES]:
         if time.time() - start_time > SCAN_BUDGET_SEC:
             logging.info("Scan budget exceeded; remaining candidates deferred.")
@@ -1421,6 +1428,14 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
             analyzed += 1
             analysis = analyze_signal(symbol, direction, now_ts, price, btc_bias)
             if not analysis:
+                # 필터 탈락 신호도 결과를 기록 → 필터가 나쁜 거래를 거르는지, 좋은 거래를 막는지 검증 (기록만)
+                if reject_n < REJECT_SHADOW_MAX_PER_RUN:
+                    try:
+                        import shadow as shadow_mod
+                        if shadow_mod.record_reject(state, now, symbol, direction, price, LAST_REJECT):
+                            reject_n += 1
+                    except Exception:
+                        logging.exception("reject shadow failed for %s", symbol)
                 continue
 
             atr = analysis["atr"]

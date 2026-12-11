@@ -228,6 +228,16 @@ def experiment_board():
                 st["pass" if ok else "fail"].append(res[0])
                 if ok and res[1] == 1:
                     st["apass"].append(res[0])
+    try:   # 자동매매 실거래 (수수료·체결 포함 진짜 결과) — 실험별로 따로 표시 (nr/ar), 게이지에는 안 섞음
+        ast = json.loads(Path("auto_state.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        ast = {}
+    for h in ast.get("history", []):
+        if h.get("r") is None:
+            continue
+        for k, ok in (h.get("tags") or {}).items():
+            if ok:
+                stats.setdefault(k, {"pass": [], "fail": [], "open": 0, "apass": []}).setdefault("real", []).append(float(h["r"]))
     for sr in shadow_results():   # 그림자 결과도 같은 실험 게이지에 합산 (sp = 그중 그림자 건수)
         for k, ok in sr["tags"].items():
             if ok is None:
@@ -246,7 +256,8 @@ def experiment_board():
         avg = lambda v: round(sum(v) / len(v), 3) if v else None
         out.append({"k": k, "n": meta[k][0], "since": meta[k][1], "np": len(st["pass"]), "nf": len(st["fail"]),
                     "ap": avg(st["pass"]), "af": avg(st["fail"]), "wp": round(sum(x > 0 for x in st["pass"]) / len(st["pass"]), 3) if st["pass"] else None,
-                    "naa": len(st["apass"]), "aa": avg(st["apass"]), "open": st["open"], "sp": st.get("sp", 0), "sf": st.get("sf", 0)})
+                    "naa": len(st["apass"]), "aa": avg(st["apass"]), "open": st["open"], "sp": st.get("sp", 0), "sf": st.get("sf", 0),
+                    "nr": len(st.get("real", [])), "ar": avg(st.get("real", []))})
     return {"rows": n_rows, "closed": n_closed, "list": out}
 
 
@@ -278,6 +289,24 @@ def shadow_results():
                         "a": int(r["auto_ok"]) if r.get("auto_ok") in ("0", "1") else None, "tags": tags})
     out.sort(key=lambda x: x["t"])
     return out
+
+
+def reject_board():
+    """필터 탈락 신호의 결과 (reject_results.csv): 필터마다 탈락시킨 신호가 들어갔다면 평균 몇 R 이었나."""
+    path, by = Path("reject_results.csv"), {}
+    if not path.exists():
+        return None
+    with path.open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            by.setdefault(r.get("stage") or "?", []).append(bot.safe_float(r.get("net_r")))
+    pend = 0
+    if Path("reject_signals.csv").exists():
+        with Path("reject_signals.csv").open(encoding="utf-8") as f:
+            pend = max(0, sum(1 for _ in f) - 1 - sum(len(v) for v in by.values()))
+    rows = [{"k": k, "n": len(v), "avg": round(sum(v) / len(v), 3), "w": round(sum(x > 0 for x in v) / len(v), 3)}
+            for k, v in by.items()]
+    rows.sort(key=lambda x: -x["n"])
+    return {"rows": rows, "pending": pend}
 
 
 def shadow_info():
@@ -317,7 +346,7 @@ def main():
     data = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "version": bot.STRATEGY_VERSION, "signal": signal_rows(), "ict": ict_rows(), "ict_open": ict_open(),
             "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates(), "exp": experiment_board(), "board": load_board(),
-            "team": team_grades(), "shadow": shadow_info()}
+            "team": team_grades(), "shadow": shadow_info(), "reject": reject_board()}
     data["shadowRows"] = [{k: v for k, v in r.items() if k != "tags"} for r in shadow_results()]
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("dashboard_template.html").read_text(encoding="utf-8")
