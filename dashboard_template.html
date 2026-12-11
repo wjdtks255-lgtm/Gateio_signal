@@ -946,7 +946,7 @@ const UPD_PER = 6;
 let updPage = 1, updTag = "전체";
 function renderUpd() {
   const all = DATA.updates || [];
-  const tags = ["전체", ...new Set(all.map(u => u.tag).filter(Boolean))];
+  const tags = ["전체", ...new Set([...all.map(u => u.tag).filter(Boolean), "수리"])];  // 수리(엔지니어팀)는 기록이 없어도 버튼 표시
   $("updTag").innerHTML = tags.map(t => `<button data-v="${esc(t)}" class="${t === updTag ? "on" : ""}">${esc(t)}</button>`).join("");
   const list = updTag === "전체" ? all : all.filter(u => u.tag === updTag);
   const pages = Math.max(1, Math.ceil(list.length / UPD_PER));
@@ -956,7 +956,7 @@ function renderUpd() {
   $("updList").innerHTML = cur.length ? cur.map(u => `<div class="upd"><div class="ud">${esc(u.date.slice(2).replace(/-/g, "."))}${u.time ? `<br>${esc(u.time)}` : ""}</div><div>
       <b>${esc(u.title)}${u.tag ? `<span class="tg">${esc(u.tag)}</span>` : ""}${(Date.now() - new Date(u.date + "T23:59:59+09:00")) < 2 * 86400000 ? '<span class="new">NEW</span>' : ""}</b>
       <ul>${(u.items || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")
-    : '<div class="empty">기록이 없어요.</div>';
+    : `<div class="empty">${updTag === "수리" ? "아직 엔지니어팀이 고친 오류가 없어요. 오류를 고치면 '문제 · 원인 · 조치'로 여기에 기록돼요." : "기록이 없어요."}</div>`;
   // 페이지 번호: 처음·이전 · 주변 5개 · 다음·끝
   const lo = Math.max(1, Math.min(updPage - 2, pages - 4)), hi = Math.min(pages, lo + 4);
   let h = `<button data-p="1" ${updPage === 1 ? "disabled" : ""} aria-label="처음">«</button><button data-p="${updPage - 1}" ${updPage === 1 ? "disabled" : ""} aria-label="이전">‹</button>`;

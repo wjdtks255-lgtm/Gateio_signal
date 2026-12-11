@@ -1156,7 +1156,7 @@ const catsOf = u => [].concat(u.cat || []);
 function renderUpdates(scroll){
   if (!UPD.length){ $("updates").innerHTML = '<div class="empty">업데이트 내역을 불러오지 못했습니다.</div>'; return; }
   const LIST = updCat === "all" ? UPD : UPD.filter(u => catsOf(u).includes(updCat));
-  $("utabs").innerHTML = [["all", "전체", UPD.length], ...Object.entries(UPD_CATS).map(([k, v]) => [k, v, UPD.filter(u => catsOf(u).includes(k)).length]).filter(x => x[2])]
+  $("utabs").innerHTML = [["all", "전체", UPD.length], ...Object.entries(UPD_CATS).map(([k, v]) => [k, v, UPD.filter(u => catsOf(u).includes(k)).length]).filter(x => x[2] || x[0] === "fix")]  // 오류 수리는 기록이 없어도 버튼을 보여 준다
     .map(([k, v, n]) => `<button data-c="${k}" class="${k === updCat ? "on" : ""}">${v}<small>${n}</small></button>`).join("");
   $("utabs").querySelectorAll("button").forEach(b => b.onclick = () => { updCat = b.dataset.c; updPage = 0; renderUpdates(); });
   const pages = Math.max(1, Math.ceil(LIST.length / UPD_PER));
@@ -1169,6 +1169,7 @@ function renderUpdates(scroll){
       + Array.from({length: pages}, (_, i) => `<button data-p="${i}" class="${i === updPage ? "on" : ""}">${i + 1}</button>`).join("")
       + `<button data-p="${updPage + 1}" ${updPage === pages - 1 ? "disabled" : ""} aria-label="다음 페이지">›</button></div>`;
   }
+  if (!list.length){ $("updates").innerHTML = '<div class="empty">' + (updCat === "fix" ? "아직 엔지니어팀이 고친 오류가 없습니다. 오류를 고치면 '문제 · 원인 · 조치'로 여기에 기록됩니다." : "기록이 없습니다.") + '</div>'; return; }
   $("updates").innerHTML = list.map(u => `<div class="u"><div class="ud num">${u.date.slice(2).replace(/-/g, ".")}${u.time ? `<span class="tm">${esc(u.time)}</span>` : ""}</div><div>
     <div class="ut">${esc(u.title)}${catsOf(u).filter(c => UPD_CATS[c]).map(c => `<span class="tag ${c}">${UPD_CATS[c]}</span>`).join("")}${u === UPD[0] && (Date.now() - new Date(u.date)) < 7 * 864e5 ? '<span class="new">NEW</span>' : ""}</div>
     <ul>${u.items.map(i => `<li>${linkify(i)}</li>`).join("")}</ul></div></div>`).join("") + pager;
