@@ -53,8 +53,22 @@ def trade_detail(r):
     return out
 
 
+def grade_map():
+    """AI 분석팀이 진입 때 매긴 등급 (team/grade_log.csv). (심볼, 진입시각 분 단위) → 등급"""
+    out = {}
+    try:
+        with Path("team/grade_log.csv").open(encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r.get("market") == "crypto" and r.get("grade") not in (None, "", "-"):
+                    out[(r["symbol"], r["id"].split("-", 2)[-1][:16])] = r["grade"]
+    except OSError:
+        pass
+    return out
+
+
 def signal_rows():
     rows = []
+    grades = grade_map()
     for r in bot.read_trade_csv():
         v = int(bot.safe_float(r.get("strategy_version")))
         if v < MIN_VERSION:
@@ -64,6 +78,7 @@ def signal_rows():
                      "r": round(float(r["net_r"]), 3), "x": r.get("exit_reason", ""), "v": v,
                      "e": str(r.get("entry_time", ""))[:19] + "Z", "a": auto_pass(r),
                      "sc": int(bot.safe_float(r.get("score"))) if r.get("score") else None,
+                     "gr": grades.get((r["symbol"], str(r.get("entry_time", ""))[:16])),
                      **trade_detail(r)})
     rows.sort(key=lambda x: x["t"])
     return rows
@@ -120,7 +135,12 @@ def auto_data():
                     "notional": round(f(p.get("margin")) * f(p.get("leverage")), 4),
                     "risk_usdt": round(f(p.get("equity_at_entry")) * f(p.get("risk_pct"), 3) / 100.0, 4)})
     brake = st.get("brake") or {}
-    return {"history": hist, "equity": eq, "open": opn, "brake": brake.get("level", ""),
+    try:
+        import auto_trader as at
+        dl = {"r": round(at.daily_loss_r(st, datetime.now(timezone.utc)), 2), "lim": at.DAILY_LOSS_LIMIT_R}
+    except Exception:
+        dl = None
+    return {"dl": dl, "history": hist, "equity": eq, "open": opn, "brake": brake.get("level", ""),
             "brake_since": brake.get("since", ""), "foreign": sorted((st.get("foreign") or {}).keys()),
             "manual": [{"sym": k, "s": k.replace("_USDT", ""), "d": "L" if v.get("d") == "LONG" else "S", "e": v.get("entry"),
                         "lv": v.get("lev"), "upnl": v.get("upnl"), "liq": v.get("liq"), "value": v.get("value"),
@@ -156,7 +176,7 @@ def slots_from_state(st):
                     "sl": f(p.get("stop_loss")), "risk": abs(entry - stop0), "tp": [f(p.get("tp1")), f(p.get("tp2")), f(p.get("tp3"))],
                     "lv": int(f(p.get("leverage"))), "sc": p.get("score"), "tp1": bool(p.get("tp1_reached")),
                     "tp2": bool(p.get("tp2_reached")), "why": p.get("reasons") or [],
-                    "ai": (p.get("ai") or {}).get("verdict", "")})
+                    "ai": (p.get("ai") or {}).get("verdict", ""), "gr": (p.get("team") or {}).get("grade")})
     return out
 
 
@@ -207,6 +227,30 @@ def experiment_board():
     return {"rows": n_rows, "closed": n_closed, "list": out}
 
 
+def team_grades():
+    """AI 분석팀 등급별 실제 성적 (team/scorecard.json 의 by_grade.crypto)."""
+    try:
+        d = json.loads(Path("team/scorecard.json").read_text(encoding="utf-8"))
+        return {"g": d["by_grade"]["crypto"], "at": d.get("generated_at", "")}
+    except Exception:
+        return None
+
+
+def shadow_info():
+    """그림자 기록 (shadow_signals.csv): 슬롯·테마 제한으로 못 잡은 신호. 결과는 연구에서 계산."""
+    path = Path("shadow_signals.csv")
+    if not path.exists():
+        return {"n": 0, "why": {}, "last": None}
+    why, n, last = {}, 0, None
+    with path.open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            n += 1
+            k = (r.get("why") or "").split("(")[0]
+            why[k] = why.get(k, 0) + 1
+            last = r.get("entry_time")
+    return {"n": n, "why": why, "last": last}
+
+
 def load_updates():
     """업데이트 기록 (updates.json, 최신순). 기능을 바꿀 때마다 맨 위에 한 항목씩 추가한다."""
     p = Path(__file__).with_name("updates.json")
@@ -228,7 +272,8 @@ def load_board():
 def main():
     data = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "version": bot.STRATEGY_VERSION, "signal": signal_rows(), "ict": ict_rows(), "ict_open": ict_open(),
-            "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates(), "exp": experiment_board(), "board": load_board()}
+            "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates(), "exp": experiment_board(), "board": load_board(),
+            "team": team_grades(), "shadow": shadow_info()}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("dashboard_template.html").read_text(encoding="utf-8")
     html = html.replace("/*__DATA__*/null", blob)
