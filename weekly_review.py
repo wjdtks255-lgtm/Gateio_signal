@@ -193,6 +193,18 @@ def ask_reviewers(summary: str) -> List[Tuple[str, str]]:
 def main() -> None:
     summary, total = build_summary()
     bot.send_telegram_message(f"🗓️ <b>주간 리뷰 · 집계</b>\n<pre>{html.escape(summary[:3500])}</pre>")
+    try:
+        # AI 분석팀 채점관: 진입 때 매긴 팀 등급별 실제 성적 (team/scorecard.json)
+        import json
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "team"))
+        import grader
+        card = json.loads((Path(__file__).resolve().parent / "team" / "scorecard.json").read_text(encoding="utf-8"))
+        bot.send_telegram_message(
+            f"🗓️ <b>주간 리뷰 · AI팀 등급 채점</b>\n<pre>{html.escape(grader.weekly_text(card.get('by_grade'))[:3500])}</pre>")
+    except Exception:
+        logging.exception("team grade review failed")
     if total < MIN_TRADES_FOR_AI:
         bot.send_telegram_message(
             f"🗓️ <b>주간 리뷰 · AI 제안 생략</b>\n종료된 v{bot.STRATEGY_VERSION} 거래가 {total}건이라 "

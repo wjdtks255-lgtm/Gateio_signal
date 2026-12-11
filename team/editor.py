@@ -25,8 +25,9 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import history as team_history  # noqa: E402
 import kr_grade  # noqa: E402
+import grader  # noqa: E402
 
-TEAM_VERSION = "1.2"
+TEAM_VERSION = "1.3"
 KST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
 TEAM_DIR = ROOT / "team"
@@ -113,6 +114,8 @@ def coin_signals(state: Dict[str, Any]) -> List[Dict[str, Any]]:
             "name": symbol.replace("_USDT", ""),
             "direction": direction,
             "grade": team_history.grade(stats),
+            # bot.py 가 진입 순간 슬롯에 저장한 등급 (채점은 이 값으로)
+            "grade_at_entry": (slot.get("team") or {}).get("grade", team_history.grade(stats)),
             "score": team["score"],
             "similar_cases": stats,
             "rule_score": slot.get("score"),
@@ -277,12 +280,18 @@ def main() -> None:
                   "kr_stock": sum(s["market"] == "kr_stock" for s in signals)},
         "signals": signals,
     })
+    log_path = TEAM_DIR / "grade_log.csv"
+    added = grader.update_log(log_path, signals, now)
+    changed |= bool(added)
+    by_grade = grader.score_by_grade(grader.read_log(log_path), grader.crypto_results(ROOT),
+                                     grader.kr_results(kr.get("closed") or []))
     changed |= write_if_changed(TEAM_DIR / "scorecard.json", {
         "team_version": TEAM_VERSION,
         "generated_at": now,
         "crypto": scorecard(ROOT / "ai_trades.csv"),
         "kr_stock": {"source": "kr_stock/signals.json closed (무효·미진입 제외, 왕복 비용 0.23% 반영)",
                      "by_type": kr_grade.live_record(kr.get("closed") or [])},
+        "by_grade": by_grade,
     })
     print(f"signals: {len(signals)} (changed={changed})")
 
