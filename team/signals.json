@@ -1,11 +1,10 @@
 {
- "team_version": "1.0",
- "generated_at": "2026-12-11T15:13:08+09:00",
+ "team_version": "1.1",
+ "generated_at": "2026-12-11T15:20:08+09:00",
  "grade_rule": {
-  "A": ">= 70",
-  "B": ">= 45",
-  "C": "< 45",
-  "crypto_score": "규칙 점수(0~6)를 100점 환산. AI 의견은 votes에만 기록"
+  "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
+  "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
+  "kr_stock": "아직 등급 없음 (3단계)"
  },
  "count": {
   "crypto": 8,
@@ -18,8 +17,14 @@
    "symbol": "WLD_USDT",
    "name": "WLD",
    "direction": "short",
-   "grade": "B",
+   "grade": "A",
    "score": 50,
+   "similar_cases": {
+    "n": 31,
+    "win_rate": 0.548,
+    "avg_r": 0.221,
+    "basis": "v6"
+   },
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 0.2003,
@@ -87,8 +92,14 @@
    "symbol": "SOL_USDT",
    "name": "SOL",
    "direction": "short",
-   "grade": "B",
+   "grade": "C",
    "score": 67,
+   "similar_cases": {
+    "n": 60,
+    "win_rate": 0.433,
+    "avg_r": -0.024,
+    "basis": "v6"
+   },
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 57.95,
@@ -156,8 +167,14 @@
    "symbol": "TAO_USDT",
    "name": "TAO",
    "direction": "short",
-   "grade": "B",
+   "grade": "C",
    "score": 67,
+   "similar_cases": {
+    "n": 60,
+    "win_rate": 0.433,
+    "avg_r": -0.024,
+    "basis": "v6"
+   },
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 144.9,
@@ -225,8 +242,14 @@
    "symbol": "MSTR_USDT",
    "name": "MSTR",
    "direction": "short",
-   "grade": "B",
+   "grade": "C",
    "score": 67,
+   "similar_cases": {
+    "n": 60,
+    "win_rate": 0.433,
+    "avg_r": -0.024,
+    "basis": "v6"
+   },
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 63.88,
@@ -293,8 +316,14 @@
    "symbol": "HBAR_USDT",
    "name": "HBAR",
    "direction": "short",
-   "grade": "B",
+   "grade": "A",
    "score": 50,
+   "similar_cases": {
+    "n": 31,
+    "win_rate": 0.548,
+    "avg_r": 0.221,
+    "basis": "v6"
+   },
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 0.0468,
@@ -362,8 +391,14 @@
    "symbol": "AMZN_USDT",
    "name": "AMZN",
    "direction": "short",
-   "grade": "B",
+   "grade": "C",
    "score": 67,
+   "similar_cases": {
+    "n": 60,
+    "win_rate": 0.433,
+    "avg_r": -0.024,
+    "basis": "v6"
+   },
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 249.78,
@@ -430,8 +465,14 @@
    "symbol": "TSLA_USDT",
    "name": "TSLA",
    "direction": "short",
-   "grade": "B",
+   "grade": "C",
    "score": 67,
+   "similar_cases": {
+    "n": 60,
+    "win_rate": 0.433,
+    "avg_r": -0.024,
+    "basis": "v6"
+   },
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 346.83,
@@ -498,8 +539,14 @@
    "symbol": "BNB_USDT",
    "name": "BNB",
    "direction": "short",
-   "grade": "B",
+   "grade": "A",
    "score": 50,
+   "similar_cases": {
+    "n": 31,
+    "win_rate": 0.548,
+    "avg_r": 0.221,
+    "basis": "v6"
+   },
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 443.4,
