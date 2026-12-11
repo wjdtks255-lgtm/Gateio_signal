@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-11T18:46:16+09:00",
+ "generated_at": "2026-12-11T18:51:21+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 6,
   "kr_stock": 2
  },
  "signals": [
@@ -18,14 +18,14 @@
    "symbol": "BTC_USDT",
    "name": "BTC",
    "direction": "short",
-   "grade": "B",
+   "grade": "C",
    "grade_at_entry": "B",
    "score": 83,
    "similar_cases": {
-    "n": 60,
-    "win_rate": 0.483,
-    "avg_r": 0.075,
-    "basis": "v5~v6"
+    "n": 20,
+    "win_rate": 0.4,
+    "avg_r": -0.042,
+    "basis": "v6"
    },
    "rule_score": 5,
    "rule_score_max": 6,
@@ -77,82 +77,6 @@
      "decision": "ENTER",
      "confidence": 85,
      "reason": "1시간봉 ADX가 높고 추세가 완벽히 정렬되어 하방 압력이 매우 견고합니다."
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-11T09:00:54.257503+00:00"
-  },
-  {
-   "id": "crypto-NVDA_USDT-2026-12-11T09:00:54.257503+00:00",
-   "market": "crypto",
-   "symbol": "NVDA_USDT",
-   "name": "NVDA",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 83,
-   "similar_cases": {
-    "n": 60,
-    "win_rate": 0.483,
-    "avg_r": 0.075,
-    "basis": "v5~v6"
-   },
-   "rule_score": 5,
-   "rule_score_max": 6,
-   "entry": 123.75,
-   "stop": 125.5897,
-   "targets": [
-    121.4504,
-    119.1508,
-    116.0847
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 57.4 강한 추세 (+2)",
-    "거래량 증가 1.19배 (+1)",
-    "1H EMA20 기울기 -0.96% (+1)",
-    "15M 캔들 몸통 0.73 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 4,
-    "valid": 5,
-    "verdict": "REJECT",
-    "avg_confidence": 78
-   },
-   "dissent": "이미 24시간 동안 6.8% 이상 하락하여 RSI가 과매도권에 진입해 추격 숏은 반등 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "ENTER",
-     "confidence": 85,
-     "reason": "강한 하락 추세와 BTC 방향성 일치 및 우수한 리스크 보상 구조입니다."
-    },
-    "GPT-OSS": {
-     "decision": "SKIP",
-     "confidence": 55,
-     "reason": "RSI가 과매도 수준이라 숏 진입 위험"
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "24시간 급락 후 추격 숏 진입은 리스크가 크고, 동일 방향 전략의 승률이 50% 미만으로 부진합니다."
-    },
-    "OpenRouter": {
-     "decision": "SKIP",
-     "confidence": 80,
-     "reason": "24시간 -6.88% 급락 후 RSI 32.2 과매도 구간에서 숏 진입은 반등 리스크가 크다."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "이미 24시간 동안 6.8% 이상 하락하여 RSI가 과매도권에 진입해 추격 숏은 반등 위험이 큽니다."
     }
    },
    "status": "active",
