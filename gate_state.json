@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.04609,
       "max_adv": 0.04719,
-      "last_candle_ts": 1796997900,
+      "last_candle_ts": 1796998200,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 37.323483248863944,
@@ -97,7 +97,7 @@
       "tp2_reached": false,
       "max_fav": 62.77,
       "max_adv": 64.93,
-      "last_candle_ts": 1796997900,
+      "last_candle_ts": 1796998200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 41.18977419053358,
@@ -174,7 +174,7 @@
       "tp2_reached": false,
       "max_fav": 0.1978,
       "max_adv": 0.2026,
-      "last_candle_ts": 1796997900,
+      "last_candle_ts": 1796998200,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 41.174806291453095,
@@ -244,7 +244,7 @@
       "tp1": 0.7669321614139657,
       "tp2": 0.7546643228279313,
       "tp3": 0.7383072047132188,
-      "stop_loss": 0.7766431595997855,
+      "stop_loss": 0.7759898489960024,
       "initial_stop": 0.7890142708688275,
       "tp1_lock_price": 0.7779732161413966,
       "tp2_lock_price": 0.7669321614139657,
@@ -252,7 +252,7 @@
       "tp2_reached": false,
       "max_fav": 0.7656,
       "max_adv": 0.782,
-      "last_candle_ts": 1796997900,
+      "last_candle_ts": 1796998200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 43.57767329275041,
@@ -337,7 +337,7 @@
       "tp2_reached": false,
       "max_fav": 0.002305,
       "max_adv": 0.002365,
-      "last_candle_ts": 1796997900,
+      "last_candle_ts": 1796998200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 40.431883651455024,
@@ -422,7 +422,7 @@
       "tp2_reached": false,
       "max_fav": 58.167,
       "max_adv": 59.36,
-      "last_candle_ts": 1796997900,
+      "last_candle_ts": 1796998200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 34.70025996780801,
@@ -507,7 +507,7 @@
       "tp2_reached": false,
       "max_fav": 56.79,
       "max_adv": 57.52,
-      "last_candle_ts": 1796997900,
+      "last_candle_ts": 1796998200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 38.14234918096413,
@@ -566,6 +566,89 @@
         "basis": "v6"
       },
       "msg_id": 5563
+    },
+    "AAPL_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 341.17,
+      "entry_time": "2026-12-11T14:15:37.159388+00:00",
+      "leverage": 37,
+      "risk": 1.6525448559037486,
+      "atr": 1.3771207132531238,
+      "tp1": 339.1043189301203,
+      "tp2": 337.03863786024067,
+      "tp3": 334.2843964337344,
+      "stop_loss": 342.82254485590374,
+      "initial_stop": 342.82254485590374,
+      "tp1_lock_price": 340.96343189301206,
+      "tp2_lock_price": 339.1043189301203,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 341.17,
+      "max_adv": 341.17,
+      "last_candle_ts": 1796998500,
+      "score": 3,
+      "required_score": 2,
+      "rsi_1h": 40.770405559637936,
+      "rsi_15m": 45.858959928467755,
+      "adx_1h": 33.28606270964396,
+      "volume_surge": 0.07795096673858382,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 33.3 강한 추세 (+2)",
+        "1H EMA20 기울기 -0.14% (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 1,
+        "valid": 5,
+        "total": 5,
+        "avg_confidence": 78,
+        "votes": {
+          "Gemini": {
+            "decision": "ENTER",
+            "confidence": 75,
+            "reason": "강한 1H 추세와 BTC 방향성 일치하며 리스크 대비 보상 비율이 양호함.",
+            "model": "gemini-flash-lite-latest"
+          },
+          "GPT-OSS": {
+            "decision": "SKIP",
+            "confidence": 65,
+            "reason": "거래량 부진과 승률 미달로 진입을 회피합니다.",
+            "model": "openai/gpt-oss-120b"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "같은 방향 전략 성과가 부진하고 거래량 증가가 미미하여 추격 매도 리스크가 큼.",
+            "model": "qwen/qwen3.8-27b"
+          },
+          "OpenRouter": {
+            "decision": "SKIP",
+            "confidence": 80,
+            "reason": "거래량 증가 미미하고 동일 방향 숏 전략 승률이 47%로 낮아 진입을 보류합니다.",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "label": "OpenRouter(nemotron-3.5-super-vl)"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 동일 방향 승률이 47%대로 저조하며 거래량 증가폭이 미미합니다.",
+            "model": "gemini-flash-lite-latest"
+          }
+        }
+      },
+      "team": {
+        "grade": "A",
+        "n": 32,
+        "win_rate": 0.562,
+        "avg_r": 0.241,
+        "basis": "v6"
+      },
+      "msg_id": 5568
     }
   },
   "stats": {
@@ -687,39 +770,40 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-11T14:10:38.566282+00:00",
+    "time": "2026-12-11T14:15:37.159388+00:00",
     "btc": "SHORT",
-    "movers": 203,
+    "movers": 198,
     "analyzed": 60,
     "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 36,
-      "EMA21에서 너무 멂(추격)": 11,
-      "1H RSI 범위 밖": 4,
-      "15M 캔들 몸통 약함": 4,
+      "1H 추세 불일치": 35,
+      "15M 캔들 몸통 약함": 9,
+      "1H RSI 범위 밖": 5,
+      "15M 마감 약함": 4,
+      "EMA21에서 너무 멂(추격)": 2,
       "15M EMA 정렬 안 됨": 2,
       "BTC 방향 충돌": 2
     }
   },
   "scan_agg": {
     "since": "2026-12-11T06:47:15.822134+00:00",
-    "runs": 100,
-    "analyzed": 5927,
-    "qualified": 126,
+    "runs": 101,
+    "analyzed": 5987,
+    "qualified": 127,
     "funnel": {
-      "1H 추세 불일치": 2945,
-      "1H RSI 범위 밖": 970,
-      "15M EMA 정렬 안 됨": 553,
-      "15M 캔들 몸통 약함": 381,
-      "15M 마감 약함": 90,
-      "BTC 방향 충돌": 168,
-      "EMA21에서 너무 멂(추격)": 661,
+      "1H 추세 불일치": 2980,
+      "1H RSI 범위 밖": 975,
+      "15M EMA 정렬 안 됨": 555,
+      "15M 캔들 몸통 약함": 390,
+      "15M 마감 약함": 94,
+      "BTC 방향 충돌": 170,
+      "EMA21에서 너무 멂(추격)": 663,
       "눌림 없음": 5,
       "15M RSI 범위 밖": 14,
       "현재가 EMA9 반대편": 14
     },
     "btc": {
-      "SHORT": 100
+      "SHORT": 101
     }
   },
   "shadow_recent": {
