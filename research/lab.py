@@ -214,6 +214,65 @@ def conds(s, I, t_entry):
     return out
 
 
+# ── 퀀트 Q1 (2026-12-12): 펀딩비·미결제약정(OI)·롱숏비율 — Gate 공개 API contract_stats(1h) ──
+def fetch_stats(sym, t0, t1):
+    p = CACHE / "stats" / f"{sym}.json"
+    if p.exists():
+        a = json.loads(p.read_text())
+        if a and a[0]["time"] <= t0 + 7200 and a[-1]["time"] >= t1 - 7200:
+            return a
+    rows, cur = {}, t0
+    while cur < t1:
+        try:
+            raw = bot.api_get("/contract_stats", {"contract": sym, "interval": "1h", "from": cur, "limit": 1000})
+        except Exception as e:
+            print("  stats 실패", sym, e); break
+        if not raw:
+            break
+        for x in raw:
+            rows[int(x["time"])] = {"time": int(x["time"]), "oi": float(x.get("open_interest_usd") or 0),
+                                    "fr": float(x.get("last_funding_rate") or 0), "top": float(x.get("top_lsr_size") or 0),
+                                    "taker": float(x.get("lsr_taker") or 0), "acct": float(x.get("lsr_account") or 0)}
+        nxt = max(rows) + 3600
+        if nxt <= cur:
+            break
+        cur = nxt
+        time.sleep(0.1)
+    a = [rows[k] for k in sorted(rows)]
+    if a:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(a))
+    return a
+
+
+def quant_conds(st, s, t):
+    """진입 시각 이전 스냅샷만 사용. st = fetch_stats 결과."""
+    ts = [x["time"] for x in st]
+    i = int(np.searchsorted(ts, t, side="left")) - 1
+    if i < 24:
+        return {}
+    x = st[i]
+    ch = lambda k: (x["oi"] / st[i - k]["oi"] - 1) if st[i - k]["oi"] > 0 and x["oi"] > 0 else NAN
+    o4, o24 = ch(4), ch(24)
+    fr = x["fr"]
+    rel = lambda v: math.log(v) if v > 0 else NAN
+    top, tk, ac = rel(x["top"]), rel(x["taker"]), rel(x["acct"])
+    acs = [rel(st[j]["acct"]) for j in range(i - 23, i + 1)]
+    acm = float(np.nanmean(acs)) if acs else NAN
+    nb = lambda v: None if (isinstance(v, float) and math.isnan(v)) else bool(v)
+    return {
+        "q_fund_crowded": fr * s > 0.0001,          # 진입 방향 쪽이 기본(0.01%)보다 비싸게 돈 냄 = 과열
+        "q_fund_against": fr * s < 0,               # 반대쪽이 돈 냄 = 반대 방향 쏠림
+        "q_oi_rise_4h": nb(o4 > 0.02) if not math.isnan(o4) else None,
+        "q_oi_fall_4h": nb(o4 < -0.02) if not math.isnan(o4) else None,
+        "q_oi_rise_24h": nb(o24 > 0.05) if not math.isnan(o24) else None,
+        "q_oi_fall_24h": nb(o24 < -0.05) if not math.isnan(o24) else None,
+        "q_top_with": nb(top * s > 0) if not math.isnan(top) else None,      # 큰손 포지션이 진입 방향
+        "q_taker_with": nb(tk * s > 0) if not math.isnan(tk) else None,      # 최근 1시간 시장가 체결 진입 방향 우세
+        "q_crowd_rising": nb((ac - acm) * s > 0.05) if not (math.isnan(ac) or math.isnan(acm)) else None,  # 개인 계좌 쏠림이 진입 방향으로 늘어남
+    }
+
+
 def idx_before(o, tf, ts):
     """진입 시각 직전에 완성된 봉 인덱스."""
     t = o["_t"]
@@ -240,6 +299,10 @@ def main():
         if n % 20 == 0:
             print(f"  데이터 {n}/{len(syms)}", flush=True)
 
+    stats = {}
+    for sym in syms:
+        stats[sym] = fetch_stats(sym, t_min - 2 * 86400, t_max + 3600)
+
     recs = []
     for r in rows:
         s = 1 if r["direction"] == "LONG" else -1
@@ -255,6 +318,9 @@ def main():
         if "4h" in b:
             bi = idx_before(b["4h"], "4h", t); bo = b["4h"]
             cs["btc_h4_ema_stack_same"] = bool((bo["c"][bi] - bo["e20"][bi]) * s > 0 and (bo["e20"][bi] - bo["e50"][bi]) * s > 0)
+        stt = stats.get(r["symbol"])
+        if stt:
+            cs.update(quant_conds(stt, s, t))
         recs.append({"t": r["entry_time"], "r": float(r["net_r"]), "auto": dashboard.auto_pass(r) == 1, "long": s > 0,
                      "coin": r.get("category") == "코인", "c": cs})
 
@@ -351,6 +417,9 @@ VERSIONS = {
            ["m15_zlsma_other", "m15_cci_extreme", "h1_macd_rising", "m15_cci_recovered"]),
     "v2": (["m15_hma15", "btc_h4_ema_stack_same", "h1_supertrend", "h4_macd_rising", "weekend", "m15_tl_broken"],
            ["m15_zlsma_other", "m15_cci_extreme", "h1_macd_rising", "m15_cci_recovered", "h1_adx40"]),
+    # v3 는 점수≥+1 이 진입 기준(신호 절반 안팎을 거르도록). 아래 비교표는 모두 ≥+2 기준이라 v3 실제 기준은 score_study 참고.
+    "v3": (["m15_hma15", "m15_tl_broken", "h4_cci_recovered", "h4_macd_rising"],
+           ["m15_zlsma_other", "m15_cci_extreme", "q_oi_rise_4h", "q_crowd_rising"]),
 }
 NEW_SINCE = "2026-12-09"   # v1·청산 연구 이후 새 데이터 (v2 는 2026-12-10~)
 
