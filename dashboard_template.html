@@ -99,31 +99,24 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
 .note{color:var(--muted);font-size:12px;margin-top:10px}
 .empty{color:var(--muted);font-size:13px;padding:18px 0;text-align:center}
-.dk-score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.dk-score>div{background:var(--surface2);border-radius:12px;padding:10px 12px}.dk-score b{display:block;font-size:18px}.dk-score span{font-size:12px;color:var(--muted)}
-.dk-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:thin}
-.dk-chips button{flex:none;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;white-space:nowrap;font-family:inherit}
-.dk-chips button.on{border-color:var(--accent);background:var(--accentbg);color:var(--accent)}
-.dk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
-.dk-topic{font-size:16px;font-weight:700}.dk-topic small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
-.dk-play{flex:none;border:0;background:var(--accent);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
-.dk-av{width:38px;height:38px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff}
-.dk-stance{display:inline-block;margin-top:3px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--chip)}
-.dk-msgs{display:flex;flex-direction:column;gap:10px}
-.dk-msg{display:flex;gap:9px;align-items:flex-start;animation:dkIn .35s ease}
-.dk-msg .dk-av{width:30px;height:30px;font-size:12px;margin:0;flex:none}
-.dk-bub{flex:1;min-width:0;background:var(--surface2);border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:13px}
-.dk-bub .who{font-size:12px;color:var(--muted);margin-bottom:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.dk-bub ul{margin:4px 0 0;padding-left:16px}.dk-bub li{margin:3px 0}
-.dk-ev{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;margin-left:3px;background:var(--chip);color:var(--muted);white-space:nowrap}
-.dk-ev.ok{background:var(--posbg);color:var(--pos)}.dk-ev.bad{background:var(--negbg);color:var(--neg)}
-.dk-conf{display:inline-block;width:54px;height:5px;border-radius:3px;background:var(--border);vertical-align:middle;overflow:hidden}.dk-conf i{display:block;height:100%;background:var(--accent)}
-.dk-pill{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px}.dk-pill.in{background:var(--posbg);color:var(--pos)}.dk-pill.out{background:var(--negbg);color:var(--neg)}
-.dk-final .dk-bub{background:var(--accentbg);border:1px solid var(--accent)}
-.dk-res{margin-top:12px;border-radius:12px;padding:10px 12px;background:var(--surface2);font-size:13px}
-.dk-typing{display:inline-flex;gap:3px}.dk-typing i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:dkDot 1s infinite}.dk-typing i:nth-child(2){animation-delay:.15s}.dk-typing i:nth-child(3){animation-delay:.3s}
-.dk-evlist{margin-top:10px;font-size:12px;color:var(--muted)}.dk-evlist summary{cursor:pointer;color:var(--accent)}.dk-evlist div{padding:3px 0;border-top:1px solid var(--border)}
 /* AI 회의실 장면 (국내주식 페이지 AI 사무실과 같은 그림) */
+.lb-head{margin-top:12px}.lb-tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--accentbg);color:var(--accent)}
+.lb-head h3{margin:8px 0 3px;font-size:17px;line-height:1.35}.lb-pd{font-size:12px}.lb-head p{margin:8px 0 0;font-size:13.5px;line-height:1.6}
+.lb-res{margin-top:12px;display:grid;gap:12px;background:var(--surface2);border-radius:12px;padding:12px}
+.lb-r .t{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;align-items:baseline}
+.lb-tg{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;margin-right:6px;background:var(--chip);color:var(--muted)}
+.lb-tg.ok{background:var(--posbg);color:var(--pos)}.lb-tg.no{background:var(--chip);color:var(--faint)}.lb-tg.ex{background:var(--accentbg);color:var(--accent)}.lb-tg.hd{background:rgba(201,138,4,.14);color:var(--warn)}
+.lb-r .tr{position:relative;height:8px;border-radius:4px;background:var(--border);margin-top:5px;overflow:hidden}
+.lb-r .tr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted)}
+.lb-r .tr i{position:absolute;top:0;bottom:0;border-radius:4px}
+.lb-r .s{font-size:12px;color:var(--muted);margin-top:3px}
+.lb-final{margin-top:12px;border-radius:12px;padding:12px 14px;background:var(--accentbg);border:1px solid var(--accent)}
+.lb-final .h{font-size:12px;color:var(--muted);margin-bottom:4px}.lb-final b{font-size:15px}.lb-final p{margin:6px 0 0;font-size:13px;line-height:1.6}
+.lb-next{margin-top:12px;font-size:13px}.lb-next ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
+.lb-tr{margin-top:10px;font-size:13px}.lb-tr summary{cursor:pointer;color:var(--accent);font-weight:600}.lb-tr ol{padding-left:20px;line-height:1.6}.lb-tr li{margin:5px 0}
+.lb-hist{margin-top:14px;display:grid;gap:6px}.lb-hist .h{font-size:14px;font-weight:700}.lb-hist .h span{font-size:12px;font-weight:400}
+.lb-hist button{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer}
+.lb-hist button span{font-size:12px;color:var(--muted)}.lb-hist button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 /* 24시간 코인 트레이딩 룸: 밤 사무실 · 네온 · 차트 모니터 · LED 시세판 · 서버랙 · 홀로그램 코인 */
 .sg-scene{position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;min-height:300px;border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);background:#0b1020;user-select:none;-webkit-user-select:none;--neon:#a78bfa;--neon2:#22d3ee}
 .sg-scene.long{--neon:#34d399}.sg-scene.short{--neon:#fb7185}
@@ -202,9 +195,6 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .sg-prog{position:absolute;left:0;top:7.5%;height:3px;background:var(--pos);z-index:70;transition:width .4s}
 @media (max-width:600px){.sg-scene{aspect-ratio:7/5;min-height:0}.sg-ch{width:clamp(40px,10.5%,86px)}.sg-banner{top:34%}.sg-ctrl button{width:28px;height:28px;font-size:13px}.sg-sign{display:none}.sg-live{font-size:10.5px;padding:2px 8px}.sg-sign{top:27%}}
 @media (prefers-reduced-motion: reduce){.sg-ch{transition:none}.sg-ch *,.sg-ticker span,.sg-floor::before,.sg-coin b,.sg-rack i::before,.sg-rack i::after,.sg-sign{animation:none!important}.sg-ticker span{padding-left:8px}}
-@keyframes dkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes dkDot{0%,80%,100%{opacity:.3}40%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.dk-msg{animation:none}.dk-typing i{animation:none}}
 .upd{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--border)}
 .upd:first-child{border-top:0;padding-top:2px}
 .upd .ud{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
@@ -583,12 +573,10 @@ body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 
       <div id="boardList"></div>
       <div class="note" id="boardNext"></div>
     </div>
-    <div class="card" id="deskCard" hidden>
-      <h2>AI 회의실 <span class="sub" id="deskSub"></span></h2>
-      <div class="dk-score" id="deskScore"></div>
-      <div class="dk-chips" id="deskChips" role="tablist" aria-label="회의 목록"></div>
-      <div id="deskRoom"></div>
-      <div class="note">새 시그널마다 AI 네 명이 회의해요. 퀀트·시장·위험 담당이 각자 맡은 근거를 보고 의견을 내고, 팀장이 결론을 내요. 근거 번호(e3)에 ✓ 는 코드가 숫자까지 대조해 확인한 주장, ✗ 는 근거와 안 맞거나 번호가 없는 주장이에요. 기록 전용이라 매매에는 영향이 없고, 30건이 쌓이면 실험 판정을 받아요.</div>
+    <div class="card" id="labCard" hidden>
+      <h2>AI 연구실 <span class="sub" id="labSub"></span></h2>
+      <div id="labHost"></div>
+      <div id="labBody"></div>
     </div>
     <div class="card">
       <h2>실험 현황 <span class="sub" id="expSub"></span></h2>
@@ -1112,70 +1100,24 @@ function renderReject() {
 
 
 // ── AI 회의실 (ai_desk_log.jsonl) ──
-const DK_ROLES = { lead: ["팀장", "팀", "#6366f1"], quant: ["퀀트 담당", "퀀", "#ec4899"], market: ["시장 담당", "시", "#14b8a6"], risk: ["위험 담당", "위", "#f59e0b"] };
-let dkSel = 0, dkTimer = null;
-function dkAv(k) { const r = DK_ROLES[k]; return `<div class="dk-av" style="background:${r[2]}">${r[1]}</div>`; }
-function dkStance(s) { return s === "ENTER" ? '<span class="dk-pill in">진입</span>' : s === "SKIP" ? '<span class="dk-pill out">보류</span>' : '<span class="dk-pill">응답 없음</span>'; }
-function dkPoints(rep) {
-  if (!rep || !rep.p || !rep.p.length) return "";
-  return "<ul>" + rep.p.map(x => `<li>${esc(x.t)}${(x.ev && x.ev.length ? x.ev : ["번호 없음"]).map(e => `<span class="dk-ev ${x.ok === true ? "ok" : x.ok === false ? "bad" : ""}">${esc(e)}${x.ok === true ? " ✓" : x.ok === false ? " ✗" : ""}</span>`).join("")}</li>`).join("") + "</ul>";
-}
-function dkMsg(k, head, body, extra) {
-  return `<div class="dk-msg${k === "lead" && extra ? " dk-final" : ""}" data-who="${k}">${dkAv(k)}<div class="dk-bub"><div class="who"><b>${DK_ROLES[k][0]}</b>${head || ""}</div>${body || ""}</div></div>`;
-}
-function dkRoleMsg(k, rep) {
-  if (!rep) return dkMsg(k, '<span class="muted">응답 없음</span>', '<span class="muted">이번 회의엔 답을 못 했어요 (시간 초과·한도)</span>');
-  return dkMsg(k, `${dkStance(rep.s)} <span class="dk-conf" title="확신도 ${rep.c}"><i style="width:${rep.c || 0}%"></i></span> <span class="muted">확신 ${rep.c ?? "–"}</span>`, dkPoints(rep));
-}
-function dkResult(m) {
-  const L = m.lead || {}, r = m.res;
-  if (!r) return `<div class="dk-res muted">결과 대기 · 시그널 봇 기록과 아직 연결되지 않았어요</div>`;
-  if (r.open) return `<div class="dk-res">⏳ 진행 중 · 시그널 봇이 아직 보유하고 있어요</div>`;
-  const hit = L.s === "ENTER" ? r.r > 0 : L.s === "SKIP" ? r.r <= 0 : null;
-  return `<div class="dk-res"><b>실제 결과</b> <span class="num ${cls(r.r)}">${fR(r.r)}</span> <span class="muted">· ${esc(r.why || "")} · ${r.h}시간</span><br>` +
-    (hit == null ? "" : hit ? `✅ 팀장 판단 적중 (${L.s === "ENTER" ? "진입 → 수익" : "보류 → 손실 피함"})` : `❌ 팀장 판단 빗나감 (${L.s === "ENTER" ? "진입 → 손실" : "보류 → 수익 놓침"})`) + `</div>`;
-}
-function renderDesk() {
-  const D = DATA.desk; $("deskCard").hidden = false;
-  if (!D || !D.n) {
-    $("deskSub").textContent = "회의 대기 중";
-    $("deskScore").innerHTML = ""; $("deskChips").innerHTML = "";
-    $("deskRoom").innerHTML = '<div id="dkHost"></div><div class="note">아직 열린 회의가 없어요. 새 시그널이 나오면 이 사무실에서 AI 네 명이 회의를 열고 기록해요.</div>';
-    dkScene.mount($("dkHost"), {...DK_IDLE, idle: true});
-    return;
-  }
-  const sc = D.score || {}, E = sc.ENTER || {}, S = sc.SKIP || {};
-  $("deskSub").textContent = `회의 ${D.n}건`;
-  $("deskScore").innerHTML = `<div><span>팀장 '진입' 결론 뒤 실제</span><b class="num ${cls(E.avg)}">${E.n ? fR(E.avg) : "–"}</b><span>${E.n || 0}건 평균</span></div>` +
-    `<div><span>팀장 '보류' 결론 뒤 실제</span><b class="num ${cls(S.avg)}">${S.n ? fR(S.avg) : "–"}</b><span>${S.n || 0}건 평균 · 마이너스면 잘 피함</span></div>`;
-  $("deskChips").innerHTML = D.list.map((m, i) => {
-    const t = m.at ? new Date(m.at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-    const st = (m.lead || {}).s === "ENTER" ? "진입" : (m.lead || {}).s === "SKIP" ? "보류" : "–";
-    return `<button role="tab" data-i="${i}" class="${i === dkSel ? "on" : ""}" aria-selected="${i === dkSel}">${esc((m.sym || "").replace("_USDT", ""))} ${m.dir === "LONG" ? "롱" : "숏"} · ${st} · ${t}</button>`;
-  }).join("");
-  $("deskChips").querySelectorAll("button").forEach(b => b.onclick = () => { dkSel = +b.dataset.i; renderDesk(); });
-  dkShow();
-}
-// 회의실 장면: 국내주식 AI 사무실과 같은 캐릭터·사무실 그림
 const DK_CREW = {
-  lead:   {name: "팀장", role: "결론 담당", c: "#8b5cf6", l: "#c4b5fd", d: "#4c1d95", acc: "headset", eye: "#c4b5fd"},
-  market: {name: "시장", role: "BTC·OI·쏠림 담당", c: "#3b82f6", l: "#93c5fd", d: "#1e3a8a", acc: "antenna", eye: "#7dd3fc"},
-  quant:  {name: "퀀트", role: "차트·과거 성적 담당", c: "#06b6d4", l: "#a5f3fc", d: "#155e75", acc: "chart", eye: "#5eead4"},
-  risk:   {name: "위험", role: "반론·손절 위험 담당", c: "#f59e0b", l: "#fde68a", d: "#92400e", acc: "helmet", eye: "#fda4af"},
+  lead:   {name: "팀장", role: "연구 팀장", c: "#8b5cf6", l: "#c4b5fd", d: "#4c1d95", acc: "headset", eye: "#c4b5fd"},
+  market: {name: "시장", role: "데이터 담당", c: "#3b82f6", l: "#93c5fd", d: "#1e3a8a", acc: "antenna", eye: "#7dd3fc"},
+  quant:  {name: "퀀트", role: "백테스트 담당", c: "#06b6d4", l: "#a5f3fc", d: "#155e75", acc: "chart", eye: "#5eead4"},
+  risk:   {name: "위험", role: "검증·반론 담당", c: "#f59e0b", l: "#fde68a", d: "#92400e", acc: "helmet", eye: "#fda4af"},
 };
 const DK_SEAT = {market: {x: 41, y: 66}, quant: {x: 59, y: 66}, lead: {x: 25, y: 86, front: 1}, risk: {x: 75, y: 86, front: 1}};
 const DK_FINAL = {lead: {x: 20, y: 95, front: 1}, market: {x: 40, y: 95, front: 1}, quant: {x: 60, y: 95, front: 1}, risk: {x: 80, y: 95, front: 1}};
 const DK_BOARD = {x: 26, y: 62}, DK_COFFEE = {x: 82, y: 66};
 const DK_IDLE = {
-  label: "AI 회의실 · 대기 중", title: "다음 시그널 기다리는 중", stepTxt: "역할 소개",
+  label: "AI 연구실 · 대기 중", title: "다음 연구 준비 중", stepTxt: "역할 소개",
   dialogue: [
-    {who: "lead", text: "다음 시그널 기다리는 중이에요. 오면 바로 회의 엽니다!", board: "다음 시그널 기다리는 중"},
-    {who: "quant", text: "저는 차트 조건이랑 우리 연구의 과거 승률·평균 R 을 봐요."},
-    {who: "market", text: "저는 BTC 흐름, 미결제약정(OI), 개인 롱/숏 쏠림 담당이에요."},
-    {who: "risk", text: "저는 일부러 반대편에서 손절 위험을 찾아요. 누군가는 반대해야죠."},
-    {who: "lead", text: "회의 결과는 기록만 하고, 실제 매매에는 아직 안 써요."},
+    {who: "lead", text: "연구 주제를 고르고 마지막에 채택·보류·폐기를 정해요.", board: "다음 연구 준비 중"},
+    {who: "quant", text: "저는 과거 시그널로 백테스트해서 숫자를 가져와요."},
+    {who: "market", text: "저는 미결제약정·펀딩비 같은 새 데이터를 붙여 봐요."},
+    {who: "risk", text: "저는 그 숫자가 운인지 따져요. 새 데이터에서 다시 확인 전엔 못 믿어요."},
   ],
-  finale: {board: "회의 대기 중", small: "AI 회의실", big: "🤖 새 시그널이 오면 회의 시작", votes: {}},
+  finale: {board: "연구 대기 중", small: "AI 연구실", big: "🧪 다음 연구에서 만나요", votes: {}},
 };
 function sgBot(k, crew){
   const m = (crew || DK_CREW)[k], c = m.c, d = m.d, j = `sgj_${k}`;
@@ -1229,9 +1171,9 @@ function sgBot(k, crew){
 
 // LED 시세판: 시그널 봇 최근 거래 결과가 흘러가요
 function dkTicker() {
-  const rows = (DATA.signal || []).slice().sort((a, b) => (b.t || "").localeCompare(a.t || "")).slice(0, 10);
-  const items = rows.map(r => `<b>${esc(r.s)}</b> ${r.d === "L" ? "롱" : "숏"} <span class="${r.r > 0 ? "g" : "r"}">${fR(r.r)}</span>`);
-  return (items.length ? "📟 시그널 봇 최근 결과 · " + items.join(" · ") : "📟 시그널 봇 기록 대기 중") + " · 🤖 AI 회의실 24시간 운영 중";
+  const B = DATA.board || {}, it = B.items || [], n = st => it.filter(x => x.stage === st).length;
+  const exp = ((DATA.exp || {}).list || []).filter(x => x.np != null).map(x => `<b>${esc(x.n || x.k)}</b> ${x.np}/30` + (x.ap != null ? ` <span class="${x.ap > 0 ? "g" : "r"}">${fR(x.ap)}</span>` : ""));
+  return `🧪 검증 중 ${n("verify")} · 시험 중 ${n("test")} · 가져간 것 ${n("adopt")} · 버린 것 ${n("drop")}` + (exp.length ? " · 실험 " + exp.join(" · ") : "") + (B.next ? ` · 다음 연구 ${esc(B.next)}` : "");
 }
 // 벽 모니터 캔들 (장식): 회의 방향에 맞춰 오르거나 내리는 모양
 function dkCandles(mood) {
@@ -1246,7 +1188,6 @@ function dkCandles(mood) {
   }
   return out;
 }
-const dkShort = at => { const d = new Date(at); return isNaN(d) ? "" : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 // 세계 시계: 코인은 24시간 시장
 function dkClocks() {
   const box = $("sgclk"); if (!box) return;
@@ -1383,51 +1324,33 @@ const dkScene = (() => {
     },
   };
 })();
-const dkWord = s => s === "ENTER" ? "진입" : s === "SKIP" ? "보류" : "–";
-function dkLine(rep) {
-  if (!rep) return "음… 이번엔 시간이 모자라서 답을 못 했어요.";
-  const pts = (rep.p || []).slice(0, 2).map(x => x.t + (x.ok === true ? " ✓" : x.ok === false ? " ✗" : "")).join(" · ");
-  return `${dkWord(rep.s)}${rep.s === "ENTER" ? " 찬성" : " 쪽"}이에요 (확신 ${rep.c ?? "–"}). ${pts}`;
-}
-function dkShow() {
-  clearTimeout(dkTimer);
-  const D = DATA.desk, m = D.list[dkSel]; if (!m) return;
-  const t = m.at ? new Date(m.at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-  const R = m.roles || {}, L = m.lead, coin = esc((m.sym || "").replace("_USDT", "")), dir = m.dir === "LONG" ? "롱" : "숏";
-  const res = m.res;
-  let end = "결과는 나오면 여기 기록할게요.";
-  if (res && res.open) end = "아직 포지션 진행 중이에요. 결과 나오면 채점할게요 ⏳";
-  else if (res && "r" in res) {
-    const hit = L && (L.s === "ENTER" ? res.r > 0 : res.r <= 0);
-    end = `실제 결과 ${fR(res.r)} — ` + (L ? (hit ? "제 판단이 맞았어요 ✅" : "이번엔 빗나갔네요 ❌") : "결론이 없었어요");
-  }
-  const vote = rep => rep ? (rep.s === "ENTER" ? [m.dir === "LONG" ? "롱 진입" : "숏 진입", m.dir === "LONG" ? "#059669" : "#e11d48"] : ["보류", "#475569"]) : null;
-  const scene = {
-    mood: m.dir === "LONG" ? "long" : "short", label: `AI 회의실 · ${dkShort(m.at)}`, title: `${coin} ${dir} 진입할까?`, stepTxt: `근거 ${m.ev.length}개 검토`,
-    dialogue: [
-      {who: "lead", text: `안건이에요. ${coin} ${dir} 진입할까요? 근거 ${m.ev.length}개 나눠 드렸어요.`, board: `${coin} ${dir} 진입할까?`},
-      {who: "quant", text: dkLine(R.quant)},
-      {who: "market", text: dkLine(R.market)},
-      {who: "risk", text: dkLine(R.risk)},
-      {who: "lead", text: L ? `결론: ${dkWord(L.s)} (확신 ${L.c}). ` + (L.p || []).slice(0, 2).map(x => x.t).join(" · ") : "이번엔 결론을 못 냈어요."},
-      {who: "lead", text: end},
-    ],
-    finale: {
-      board: `결론: ${L ? dkWord(L.s) : "–"}`, small: `${coin} ${dir} 회의 결론`,
-      big: `${L ? (L.s === "ENTER" ? (m.dir === "LONG" ? "🟢 LONG 진입" : "🔴 SHORT 진입") : "✋ 이번엔 보류") : "결론 없음"}`,
-      sub: res && "r" in res ? `실제 결과 <span class="${res.r > 0 ? "g" : "r"}">${fR(res.r)}</span>` : res && res.open ? "진행 중" : "결과 대기",
-      votes: Object.fromEntries(["lead", "quant", "market", "risk"].map(k => [k, vote(k === "lead" ? L : R[k])]).filter(x => x[1])),
-    },
-  };
-  const msgs = [
-    dkMsg("lead", "", `안건: <b>${coin} ${dir} 진입할까?</b>`),
-    dkRoleMsg("quant", R.quant), dkRoleMsg("market", R.market), dkRoleMsg("risk", R.risk),
-    L ? dkMsg("lead", `결론 ${dkStance(L.s)} <span class="muted">확신 ${L.c}</span>`, dkPoints(L), true) : dkMsg("lead", "", '<span class="muted">팀장이 결론을 내지 못했어요</span>'),
-  ];
-  $("deskRoom").innerHTML = `<div class="dk-top"><div class="dk-topic">${coin} ${dir} 회의<small>${t} · 근거 확인 ${m.v ? m.v[0] + "/" + m.v[1] : "–"}</small></div></div><div id="dkHost"></div>` + dkResult(m) +
-    `<details class="dk-evlist"><summary>회의록 자세히 보기</summary><div class="dk-msgs">${msgs.join("")}</div></details>` +
-    `<details class="dk-evlist"><summary>근거 목록 ${m.ev.length}개 보기</summary>${m.ev.map(e => `<div><b>${esc(e.id)}</b> ${esc(e.t)}</div>`).join("")}</details>`;
-  dkScene.mount($("dkHost"), scene);
+// ── AI 연구실: 연구 세션 결과(숫자는 실제)를 AI 연구원 회의로 ──
+let labSel = 0;
+const LAB_TG = { "채택": "ok", "실험": "ex", "보류": "hd", "폐기": "no", "기준": "" };
+function renderAiLab() {
+  const M = DATA.meetings || [];
+  $("labCard").hidden = false;
+  if (!M.length) { $("labSub").textContent = "대기 중"; $("labBody").innerHTML = ""; dkScene.mount($("labHost"), {...DK_IDLE, idle: true}); return; }
+  const list = M.slice().sort((a, b) => b.no - a.no), Q = list[Math.min(labSel, list.length - 1)];
+  $("labSub").textContent = `회의 ${M.length}회`;
+  const vcol = { "찬성": "#0d9488", "반대": "#2563eb", "보류": "#d97706" };
+  dkScene.mount($("labHost"), {
+    label: `AI 연구실 · ${Q.date.slice(5).replace("-", "/")} ${Q.time || ""}`, title: Q.title, stepTxt: `결과 ${(Q.results || []).length}개 검토`,
+    dialogue: Q.dialogue,
+    finale: { board: "결정: " + Q.decision.title, small: `${Q.no}회 연구 회의 결정`, big: "🧪 " + esc(Q.decision.title),
+      votes: Object.fromEntries(Object.entries(Q.votes || {}).map(([k, v]) => [k, [v, vcol[v] || "#475569"]])) },
+  });
+  const mx = Math.max(0.5, ...(Q.results || []).map(r => Math.abs(r.v)));
+  const name = k => (DK_CREW[k] || {}).name || k;
+  $("labBody").innerHTML = `<div class="lb-head"><span class="lb-tag">🧪 ${Q.no}회 연구 회의 · ${Q.date.slice(5).replace("-", "/")}</span><h3>${esc(Q.title)}</h3><div class="muted lb-pd">${esc(Q.period || "")}</div><p>${esc(Q.summary || "")}</p></div>` +
+    `<div class="lb-res">${(Q.results || []).map(r => { const w = Math.abs(r.v) / mx * 50;
+      return `<div class="lb-r"><div class="t"><span><em class="lb-tg ${LAB_TG[r.tg] || ""}">${esc(r.tg)}</em>${esc(r.label)}</span><b class="num ${cls(r.v)}">${fR(r.v)}</b></div><div class="tr"><i style="${r.v >= 0 ? "left:50%" : `left:${50 - w}%`};width:${Math.max(w, .6)}%;background:${r.v >= 0 ? "var(--pos)" : "var(--neg)"}"></i></div><div class="s">${esc(r.note || "")}</div></div>`; }).join("")}<div class="note">R = 손절 1회 손실 크기 기준 거래당 평균. 가운데 선이 0R.</div></div>` +
+    `<div class="lb-final"><div class="h">🗳 회의 결정 · ${Object.entries(Q.votes || {}).map(([k, v]) => `${name(k)} ${esc(v)}`).join(" · ")}</div><b>${esc(Q.decision.title)}</b><p>${esc(Q.decision.text || "")}</p></div>` +
+    ((Q.next || []).length ? `<div class="lb-next"><b>다음 연구 과제</b><ol>${Q.next.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>` : "") +
+    `<details class="lb-tr"><summary>회의 전체 대화 보기 (${Q.dialogue.length})</summary><ol>${Q.dialogue.map(d => `<li><b style="color:${(DK_CREW[d.who] || {}).c}">${name(d.who)}</b> ${esc(d.text)}</li>`).join("")}</ol></details>` +
+    (list.length > 1 ? `<div class="lb-hist"><div class="h">지난 회의 <span class="muted">누르면 그 회의를 다시 봐요</span></div>${list.map((h, k) => `<button data-k="${k}" class="${h === Q ? "on" : ""}"><b>${h.no}회 ${esc(h.title)}</b><span>${h.date.slice(5).replace("-", "/")} · ${esc(h.decision.title)}</span></button>`).join("")}</div>` : "") +
+    `<div class="note">AI 연구실은 연구 세션마다 실제로 돌린 백테스트·실험 숫자를 AI 연구원 네 명의 회의 형식으로 보여줘요. 숫자는 실제 결과이고, 대화는 그 결과를 풀어 쓴 거예요. 결정된 내용은 위 연구 진행판에 반영돼요.</div>`;
+  $("labBody").querySelectorAll(".lb-hist button").forEach(b => b.onclick = () => { labSel = +b.dataset.k; renderAiLab(); $("labCard").scrollIntoView({ behavior: "smooth" }); });
 }
 
 // ── 연구 진행판 ──
@@ -1470,7 +1393,7 @@ document.addEventListener("click", e => { const b = e.target.closest("#boardTeam
 // ── 연구 ──
 function renderLab() {
   renderBoard();
-  renderExp(); renderReject(); renderDesk();
+  renderExp(); renderReject(); renderAiLab();
   // 그림자 기록 결과(슬롯 가득으로 못 잡은 신호, 같은 청산 규칙으로 재생)도 검증 표본에 합산
   const SR = (DATA.shadowRows || []).map(r => ({ ...r, v: DATA.version, sh: 1 }));
   const cur = [...DATA.signal.filter(r => r.v >= 5), ...SR].sort((p, q) => p.t < q.t ? -1 : 1), ap = cur.filter(r => r.a === 1), am = cur.filter(r => r.a === 0);

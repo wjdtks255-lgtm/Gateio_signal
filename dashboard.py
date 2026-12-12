@@ -355,59 +355,12 @@ def reject_board():
     return {"rows": rows, "pending": pend}
 
 
-def desk_room(limit: int = 30):
-    """AI 리서치 데스크 회의 기록 (ai_desk_log.jsonl) + 실제 결과(trades.csv) — 연구 탭 'AI 회의실'."""
-    path = Path("ai_desk_log.jsonl")
-    if not path.exists():
-        return None
+def load_meetings():
+    """AI 연구실 회의 기록 (research_meetings.json) — 연구 세션마다 결과 숫자로 회의를 남김."""
     try:
-        import ai_desk
-        ok_fn = ai_desk.point_ok
-    except Exception:
-        ok_fn = lambda p, ev: None  # noqa: E731
-    meets = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        try:
-            meets.append(json.loads(line))
-        except ValueError:
-            continue
-    trades = {}
-    for r in bot.read_trade_csv():
-        trades.setdefault((r["symbol"], r["direction"]), []).append(r)
-    try:
-        active = json.loads(Path("gate_state.json").read_text(encoding="utf-8")).get("active_slots") or {}
+        return json.loads(Path("research_meetings.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        active = {}
-
-    def outcome(m):
-        at = bot.parse_iso(m.get("at", ""))
-        for r in trades.get((m.get("symbol"), m.get("direction")), []):
-            if abs((bot.parse_iso(r["entry_time"], at) - at).total_seconds()) <= 900:
-                return {"r": round(bot.safe_float(r.get("net_r")), 3), "why": r.get("exit_reason"), "h": round(bot.safe_float(r.get("holding_hours")), 1)}
-        a = active.get(m.get("symbol"))
-        if a and a.get("direction") == m.get("direction"):
-            return {"open": True}
-        return None
-
-    def pts(rep, ev):
-        if not rep:
-            return None
-        return {"s": rep.get("stance"), "c": rep.get("confidence"),
-                "p": [{"t": x.get("t"), "ev": x.get("ev", []), "ok": ok_fn(x, ev)} for x in rep.get("points", [])]}
-
-    out, score = [], {"ENTER": [], "SKIP": []}
-    for m in meets:
-        ev = m.get("evidence") or []
-        lead = m.get("lead") or {}
-        res = outcome(m)
-        if lead.get("stance") in score and res and "r" in res:
-            score[lead["stance"]].append(res["r"])
-        out.append({"at": m.get("at"), "sym": m.get("symbol"), "dir": m.get("direction"), "ev": ev,
-                    "roles": {k: pts(v, ev) for k, v in (m.get("reports") or {}).items()},
-                    "lead": pts(lead, ev), "v": m.get("verified"), "res": res})
-    avg = lambda v: round(sum(v) / len(v), 3) if v else None  # noqa: E731
-    return {"n": len(out), "list": out[-limit:][::-1],
-            "score": {k: {"n": len(v), "avg": avg(v)} for k, v in score.items()}}
+        return []
 
 
 def shadow_info():
@@ -447,7 +400,7 @@ def main():
     data = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "version": bot.STRATEGY_VERSION, "signal": signal_rows(), "ict": ict_rows(), "ict_open": ict_open(),
             "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates(), "exp": experiment_board(), "board": load_board(),
-            "team": team_grades(), "shadow": shadow_info(), "reject": reject_board(), "desk": desk_room()}
+            "team": team_grades(), "shadow": shadow_info(), "reject": reject_board(), "meetings": load_meetings()}
     data["shadowRows"] = [{k: v for k, v in r.items() if k != "tags"} for r in shadow_results()]
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("dashboard_template.html").read_text(encoding="utf-8")
