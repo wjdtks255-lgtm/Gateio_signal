@@ -151,25 +151,26 @@ def _parse(text: Optional[str]) -> Optional[Dict[str, Any]]:
             "points": [{"t": str(p.get("t", ""))[:80], "ev": [str(e) for e in (p.get("ev") or [])][:5]} for p in pts]}
 
 
-def verify(report: Dict[str, Any], ev: List[Dict[str, str]]) -> Tuple[int, int]:
-    """(근거 확인된 주장 수, 전체 주장 수). 근거 번호가 실제로 있고, 주장 속 숫자가 그 근거 글에 있어야 확인."""
+def point_ok(p: Dict[str, Any], ev: List[Dict[str, str]]) -> bool:
+    """주장 하나가 근거로 확인되는지: 근거 번호가 실제로 있고, 주장 속 숫자가 그 근거 글에 있어야 함."""
     texts = {e["id"]: e["t"] for e in ev}
-    ok = 0
-    for p in report.get("points", []):
-        cited = [texts[i] for i in p["ev"] if i in texts]
-        if not cited:
-            continue
-        nums = re.findall(r"[-+]?\d+(?:\.\d+)?", p["t"])
-        blob = " ".join(cited)
-        cited_nums = [float(x) for x in re.findall(r"[-+]?\d+(?:\.\d+)?", blob)]
+    cited = [texts[i] for i in p.get("ev", []) if i in texts]
+    if not cited:
+        return False
+    cited_nums = [float(x) for x in re.findall(r"[-+]?\d+(?:\.\d+)?", " ".join(cited))]
 
-        def found(n: str) -> bool:
-            v = float(n)
-            return any(abs(abs(v) - abs(c)) <= max(0.011, abs(c) * 0.02) for c in cited_nums)
+    def found(n: str) -> bool:
+        v = float(n)
+        return any(abs(abs(v) - abs(c)) <= max(0.011, abs(c) * 0.02) for c in cited_nums)
 
-        if all(found(n) for n in nums if n.lstrip("+-") not in ("1", "2", "3", "4", "15", "21")):
-            ok += 1
-    return ok, len(report.get("points", []))
+    nums = re.findall(r"[-+]?\d+(?:\.\d+)?", p.get("t", ""))
+    return all(found(n) for n in nums if n.lstrip("+-") not in ("1", "2", "3", "4", "15", "21"))
+
+
+def verify(report: Dict[str, Any], ev: List[Dict[str, str]]) -> Tuple[int, int]:
+    """(근거 확인된 주장 수, 전체 주장 수)."""
+    pts = report.get("points", [])
+    return sum(point_ok(p, ev) for p in pts), len(pts)
 
 
 def meeting(ctx: Dict[str, Any], prior: List[Dict[str, Any]]) -> Tuple[Optional[bool], str]:

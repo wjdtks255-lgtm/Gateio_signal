@@ -99,6 +99,37 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
 .note{color:var(--muted);font-size:12px;margin-top:10px}
 .empty{color:var(--muted);font-size:13px;padding:18px 0;text-align:center}
+.dk-score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.dk-score>div{background:var(--surface2);border-radius:12px;padding:10px 12px}.dk-score b{display:block;font-size:18px}.dk-score span{font-size:12px;color:var(--muted)}
+.dk-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:thin}
+.dk-chips button{flex:none;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.dk-chips button.on{border-color:var(--accent);background:var(--accentbg);color:var(--accent)}
+.dk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dk-topic{font-size:16px;font-weight:700}.dk-topic small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.dk-play{flex:none;border:0;background:var(--accent);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.dk-seats{display:flex;justify-content:space-between;gap:6px;background:var(--surface2);border-radius:14px;padding:12px 8px;margin-bottom:12px}
+.dk-seat{flex:1;text-align:center;font-size:11px;color:var(--muted);transition:transform .25s,opacity .25s;opacity:.55}
+.dk-seat.on{opacity:1;transform:translateY(-3px);color:var(--text)}.dk-seat.done{opacity:1}
+.dk-av{width:38px;height:38px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff}
+.dk-seat.on .dk-av{box-shadow:0 0 0 3px var(--accentbg),0 0 0 5px var(--accent)}
+.dk-stance{display:inline-block;margin-top:3px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--chip)}
+.dk-msgs{display:flex;flex-direction:column;gap:10px}
+.dk-msg{display:flex;gap:9px;align-items:flex-start;animation:dkIn .35s ease}
+.dk-msg .dk-av{width:30px;height:30px;font-size:12px;margin:0;flex:none}
+.dk-bub{flex:1;min-width:0;background:var(--surface2);border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:13px}
+.dk-bub .who{font-size:12px;color:var(--muted);margin-bottom:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dk-bub ul{margin:4px 0 0;padding-left:16px}.dk-bub li{margin:3px 0}
+.dk-ev{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;margin-left:3px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.dk-ev.ok{background:var(--posbg);color:var(--pos)}.dk-ev.bad{background:var(--negbg);color:var(--neg)}
+.dk-conf{display:inline-block;width:54px;height:5px;border-radius:3px;background:var(--border);vertical-align:middle;overflow:hidden}.dk-conf i{display:block;height:100%;background:var(--accent)}
+.dk-pill{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px}.dk-pill.in{background:var(--posbg);color:var(--pos)}.dk-pill.out{background:var(--negbg);color:var(--neg)}
+.dk-final .dk-bub{background:var(--accentbg);border:1px solid var(--accent)}
+.dk-res{margin-top:12px;border-radius:12px;padding:10px 12px;background:var(--surface2);font-size:13px}
+.dk-typing{display:inline-flex;gap:3px}.dk-typing i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:dkDot 1s infinite}.dk-typing i:nth-child(2){animation-delay:.15s}.dk-typing i:nth-child(3){animation-delay:.3s}
+.dk-evlist{margin-top:10px;font-size:12px;color:var(--muted)}.dk-evlist summary{cursor:pointer;color:var(--accent)}.dk-evlist div{padding:3px 0;border-top:1px solid var(--border)}
+@keyframes dkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes dkDot{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dk-msg{animation:none}.dk-typing i{animation:none}}
 .upd{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--border)}
 .upd:first-child{border-top:0;padding-top:2px}
 .upd .ud{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
@@ -502,6 +533,13 @@ body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 
         <div class="kpis" id="filterKpi"></div>
         <div class="note" id="filterNote"></div>
       </div>
+    </div>
+    <div class="card" id="deskCard" hidden>
+      <h2>AI 회의실 <span class="sub" id="deskSub"></span></h2>
+      <div class="dk-score" id="deskScore"></div>
+      <div class="dk-chips" id="deskChips" role="tablist" aria-label="회의 목록"></div>
+      <div id="deskRoom"></div>
+      <div class="note">새 시그널마다 AI 네 명이 회의해요. 퀀트·시장·위험 담당이 각자 맡은 근거를 보고 의견을 내고, 팀장이 결론을 내요. 근거 번호(e3)에 ✓ 는 코드가 숫자까지 대조해 확인한 주장, ✗ 는 근거와 안 맞거나 번호가 없는 주장이에요. 기록 전용이라 매매에는 영향이 없고, 30건이 쌓이면 실험 판정을 받아요.</div>
     </div>
     <div class="card" id="rejCard" hidden>
       <h2>필터 검증 <span class="sub">탈락한 신호가 들어갔다면</span></h2>
@@ -997,6 +1035,75 @@ function renderReject() {
   $("rejNote").textContent = `필터에 걸려 탈락한 신호도 "그때 들어갔다면" 결과를 현행 청산 규칙으로 계산해요. 평균이 마이너스면 필터가 나쁜 거래를 잘 거르는 것, 플러스면 좋은 신호까지 막고 있을 수 있어요. 30건 이상부터 판정.` + (J.pending ? ` · 결과 대기 ${J.pending}건` : "");
 }
 
+
+// ── AI 회의실 (ai_desk_log.jsonl) ──
+const DK_ROLES = { lead: ["팀장", "팀", "var(--accent)"], quant: ["퀀트 담당", "퀀", "var(--s1)"], market: ["시장 담당", "시", "var(--s2)"], risk: ["위험 담당", "위", "var(--neg)"] };
+let dkSel = 0, dkTimer = null;
+function dkAv(k) { const r = DK_ROLES[k]; return `<div class="dk-av" style="background:${r[2]}">${r[1]}</div>`; }
+function dkStance(s) { return s === "ENTER" ? '<span class="dk-pill in">진입</span>' : s === "SKIP" ? '<span class="dk-pill out">보류</span>' : '<span class="dk-pill">응답 없음</span>'; }
+function dkPoints(rep) {
+  if (!rep || !rep.p || !rep.p.length) return "";
+  return "<ul>" + rep.p.map(x => `<li>${esc(x.t)}${(x.ev && x.ev.length ? x.ev : ["번호 없음"]).map(e => `<span class="dk-ev ${x.ok === true ? "ok" : x.ok === false ? "bad" : ""}">${esc(e)}${x.ok === true ? " ✓" : x.ok === false ? " ✗" : ""}</span>`).join("")}</li>`).join("") + "</ul>";
+}
+function dkMsg(k, head, body, extra) {
+  return `<div class="dk-msg${k === "lead" && extra ? " dk-final" : ""}" data-who="${k}">${dkAv(k)}<div class="dk-bub"><div class="who"><b>${DK_ROLES[k][0]}</b>${head || ""}</div>${body || ""}</div></div>`;
+}
+function dkRoleMsg(k, rep) {
+  if (!rep) return dkMsg(k, '<span class="muted">응답 없음</span>', '<span class="muted">이번 회의엔 답을 못 했어요 (시간 초과·한도)</span>');
+  return dkMsg(k, `${dkStance(rep.s)} <span class="dk-conf" title="확신도 ${rep.c}"><i style="width:${rep.c || 0}%"></i></span> <span class="muted">확신 ${rep.c ?? "–"}</span>`, dkPoints(rep));
+}
+function dkResult(m) {
+  const L = m.lead || {}, r = m.res;
+  if (!r) return `<div class="dk-res muted">결과 대기 · 시그널 봇 기록과 아직 연결되지 않았어요</div>`;
+  if (r.open) return `<div class="dk-res">⏳ 진행 중 · 시그널 봇이 아직 보유하고 있어요</div>`;
+  const hit = L.s === "ENTER" ? r.r > 0 : L.s === "SKIP" ? r.r <= 0 : null;
+  return `<div class="dk-res"><b>실제 결과</b> <span class="num ${cls(r.r)}">${fR(r.r)}</span> <span class="muted">· ${esc(r.why || "")} · ${r.h}시간</span><br>` +
+    (hit == null ? "" : hit ? `✅ 팀장 판단 적중 (${L.s === "ENTER" ? "진입 → 수익" : "보류 → 손실 피함"})` : `❌ 팀장 판단 빗나감 (${L.s === "ENTER" ? "진입 → 손실" : "보류 → 수익 놓침"})`) + `</div>`;
+}
+function renderDesk() {
+  const D = DATA.desk; $("deskCard").hidden = !D || !D.n;
+  if (!D || !D.n) return;
+  const sc = D.score || {}, E = sc.ENTER || {}, S = sc.SKIP || {};
+  $("deskSub").textContent = `회의 ${D.n}건`;
+  $("deskScore").innerHTML = `<div><span>팀장 '진입' 결론 뒤 실제</span><b class="num ${cls(E.avg)}">${E.n ? fR(E.avg) : "–"}</b><span>${E.n || 0}건 평균</span></div>` +
+    `<div><span>팀장 '보류' 결론 뒤 실제</span><b class="num ${cls(S.avg)}">${S.n ? fR(S.avg) : "–"}</b><span>${S.n || 0}건 평균 · 마이너스면 잘 피함</span></div>`;
+  $("deskChips").innerHTML = D.list.map((m, i) => {
+    const t = m.at ? new Date(m.at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    const st = (m.lead || {}).s === "ENTER" ? "진입" : (m.lead || {}).s === "SKIP" ? "보류" : "–";
+    return `<button role="tab" data-i="${i}" class="${i === dkSel ? "on" : ""}" aria-selected="${i === dkSel}">${esc((m.sym || "").replace("_USDT", ""))} ${m.dir === "LONG" ? "롱" : "숏"} · ${st} · ${t}</button>`;
+  }).join("");
+  $("deskChips").querySelectorAll("button").forEach(b => b.onclick = () => { dkSel = +b.dataset.i; renderDesk(); });
+  dkShow(false);
+}
+function dkShow(replay) {
+  clearTimeout(dkTimer);
+  const D = DATA.desk, m = D.list[dkSel]; if (!m) return;
+  const t = m.at ? new Date(m.at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const R = m.roles || {}, L = m.lead;
+  const msgs = [
+    dkMsg("lead", "", `안건: <b>${esc((m.sym || "").replace("_USDT", ""))} ${m.dir === "LONG" ? "롱" : "숏"} 진입할까?</b><br>근거 ${m.ev.length}개를 나눠 드렸어요. 퀀트는 차트 조건, 시장은 BTC·미결제약정·쏠림, 위험은 반론을 맡아 주세요.`),
+    dkRoleMsg("quant", R.quant), dkRoleMsg("market", R.market), dkRoleMsg("risk", R.risk),
+    L ? dkMsg("lead", `결론 ${dkStance(L.s)} <span class="muted">확신 ${L.c}</span>`, dkPoints(L), true) : dkMsg("lead", "", '<span class="muted">팀장이 결론을 내지 못했어요</span>'),
+  ];
+  const seat = (k, s) => { const rep = k === "lead" ? L : R[k]; return `<div class="dk-seat ${s}" data-seat="${k}">${dkAv(k)}${DK_ROLES[k][0]}<br><span class="dk-stance">${rep ? (rep.s === "ENTER" ? "진입" : "보류") : "–"}</span></div>`; };
+  $("deskRoom").innerHTML = `<div class="dk-top"><div class="dk-topic">${esc((m.sym || "").replace("_USDT", ""))} ${m.dir === "LONG" ? "롱" : "숏"} 회의<small>${t} · 근거 확인 ${m.v ? m.v[0] + "/" + m.v[1] : "–"}</small></div><button class="dk-play" id="dkPlay">▶ 회의 다시 보기</button></div>` +
+    `<div class="dk-seats">${["lead", "quant", "market", "risk"].map(k => seat(k, replay ? "" : "done")).join("")}</div>` +
+    `<div class="dk-msgs" id="dkMsgs">${replay ? "" : msgs.join("")}</div><div id="dkRes">${replay ? "" : dkResult(m)}</div>` +
+    `<details class="dk-evlist"><summary>근거 목록 ${m.ev.length}개 보기</summary>${m.ev.map(e => `<div><b>${esc(e.id)}</b> ${esc(e.t)}</div>`).join("")}</details>`;
+  $("dkPlay").onclick = () => dkShow(true);
+  if (!replay) return;
+  const order = ["lead", "quant", "market", "risk", "lead"], box = $("dkMsgs");
+  let i = 0;
+  const step = () => {
+    document.querySelectorAll(".dk-seat").forEach(x => x.classList.remove("on"));
+    if (i >= msgs.length) { $("dkRes").innerHTML = dkResult(m); document.querySelectorAll(".dk-seat").forEach(x => x.classList.add("done")); return; }
+    const k = order[i], seatEl = document.querySelector(`.dk-seat[data-seat="${k}"]`); if (seatEl) seatEl.classList.add("on");
+    box.insertAdjacentHTML("beforeend", `<div class="dk-msg" id="dkTyping">${dkAv(k)}<div class="dk-bub"><span class="dk-typing"><i></i><i></i><i></i></span></div></div>`);
+    dkTimer = setTimeout(() => { const ty = $("dkTyping"); if (ty) ty.remove(); box.insertAdjacentHTML("beforeend", msgs[i]); if (seatEl) seatEl.classList.add("done"); i++; dkTimer = setTimeout(step, 500); }, 900);
+  };
+  step();
+}
+
 // ── 연구 진행판 ──
 let boardTeam = "all";
 const STAGES = [["verify", "🔬 검증 중", true], ["test", "🧪 시험 중", true], ["wait", "⏳ 대기", false], ["adopt", "✅ 가져간 것", false], ["drop", "🗑 버린 것", false]];
@@ -1037,7 +1144,7 @@ document.addEventListener("click", e => { const b = e.target.closest("#boardTeam
 // ── 연구 ──
 function renderLab() {
   renderBoard();
-  renderExp(); renderReject();
+  renderExp(); renderReject(); renderDesk();
   // 그림자 기록 결과(슬롯 가득으로 못 잡은 신호, 같은 청산 규칙으로 재생)도 검증 표본에 합산
   const SR = (DATA.shadowRows || []).map(r => ({ ...r, v: DATA.version, sh: 1 }));
   const cur = [...DATA.signal.filter(r => r.v >= 5), ...SR].sort((p, q) => p.t < q.t ? -1 : 1), ap = cur.filter(r => r.a === 1), am = cur.filter(r => r.a === 0);
