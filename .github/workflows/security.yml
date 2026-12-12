@@ -1,0 +1,41 @@
+name: Security Watch
+
+# 보안 감시 담당 (eng/security_watch.py): 키 유출 · 워크플로 위험 · 거래소 출금(키 도용) 을 점검.
+# PC 없이 GitHub 에서 3시간마다 스스로 돈다. 문제가 있으면 운영 텔레그램으로 알린다 (공개 저장소라 이슈는 만들지 않음).
+# 출금 감시에는 읽기 전용 키(GATE_READ_API_KEY)에 Wallet '읽기' 권한이 필요하다. 출금 권한은 절대 주지 않는다.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/**', 'eng/security_watch.py']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 200
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python3 eng/security_watch.py
+        env:
+          WATCH_HOURS: '4'
+          GATE_API_KEY: ${{ secrets.GATE_READ_API_KEY }}
+          GATE_API_SECRET: ${{ secrets.GATE_READ_API_SECRET }}
+          OPS_TELEGRAM_TOKEN: ${{ secrets.OPS_TELEGRAM_TOKEN }}
+          OPS_TELEGRAM_CHAT_ID: ${{ secrets.OPS_TELEGRAM_CHAT_ID }}
+          ACCOUNT_TELEGRAM_TOKEN: ${{ secrets.ACCOUNT_TELEGRAM_TOKEN }}
+          ACCOUNT_TELEGRAM_CHAT_ID: ${{ secrets.ACCOUNT_TELEGRAM_CHAT_ID }}
