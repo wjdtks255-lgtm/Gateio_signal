@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-13T05:01:43+09:00",
+ "generated_at": "2026-12-13T05:17:19+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,81 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 8,
   "kr_stock": 2
  },
  "signals": [
+  {
+   "id": "crypto-OPENAI_USDT-2026-12-12T20:15:34.177145+00:00",
+   "market": "crypto",
+   "symbol": "OPENAI_USDT",
+   "name": "OPENAI",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 50,
+   "similar_cases": {
+    "n": 39,
+    "win_rate": 0.359,
+    "avg_r": -0.297,
+    "basis": "v5~v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 1403.47,
+   "stop": 1378.1696,
+   "targets": [
+    1435.0955,
+    1466.7209,
+    1508.8882
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (LONG)",
+    "1H ADX 22.7 (+1)",
+    "1H EMA20 기울기 +1.57% (+1)",
+    "15M 캔들 몸통 0.70 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 79
+   },
+   "dissent": "최근 동일 방향 승률이 42.8%로 낮고 수익팩터가 0.69에 불과하여 손실 위험이 너무 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "최근 동일 방향 전략의 승률과 수익비가 너무 저조하여 진입 가치가 없습니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "동일 방향 전략의 평균 손실과 낮은 수익률로 인해 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 90,
+     "reason": "최근 동일 방향 승률이 42.8%로 낮고 수익팩터가 0.69에 불과하여 손실 위험이 너무 큽니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 45,
+     "reason": "과거 612건 학습: 이길 확률 45% (평균 51%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-12T20:15:34.177145+00:00"
+  },
   {
    "id": "crypto-MOVR_USDT-2026-12-12T19:50:40.358731+00:00",
    "market": "crypto",
