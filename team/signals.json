@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-12T11:46:11+09:00",
+ "generated_at": "2026-12-12T11:51:19+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 7,
   "kr_stock": 2
  },
  "signals": [
@@ -465,81 +465,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-11T18:15:38.365044+00:00"
-  },
-  {
-   "id": "crypto-ZEC_USDT-2026-12-11T16:30:48.227269+00:00",
-   "market": "crypto",
-   "symbol": "ZEC_USDT",
-   "name": "ZEC",
-   "direction": "short",
-   "grade": "A",
-   "grade_at_entry": "A",
-   "score": 33,
-   "similar_cases": {
-    "n": 27,
-    "win_rate": 0.63,
-    "avg_r": 0.255,
-    "basis": "v5~v6"
-   },
-   "rule_score": 2,
-   "rule_score_max": 6,
-   "entry": 705.46,
-   "stop": 724.3922,
-   "targets": [
-    681.7947,
-    658.1294,
-    626.5757
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (SHORT)",
-    "1H ADX 24.8 (+1)",
-    "1H EMA20 기울기 -1.74% (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 58
-   },
-   "dissent": null,
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 45,
-     "reason": "거래량 증가가 동반되지 않았고 이미 24시간 하락폭이 커서 추격 매도가 부담스럽습니다."
-    },
-    "GPT-OSS": {
-     "decision": "SKIP",
-     "confidence": 30,
-     "reason": "RSI가 과매도 수준이고 거래량 상승이 없어 위험합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "24시간 급락 후 거래량 미증가로 추격 숏 리스크가 높음."
-    },
-    "OpenRouter": {
-     "decision": "SKIP",
-     "confidence": 80,
-     "reason": "이미 24시간 -7.8% 하락했고 거래량·ADX 약해 숏 추격 진입은 리스크가 큽니다."
-    },
-    "반론위원": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-11T16:30:48.227269+00:00"
   },
   {
    "id": "crypto-DELL_USDT-2026-12-11T16:15:37.800141+00:00",
