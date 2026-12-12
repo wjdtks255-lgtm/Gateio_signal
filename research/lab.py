@@ -367,6 +367,10 @@ def main():
         old.append({"date": today, "signals": len(recs), **{k: (round(v, 4) if isinstance(v, float) and not math.isnan(v) else ("" if isinstance(v, float) else v)) for k, v in x.items()}})
     with p.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(old)
+    global RECS
+    RECS = recs   # validate.py(Q4 검증)가 재사용
+    if "--quiet" in sys.argv:
+        return
     combos(recs, out)
     score_study(recs, out)
     versions(recs)
