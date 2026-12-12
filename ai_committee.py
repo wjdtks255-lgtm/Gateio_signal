@@ -69,6 +69,12 @@ VOTERS = [
      [os.getenv("SKEPTIC_MODEL", "gemini-flash-lite-latest")], "skeptic"),
 ]
 PROVIDER_KEYS = {"gemini": GEMINI_API_KEY, "groq": GROQ_API_KEY, "openrouter": OPENROUTER_API_KEY}
+# 호출하지 않을 위원(기록용 이름, 쉼표 구분). 명단(VOTERS)은 기록 파일 열 구성 때문에 그대로 두고 호출만 뺌.
+# 기본으로 뺀 위원: 12/12 기준 608건에서 '진입' 의견 거래가 '보류' 의견 거래보다 성과가 나빴던 위원
+#   gptoss  : 진입 평균 -0.11R / 보류 평균 +0.11R
+#   deepseek: 진입 평균 -0.10R / 보류 평균 +0.09R  (OpenRouter 무료 모델)
+# 다시 켜려면 저장소 변수 AI_DISABLED_VOTERS 를 빈 값이 아닌 다른 값(예: none)으로.
+AI_DISABLED_VOTERS = {v.strip() for v in (os.getenv("AI_DISABLED_VOTERS") or "gptoss,deepseek").split(",") if v.strip()}
 
 AI_LOG_FILE = Path(os.getenv("AI_LOG_FILE", "ai_trades.csv"))
 AI_LOG_FIELDS = [
@@ -231,8 +237,8 @@ def _ask(provider: str, models: List[str], role: str, prompt: str) -> Dict[str, 
 
 
 def _review(signal: Dict[str, Any]) -> Dict[str, Any]:
-    active = [(name, provider, models, role) for name, _slug, provider, models, role in VOTERS
-              if PROVIDER_KEYS.get(provider)]
+    active = [(name, provider, models, role) for name, slug, provider, models, role in VOTERS
+              if PROVIDER_KEYS.get(provider) and slug not in AI_DISABLED_VOTERS]
     if not active:
         return {"verdict": "UNAVAILABLE", "enter": 0, "valid": 0, "total": 0,
                 "avg_confidence": 0, "votes": {}}
