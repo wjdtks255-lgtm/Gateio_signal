@@ -1090,10 +1090,14 @@ function renderManual() {
     const liqD = px && m.liq ? Math.abs(px - m.liq) / px * 100 : null;
     const sub = m.e ? `진입 ${fPx(m.e)} → ${px ? fPx(px) : "–"}${m.lv ? ` · ${m.lv}배` : ""}${liqD != null ? ` · 청산가까지 ${liqD.toFixed(1)}%` : ""}` : "상세 정보는 다음 갱신 때 표시돼요";
     const right = roe != null ? `<div class="a num ${cls(roe)}">${fP(roe)}</div>` : "";
-    const usd = m.upnl != null ? `<div class="b num ${cls(m.upnl)}">${fU(m.upnl)} USDT</div>` : "";
+    // 손익 %와 USDT 를 같은 현재가로 계산 (예전엔 USDT 만 기록 시점 값이라 둘이 엇갈렸음)
+    const pnl = px && m.e && m.q ? (px - m.e) * m.q * sg : m.upnl;
+    const usd = pnl != null ? `<div class="b num ${cls(pnl)}">${fU(pnl)} USDT</div>` : "";
+    const ageM = m.at ? (Date.now() - new Date(m.at).getTime()) / 60000 : null;
+    const when = m.at ? `${new Date(m.at).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} 기록${ageM > 15 ? " · 오래됨" : ""}` : "";
     return `<div class="trow"><div class="ic ${m.d || ""}">${m.d === "L" ? "롱" : m.d === "S" ? "숏" : "수동"}</div><div class="m"><div class="a">${esc(m.s)} <span class="muted" style="font-weight:400;font-size:12px">수동</span></div>
-      <div class="b">${esc(sub)}</div></div><div class="z">${right}${usd}</div></div>`; }).join("") +
-    `<div class="note">수익률은 레버리지 반영 · USDT 손익은 마지막 기록 시점 기준</div>`;
+      <div class="b">${esc(sub)}${when ? ` · ${esc(when)}` : ""}</div></div><div class="z">${right}${usd}</div></div>`; }).join("") +
+    `<div class="note">방향·진입가는 봇이 5분마다 거래소에서 읽은 기록 기준 (그 사이 방향을 바꾸면 다음 갱신 때 맞춰져요) · 손익은 현재가로 계산</div>`;
 }
 function syms() { return [...new Set([...((DATA.auto || {}).open || []), ...((DATA.auto || {}).manual || []), ...(liveSlots || DATA.slots || [])].map(p => p.sym))]; }
 async function pollPrices() {
