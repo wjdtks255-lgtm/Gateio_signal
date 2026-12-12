@@ -26,7 +26,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 LOG_FILE = Path(os.getenv("AI_DESK_LOG", "ai_desk_log.jsonl"))
 MAX_MEETINGS_PER_RUN = int(os.getenv("AI_DESK_MAX_PER_RUN", "2"))   # 한 번 실행에 회의 수 제한 (워크플로 8분·무료 한도 보호)
-ROLE_BUDGET_SEC = 30          # 담당 1명(또는 팀장) 응답 대기 한도 → 회의 1번 최대 약 60초
+ROLE_BUDGET_SEC = 30          # 담당 1명 응답 대기 한도
+LEAD_BUDGET_SEC = 45          # 팀장은 결론이 없으면 회의가 무효라 더 기다림 → 회의 1번 최대 약 75초
+CALL_TIMEOUT_SEC = 20         # 한 회사 응답 한도: 시간 초과 때 남은 시간으로 다른 회사에 넘김 (12/12 첫 회의에서 팀장 gemini 30초 초과로 결론 없음)
 RUN_BUDGET_SEC = 120          # 첫 회의 시작 후 이 시간이 지나면 이번 실행에서는 더 열지 않음
 _meetings = 0
 _first_at: Optional[float] = None
@@ -120,10 +122,10 @@ def _call(provider: str, model: str, system: str, prompt: str, budget: float) ->
                 return None
             try:
                 if prov == "gemini":
-                    return ac._call_gemini(m, system, prompt, timeout=min(30, left))
+                    return ac._call_gemini(m, system, prompt, timeout=min(CALL_TIMEOUT_SEC, left))
                 url = ("https://api.groq.com/openai/v1/chat/completions" if prov == "groq"
                        else "https://openrouter.ai/api/v1/chat/completions")
-                return ac._call_openai_style(url, keys[prov], prov, m, system, prompt, timeout=min(30, left))
+                return ac._call_openai_style(url, keys[prov], prov, m, system, prompt, timeout=min(CALL_TIMEOUT_SEC, left))
             except (ac.AIError, requests.RequestException, KeyError, IndexError, ValueError) as exc:
                 logging.warning("ai_desk %s %s 실패: %s", prov, m, exc)
     return None
@@ -199,7 +201,7 @@ def meeting(ctx: Dict[str, Any], prior: List[Dict[str, Any]]) -> Tuple[Optional[
     brief = {k: v for k, v in reports.items() if v}
     lead = _parse(_call(LEAD_MODEL[0], LEAD_MODEL[1], LEAD_PROMPT,
                         "근거:\n" + ev_text + "\n\n담당 보고:\n" + json.dumps(brief, ensure_ascii=False),
-                        ROLE_BUDGET_SEC)) if brief else None
+                        LEAD_BUDGET_SEC)) if brief else None
     checks = [verify(r, ev) for r in list(brief.values()) + ([lead] if lead else [])]
     v_ok, v_all = sum(c[0] for c in checks), sum(c[1] for c in checks)
     try:
