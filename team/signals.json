@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-12T11:51:19+09:00",
+ "generated_at": "2026-12-12T12:02:20+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,84 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 8,
   "kr_stock": 2
  },
  "signals": [
+  {
+   "id": "crypto-IREN_USDT-2026-12-12T03:00:49.129002+00:00",
+   "market": "crypto",
+   "symbol": "IREN_USDT",
+   "name": "IREN",
+   "direction": "short",
+   "grade": "A",
+   "grade_at_entry": "A",
+   "score": 50,
+   "similar_cases": {
+    "n": 36,
+    "win_rate": 0.583,
+    "avg_r": 0.241,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 12.29,
+   "stop": 12.6031,
+   "targets": [
+    11.8987,
+    11.5073,
+    10.9855
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 32.0 강한 추세 (+2)",
+    "1H EMA20 기울기 -2.07% (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 5,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 80
+   },
+   "dissent": "이미 7% 이상 하락하여 과매도권에 진입했으므로 추격 숏은 위험합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "이미 하락폭이 크고 거래량 유입 및 캔들 모멘텀이 약해 추격 매도 위험."
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 70,
+     "reason": "RSI 과매도와 저조한 거래량 등으로 진입 위험"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "24시간 급락 후 거래량 미증가로 추격 숏 리스크가 크고, 전략 수익성이 낮음."
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "24시간 -7.73% 급락 후 숏 진입은 추격이며 거래량 증가도 없어 승산이 낮다."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 7% 이상 하락하여 과매도권에 진입했으므로 추격 숏은 위험합니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-12T03:00:49.129002+00:00"
+  },
   {
    "id": "crypto-ONDO_USDT-2026-12-12T00:15:39.956962+00:00",
    "market": "crypto",
@@ -408,7 +482,7 @@
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 140.83,
-   "stop": 143.8736,
+   "stop": 143.958,
    "targets": [
     143.3374,
     145.8448,
