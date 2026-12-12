@@ -508,6 +508,13 @@ body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 
       <div id="boardList"></div>
       <div class="note" id="boardNext"></div>
     </div>
+    <div class="card" id="deskCard" hidden>
+      <h2>AI 회의실 <span class="sub" id="deskSub"></span></h2>
+      <div class="dk-score" id="deskScore"></div>
+      <div class="dk-chips" id="deskChips" role="tablist" aria-label="회의 목록"></div>
+      <div id="deskRoom"></div>
+      <div class="note">새 시그널마다 AI 네 명이 회의해요. 퀀트·시장·위험 담당이 각자 맡은 근거를 보고 의견을 내고, 팀장이 결론을 내요. 근거 번호(e3)에 ✓ 는 코드가 숫자까지 대조해 확인한 주장, ✗ 는 근거와 안 맞거나 번호가 없는 주장이에요. 기록 전용이라 매매에는 영향이 없고, 30건이 쌓이면 실험 판정을 받아요.</div>
+    </div>
     <div class="card">
       <h2>실험 현황 <span class="sub" id="expSub"></span></h2>
       <details class="expwrap" id="expWrap"><summary id="expSum"></summary><div id="expBoard"></div></details>
@@ -533,13 +540,6 @@ body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 
         <div class="kpis" id="filterKpi"></div>
         <div class="note" id="filterNote"></div>
       </div>
-    </div>
-    <div class="card" id="deskCard" hidden>
-      <h2>AI 회의실 <span class="sub" id="deskSub"></span></h2>
-      <div class="dk-score" id="deskScore"></div>
-      <div class="dk-chips" id="deskChips" role="tablist" aria-label="회의 목록"></div>
-      <div id="deskRoom"></div>
-      <div class="note">새 시그널마다 AI 네 명이 회의해요. 퀀트·시장·위험 담당이 각자 맡은 근거를 보고 의견을 내고, 팀장이 결론을 내요. 근거 번호(e3)에 ✓ 는 코드가 숫자까지 대조해 확인한 주장, ✗ 는 근거와 안 맞거나 번호가 없는 주장이에요. 기록 전용이라 매매에는 영향이 없고, 30건이 쌓이면 실험 판정을 받아요.</div>
     </div>
     <div class="card" id="rejCard" hidden>
       <h2>필터 검증 <span class="sub">탈락한 신호가 들어갔다면</span></h2>
@@ -1061,8 +1061,13 @@ function dkResult(m) {
     (hit == null ? "" : hit ? `✅ 팀장 판단 적중 (${L.s === "ENTER" ? "진입 → 수익" : "보류 → 손실 피함"})` : `❌ 팀장 판단 빗나감 (${L.s === "ENTER" ? "진입 → 손실" : "보류 → 수익 놓침"})`) + `</div>`;
 }
 function renderDesk() {
-  const D = DATA.desk; $("deskCard").hidden = !D || !D.n;
-  if (!D || !D.n) return;
+  const D = DATA.desk; $("deskCard").hidden = false;
+  if (!D || !D.n) {
+    $("deskSub").textContent = "";
+    $("deskScore").innerHTML = ""; $("deskChips").innerHTML = "";
+    $("deskRoom").innerHTML = '<div class="empty">아직 회의가 없어요 · 새 시그널이 나오면 AI 네 명이 회의를 열고 여기에 기록돼요</div>';
+    return;
+  }
   const sc = D.score || {}, E = sc.ENTER || {}, S = sc.SKIP || {};
   $("deskSub").textContent = `회의 ${D.n}건`;
   $("deskScore").innerHTML = `<div><span>팀장 '진입' 결론 뒤 실제</span><b class="num ${cls(E.avg)}">${E.n ? fR(E.avg) : "–"}</b><span>${E.n || 0}건 평균</span></div>` +
