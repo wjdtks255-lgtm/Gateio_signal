@@ -127,9 +127,11 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .dk-res{margin-top:12px;border-radius:12px;padding:10px 12px;background:var(--surface2);font-size:13px}
 .dk-typing{display:inline-flex;gap:3px}.dk-typing i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:dkDot 1s infinite}.dk-typing i:nth-child(2){animation-delay:.15s}.dk-typing i:nth-child(3){animation-delay:.3s}
 .dk-evlist{margin-top:10px;font-size:12px;color:var(--muted)}.dk-evlist summary{cursor:pointer;color:var(--accent)}.dk-evlist div{padding:3px 0;border-top:1px solid var(--border)}
+.dk-idle .dk-av{animation:dkBreath 2.4s ease-in-out infinite}.dk-idle .dk-seat:nth-child(2) .dk-av{animation-delay:.6s}.dk-idle .dk-seat:nth-child(3) .dk-av{animation-delay:1.2s}.dk-idle .dk-seat:nth-child(4) .dk-av{animation-delay:1.8s}
+@keyframes dkBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @keyframes dkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes dkDot{0%,80%,100%{opacity:.3}40%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.dk-msg{animation:none}.dk-typing i{animation:none}}
+@media (prefers-reduced-motion:reduce){.dk-msg,.dk-idle .dk-av{animation:none}.dk-typing i{animation:none}}
 .upd{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--border)}
 .upd:first-child{border-top:0;padding-top:2px}
 .upd .ud{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
@@ -1065,7 +1067,17 @@ function renderDesk() {
   if (!D || !D.n) {
     $("deskSub").textContent = "";
     $("deskScore").innerHTML = ""; $("deskChips").innerHTML = "";
-    $("deskRoom").innerHTML = '<div class="empty">아직 회의가 없어요 · 새 시그널이 나오면 AI 네 명이 회의를 열고 여기에 기록돼요</div>';
+    $("deskSub").textContent = "회의 대기 중";
+    const intro = {
+      lead: ["팀장", "새 시그널이 오면 안건을 올리고, 세 담당 의견을 듣고 진입/보류 결론을 내요."],
+      quant: ["퀀트 담당", "차트 조건(HMA·CCI·MACD·추세선)과 우리 연구의 과거 승률·평균 R 로 판단해요."],
+      market: ["시장 담당", "BTC 흐름, 미결제약정(OI) 변화, 개인 롱/숏 쏠림을 봐요."],
+      risk: ["위험 담당", "일부러 반대편에서 손절 위험과 나쁜 조건을 찾아요."],
+    };
+    $("deskRoom").innerHTML = `<div class="dk-top"><div class="dk-topic">회의실 <small>아직 열린 회의가 없어요 · 새 시그널이 나오면 자동으로 열려요</small></div></div>` +
+      `<div class="dk-seats dk-idle">${["lead", "quant", "market", "risk"].map(k => `<div class="dk-seat done">${dkAv(k)}${DK_ROLES[k][0]}<br><span class="dk-stance">대기 중</span></div>`).join("")}</div>` +
+      `<div class="dk-msgs">${["lead", "quant", "market", "risk"].map(k => dkMsg(k, '<span class="muted">맡은 일</span>', esc(intro[k][1]))).join("")}</div>` +
+      `<div class="dk-res muted">회의가 열리면 여기에 안건 · 각자 의견 · 팀장 결론 · 실제 결과가 기록돼요</div>`;
     return;
   }
   const sc = D.score || {}, E = sc.ENTER || {}, S = sc.SKIP || {};
