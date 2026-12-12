@@ -1658,6 +1658,9 @@ def build_slot_status_message(state: Dict[str, Any], tickers: Dict[str, float],
         ai_line = ai_committee.build_ai_stats_line()
         if ai_line:
             lines.append("\n" + ai_line)
+        board = ai_committee.build_scoreboard_text()
+        if board:
+            lines.append("\n" + board)
     return "\n".join(lines)
 
 
