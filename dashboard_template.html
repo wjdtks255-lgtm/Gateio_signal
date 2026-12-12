@@ -123,33 +123,93 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .dk-res{margin-top:12px;border-radius:12px;padding:10px 12px;background:var(--surface2);font-size:13px}
 .dk-typing{display:inline-flex;gap:3px}.dk-typing i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:dkDot 1s infinite}.dk-typing i:nth-child(2){animation-delay:.15s}.dk-typing i:nth-child(3){animation-delay:.3s}
 .dk-evlist{margin-top:10px;font-size:12px;color:var(--muted)}.dk-evlist summary{cursor:pointer;color:var(--accent)}.dk-evlist div{padding:3px 0;border-top:1px solid var(--border)}
-.dk-stage{position:relative;height:250px;border-radius:16px;overflow:hidden;margin-bottom:10px;background:linear-gradient(180deg,var(--surface2) 0 62%,var(--chip) 62% 100%)}
-.dk-say{position:absolute;left:10px;right:10px;top:10px;min-height:66px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.45;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;box-shadow:var(--shadow);z-index:3}
-.dk-say.on{opacity:1;transform:none}
-.dk-say::after{content:"";position:absolute;bottom:-7px;left:clamp(14px,var(--tx,50%),calc(100% - 14px));margin-left:-7px;width:12px;height:12px;background:var(--surface);border-right:1px solid var(--border);border-bottom:1px solid var(--border);transform:rotate(45deg);transition:left .3s}
-#dkSayWho{display:block;font-size:11px;font-weight:700;color:var(--muted)}
-.dk-bots{position:absolute;left:0;right:0;bottom:26px;display:flex}
-.dk-bot{flex:1;text-align:center;position:relative}
-.dk-bot svg{width:min(70px,19vw);height:auto;display:block;margin:0 auto;animation:dkBob 3s ease-in-out infinite;transform-origin:50% 100%}
-.dk-bot:nth-child(2) svg{animation-delay:-.8s}.dk-bot:nth-child(3) svg{animation-delay:-1.6s}.dk-bot:nth-child(4) svg{animation-delay:-2.3s}
-.dk-bot .eye{transform-box:fill-box;transform-origin:center;animation:dkBlink 4.5s infinite}
-.dk-bot:nth-child(2) .eye{animation-delay:-1.3s}.dk-bot:nth-child(3) .eye{animation-delay:-2.7s}.dk-bot:nth-child(4) .eye{animation-delay:-3.6s}
-.dk-bot .eyes{transition:transform .3s}.dk-bot.lookL .eyes{transform:translateX(-3px)}.dk-bot.lookR .eyes{transform:translateX(3px)}
-.dk-bot .mouth{transform-box:fill-box;transform-origin:center}
-.dk-bot.talk svg{animation:dkTalk .45s ease-in-out infinite}
-.dk-bot.talk .mouth{animation:dkMouth .16s ease-in-out infinite alternate}
-.dk-bot.talk .ant{fill:#ffd23f;filter:drop-shadow(0 0 4px #ffd23f)}
-.dk-name{position:relative;z-index:2;margin-top:-6px;font-size:11px;font-weight:700;color:var(--text)}
-.dk-tag{position:absolute;left:50%;top:-22px;transform:translate(-50%,6px) scale(.6);opacity:0;transition:all .25s cubic-bezier(.3,1.6,.6,1);z-index:2;white-space:nowrap}
-.dk-tag.on{opacity:1;transform:translate(-50%,0) scale(1)}
-.dk-table{position:absolute;left:4%;right:4%;bottom:0;height:46px;border-radius:14px 14px 0 0;background:linear-gradient(180deg,#8a6a4f,#6e523b);box-shadow:0 -2px 0 #a3815f inset;z-index:1}
-@keyframes dkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes dkTalk{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-2deg)}60%{transform:translateY(-2px) rotate(2deg)}}
-@keyframes dkBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes dkMouth{from{transform:scaleY(1)}to{transform:scaleY(3.2)}}
+/* AI 회의실 장면 (국내주식 페이지 AI 사무실과 같은 그림) */
+.sg-scene{position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;min-height:300px;border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);background:var(--sg-wall);user-select:none;-webkit-user-select:none;--sg-wall:#eef1f6;--sg-wall2:#dde3ec;--sg-floor:#c9a882;--sg-floor2:#a98560;--sg-table:#f4f6f9;--sg-table2:#cfd6e0;--sg-board:#ffffff;--sg-ink:#1f2937;--sg-head:#f3f5f8;--sg-visor:#1e2633}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sg-scene{--sg-wall:#1c2233;--sg-wall2:#151a28;--sg-floor:#4a3a2c;--sg-floor2:#33281f;--sg-table:#3a4458;--sg-table2:#252c3b;--sg-board:#e9edf3;--sg-head:#dfe4ec}}
+:root[data-theme="dark"] .sg-scene{--sg-wall:#1c2233;--sg-wall2:#151a28;--sg-floor:#4a3a2c;--sg-floor2:#33281f;--sg-table:#3a4458;--sg-table2:#252c3b;--sg-board:#e9edf3;--sg-head:#dfe4ec}
+.sg-wall{position:absolute;inset:0 0 46% 0;background:linear-gradient(var(--sg-wall),var(--sg-wall2))}
+.sg-floor{position:absolute;inset:54% 0 0 0;background:linear-gradient(rgba(0,0,0,.18),transparent 14%),repeating-linear-gradient(90deg,transparent 0 7.6%,rgba(0,0,0,.07) 7.6% 7.8%,transparent 7.8% 8%),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 18%),linear-gradient(var(--sg-floor),var(--sg-floor2))}
+.sg-panel{position:absolute;left:0;right:0;top:38%;height:15%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 10%),linear-gradient(rgba(255,255,255,.25),rgba(0,0,0,.04));border-top:2px solid rgba(255,255,255,.5)}
+.sg-lamp{position:absolute;top:0;width:9%;height:9%;transform:translateX(-50%)}
+.sg-lamp::before{content:"";position:absolute;left:50%;top:0;width:1px;height:45%;background:#64748b}
+.sg-lamp::after{content:"";position:absolute;left:0;right:0;top:45%;height:55%;border-radius:50% 50% 8px 8px/80% 80% 8px 8px;background:linear-gradient(#334155,#0f172a);box-shadow:0 10px 30px 8px rgba(253,230,138,.35)}
+.sg-rug{position:absolute;left:22%;top:63%;width:56%;height:30%;border-radius:50%;background:radial-gradient(ellipse,rgba(99,102,241,.22),rgba(99,102,241,.08) 70%,transparent 72%)}
+.sg-base{position:absolute;left:0;right:0;top:53%;height:1.6%;background:linear-gradient(#f8fafc,#cbd5e1);opacity:.75}
+.sg-win{position:absolute;left:63%;top:7%;width:30%;height:30%;border-radius:8px;border:5px solid #f8fafc;background:linear-gradient(#60a5fa,#a5b4fc 55%,#fbcfe8);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
+.sg-win svg{position:absolute;inset:0;width:100%;height:100%}
+.sg-win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;background:#f8fafc;transform:translateX(-50%)}
+.sg-wb{position:absolute;left:14%;top:6%;width:37%;height:30%;background:linear-gradient(160deg,#0f172a,#1e293b 60%,#172036);border:4px solid #334155;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 0 40px rgba(56,189,248,.10);padding:3% 4.5%;color:#f8fafc;display:flex;flex-direction:column;justify-content:center;gap:5%;overflow:hidden}
+.sg-wb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#f43f5e,#f59e0b)}
+.sg-wb .spark{position:absolute;right:4%;bottom:8%;width:38%;height:42%;opacity:.35}
+.sg-wb small{position:relative;font-size:clamp(9px,1.3vw,13px);font-weight:700;color:#94a3b8;letter-spacing:.3px}
+.sg-wb b{position:relative;font-size:clamp(14px,2.8vw,30px);line-height:1.15;font-weight:900;color:#f8fafc;transition:opacity .25s;text-shadow:0 0 18px rgba(56,189,248,.35)}
+.sg-wb b.flash{opacity:0}
+.sg-wb .tray,.sg-wb .mk{display:none}
+.sg-wb .tray0{position:absolute;left:8%;right:8%;bottom:-2px;height:5px;background:#9aa3af;border-radius:3px}
+.sg-wb .mk{position:absolute;bottom:4px;width:9%;height:4px;border-radius:2px}
+.sg-clock{position:absolute;left:54%;top:10%;width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff 60%,#e2e8f0);border:3px solid #1e293b;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.sg-clock i{position:absolute;left:50%;top:50%;width:2px;height:36%;background:#334155;transform-origin:50% 0;border-radius:1px}
+.sg-clock i.m{height:42%;animation:sgspin 12s linear infinite}
+.sg-clock i.h{transform:rotate(200deg)}
+@keyframes sgspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.sg-coffee{position:absolute;left:84%;top:44%;width:11%;height:16%;background:linear-gradient(90deg,#475569,#64748b 40%,#334155);border-radius:6px 6px 2px 2px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 6px 12px rgba(0,0,0,.18)}
+.sg-coffee::before{content:"";position:absolute;left:18%;top:-38%;width:64%;height:42%;background:#334155;border-radius:4px}
+.sg-coffee::after{content:"";position:absolute;left:40%;top:-30%;width:20%;height:26%;background:#f8fafc;border-radius:0 0 4px 4px;box-shadow:inset 0 3px 0 #92400e}
+.sg-plant{position:absolute;left:74%;top:41%;width:5.5%;height:auto}
+.sg-table{position:absolute;left:29%;top:58%;width:42%;height:20%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,var(--sg-table),var(--sg-table2));box-shadow:0 9px 0 -2px #64748b,0 18px 24px rgba(0,0,0,.22);z-index:20}
+.sg-table::after{content:"";position:absolute;left:18%;top:12%;width:40%;height:22%;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(4px)}
+.sg-table i{position:absolute;width:9%;height:16%;background:linear-gradient(#1e293b,#334155);border-radius:2px;box-shadow:0 2px 3px rgba(0,0,0,.25),inset 0 0 0 1px #475569}
+.sg-table i::after{content:"";position:absolute;inset:18%;background:linear-gradient(135deg,#38bdf8,#818cf8);opacity:.75;border-radius:1px}
+.sg-ch{position:absolute;left:50%;top:70%;width:clamp(40px,8.4%,86px);transform:translate(-50%,-100%);transition:left 1.3s ease-in-out,top 1.3s ease-in-out;z-index:10}
+.sg-ch.front{z-index:30}
+.sg-ch svg{display:block;width:100%;height:auto;overflow:visible}
+.sg-ch .body{animation:sgbreath 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.sg-ch.walk .body{animation:sgbob .32s ease-in-out infinite}
+.sg-ch.walk .lg1{animation:sgleg .32s ease-in-out infinite;transform-origin:50% 0}
+.sg-ch.walk .lg2{animation:sgleg .32s ease-in-out infinite reverse;transform-origin:50% 0}
+.sg-ch.talk .body{animation:sgtalk .5s ease-in-out infinite}
+.sg-ch .mouth{transform-origin:50% 50%;transform:scaleY(.35);transform-box:fill-box}
+.sg-ch.talk .mouth{animation:sgmouth .22s ease-in-out infinite}
+.sg-ch .eye{animation:sgblink 4.6s infinite;transform-origin:50% 50%;transform-box:fill-box}
+.sg-ch .nt{position:absolute;left:50%;top:-6%;transform:translate(-50%,-100%);display:flex;align-items:center;gap:4px;width:max-content;font-size:clamp(9px,1.15vw,12px);font-weight:800;padding:2px 8px 2px 6px;border-radius:999px;background:rgba(15,23,42,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.12)}
+.sg-ch .nt i{width:6px;height:6px;border-radius:50%;box-shadow:0 0 6px currentColor}
+.sg-ch .vote{position:absolute;left:50%;top:-20%;transform:translate(-50%,-100%) scale(0);font-size:clamp(10px,1.4vw,14px);font-weight:900;color:#fff;padding:2px 7px;border-radius:999px;transition:transform .35s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
+.sg-ch .vote.on{transform:translate(-50%,-100%) scale(1)}
+@keyframes sgbreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+@keyframes sgbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes sgtalk{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-2px) rotate(-1.5deg)}70%{transform:translateY(-1px) rotate(1.5deg)}}
+@keyframes sgleg{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
+@keyframes sgmouth{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes sgblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.sg-bub{position:absolute;z-index:60;max-width:min(62%,330px);background:rgba(255,255,255,.97);color:#111318;border-radius:16px;padding:9px 13px;border:1px solid rgba(15,23,42,.08);font-size:clamp(11.5px,1.5vw,14.5px);line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.18);transform:translate(-50%,-100%) scale(.85);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.sg-bub.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+.sg-bub b{display:block;font-size:.82em;margin-bottom:1px}
+.sg-bub::after{content:"";position:absolute;left:var(--tail,50%);bottom:-7px;width:14px;height:14px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.sg-live{position:absolute;right:86px;top:8px;z-index:70;font-size:11.5px;font-weight:800;color:#fff;background:rgba(30,64,175,.9);padding:3px 9px;border-radius:999px;display:flex;align-items:center;gap:5px}
+.sg-live i{width:6px;height:6px;border-radius:50%;background:#fff;animation:sglive 1.2s infinite}
+.sg-live.off{background:rgba(71,85,105,.9)}.sg-live.off i{animation:none}
+@keyframes sglive{50%{opacity:.25}}
+.sg-ctrl{position:absolute;right:8px;top:6px;z-index:70;display:flex;gap:6px}
+.sg-ctrl button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(15,23,42,.72);color:#fff;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.sg-prog{position:absolute;left:0;top:0;height:3px;background:var(--pos);z-index:70;transition:width .4s}
+.sg-banner{position:absolute;left:50%;top:40%;z-index:80;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:.35s;background:rgba(15,23,42,.92);color:#fff;border-radius:16px;padding:12px 18px;text-align:center;width:max-content;max-width:86%;pointer-events:none}
+.sg-banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.sg-banner small{display:block;font-size:12px;opacity:.75;margin-bottom:3px}
+.sg-banner b{font-size:clamp(17px,3vw,26px)}
+.sg-banner div{margin-top:4px;font-size:13px;font-weight:700}
+.sg-banner .y{color:#ff8a96}.sg-banner .n{color:#8fb3ff}.sg-banner .g{color:#4ade80}.sg-banner .r{color:#ff8a96}
+.sg-scene.lab .sg-wall{background:linear-gradient(#e6f0ee,#d3e2df)}
+.sg-scene.lab .sg-live{background:rgba(13,148,136,.92)}
+.sg-scene.lab .sg-wb::before{background:linear-gradient(#14b8a6,#6366f1)}
+.sg-scene.eve .sg-win{background:linear-gradient(#1e1b4b,#7c3aed 45%,#f97316 80%,#fbbf24)}
+.sg-scene.eve .sg-wall{background:linear-gradient(#e7e2ef,#d4cde0)}
+.sg-scene.eve .sg-lamp::after{box-shadow:0 10px 34px 12px rgba(253,186,116,.5)}
+.sg-scene.eve .sg-live{background:rgba(124,58,237,.92)}
+@media (max-width:600px){.sg-banner{top:30%}.sg-scene{min-height:320px}.sg-live{right:80px}}
+@media (prefers-reduced-motion: reduce){.sg-ch{transition:none}.sg-ch *{animation:none!important}.sg-clock i.m{animation:none}}
 @keyframes dkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes dkDot{0%,80%,100%{opacity:.3}40%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.dk-msg,.dk-bot svg,.dk-bot .eye,.dk-bot.talk svg,.dk-bot.talk .mouth{animation:none}.dk-typing i{animation:none}}
+@media (prefers-reduced-motion:reduce){.dk-msg{animation:none}.dk-typing i{animation:none}}
 .upd{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--border)}
 .upd:first-child{border-top:0;padding-top:2px}
 .upd .ud{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
@@ -1057,7 +1117,7 @@ function renderReject() {
 
 
 // ── AI 회의실 (ai_desk_log.jsonl) ──
-const DK_ROLES = { lead: ["팀장", "팀", "var(--accent)"], quant: ["퀀트 담당", "퀀", "var(--s1)"], market: ["시장 담당", "시", "var(--s2)"], risk: ["위험 담당", "위", "var(--neg)"] };
+const DK_ROLES = { lead: ["팀장", "팀", "#6366f1"], quant: ["퀀트 담당", "퀀", "#ec4899"], market: ["시장 담당", "시", "#14b8a6"], risk: ["위험 담당", "위", "#f59e0b"] };
 let dkSel = 0, dkTimer = null;
 function dkAv(k) { const r = DK_ROLES[k]; return `<div class="dk-av" style="background:${r[2]}">${r[1]}</div>`; }
 function dkStance(s) { return s === "ENTER" ? '<span class="dk-pill in">진입</span>' : s === "SKIP" ? '<span class="dk-pill out">보류</span>' : '<span class="dk-pill">응답 없음</span>'; }
@@ -1085,8 +1145,8 @@ function renderDesk() {
   if (!D || !D.n) {
     $("deskSub").textContent = "회의 대기 중";
     $("deskScore").innerHTML = ""; $("deskChips").innerHTML = "";
-    $("deskRoom").innerHTML = dkStageHTML("회의실 · 대기 중", "새 시그널이 나오면 이 자리에서 회의가 열려요", false);
-    dkPlay(DK_IDLE, true);
+    $("deskRoom").innerHTML = '<div id="dkHost"></div><div class="note">아직 열린 회의가 없어요. 새 시그널이 나오면 이 사무실에서 AI 네 명이 회의를 열고 기록해요.</div>';
+    dkScene.mount($("dkHost"), {...DK_IDLE, idle: true});
     return;
   }
   const sc = D.score || {}, E = sc.ENTER || {}, S = sc.SKIP || {};
@@ -1101,64 +1161,204 @@ function renderDesk() {
   $("deskChips").querySelectorAll("button").forEach(b => b.onclick = () => { dkSel = +b.dataset.i; renderDesk(); });
   dkShow();
 }
-// 회의실 장면: AI 캐릭터 4명이 테이블에 앉아 말풍선으로 대화
-const DK_ORDER = ["quant", "lead", "market", "risk"];
-const DK_BADGE = { lead: "★", quant: "📈", market: "🌐", risk: "🛡" };
-const DK_IDLE = [
-  ["lead", "다음 시그널 기다리는 중이에요. 오면 바로 회의 엽니다!"],
-  ["quant", "저는 차트 조건이랑 우리 연구의 과거 승률·평균 R 을 봐요."],
-  ["market", "저는 BTC 흐름, 미결제약정(OI), 개인 롱/숏 쏠림 담당이에요."],
-  ["risk", "저는 일부러 반대편에서 손절 위험을 찾아요. 누군가는 반대해야죠."],
-  ["lead", "회의 결과는 기록만 하고, 실제 매매에는 아직 안 써요."],
-];
-function dkBot(k) {
-  const c = DK_ROLES[k][2];
-  return `<div class="dk-bot" data-bot="${k}"><div class="dk-tag"></div><svg viewBox="0 0 80 100" aria-hidden="true">
-    <line x1="40" y1="9" x2="40" y2="20" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle class="ant" cx="40" cy="7" r="4.5" fill="${c}"/>
-    <rect x="10" y="20" width="60" height="44" rx="16" fill="${c}"/><rect x="17" y="27" width="46" height="30" rx="11" fill="#101521"/>
-    <g class="eyes"><circle class="eye" cx="31" cy="40" r="4.2" fill="#fff"/><circle class="eye" cx="49" cy="40" r="4.2" fill="#fff"/></g>
-    <rect class="mouth" x="34" y="48" width="12" height="3" rx="1.5" fill="#fff"/>
-    <rect x="16" y="66" width="48" height="34" rx="12" fill="${c}" opacity=".85"/><text x="40" y="88" text-anchor="middle" font-size="13">${DK_BADGE[k]}</text>
-  </svg><div class="dk-name">${DK_ROLES[k][0]}</div></div>`;
+// 회의실 장면: 국내주식 AI 사무실과 같은 캐릭터·사무실 그림
+const DK_CREW = {
+  lead:   {name: "팀장", role: "결론 담당", c: "#6366f1", l: "#a5b4fc", d: "#312e81", acc: "glasses"},
+  market: {name: "시장", role: "BTC·OI·쏠림 담당", c: "#14b8a6", l: "#99f6e4", d: "#115e59", acc: "antenna"},
+  quant:  {name: "퀀트", role: "차트·과거 성적 담당", c: "#ec4899", l: "#f9a8d4", d: "#831843", acc: "chart"},
+  risk:   {name: "위험", role: "반론·손절 위험 담당", c: "#f59e0b", l: "#fde68a", d: "#92400e", acc: "helmet"},
+};
+const DK_SEAT = {market: {x: 41, y: 66}, quant: {x: 59, y: 66}, lead: {x: 25, y: 86, front: 1}, risk: {x: 75, y: 86, front: 1}};
+const DK_FINAL = {lead: {x: 20, y: 95, front: 1}, market: {x: 40, y: 95, front: 1}, quant: {x: 60, y: 95, front: 1}, risk: {x: 80, y: 95, front: 1}};
+const DK_BOARD = {x: 7.5, y: 62}, DK_COFFEE = {x: 89, y: 68};
+const DK_IDLE = {
+  label: "AI 회의실 · 대기 중", title: "다음 시그널 기다리는 중", stepTxt: "역할 소개",
+  dialogue: [
+    {who: "lead", text: "다음 시그널 기다리는 중이에요. 오면 바로 회의 엽니다!", board: "다음 시그널 기다리는 중"},
+    {who: "quant", text: "저는 차트 조건이랑 우리 연구의 과거 승률·평균 R 을 봐요."},
+    {who: "market", text: "저는 BTC 흐름, 미결제약정(OI), 개인 롱/숏 쏠림 담당이에요."},
+    {who: "risk", text: "저는 일부러 반대편에서 손절 위험을 찾아요. 누군가는 반대해야죠."},
+    {who: "lead", text: "회의 결과는 기록만 하고, 실제 매매에는 아직 안 써요."},
+  ],
+  finale: {board: "회의 대기 중", small: "AI 회의실", big: "🤖 새 시그널이 오면 회의 시작", votes: {}},
+};
+function sgBot(k, crew){
+  const m = (crew || DK_CREW)[k], c = m.c, d = m.d, j = `sgj_${k}`;
+  const tie = m.acc === "glasses" ? `<path d="M32 46 L25.5 42.5 V49.5 Z M32 46 L38.5 42.5 V49.5 Z" fill="#facc15"/><circle cx="32" cy="46" r="2" fill="#ca8a04"/>`
+    : m.acc === "helmet" ? "" : `<path d="M30.8 44.5 h2.4 l1.6 8 -2.8 3.4 -2.8 -3.4 z" fill="${d}"/>`;
+  const acc = {
+    chart: `<circle cx="51" cy="72" r="3.6" fill="url(#sgh)"/><g transform="rotate(-8 53 66)"><rect x="45" y="55" width="16" height="21" rx="2.5" fill="#0f172a" stroke="#475569" stroke-width="1"/><rect x="47" y="57.5" width="12" height="16" rx="1" fill="#111c33"/><polyline points="48.5,70 51.5,66 54,68 57.5,61" fill="none" stroke="#f87171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="57.5" cy="61" r="1.3" fill="#fecaca"/></g>`,
+    headset: `<path d="M9 21 Q9 -4 32 -4 Q55 -4 55 21" fill="none" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round"/><rect x="4" y="14" width="8.5" height="14" rx="4.2" fill="#1e293b"/><rect x="51.5" y="14" width="8.5" height="14" rx="4.2" fill="#1e293b"/><circle cx="8.2" cy="21" r="1.6" fill="${m.l}"/><circle cx="55.8" cy="21" r="1.6" fill="${m.l}"/><path d="M55 27 Q54 34 43 33" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><circle cx="42.5" cy="33" r="2.2" fill="${c}"/>`,
+    antenna: `<line x1="32" y1="2" x2="32" y2="-7" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="-9" r="4.6" fill="#67e8f9" opacity=".45" filter="url(#sgg)"/><circle class="eye" cx="32" cy="-9" r="3" fill="url(#sge)"/><rect x="36" y="52" width="9" height="7" rx="1.2" fill="#f8fafc"/><rect x="37.5" y="54" width="6" height="1.2" rx=".6" fill="${c}"/><rect x="37.5" y="56.2" width="4" height="1" rx=".5" fill="#94a3b8"/>`,
+    glasses: `<circle cx="24" cy="20" r="6.6" fill="none" stroke="#fcd34d" stroke-width="1.5"/><circle cx="40" cy="20" r="6.6" fill="none" stroke="#fcd34d" stroke-width="1.5"/><path d="M30.6 19.5 Q32 18 33.4 19.5" fill="none" stroke="#fcd34d" stroke-width="1.5"/>`,
+    helmet: `<path d="M8 17 Q8 -7 32 -7 Q56 -7 56 17 Z" fill="url(#sghat)"/><rect x="4" y="14" width="56" height="5.5" rx="2.75" fill="#d97706"/><rect x="28.5" y="-7" width="7" height="21" rx="3.5" fill="#fef3c7" opacity=".55"/><path d="M14 4 Q20 -3 28 -4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/><rect x="15" y="60" width="34" height="3.2" rx="1" fill="#f1f5f9" opacity=".9"/><rect x="15" y="65" width="34" height="1.6" rx=".8" fill="#f1f5f9" opacity=".6"/>`,
+  }[m.acc];
+  return `<svg viewBox="0 -14 64 114" aria-hidden="true">
+    <defs>
+      <linearGradient id="${j}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.l}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>
+      <linearGradient id="sgh" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dce6"/></linearGradient>
+      <linearGradient id="sgv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#22304a"/></linearGradient>
+      <linearGradient id="sgp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4658"/><stop offset="1" stop-color="#1e2533"/></linearGradient>
+      <linearGradient id="sghat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+      <radialGradient id="sge" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#ecfeff"/><stop offset=".55" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></radialGradient>
+      <filter id="sgg" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="1.6"/></filter>
+    </defs>
+    <ellipse cx="32" cy="98.5" rx="19" ry="3.6" fill="rgba(0,0,0,.22)"/>
+    <g class="lg1"><rect x="21.5" y="72" width="9" height="22" rx="4" fill="url(#sgp)"/><rect x="18" y="92" width="13.5" height="6" rx="3" fill="#0f172a"/><rect x="20" y="93" width="6" height="1.2" rx=".6" fill="#fff" opacity=".25"/></g>
+    <g class="lg2"><rect x="33.5" y="72" width="9" height="22" rx="4" fill="url(#sgp)"/><rect x="32.5" y="92" width="13.5" height="6" rx="3" fill="#0f172a"/><rect x="34.5" y="93" width="6" height="1.2" rx=".6" fill="#fff" opacity=".25"/></g>
+    <g class="body">
+      <rect x="6.5" y="45" width="9" height="25" rx="4.5" fill="url(#${j})"/><circle cx="11" cy="71" r="3.6" fill="url(#sgh)"/>
+      <rect x="48.5" y="45" width="9" height="25" rx="4.5" fill="url(#${j})"/>${m.acc === "chart" ? "" : `<circle cx="53" cy="71" r="3.6" fill="url(#sgh)"/>`}
+      <path d="M14 50 Q14 41 23 41 H41 Q50 41 50 50 V71 Q50 78 43 78 H21 Q14 78 14 71 Z" fill="url(#${j})"/>
+      <path d="M25.5 41 L32 55 L38.5 41 Z" fill="#f8fafc"/>
+      <path d="M25.5 41 L32 55 L23.5 49 Z" fill="${d}" opacity=".45"/><path d="M38.5 41 L32 55 L40.5 49 Z" fill="${d}" opacity=".45"/>
+      ${tie}
+      <rect x="14" y="70.5" width="36" height="2.2" fill="rgba(0,0,0,.16)"/>
+      <path d="M16 70 V50 Q16 43 23 43" fill="none" stroke="#fff" stroke-width="1.2" opacity=".28" stroke-linecap="round"/>
+      <circle cx="44" cy="49" r="1.6" fill="#67e8f9"/>
+      <rect x="27" y="35" width="10" height="8" rx="3" fill="#475569"/>
+      <rect x="5" y="15" width="7" height="12" rx="3.5" fill="${c}"/><rect x="52" y="15" width="7" height="12" rx="3.5" fill="${c}"/>
+      <rect x="9" y="1" width="46" height="37" rx="17" fill="url(#sgh)" stroke="rgba(15,23,42,.10)" stroke-width="1"/>
+      <ellipse cx="24" cy="6.5" rx="10" ry="2.6" fill="#fff" opacity=".85"/>
+      <rect x="13" y="9" width="38" height="22" rx="11" fill="url(#sgv)"/>
+      <path d="M17 13 Q31 9.5 46 11.5 L44.5 14 Q31 12 18 15.5 Z" fill="#fff" opacity=".13"/>
+      <rect x="20.5" y="14" width="7" height="9" rx="3.5" fill="#67e8f9" opacity=".55" filter="url(#sgg)"/>
+      <rect x="36.5" y="14" width="7" height="9" rx="3.5" fill="#67e8f9" opacity=".55" filter="url(#sgg)"/>
+      <rect class="eye" x="21" y="14.5" width="6" height="8" rx="3" fill="url(#sge)"/>
+      <rect class="eye" x="37" y="14.5" width="6" height="8" rx="3" fill="url(#sge)"/>
+      <rect class="mouth" x="27" y="25" width="10" height="2.6" rx="1.3" fill="#67e8f9"/>
+      ${acc}
+    </g>
+  </svg>`;
 }
-function dkStageHTML(title, sub, btn) {
-  return `<div class="dk-top"><div class="dk-topic">${title}<small>${sub}</small></div>${btn ? '<button class="dk-play" id="dkPlay">▶ 다시 보기</button>' : ""}</div>` +
-    `<div class="dk-stage" id="dkStage"><div class="dk-say" id="dkSay"><span id="dkSayWho"></span><span id="dkSayTxt"></span></div>` +
-    `<div class="dk-bots">${DK_ORDER.map(dkBot).join("")}</div><div class="dk-table"></div></div>`;
-}
-function dkPlay(lines, loop, done) {
-  clearTimeout(dkTimer);
-  const stage = $("dkStage"); if (!stage) return;
-  const bots = [...stage.querySelectorAll(".dk-bot")], say = $("dkSay");
-  let i = 0;
-  const next = () => {
-    if (!document.body.contains(stage)) return;
-    if (i >= lines.length) {
-      bots.forEach(b => b.classList.remove("talk", "lookL", "lookR"));
-      if (loop) { i = 0; say.classList.remove("on"); dkTimer = setTimeout(next, 2200); } else if (done) done();
-      return;
+
+const dkScene = (() => {
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let D = null, i = -1, timer = null, typer = null, playing = true, board = "", presenter = null, wanderer = null;
+  const el = {}, pos = {};
+  const alive = () => !!$("sgscene") && document.body.contains($("sgscene"));
+  const clear = () => { clearTimeout(timer); clearInterval(typer); };
+  document.addEventListener("visibilitychange", () => { if (!D || !alive()) return; if (document.hidden) clear(); else if (playing) step(); });
+  addEventListener("resize", () => { const b = $("sgbub"); if (b) b.classList.remove("on"); });
+  const html = () => `<div class="sg-scene" id="sgscene" aria-label="AI 회의 장면">
+      <div class="sg-wall"></div><div class="sg-panel"></div><div class="sg-floor"></div><div class="sg-base"></div><div class="sg-lamp" style="left:28%"></div><div class="sg-lamp" style="left:72%"></div>
+      <div class="sg-win"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><g fill="#94a3b8"><rect x="2" y="30" width="12" height="30"/><rect x="16" y="20" width="10" height="40"/><rect x="28" y="36" width="14" height="24"/><rect x="45" y="14" width="9" height="46"/><rect x="56" y="28" width="13" height="32"/><rect x="72" y="22" width="10" height="38"/><rect x="85" y="34" width="14" height="26"/></g><g fill="#e2e8f0" opacity=".7"><rect x="18" y="24" width="2" height="2"/><rect x="22" y="30" width="2" height="2"/><rect x="47" y="20" width="2" height="2"/><rect x="50" y="28" width="2" height="2"/><rect x="74" y="27" width="2" height="2"/><rect x="78" y="35" width="2" height="2"/></g></svg></div>
+      <div class="sg-wb"><small id="sgwbl"></small><b id="sgwb"></b><small id="sgstep"></small><svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,34 14,28 26,31 40,20 54,24 68,12 82,15 100,3" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg><i class="tray"></i><i class="mk" style="left:14%;background:#e5484d"></i><i class="mk" style="left:26%;background:#3b82f6"></i><i class="mk" style="left:38%;background:#10b981"></i></div>
+      <div class="sg-clock"><i class="h"></i><i class="m"></i></div>
+      <div class="sg-coffee"></div>
+      <svg class="sg-plant" viewBox="0 0 40 56" aria-hidden="true"><g fill="#16a34a"><path d="M20 30 C8 26 4 14 6 6 C14 10 20 18 20 30Z"/><path d="M20 30 C32 26 36 14 34 6 C26 10 20 18 20 30Z" fill="#22c55e"/><path d="M20 32 C14 20 16 8 20 2 C24 8 26 20 20 32Z" fill="#15803d"/><path d="M20 32 C10 32 2 26 0 20 C8 18 16 24 20 32Z" fill="#4ade80"/><path d="M20 32 C30 32 38 26 40 20 C32 18 24 24 20 32Z" fill="#16a34a"/></g><path d="M9 31 H31 L28 54 H12 Z" fill="#c2410c"/><rect x="7" y="29" width="26" height="5" rx="2" fill="#ea580c"/></svg>
+      <div class="sg-rug"></div><div class="sg-table"><i style="left:22%;top:24%"></i><i style="left:46%;top:16%"></i><i style="left:70%;top:24%"></i></div>
+      <div id="sgcrew">${Object.keys(DK_CREW).map(k => `<div class="sg-ch" id="sgc_${k}">${sgBot(k, DK_CREW)}<span class="nt"><i style="background:${DK_CREW[k].c};color:${DK_CREW[k].c}"></i>${DK_CREW[k].name}</span><span class="vote"></span></div>`).join("")}</div>
+      <div class="sg-bub" id="sgbub"></div>
+      <div class="sg-banner" id="sgban"></div>
+      <div class="sg-prog" id="sgprog"></div>
+      <div class="sg-live" id="sglive"><i></i><span>회의 다시 보기</span></div>
+      <div class="sg-ctrl"><button id="sgplay" aria-label="일시 정지">⏸</button><button id="sgre" aria-label="처음부터">↺</button></div>
+    </div>`;
+  function place(k, p, instant){
+    const e = el[k], c = pos[k];
+    const moving = !instant && !RM && c && (c.x !== p.x || c.y !== p.y);
+    e.classList.toggle("front", !!p.front);
+    if (moving){ e.classList.add("walk"); clearTimeout(e._w); e._w = setTimeout(() => e.classList.remove("walk"), 1300); }
+    if (instant){ e.style.transition = "none"; requestAnimationFrame(() => requestAnimationFrame(() => e.style.transition = "")); }
+    e.style.left = p.x + "%"; e.style.top = p.y + "%"; pos[k] = p;
+    return moving;
+  }
+  function setBoard(t){
+    board = t; const b = $("sgwb");
+    if (RM){ b.textContent = t; return; }
+    b.classList.add("flash"); setTimeout(() => { b.textContent = t; b.classList.remove("flash"); }, 250);
+  }
+  function setLive(){
+    $("sglive").classList.toggle("off", !playing);
+    $("sglive").querySelector("span").textContent = playing ? (D && D.idle ? "대기 중" : "회의 다시 보기") : "일시 정지";
+    $("sgplay").textContent = playing ? "⏸" : "▶"; $("sgplay").setAttribute("aria-label", playing ? "일시 정지" : "재생");
+  }
+  function bubble(k, text){
+    const b = $("sgbub"), sc = $("sgscene").getBoundingClientRect(), r = el[k].getBoundingClientRect();
+    b.innerHTML = `<b style="color:${DK_CREW[k].c}">${DK_CREW[k].name} · ${DK_CREW[k].role}</b><span class="t"></span><span class="r" style="visibility:hidden">${esc(text)}</span>`;
+    const bw = b.offsetWidth, bh = b.offsetHeight, cx = r.left + r.width / 2 - sc.left;
+    const L = Math.min(Math.max(cx, bw / 2 + 6), sc.width - bw / 2 - 6);
+    let T = el[k].querySelector(".nt").getBoundingClientRect().top - sc.top - 4; if (T - bh < 4) T = bh + 4;
+    b.style.left = L + "px"; b.style.top = T + "px";
+    b.style.setProperty("--tail", Math.min(Math.max(cx - (L - bw / 2), 14), bw - 14) + "px");
+    b.classList.add("on");
+    const t = b.querySelector(".t"), rest = b.querySelector(".r");
+    if (RM){ t.textContent = text; rest.textContent = ""; return 0; }
+    let n = 0; clearInterval(typer);
+    typer = setInterval(() => { n += 2; t.textContent = text.slice(0, n); rest.textContent = text.slice(n); if (n >= text.length) clearInterval(typer); }, 34);
+    return text.length / 2 * 34;
+  }
+  function step(){
+    clear(); if (!D || !playing || !alive()) return;
+    i++;
+    const L = D.dialogue;
+    $("sgprog").style.width = Math.min(100, (i + 1) / (L.length + 1) * 100) + "%";
+    if (i >= L.length) return finale();
+    const d = L[i], k = d.who;
+    $("sgbub").classList.remove("on");
+    Object.values(el).forEach(e => e.classList.remove("talk"));
+    $("sgstep").textContent = `발언 ${i + 1} / ${L.length}`;
+    if (wanderer && wanderer !== presenter){ place(wanderer, DK_SEAT[wanderer]); } wanderer = null;
+    let wait = 250;
+    if (d.board && d.board !== board){
+      setBoard(d.board);
+      if (presenter && presenter !== k) place(presenter, DK_SEAT[presenter]);
+      if (presenter !== k){ if (place(k, DK_BOARD)) wait = 1400; presenter = k; }
     }
-    const [k, text, tag] = lines[i++], si = DK_ORDER.indexOf(k);
-    bots.forEach((b, bi) => { b.classList.toggle("talk", bi === si); b.classList.toggle("lookL", bi > si); b.classList.toggle("lookR", bi < si); });
-    say.style.setProperty("--tx", `${(si + .5) * 25}%`);
-    say.classList.add("on");
-    $("dkSayWho").textContent = DK_ROLES[k][0];
-    const txt = $("dkSayTxt"); txt.textContent = "";
-    let c = 0;
-    const type = () => {
-      if (!document.body.contains(stage)) return;
-      c += 2; txt.textContent = text.slice(0, c);
-      if (c < text.length) { dkTimer = setTimeout(type, 45); return; }
-      if (tag) { const t = bots[si].querySelector(".dk-tag"); t.innerHTML = tag; t.classList.add("on"); }
-      bots[si].classList.remove("talk");
-      dkTimer = setTimeout(next, Math.min(1400 + text.length * 35, 5000));
-    };
-    type();
+    if (!RM && Math.random() < .35){
+      const c = Object.keys(DK_CREW).filter(x => x !== k && x !== presenter);
+      wanderer = c[Math.floor(Math.random() * c.length)]; place(wanderer, DK_COFFEE);
+    }
+    timer = setTimeout(() => {
+      if (!alive()) return;
+      el[k].classList.add("talk");
+      const typing = bubble(k, d.text);
+      setTimeout(() => el[k] && el[k].classList.remove("talk"), typing + 200);
+      timer = setTimeout(step, Math.max(3400, typing + 2300));
+    }, wait);
+  }
+  function finale(){
+    const f = D.finale || {};
+    $("sgbub").classList.remove("on"); $("sgstep").textContent = D.idle ? "" : "최종 결론";
+    setBoard(f.board || "");
+    Object.keys(DK_CREW).forEach(k => place(k, DK_FINAL[k]));
+    timer = setTimeout(() => {
+      if (!alive()) return;
+      Object.keys(DK_CREW).forEach((k, n) => setTimeout(() => {
+        const v = (f.votes || {})[k]; if (!v || !alive()) return;
+        const e = el[k].querySelector(".vote"); e.textContent = v[0]; e.style.background = v[1]; e.classList.add("on");
+      }, n * 300));
+      $("sgban").innerHTML = `<small>${esc(f.small || "")}</small><b>${f.big || ""}</b>${f.sub ? `<div>${f.sub}</div>` : ""}`;
+      setTimeout(() => alive() && $("sgban").classList.add("on"), 1700);
+      timer = setTimeout(reset, 9000);
+    }, RM ? 100 : 1500);
+  }
+  function reset(){
+    clear(); if (!D || !alive()) return;
+    $("sgban").classList.remove("on"); $("sgbub").classList.remove("on");
+    Object.values(el).forEach(e => { e.classList.remove("talk"); e.querySelector(".vote").classList.remove("on"); });
+    Object.keys(DK_CREW).forEach(k => place(k, DK_SEAT[k]));
+    presenter = null; wanderer = null; i = -1; board = "";
+    setBoard(D.title); $("sgstep").textContent = D.stepTxt || "";
+    $("sgprog").style.width = "0";
+    timer = setTimeout(step, 1800);
+  }
+  function pause(){ playing = false; clear(); setLive(); }
+  function resume(){ playing = true; setLive(); if (i >= D.dialogue.length) reset(); else { i--; step(); } }
+  return {
+    mount(host, d){
+      clear(); host.innerHTML = html(); D = d; playing = true;
+      Object.keys(el).forEach(k => delete el[k]); Object.keys(pos).forEach(k => delete pos[k]);
+      Object.keys(DK_CREW).forEach(k => { el[k] = $("sgc_" + k); place(k, DK_SEAT[k], true); });
+      $("sgwbl").textContent = d.label || "";
+      $("sgplay").onclick = () => playing ? pause() : resume();
+      $("sgre").onclick = () => { playing = true; setLive(); reset(); };
+      setLive(); reset();
+    },
   };
-  next();
-}
+})();
 const dkWord = s => s === "ENTER" ? "진입" : s === "SKIP" ? "보류" : "–";
-const dkTagHTML = rep => rep ? `<span class="dk-pill ${rep.s === "ENTER" ? "in" : "out"}">${dkWord(rep.s)}</span>` : '<span class="dk-pill">–</span>';
 function dkLine(rep) {
   if (!rep) return "음… 이번엔 시간이 모자라서 답을 못 했어요.";
   const pts = (rep.p || []).slice(0, 2).map(x => x.t + (x.ok === true ? " ✓" : x.ok === false ? " ✗" : "")).join(" · ");
@@ -1176,24 +1376,33 @@ function dkShow() {
     const hit = L && (L.s === "ENTER" ? res.r > 0 : res.r <= 0);
     end = `실제 결과 ${fR(res.r)} — ` + (L ? (hit ? "제 판단이 맞았어요 ✅" : "이번엔 빗나갔네요 ❌") : "결론이 없었어요");
   }
-  const lines = [
-    ["lead", `안건이에요. ${coin} ${dir} 진입할까요? 근거 ${m.ev.length}개 나눠 드렸어요.`],
-    ["quant", dkLine(R.quant), dkTagHTML(R.quant)],
-    ["market", dkLine(R.market), dkTagHTML(R.market)],
-    ["risk", dkLine(R.risk), dkTagHTML(R.risk)],
-    ["lead", L ? `결론: ${dkWord(L.s)} (확신 ${L.c}). ` + (L.p || []).slice(0, 2).map(x => x.t).join(" · ") : "이번엔 결론을 못 냈어요.", dkTagHTML(L)],
-    ["lead", end],
-  ];
+  const vote = rep => rep ? (rep.s === "ENTER" ? ["진입", "#0d9488"] : ["보류", "#2463eb"]) : null;
+  const scene = {
+    label: `AI 회의실 · ${t}`, title: `${coin} ${dir} 진입할까?`, stepTxt: `근거 ${m.ev.length}개 검토`,
+    dialogue: [
+      {who: "lead", text: `안건이에요. ${coin} ${dir} 진입할까요? 근거 ${m.ev.length}개 나눠 드렸어요.`, board: `${coin} ${dir} 진입할까?`},
+      {who: "quant", text: dkLine(R.quant)},
+      {who: "market", text: dkLine(R.market)},
+      {who: "risk", text: dkLine(R.risk)},
+      {who: "lead", text: L ? `결론: ${dkWord(L.s)} (확신 ${L.c}). ` + (L.p || []).slice(0, 2).map(x => x.t).join(" · ") : "이번엔 결론을 못 냈어요."},
+      {who: "lead", text: end},
+    ],
+    finale: {
+      board: `결론: ${L ? dkWord(L.s) : "–"}`, small: `${coin} ${dir} 회의 결론`,
+      big: `${L ? (L.s === "ENTER" ? "✅ 진입" : "✋ 보류") : "결론 없음"}`,
+      sub: res && "r" in res ? `실제 결과 <span class="${res.r > 0 ? "g" : "r"}">${fR(res.r)}</span>` : res && res.open ? "진행 중" : "결과 대기",
+      votes: Object.fromEntries(["lead", "quant", "market", "risk"].map(k => [k, vote(k === "lead" ? L : R[k])]).filter(x => x[1])),
+    },
+  };
   const msgs = [
     dkMsg("lead", "", `안건: <b>${coin} ${dir} 진입할까?</b>`),
     dkRoleMsg("quant", R.quant), dkRoleMsg("market", R.market), dkRoleMsg("risk", R.risk),
     L ? dkMsg("lead", `결론 ${dkStance(L.s)} <span class="muted">확신 ${L.c}</span>`, dkPoints(L), true) : dkMsg("lead", "", '<span class="muted">팀장이 결론을 내지 못했어요</span>'),
   ];
-  $("deskRoom").innerHTML = dkStageHTML(`${coin} ${dir} 회의`, `${t} · 근거 확인 ${m.v ? m.v[0] + "/" + m.v[1] : "–"}`, true) + dkResult(m) +
+  $("deskRoom").innerHTML = `<div class="dk-top"><div class="dk-topic">${coin} ${dir} 회의<small>${t} · 근거 확인 ${m.v ? m.v[0] + "/" + m.v[1] : "–"}</small></div></div><div id="dkHost"></div>` + dkResult(m) +
     `<details class="dk-evlist"><summary>회의록 자세히 보기</summary><div class="dk-msgs">${msgs.join("")}</div></details>` +
     `<details class="dk-evlist"><summary>근거 목록 ${m.ev.length}개 보기</summary>${m.ev.map(e => `<div><b>${esc(e.id)}</b> ${esc(e.t)}</div>`).join("")}</details>`;
-  $("dkPlay").onclick = () => dkShow();
-  dkPlay(lines, false);
+  dkScene.mount($("dkHost"), scene);
 }
 
 // ── 연구 진행판 ──
