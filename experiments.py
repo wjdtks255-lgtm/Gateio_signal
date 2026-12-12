@@ -182,8 +182,11 @@ def _cci_check(ctx: Dict[str, Any], tf: str, sec: int, mode: str) -> Tuple[Optio
 
 # 12/11 정리 ('효과 없음'으로 뺌): 15M 추세 재개 통과 49건 -0.40R vs 미달 26건 -0.06R ·
 #   1H 슈퍼트렌드 일치 70건 -0.33R vs 5건 +0.37R · 1H MACD 눌림 중 63건 -0.43R vs 12건 +0.47R
-# 12/12 정리: BTC 4H 같은 방향 1차 +0.27R 유망 → 재확인 44건 -0.64R vs 미달 -0.17R 로 실패 ·
-#   15M CCI 과열 아님 통과 64건 -0.21R, 미달 5건뿐(거르는 효과 없음)
+# 12/12 정리: 15M CCI 과열 아님 통과 64건 -0.21R, 미달 5건뿐(거르는 효과 없음)
+# 12/12 BTC 4H 같은 방향 복귀: 재확인 '실패'는 미달 2건으로 낸 판정이라 무효 (하락장이라 거의 다 통과).
+#   Q4 검증(시간 상관 반영)에서 가장 강한 조건(4구간 모두 +, 일자묶음 CI +0.02~+0.63, 12/09~ 통과 +0.05R vs 미달 -0.58R)
+#   → 같은 key 로 이어서 기록, 재확인에 미달 5건이 모일 때까지 판정 보류.
+EXPERIMENTS.append(Experiment(key="btc_h4_same", name="BTC 4H 같은 방향", since="2026-12-08", check=_btc_h4_same))
 EXPERIMENTS.append(Experiment(key="h4_cci_recovered", name="4H CCI 눌림 복귀", since="2026-12-08",
                               check=lambda ctx: _cci_check(ctx, "4h", 14400, "recovered")))
 

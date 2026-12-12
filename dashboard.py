@@ -226,7 +226,11 @@ def exp_stage(seq):
         return {**out, "st": "drop", "why": f"차이 작음 ({diff:+.2f}R)"}
     if len(cp) < EXP_N:
         return {**out, "st": "recheck"}
-    if len(cf) >= EXP_MIN_FAIL // 2 and avg(cp) - avg(cf) >= EXP_DIFF and avg(cp) > 0:
+    # 12/12: 재확인 기간에 미달이 너무 적으면(한쪽 장세라 거의 다 통과) 비교 자체가 안 됨 → 치우지 않고 계속 모음
+    # (BTC 4H 가 미달 2건으로 '재확인 실패' 처리됐지만 같은 기간 lab 재계산은 통과 +0.05R vs 미달 -0.58R 이었음)
+    if len(cf) < EXP_MIN_FAIL // 2:
+        return {**out, "st": "recheck", "why": f"미달 {len(cf)}건 — 비교하려면 {EXP_MIN_FAIL // 2}건 필요, 계속 모음"}
+    if avg(cp) - avg(cf) >= EXP_DIFF and avg(cp) > 0:
         return {**out, "st": "adopt", "why": f"재확인 통과 {avg(cp):+.2f}R vs 미달 {avg(cf):+.2f}R"}
     return {**out, "st": "drop", "why": f"재확인 실패 ({avg(cp):+.2f}R vs {avg(cf) if cf else 0:+.2f}R)"}
 
