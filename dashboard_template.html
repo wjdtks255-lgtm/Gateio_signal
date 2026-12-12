@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>게이트봇</title>
 <meta name="description" content="Gate.io 자동매매 실계좌 · 시그널 봇 가상 기록 · 매매법 연구 현황">
-<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07050f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#07050f" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -368,15 +368,15 @@ tr:last-child td{border-bottom:0}
 .foot{color:var(--faint);font-size:12px;margin-top:18px;text-align:center}
 .foot a{color:var(--muted)}
 
-/* 자동매매 콕핏: 이 탭에서는 밝기 설정과 무관하게 네온 다크 (css() 는 body 기준으로 읽음) */
-body:has(#v-auto.on){
+/* 콕핏 테마: 모든 탭이 밝기 설정과 무관하게 네온 다크 (css() 는 body 기준으로 읽음). 탭마다 포인트 색만 다름 */
+body:has(.view.on){
   --bg:#07050f; --surface:#0e0a1c; --surface2:#160f2a; --border:#2b1f4d; --text:#ece6ff; --muted:#a397cf; --faint:#6d6199;
   --grid:#1b1433; --chip:#1a1230; --shadow:none;
   --s1:#38bdf8; --s2:#ff8a3d; --s3:#c084fc; --pos:#3dffa8; --neg:#ff4d6d; --warn:#ffb020;
   --posbg:rgba(61,255,168,.12); --negbg:rgba(255,77,109,.13); --accent:#ff3df0; --accentbg:rgba(255,61,240,.12);
   background:radial-gradient(1200px 600px at 20% -10%,#1d0d3a 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#0b2340 0,transparent 55%),var(--bg);
 }
-body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 24px rgba(120,60,255,.06)}
+body:has(.view.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 24px rgba(120,60,255,.06)}
 .cy-tape{overflow:hidden;white-space:nowrap;border:1px solid var(--border);border-radius:10px;background:var(--surface);margin-bottom:12px;
   font-family:var(--mono);font-size:12px;position:relative}
 .cy-tape::before{content:"LIVE FEED";position:absolute;left:0;top:0;bottom:0;z-index:1;display:flex;align-items:center;padding:0 10px;
@@ -427,6 +427,64 @@ body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 
 .cy-log{font-size:11.5px;line-height:1.7;max-height:190px;overflow:auto}
 .cy-log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cy-log .t{color:var(--faint)} .cy-log .x{display:inline-block;padding:0 5px;margin:0 6px;border-radius:3px;background:var(--accentbg);color:var(--accent)}
+/* 탭별 개성: 시그널 = 레이더 관제실(시안), 연구 = 실험실(민트), 업데이트 = 릴리스 로그(앰버) */
+body:has(#v-signal.on){--accent:#22d3ee;--accentbg:rgba(34,211,238,.13);--border:#1c2c4a;--surface:#0a1020;--surface2:#0f1930;--grid:#12203a;--chip:#0f1a31;
+  background:radial-gradient(1100px 600px at 80% -10%,#062a3d 0,transparent 60%),radial-gradient(900px 500px at -10% 30%,#0c1440 0,transparent 55%),#050811}
+body:has(#v-lab.on){--accent:#2ee6b8;--accentbg:rgba(46,230,184,.12);--border:#1f2c3d;--surface:#0b1118;--surface2:#101b25;--grid:#142230;--chip:#0f1a24;
+  background:radial-gradient(1100px 600px at 15% -10%,#05302a 0,transparent 60%),radial-gradient(900px 500px at 110% 20%,#1d0d3a 0,transparent 55%),#05080c}
+body:has(#v-upd.on){--accent:#ffb020;--accentbg:rgba(255,176,32,.13);--border:#33261a;--surface:#120d08;--surface2:#1b140c;--grid:#221a10;--chip:#1c150d;
+  background:radial-gradient(1100px 600px at 50% -15%,#3a2206 0,transparent 60%),#090604}
+body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#theme{display:none}  /* 콕핏은 항상 다크 */
+#v-signal .card h2::before,#v-lab .card h2::before,#v-upd .card h2::before{content:"●";color:var(--accent);font-size:9px;text-shadow:0 0 8px var(--accent)}
+#v-signal .card,#v-lab .card,#v-upd .card{border-radius:12px}
+.cy-tape[data-l]::before{content:attr(data-l);background:var(--accent);color:#06060c;box-shadow:0 0 14px var(--accent)}
+.cy-tape[data-l] .cy-tape-in{padding-left:calc(100% + 40px)}
+/* 시그널: 레이더 */
+#sgRadar svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.sg-sweep{transform-box:view-box;transform-origin:160px 120px;animation:sgSweep 4s linear infinite}
+@keyframes sgSweep{to{transform:rotate(360deg)}}
+.sg-blip{animation:sgBlip 2s ease-in-out infinite}
+@keyframes sgBlip{50%{opacity:.45}}
+.sg-funnel{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;margin-top:8px}
+.sg-funnel div{background:var(--surface2);border:1px solid var(--border);border-radius:8px;text-align:center;padding:6px 2px;font-size:11px;color:var(--muted)}
+.sg-funnel b{display:block;font-family:var(--mono);font-size:20px;color:var(--text)}
+.sg-funnel div.hot b{color:var(--accent);text-shadow:0 0 10px var(--accent)}
+.sg-funnel i{color:var(--accent);font-style:normal;opacity:.7}
+@media (min-width:760px){.sg-slots{max-height:560px;overflow-y:auto;padding-right:2px}}
+#sgStrip svg{width:100%;height:auto;display:block}
+.sg-streak{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.sg-streak div{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:11px;color:var(--muted)}
+.sg-streak b{display:block;font-family:var(--mono);font-size:16px;color:var(--text)}
+#v-signal .pcard,#v-signal .scan .chips span{border-color:var(--border)}
+/* 연구: 파이프라인 · 게이지 */
+#boardSum svg{width:100%;height:auto;display:block}
+.lab-gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lab-g{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 6px;text-align:center;min-width:0}
+.lab-g svg{width:74px;height:74px;display:block;margin:0 auto}
+.lab-g .n{font-size:11.5px;line-height:1.3;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lab-g .s{font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+.lab-ring{animation:labRing 1.2s ease-out both}
+@keyframes labRing{from{stroke-dashoffset:var(--c)}}
+#v-lab .bitem .bar i{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+/* 업데이트: 활동 히트맵 · 타임라인 */
+.up-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.up-stats div{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:11px;color:var(--muted)}
+.up-stats b{display:block;font-family:var(--mono);font-size:20px;color:var(--accent);text-shadow:0 0 10px rgba(255,176,32,.45)}
+#updHeat svg{width:100%;max-width:280px;height:auto;display:block;margin:0 auto}
+.up-mix{display:grid;gap:7px}
+.up-mix button{all:unset;cursor:pointer;display:grid;grid-template-columns:64px 1fr 30px;align-items:center;gap:8px;font-size:12px;padding:3px 4px;border-radius:6px}
+.up-mix button.on{background:var(--accentbg)}
+.up-mix .tr{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}
+.up-mix .tr i{display:block;height:100%;border-radius:4px}
+.up-mix .c{text-align:right;font-family:var(--mono);color:var(--muted)}
+#updList .upd{position:relative;grid-template-columns:72px 1fr;border-top:0;padding:10px 0 14px}
+#updList .upd::before{content:"";position:absolute;left:66px;top:0;bottom:0;width:2px;background:var(--border)}
+#updList .upd::after{content:"";position:absolute;left:61px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--tc,var(--accent));box-shadow:0 0 10px var(--tc,var(--accent))}
+#updList .upd > div:last-child{padding-left:12px}
+#updList .upd .ud{font-family:var(--mono);font-size:11px}
+#updList .upd .tg{background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--tc)}
+@media (prefers-reduced-motion:reduce){.sg-sweep,.sg-blip,.lab-ring{animation:none}}
 @media (prefers-reduced-motion:reduce){.cy-tape-in,.cy-edge,.cy-core{animation:none}.cy-tape-in{padding-left:12px;white-space:normal}}
 </style>
 </head>
@@ -526,20 +584,31 @@ body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 
     </div>
   </section>
 
-  <!-- 시그널 봇 -->
+  <!-- 시그널 봇: 레이더 관제실 -->
   <section class="view" id="v-signal">
-    <div class="grid lay">
-      <div class="card">
-        <h2><span class="dot" style="background:var(--s1)"></span><span id="sigT">시그널 봇</span>
-          <span class="sub"><span class="seg" id="ver"><button data-v="cur" class="on">현재 버전</button><button data-v="all">v5~</button></span></span></h2>
+    <div class="cy-tape" data-l="SIGNAL FEED" aria-label="최근 시그널 흐름"><div class="cy-tape-in" id="sgTape"></div></div>
+    <div class="cy">
+      <div class="cy-p">
+        <div class="cy-h"><b>시장 레이더 · 5분 스캔</b><span id="sgScanTxt"></span></div>
+        <div id="sgRadar"></div>
+        <div class="sg-funnel" id="sgFunnel"></div>
+        <div class="scan" id="scanInfo"></div>
+      </div>
+      <div class="cy-p">
+        <div class="cy-h"><b>가상 보유 · 실시간</b><span id="slotSub"></span></div>
+        <div class="pos-list sg-slots" id="slotList"></div>
+      </div>
+      <div class="cy-p">
+        <div class="cy-h"><b id="sigT">시그널 봇</b><span><span class="seg" id="ver"><button data-v="cur" class="on">현재 버전</button><button data-v="all">v5~</button></span></span></div>
         <div class="legend"><span><span class="dot" style="background:var(--s1)"></span> 전체 시그널</span><span><span class="dot" style="background:var(--s3)"></span> 자동봇 기준 통과분</span><span><span class="dot" style="background:var(--s2)"></span> ICT 스윕</span></div>
         <div class="chart"><canvas id="cum" aria-label="누적 손익 R"></canvas></div>
         <div class="note">누적 손익 (R) · 1R = 손절 1회 크기 · 수수료 포함 가상 기록</div>
       </div>
-      <div class="card">
-        <h2>지금 보유 (가상) <span class="sub" id="slotSub"></span></h2>
-        <div class="pos-list" id="slotList"></div>
-        <div class="scan" id="scanInfo"></div>
+      <div class="cy-p">
+        <div class="cy-h"><b>판정 바코드</b><span id="sgStripTxt"></span></div>
+        <div id="sgStrip"></div>
+        <div class="sg-streak" id="sgStreak"></div>
+        <div class="note">막대 하나 = 시그널 1건 (위 수익 · 아래 손실, 길이 = R) · 오른쪽이 최근</div>
       </div>
     </div>
     <div class="kpis six" id="sigKpi"></div>
@@ -566,9 +635,20 @@ body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 
 
   <!-- 연구 -->
   <section class="view" id="v-lab">
+    <div class="cy-tape" data-l="LAB FEED" aria-label="진행 중인 연구"><div class="cy-tape-in" id="labTape"></div></div>
+    <div class="cy" id="labTop" hidden>
+      <div class="cy-p">
+        <div class="cy-h"><b>연구 파이프라인</b><span id="boardSub"></span></div>
+        <div id="boardSum"></div>
+        <div class="note">아이디어 → 시험(기록) → 검증(30건 판정) → 가져가거나 버려요</div>
+      </div>
+      <div class="cy-p">
+        <div class="cy-h"><b>검증 게이지</b><span>판정까지</span></div>
+        <div class="lab-gauges" id="labGauges"></div>
+      </div>
+    </div>
     <div class="card" id="boardCard" hidden>
-      <h2>연구 진행판 <span class="sub" id="boardSub"></span></h2>
-      <div class="bsum" id="boardSum"></div>
+      <h2>연구 진행판</h2>
       <div class="seg tseg" id="boardTeam"></div>
       <div id="boardList"></div>
       <div class="note" id="boardNext"></div>
@@ -623,6 +703,18 @@ body:has(#v-auto.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 
 
   <!-- 업데이트 기록 -->
   <section class="view" id="v-upd">
+    <div class="cy-tape" data-l="CHANGELOG" aria-label="최근 업데이트"><div class="cy-tape-in" id="updTape"></div></div>
+    <div class="cy">
+      <div class="cy-p">
+        <div class="cy-h"><b>개발 활동</b><span id="updActTxt"></span></div>
+        <div class="up-stats" id="updStats"></div>
+        <div id="updHeat"></div>
+      </div>
+      <div class="cy-p">
+        <div class="cy-h"><b>분야별 업데이트</b><span>누르면 그 분야만</span></div>
+        <div id="updMix"></div>
+      </div>
+    </div>
     <div class="card">
       <h2>업데이트 기록 <span class="sub" id="updCount"></span></h2>
       <div class="seg" id="updTag" style="margin-bottom:12px"></div>
@@ -1020,6 +1112,43 @@ function renderSignal() {
     (list.length > sigShow ? `<button class="more" data-more="s">더 보기 (${list.length - sigShow}건)</button>` : "") : `<div class="empty">이 기간 종료된 시그널이 없어요</div>`;
   renderSlots();
   renderTeam();
+  sgTapeStrip(a);
+}
+function sgTapeStrip(a) {
+  const open = (liveSlots || DATA.slots || []).map(p => { const r = rNow(p); return `<span class="${cls(r)}">◉ 보유 ${esc(p.s)} ${p.d === "L" ? "롱" : "숏"}${r == null ? "" : " " + fR(r)}</span>`; });
+  const done = a.slice(-15).reverse().map(r => `<span class="${cls(r.r)}">SIG ${esc(r.s)} ${r.d === "L" ? "롱" : "숏"} ${esc(why(r.x))} ${fR(r.r)}</span>`);
+  $("sgTape").innerHTML = [...open, ...done].join("") || "<span>아직 시그널 기록이 없어요</span>";
+  const H = a.slice(-60);
+  $("sgStripTxt").textContent = H.length ? `최근 ${H.length}건` : "";
+  if (!H.length) { $("sgStrip").innerHTML = `<div class="empty">이 기간 종료된 시그널이 없어요</div>`; $("sgStreak").innerHTML = ""; return; }
+  const W = 320, Hh = 96, mid = Hh / 2, bw = W / Math.max(H.length, 20), cap = 3;
+  const bars = H.map((r, i) => { const h = Math.max(2, Math.min(cap, Math.abs(r.r)) / cap * (mid - 6)), c = r.r > 0 ? "var(--pos)" : "var(--neg)";
+    return `<rect x="${(W - (H.length - i) * bw + 0.6).toFixed(1)}" y="${(r.r > 0 ? mid - h : mid).toFixed(1)}" width="${Math.max(1, bw - 1.2).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${c}" style="filter:drop-shadow(0 0 2px ${c})"><title>${esc(r.s)} ${kTime(r.t)} ${fR(r.r)}</title></rect>`; }).join("");
+  $("sgStrip").innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="최근 시그널 결과"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--faint)" stroke-dasharray="2 3"/>${bars}</svg>`;
+  const lastW = H[H.length - 1].r > 0; let k = 0; for (let i = H.length - 1; i >= 0 && (H[i].r > 0) === lastW; i--) k++;
+  const cur = lastW ? k : -k;
+  let worst = 0, run = 0; H.forEach(r => { run = r.r > 0 ? 0 : run + 1; worst = Math.max(worst, run); });
+  const l20 = H.slice(-20), wr = Math.round(l20.filter(r => r.r > 0).length / l20.length * 100);
+  $("sgStreak").innerHTML = `<div>지금<b class="${cur > 0 ? "pos" : "neg"}">${Math.abs(cur)}${cur > 0 ? "연승" : "연패"}</b></div><div>최근 20건 승률<b>${wr}%</b></div><div>최장 연패<b>${worst}건</b></div>`;
+}
+function radarSvg(sc) {
+  const W = 320, Hh = 240, cx = 160, cy = 120, slots = liveSlots || DATA.slots || [];
+  const hash = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  let rings = "";
+  [36, 72, 108].forEach(r => rings += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--accent)" stroke-opacity=".22"/>`);
+  rings += `<line x1="${cx - 112}" x2="${cx + 112}" y1="${cy}" y2="${cy}" stroke="var(--accent)" stroke-opacity=".15"/><line x1="${cx}" x2="${cx}" y1="${cy - 112}" y2="${cy + 112}" stroke="var(--accent)" stroke-opacity=".15"/>`;
+  const blips = slots.map(p => { const ang = (hash(p.s) % 360) * Math.PI / 180, rr = 40 + Math.max(0, 6 - (+p.sc || 0)) * 22;
+    const x = cx + rr * Math.cos(ang), y = cy + rr * Math.sin(ang) * 0.95, r = rNow(p), c = p.d === "L" ? "var(--pos)" : "var(--neg)";
+    return `<g class="sg-blip"><title>${esc(p.s)} ${p.d === "L" ? "롱" : "숏"} · 점수 ${p.sc ?? "–"}${r == null ? "" : " · " + fR(r)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${c}" style="filter:drop-shadow(0 0 5px ${c})"/>
+      <text x="${(x + 7).toFixed(1)}" y="${(y + 3).toFixed(1)}" fill="var(--text)" font-family="var(--mono)" font-size="9">${esc(p.s)}</text></g>`; }).join("");
+  const btc = { LONG: "BTC 상승", SHORT: "BTC 하락", FLAT: "BTC 횡보" }[sc && sc.btc] || "";
+  return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="가상 보유 시그널 레이더"><defs><linearGradient id="sgw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--accent)" stop-opacity="0"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".45"/></linearGradient></defs>
+    ${rings}<g class="sg-sweep"><path d="M${cx} ${cy}L${cx + 110} ${cy}A110 110 0 0 0 ${(cx + 110 * Math.cos(-0.7)).toFixed(1)} ${(cy + 110 * Math.sin(-0.7)).toFixed(1)}Z" fill="url(#sgw)"/><line x1="${cx}" y1="${cy}" x2="${cx + 110}" y2="${cy}" stroke="var(--accent)" stroke-width="1.5"/></g>
+    ${blips}<circle cx="${cx}" cy="${cy}" r="22" fill="var(--surface2)" stroke="var(--accent)"/>
+    <text x="${cx}" y="${cy + 1}" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="12" font-weight="700">${slots.length}/8</text>
+    <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="var(--muted)" font-size="7.5">보유 슬롯</text>
+    <text x="6" y="14" fill="var(--muted)" font-size="9.5">가운데일수록 점수 높음</text><text x="${W - 6}" y="14" text-anchor="end" fill="var(--accent)" font-family="var(--mono)" font-size="10">${esc(btc)}</text>
+    <text x="6" y="${Hh - 6}" fill="var(--pos)" font-size="9.5">● 롱</text><text x="34" y="${Hh - 6}" fill="var(--neg)" font-size="9.5">● 숏</text></svg>`;
 }
 function renderTeam() {
   const T = DATA.team; $("teamCard").hidden = !T;
@@ -1039,7 +1168,7 @@ function renderSlots() {
 }
 function renderScan() {
   const sc = liveScan || DATA.scan;
-  if (!sc || !sc.time) { $("scanInfo").innerHTML = ""; return; }
+  if (!sc || !sc.time) { $("scanInfo").innerHTML = ""; $("sgRadar").innerHTML = radarSvg(null); $("sgFunnel").innerHTML = ""; $("sgScanTxt").textContent = ""; return; }
   const ago = Math.max(0, Math.round((Date.now() - new Date(sc.time)) / 60000));
   const btc = { LONG: "상승", SHORT: "하락", FLAT: "횡보" }[sc.btc] || sc.btc;
   const f = Object.entries(sc.funnel || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -1049,8 +1178,10 @@ function renderScan() {
   if (!sc.qualified && f.length && n) why = `💡 지금 신호가 없는 이유: 분석한 ${n}개 중 <b>${Math.round(f[0][1] / n * 100)}%</b>가 '${esc(f[0][0])}'에서 걸렸어요` +
     (sc.btc === "FLAT" ? " · BTC가 횡보라 추세가 뚜렷한 종목이 적어요" : "") + ". 조건을 낮추지 않고 맞는 자리가 올 때까지 쉬어요.";
   else if (slotsN >= 8) why = "💡 슬롯 8개가 모두 차 있어요. 이때 나온 신호는 연구용 그림자 기록으로만 남겨요.";
-  $("scanInfo").innerHTML = `🔭 <b>마지막 스캔</b> ${ago < 1 ? "방금" : ago + "분 전"} · 움직인 종목 ${sc.movers} → 분석 ${n} → <b>통과 ${sc.qualified}</b> · BTC ${esc(btc)}` +
-    (f.length && n ? `<div class="chips">${f.map(([k, v]) => `<span>${esc(k)} ${Math.round(v / n * 100)}%</span>`).join("")}</div>` : "") +
+  $("sgRadar").innerHTML = radarSvg(sc);
+  $("sgScanTxt").textContent = `${ago < 1 ? "방금" : ago + "분 전"} · BTC ${btc}`;
+  $("sgFunnel").innerHTML = `<div>움직인 종목<b>${+sc.movers || 0}</b></div><i>▶</i><div>분석<b>${n}</b></div><i>▶</i><div class="${sc.qualified ? "hot" : ""}">통과<b>${+sc.qualified || 0}</b></div>`;
+  $("scanInfo").innerHTML = (f.length && n ? `<b>탈락 이유</b><div class="chips">${f.map(([k, v]) => `<span>${esc(k)} ${Math.round(v / n * 100)}%</span>`).join("")}</div>` : "") +
     (why ? `<div class="why">${why}</div>` : "");
 }
 
@@ -1368,12 +1499,32 @@ function boardProgress(it) {
     return [n, it.target, `새 거래 ${n}/${it.target}건` + (ns ? ` (그림자 ${ns})` : "")]; }
   return null;
 }
+function pipeSvg(cnt) {
+  // 대기 → 시험 → 검증 → (가져간 / 버린) : 숫자 = 그 단계 연구 개수
+  const W = 320, Hh = 150, node = (x, y, k, l, c, w = 70) => `<g><rect x="${x - w / 2}" y="${y - 22}" width="${w}" height="44" rx="8" fill="var(--surface2)" stroke="${c}" style="filter:drop-shadow(0 0 5px ${c})"/>
+    <text x="${x}" y="${y + 2}" text-anchor="middle" fill="${c}" font-family="var(--mono)" font-size="18" font-weight="700">${cnt(k)}</text><text x="${x}" y="${y + 15}" text-anchor="middle" fill="var(--muted)" font-size="9.5">${l}</text></g>`;
+  const e = (x1, y1, x2, y2, c) => `<path class="cy-edge" d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.6"/>`;
+  return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="연구 단계별 개수">
+    ${e(76, 75, 92, 75, "var(--faint)")}${e(162, 75, 172, 75, "var(--accent)")}${e(236, 75, 252, 38, "var(--pos)")}${e(236, 75, 252, 112, "var(--neg)")}
+    ${node(42, 75, "wait", "대기", "var(--faint)", 66)}${node(127, 75, "test", "시험 중", "var(--s3)")}${node(204, 75, "verify", "검증 중", "var(--accent)", 64)}
+    ${node(284, 38, "adopt", "가져간 것", "var(--pos)", 64)}${node(284, 112, "drop", "버린 것", "var(--neg)", 64)}</svg>`;
+}
 function renderBoard() {
-  const B = DATA.board; if (!B || !B.items) { $("boardCard").hidden = true; return; }
+  const B = DATA.board; if (!B || !B.items) { $("boardCard").hidden = true; $("labTop").hidden = true; return; }
   $("boardCard").hidden = false;
   $("boardSub").textContent = B.updated ? `${B.updated} 갱신` : "";
   const cnt = k => B.items.filter(i => i.stage === k).length;
-  $("boardSum").innerHTML = STAGES.map(([k, l]) => `<div><b class="num">${cnt(k)}</b>${l.split(" ").slice(1).join(" ")}</div>`).join("");
+  $("labTop").hidden = false;
+  $("boardSum").innerHTML = pipeSvg(cnt);
+  const live = B.items.filter(i => i.stage === "verify" || i.stage === "test").map(i => [i, boardProgress(i)]);
+  $("labTape").innerHTML = live.map(([i, pg]) => `<span>${i.stage === "verify" ? "🔬" : "🧪"} ${esc(i.name)}${pg ? " · " + esc(pg[2].split(" · ")[0]) : ""}</span>`).join("") || "<span>진행 중인 연구가 없어요</span>";
+  const gs = live.filter(([, pg]) => pg).slice(0, 6);
+  $("labGauges").innerHTML = gs.length ? gs.map(([i, pg]) => { const f = Math.max(0, Math.min(1, pg[0] / pg[1])), C = 2 * Math.PI * 30, done = f >= 1;
+    return `<div class="lab-g" title="${esc(i.name)} · ${esc(pg[2])}"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="var(--grid)" stroke-width="7"/>
+      <circle class="lab-ring" cx="37" cy="37" r="30" fill="none" stroke="${done ? "var(--pos)" : "var(--accent)"}" stroke-width="7" stroke-linecap="round" transform="rotate(-90 37 37)"
+        stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - f)).toFixed(1)}" style="--c:${C.toFixed(1)};filter:drop-shadow(0 0 4px ${done ? "var(--pos)" : "var(--accent)"})"/>
+      <text x="37" y="41" text-anchor="middle" fill="var(--text)" font-family="var(--mono)" font-size="13" font-weight="700">${Math.round(f * 100)}%</text></svg>
+      <div class="n">${TEAM_IC[i.team] || ""} ${esc(i.name)}</div><div class="s">${pg[0]}/${pg[1]}</div></div>`; }).join("") : `<div class="empty">숫자로 진행을 재는 연구가 아직 없어요</div>`;
   const teams = [["all", "전체"], ...Object.entries(B.teams || {}).map(([k, v]) => [k, (TEAM_IC[k] || "") + " " + v])];
   $("boardTeam").innerHTML = teams.map(([k, v]) => `<button data-team="${k}" class="${k === boardTeam ? "on" : ""}">${esc(v)}</button>`).join("");
   const items = B.items.filter(i => boardTeam === "all" || i.team === boardTeam);
@@ -1530,7 +1681,7 @@ function renderUpd() {
   updPage = Math.min(Math.max(1, updPage), pages);
   $("updCount").textContent = `${list.length}건`;
   const cur = list.slice((updPage - 1) * UPD_PER, updPage * UPD_PER);
-  $("updList").innerHTML = cur.length ? cur.map(u => `<div class="upd"><div class="ud">${esc(u.date.slice(2).replace(/-/g, "."))}${u.time ? `<br>${esc(u.time)}` : ""}</div><div>
+  $("updList").innerHTML = cur.length ? cur.map(u => `<div class="upd" style="--tc:${UPD_TC[u.tag] || "var(--accent)"}"><div class="ud">${esc(u.date.slice(2).replace(/-/g, "."))}${u.time ? `<br>${esc(u.time)}` : ""}</div><div>
       <b>${esc(u.title)}${u.tag ? `<span class="tg">${esc(u.tag)}</span>` : ""}${(Date.now() - new Date(u.date + "T23:59:59+09:00")) < 2 * 86400000 ? '<span class="new">NEW</span>' : ""}</b>
       <ul>${(u.items || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")
     : `<div class="empty">${updTag === "수리" ? "아직 엔지니어팀이 고친 오류가 없어요. 오류를 고치면 '문제 · 원인 · 조치'로 여기에 기록돼요." : "기록이 없어요."}</div>`;
@@ -1541,7 +1692,31 @@ function renderUpd() {
   h += `<button data-p="${updPage + 1}" ${updPage === pages ? "disabled" : ""} aria-label="다음">›</button><button data-p="${pages}" ${updPage === pages ? "disabled" : ""} aria-label="끝">»</button>`;
   h += `<span class="pi">${updPage} / ${pages} 페이지</span>`;
   $("updPager").innerHTML = h;
+  updDash(all);
 }
+const UPD_TC = { "웹": "#c084fc", "연구": "#2ee6b8", "자동매매": "#ff3df0", "시그널": "#22d3ee", "매매법": "#ffb020", "리포트": "#60a5fa", "수리": "#ff4d6d" };
+function updDash(all) {
+  const dayMs = 86400000, today = kDay(new Date().toISOString()), t0 = new Date(today + "T00:00:00Z").getTime();
+  const age = u => Math.round((t0 - new Date(u.date + "T00:00:00Z").getTime()) / dayMs);
+  const n7 = all.filter(u => age(u) < 7).length, n30 = all.filter(u => age(u) < 30).length;
+  $("updStats").innerHTML = `<div>전체<b>${all.length}</b></div><div>최근 7일<b>${n7}</b></div><div>최근 30일<b>${n30}</b></div>`;
+  $("updTape").innerHTML = all.slice(0, 10).map(u => `<span style="color:${UPD_TC[u.tag] || "var(--accent)"}">▲ ${esc(u.date.slice(5).replace("-", "/"))} [${esc(u.tag || "기타")}]</span><span>${esc(u.title)}</span>`).join("") || "<span>기록이 없어요</span>";
+  // 최근 8주 활동 히트맵 (열 = 주, 행 = 요일, 색 농도 = 그날 업데이트 수)
+  const cnt = {}; all.forEach(u => cnt[u.date] = (cnt[u.date] || 0) + 1);
+  const wk = 8, end = new Date(t0), dow = end.getUTCDay(), start = t0 - (dow + 7 * (wk - 1)) * dayMs, cs = 15, gx = 30, gy = 6;
+  const mx = Math.max(1, ...Object.values(cnt)); let cells = "", act = 0;
+  for (let w = 0; w < wk; w++) for (let d = 0; d < 7; d++) {
+    const t = start + (w * 7 + d) * dayMs; if (t > t0) continue;
+    const k = new Date(t).toISOString().slice(0, 10), v = cnt[k] || 0; if (v) act++;
+    cells += `<rect x="${gx + w * (cs + 3)}" y="${gy + d * (cs + 3)}" width="${cs}" height="${cs}" rx="3" fill="${v ? "var(--accent)" : "var(--surface2)"}" fill-opacity="${v ? (0.3 + 0.7 * v / mx).toFixed(2) : 1}" stroke="var(--border)"${v ? ` style="filter:drop-shadow(0 0 3px var(--accent))"` : ""}><title>${k} · ${v}건</title></rect>`; }
+  const days = "일월화수목금토".split("").map((c, d) => d % 2 ? "" : `<text x="${gx - 6}" y="${gy + d * (cs + 3) + 11}" text-anchor="end" fill="var(--faint)" font-size="9">${c}</text>`).join("");
+  $("updHeat").innerHTML = `<svg viewBox="0 0 ${gx + wk * (cs + 3) + 4} ${gy + 7 * (cs + 3) + 2}" role="img" aria-label="최근 8주 업데이트 활동">${days}${cells}</svg>`;
+  $("updActTxt").textContent = `최근 8주 · 업데이트한 날 ${act}일`;
+  const tags = Object.entries(all.reduce((m, u) => (m[u.tag || "기타"] = (m[u.tag || "기타"] || 0) + 1, m), {})).sort((p, q) => q[1] - p[1]);
+  const tm = Math.max(1, ...tags.map(t => t[1]));
+  $("updMix").innerHTML = `<div class="up-mix">${tags.map(([t, c]) => `<button data-v="${esc(t)}" class="${t === updTag ? "on" : ""}"><span>${esc(t)}</span><span class="tr"><i style="width:${(c / tm * 100).toFixed(0)}%;background:${UPD_TC[t] || "var(--accent)"};box-shadow:0 0 8px ${UPD_TC[t] || "var(--accent)"}"></i></span><span class="c">${c}</span></button>`).join("")}</div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("#updMix button"); if (!b) return; updTag = updTag === b.dataset.v ? "전체" : b.dataset.v; updPage = 1; renderUpd(); });
 $("updPager").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (!b || b.disabled) return;
   updPage = +b.dataset.p; renderUpd(); $("v-upd").scrollIntoView({ block: "start" }); });
 $("updTag").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; updTag = b.dataset.v; updPage = 1; renderUpd(); });
