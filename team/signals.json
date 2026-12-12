@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-12T16:56:18+09:00",
+ "generated_at": "2026-12-12T17:16:50+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,85 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 8,
   "kr_stock": 2
  },
  "signals": [
+  {
+   "id": "crypto-NG_USDT-2026-12-12T08:15:35.840427+00:00",
+   "market": "crypto",
+   "symbol": "NG_USDT",
+   "name": "NG",
+   "direction": "short",
+   "grade": "A",
+   "grade_at_entry": "A",
+   "score": 50,
+   "similar_cases": {
+    "n": 36,
+    "win_rate": 0.583,
+    "avg_r": 0.241,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 3.365,
+   "stop": 3.4019,
+   "targets": [
+    3.3189,
+    3.2727,
+    3.2112
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 21.6 (+1)",
+    "1H EMA20 기울기 -0.86% (+1)",
+    "15M 캔들 몸통 0.92 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 5,
+    "valid": 5,
+    "verdict": "REJECT",
+    "avg_confidence": 80
+   },
+   "dissent": "이미 3.6% 하락한 과매도 구간이라 추가 추격 숏은 반등 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 72,
+     "reason": "거래량 증가가 극히 적고 추세 강도(ADX)가 약해 반등 위험 높음"
+    },
+    "GPT-OSS": {
+     "decision": "SKIP",
+     "confidence": 80,
+     "reason": "RSI가 과매도 수준이라 숏 진입 근거가 부족"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 21.6로 추세 강도가 약하고 거래량 증가가 없어 추격 매도 리스크가 큼."
+    },
+    "OpenRouter": {
+     "decision": "SKIP",
+     "confidence": 80,
+     "reason": "24시간 급락 후 추격 진입이고 ADX 약세·거래량 부족해 근거가 불충분합니다."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 3.6% 하락한 과매도 구간이라 추가 추격 숏은 반등 위험이 큽니다."
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-12T08:15:35.840427+00:00"
+  },
   {
    "id": "crypto-BZ_USDT-2026-12-12T06:30:40.457055+00:00",
    "market": "crypto",
