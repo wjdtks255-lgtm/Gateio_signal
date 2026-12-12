@@ -269,6 +269,12 @@ def review(sig, rt, idx, dry=False):
     with ThreadPoolExecutor(4) as pool:
         res = list(pool.map(one, ROLES))
     members, yes, no = [], 0, 0
+    try:  # 성적표 가중치 (ai_team_score.py). 결과가 충분히 쌓이기 전에는 모두 1 = 단순 다수결
+        from ai_team_score import load_weights
+        weights = load_weights()
+    except Exception:
+        weights = {}
+    wyes = wno = 0.0
     for role, d, model in res:
         if not d:
             members.append({"role": role["key"], "name": role["name"], "status": "응답 없음"})
@@ -276,13 +282,17 @@ def review(sig, rt, idx, dry=False):
         claims = verify(d.get("claims"), ev)
         ok = sum(c["status"] == "확인" for c in claims)
         counted = ok >= 1 and all(c["status"] != "숫자 불일치" for c in claims)
+        w = weights.get(role["key"], 1.0)
         if counted:
             yes += d["stance"] == "찬성"; no += d["stance"] == "반대"
+            wyes += w * (d["stance"] == "찬성"); wno += w * (d["stance"] == "반대")
         members.append({"role": role["key"], "name": role["name"], "model": (model or "").split("/")[-1].replace(":free", ""),
-                        "stance": d["stance"], "point": str(d.get("point", ""))[:160], "claims": claims, "counted": counted})
+                        "stance": d["stance"], "point": str(d.get("point", ""))[:160], "claims": claims, "counted": counted,
+                        "weight": w})
     return {"time": now_kst().strftime("%H:%M"), "evidence": [{"id": i, "text": t} for i, t in ev], "members": members,
-            "yes": yes, "no": no,
-            "summary": f"찬성 {yes} · 반대 {no}" + (f" · 근거 확인 안 된 의견 {sum(1 for m in members if m.get('stance') and not m['counted'])}개 제외" if any(m.get('stance') and not m['counted'] for m in members) else "")}
+            "yes": yes, "no": no, "weighted_yes": round(wyes, 2), "weighted_no": round(wno, 2),
+            "summary": f"찬성 {yes} · 반대 {no}"
+                       + (f" (성적 가중 {wyes:.1f} 대 {wno:.1f})" if any(v != 1.0 for v in weights.values()) else "") + (f" · 근거 확인 안 된 의견 {sum(1 for m in members if m.get('stance') and not m['counted'])}개 제외" if any(m.get('stance') and not m['counted'] for m in members) else "")}
 
 
 def main():
@@ -306,6 +316,11 @@ def main():
     if dry:
         print(json.dumps(list(out.values())[0], ensure_ascii=False, indent=1)[:3000]); return
     json.dump(out, open(OUT, "w"), ensure_ascii=False, indent=1)
+    try:  # 새 결과로 성적표 갱신 (다음 검토부터 가중치 반영)
+        import ai_team_score
+        ai_team_score.main()
+    except Exception as e:
+        print("성적표 갱신 실패:", str(e)[:200])
 
 
 if __name__ == "__main__":

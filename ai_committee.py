@@ -67,8 +67,10 @@ VOTERS = [
      os.getenv("OPENROUTER_MODELS", "auto").split(","), "normal"),
     ("반론위원", "skeptic", "gemini",
      [os.getenv("SKEPTIC_MODEL", "gemini-flash-lite-latest")], "skeptic"),
+    # 퀀트 위원: LLM 이 아니라 봇 자신의 지난 거래로 다시 배우는 계산식 (quant_voter.py, API 호출 없음)
+    ("퀀트", "quant", "local", ["logistic"], "quant"),
 ]
-PROVIDER_KEYS = {"gemini": GEMINI_API_KEY, "groq": GROQ_API_KEY, "openrouter": OPENROUTER_API_KEY}
+PROVIDER_KEYS = {"gemini": GEMINI_API_KEY, "groq": GROQ_API_KEY, "openrouter": OPENROUTER_API_KEY, "local": "on"}
 # 호출하지 않을 위원(기록용 이름, 쉼표 구분). 명단(VOTERS)은 기록 파일 열 구성 때문에 그대로 두고 호출만 뺌.
 # 기본으로 뺀 위원: 12/12 기준 608건에서 '진입' 의견 거래가 '보류' 의견 거래보다 성과가 나빴던 위원
 #   gptoss  : 진입 평균 -0.11R / 보류 평균 +0.11R
@@ -236,37 +238,89 @@ def _ask(provider: str, models: List[str], role: str, prompt: str) -> Dict[str, 
     return {"error": error}
 
 
+# ───────────────────────────── 성적표 (스스로 성장) ─────────────────────────────
+# 위원마다 최근 의견과 실제 결과로 가중치를 매겨 가중 다수결로 판정 (ai_scoreboard.py).
+# 판단력(진입 의견 평균R - 보류 의견 평균R)이 0.2R 이면 가중치 2, -0.1R 이하면 벤치(0, 기록은 계속).
+SCORE_SCALE_R = float(os.getenv("AI_SCORE_SCALE_R") or "0.2")
+SCORE_BENCH_R = float(os.getenv("AI_SCORE_BENCH_R") or "-0.1")
+_scores_cache: Optional[Dict[str, Dict[str, Any]]] = None
+
+
+def voter_scores() -> Dict[str, Dict[str, Any]]:
+    """ai_trades.csv 로 위원별 성적표를 만든다 (실행마다 한 번, 키는 기록용 이름)."""
+    global _scores_cache
+    if _scores_cache is None:
+        _scores_cache = {}
+        try:
+            import ai_scoreboard
+            records = []
+            if AI_LOG_FILE.exists():
+                with AI_LOG_FILE.open("r", newline="", encoding="utf-8") as handle:
+                    for row in csv.DictReader(handle):
+                        try:
+                            result = float(row.get("net_r") or "")
+                        except ValueError:
+                            continue
+                        for _name, slug, *_ in VOTERS:
+                            records.append({"member": slug, "vote": row.get(f"{slug}_decision", ""),
+                                            "result": result, "time": row.get("closed_at", "")})
+            _scores_cache = ai_scoreboard.score_members(records, SCORE_SCALE_R, SCORE_BENCH_R)
+        except Exception:
+            logging.exception("AI 성적표 계산 실패 (모든 위원 가중치 1)")
+    return _scores_cache
+
+
 def _review(signal: Dict[str, Any]) -> Dict[str, Any]:
-    active = [(name, provider, models, role) for name, slug, provider, models, role in VOTERS
+    active = [(name, slug, provider, models, role) for name, slug, provider, models, role in VOTERS
               if PROVIDER_KEYS.get(provider) and slug not in AI_DISABLED_VOTERS]
     if not active:
         return {"verdict": "UNAVAILABLE", "enter": 0, "valid": 0, "total": 0,
                 "avg_confidence": 0, "votes": {}}
 
     prompt = "아래 진입 후보를 심사하라.\n" + json.dumps(signal, ensure_ascii=False, indent=1)
+
+    def ask_one(provider: str, models: List[str], role: str) -> Dict[str, Any]:
+        if provider == "local":
+            try:
+                import quant_voter
+                return quant_voter.vote(signal)
+            except Exception as exc:
+                logging.warning("퀀트 위원 실패: %s", exc)
+                return {"error": "계산 오류"}
+        return _ask(provider, models, role, prompt)
+
     with ThreadPoolExecutor(max_workers=len(active)) as pool:
-        futures = {name: pool.submit(_ask, provider, models, role, prompt)
-                   for name, provider, models, role in active}
+        futures = {name: pool.submit(ask_one, provider, models, role)
+                   for name, _slug, provider, models, role in active}
         votes = {name: future.result() for name, future in futures.items()}
-    for name, provider, _models, _role in active:
+    scores = voter_scores()
+    for name, slug, provider, _models, _role in active:
         vote = votes.get(name) or {}
         if provider == "openrouter" and vote.get("model"):
             short = vote["model"].split("/")[-1].replace(":free", "")
             vote["label"] = f"{name}({short})"
+        if vote:
+            vote["weight"] = float((scores.get(slug) or {}).get("weight", 1.0))
+            vote["status"] = (scores.get(slug) or {}).get("status", "평가 중")
 
     valid = [vote for vote in votes.values() if vote and "decision" in vote]
     enter = sum(1 for vote in valid if vote["decision"] == "ENTER")
+    # 가중 다수결: 성적 좋은 위원의 표는 무겁게, 벤치(가중치 0) 위원의 표는 세지 않음
+    w_yes = round(sum(v["weight"] for v in valid if v["decision"] == "ENTER"), 2)
+    w_no = round(sum(v["weight"] for v in valid if v["decision"] == "SKIP"), 2)
     if not valid:
         verdict = "UNAVAILABLE"
-    elif enter * 2 > len(valid):
-        verdict = "APPROVE"      # 응답한 위원의 과반 찬성
-    elif enter * 2 < len(valid):
-        verdict = "REJECT"       # 과반 반대
+    elif w_yes + w_no <= 0:
+        verdict = "SPLIT"        # 응답한 위원이 모두 벤치
+    elif w_yes > w_no:
+        verdict = "APPROVE"
+    elif w_yes < w_no:
+        verdict = "REJECT"
     else:
-        verdict = "SPLIT"        # 정확히 반반 (응답 수가 짝수일 때)
+        verdict = "SPLIT"
     avg_conf = round(sum(vote["confidence"] for vote in valid) / len(valid)) if valid else 0
     return {"verdict": verdict, "enter": enter, "valid": len(valid), "total": len(active),
-            "avg_confidence": avg_conf, "votes": votes}
+            "avg_confidence": avg_conf, "votes": votes, "weighted_yes": w_yes, "weighted_no": w_no}
 
 
 # ───────────────────────────── 메시지 ─────────────────────────────
@@ -282,7 +336,10 @@ def _format_block(review: Dict[str, Any]) -> str:
     verdict = review.get("verdict", "UNAVAILABLE")
     head = f"🤖 <b>AI 위원회: {VERDICT_LABEL.get(verdict, verdict)}"
     if review.get("valid"):
-        head += f" {review['enter']}/{review['valid']}</b> (평균 확신도 {review['avg_confidence']})"
+        head += f" {review['enter']}/{review['valid']}</b> (평균 확신도 {review['avg_confidence']}"
+        if "weighted_yes" in review:
+            head += f" · 성적 가중 {review['weighted_yes']:g} 대 {review['weighted_no']:g}"
+        head += ")"
     else:
         head += "</b>"
     lines = [head]
@@ -293,7 +350,12 @@ def _format_block(review: Dict[str, Any]) -> str:
             continue
         label = "진입" if vote["decision"] == "ENTER" else "보류"
         shown = html.escape(vote.get("label", name))
-        lines.append(f"• {shown}: {label} {vote['confidence']} — {html.escape(vote['reason'])}")
+        tag = ""
+        if vote.get("status") == "벤치":
+            tag = " [벤치]"
+        elif "weight" in vote and vote["weight"] != 1.0:
+            tag = f" [가중 {vote['weight']:.1f}]"
+        lines.append(f"• {shown}{tag}: {label} {vote['confidence']} — {html.escape(vote['reason'])}")
     lines.append("<i>AI 의견은 참고·기록용이며 시그널에는 영향 없음</i>")
     return "\n".join(lines)
 
@@ -334,6 +396,7 @@ def review_and_format(slot: Dict[str, Any], symbol: str, category: str, change: 
             "tp1_pct": pct(slot["tp1"]),
             "tp2_pct": pct(slot["tp2"]),
             "tp3_pct": pct(slot["tp3"]),
+            "leverage": slot.get("leverage", 0),
             "recent_strategy_stats_same_direction": state.get("stats", {})
                 .get("directional", {}).get(direction, {}),
         }
@@ -355,6 +418,18 @@ def _ensure_log_header() -> bool:
     with AI_LOG_FILE.open("r", newline="", encoding="utf-8") as handle:
         header = next(csv.reader(handle), [])
     if header == AI_LOG_FIELDS:
+        return True
+    if header and header == AI_LOG_FIELDS[:len(header)]:
+        # 위원이 새로 늘어난 경우: 기존 기록은 지키고 새 열만 빈 칸으로 덧붙임
+        with AI_LOG_FILE.open("r", newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        tmp = AI_LOG_FILE.with_suffix(".tmp")
+        with tmp.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=AI_LOG_FIELDS)
+            writer.writeheader()
+            for row in rows:
+                writer.writerow({k: row.get(k, "") for k in AI_LOG_FIELDS})
+        os.replace(tmp, AI_LOG_FILE)
         return True
     os.replace(AI_LOG_FILE, AI_LOG_FILE.with_name(AI_LOG_FILE.stem + "_old.csv"))
     return False
@@ -391,6 +466,26 @@ def log_closed_trade(symbol: str, info: Dict[str, Any], net_r: float, outcome: s
             writer.writerow(row)
     except Exception:
         logging.exception("AI trade log failed for %s", symbol)
+
+
+def build_scoreboard_text() -> str:
+    """위원별 성적표 (가중치·벤치 여부). 슬롯 현황 메시지 아래에 붙음."""
+    try:
+        import ai_scoreboard
+        scores = voter_scores()
+        if not scores:
+            return ""
+        labels = {slug: name for name, slug, *_ in VOTERS}
+        active = {slug for _n, slug, provider, *_ in VOTERS
+                  if PROVIDER_KEYS.get(provider) and slug not in AI_DISABLED_VOTERS}
+        scores = {k: v for k, v in scores.items() if k in active}
+        if not scores:
+            return ""
+        return "🧠 <b>AI 위원 성적표</b> (최근 의견 기준, 자동 갱신)\n<code>" + html.escape(
+            ai_scoreboard.format_table(scores, labels)) + "</code>"
+    except Exception:
+        logging.exception("AI scoreboard text failed")
+        return ""
 
 
 def build_ai_stats_line() -> str:
