@@ -182,10 +182,10 @@ def _cci_check(ctx: Dict[str, Any], tf: str, sec: int, mode: str) -> Tuple[Optio
 
 # 12/11 정리 ('효과 없음'으로 뺌): 15M 추세 재개 통과 49건 -0.40R vs 미달 26건 -0.06R ·
 #   1H 슈퍼트렌드 일치 70건 -0.33R vs 5건 +0.37R · 1H MACD 눌림 중 63건 -0.43R vs 12건 +0.47R
-for _k, _n, _f in (("btc_h4_same", "BTC 4H 같은 방향", _btc_h4_same),
-                   ("h4_cci_recovered", "4H CCI 눌림 복귀", lambda ctx: _cci_check(ctx, "4h", 14400, "recovered")),
-                   ("m15_cci_calm", "15M CCI 과열 아님", lambda ctx: _cci_check(ctx, "15m", 900, "calm"))):
-    EXPERIMENTS.append(Experiment(key=_k, name=_n, since="2026-12-08", check=_f))
+# 12/12 정리: BTC 4H 같은 방향 1차 +0.27R 유망 → 재확인 44건 -0.64R vs 미달 -0.17R 로 실패 ·
+#   15M CCI 과열 아님 통과 64건 -0.21R, 미달 5건뿐(거르는 효과 없음)
+EXPERIMENTS.append(Experiment(key="h4_cci_recovered", name="4H CCI 눌림 복귀", since="2026-12-08",
+                              check=lambda ctx: _cci_check(ctx, "4h", 14400, "recovered")))
 
 
 # ── 통합 매매법 v1 (2026-12-08, research/lab.py score_study) ──
@@ -301,7 +301,95 @@ def _unified_v2(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     return score >= UNIFIED_MIN, detail
 
 
-EXPERIMENTS.append(Experiment(key="unified_v2", name="통합 매매법 v2", since="2026-12-10", check=_unified_v2))
+# 12/12 정리: 통합 매매법 v2 통과 35건 -0.58R, 미달 6건뿐(거르는 효과 없음) → 실험 목록에서 뺌 (v3 가 이어받음)
+
+
+def _m15_tl_broken(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    """15M 추세선 이탈 = 깊은 눌림 (lab 12/10·12/12 연속 좋은점: 76건 +0.31R vs +0.12R, 앞 +0.30/뒤 +0.12)."""
+    import bot
+    s = 1 if ctx["direction"] == "LONG" else -1
+    m15 = bot.fetch_completed_candles(ctx["symbol"], "15m", 900, ctx["now_ts"], limit=160)
+    if len(m15) < 130:
+        return None, "캔들 부족"
+    ok = _tl_broken(m15, s, bot.atr_value(m15) or 0.0)
+    return ok, "15M 추세선 아래(깊은 눌림)" if ok else "추세선 이탈 없음"
+
+
+# ── 퀀트 Q1 (2026-12-12): 미결제약정(OI)·개인 계좌 쏠림 — Gate contract_stats(1h) ──
+# lab(시그널 601건): OI 4시간 +2% 넘게 증가 144건 -0.09R vs +0.14R (앞 -0.27/뒤 -0.24) 피할점
+#                   개인 계좌 롱숏비율이 24h 평균보다 진입 방향으로 쏠림 122건 -0.13R vs +0.14R (앞 -0.19/뒤 -0.43) 피할점
+# 펀딩비 과열·큰손 방향·시장가 체결 방향·OI 감소는 차이 없음/불안정 (변형 9개 시험).
+def _flow_flags(ctx: Dict[str, Any]) -> Optional[Dict[str, bool]]:
+    import math
+    import bot
+    now = ctx["now_ts"]
+    raw = bot.api_get("/contract_stats", {"contract": ctx["symbol"], "interval": "1h", "from": now - 30 * 3600, "limit": 40})
+    st = sorted((x for x in (raw or []) if int(x.get("time", 0)) < now), key=lambda x: int(x["time"]))
+    if len(st) < 25:
+        return None
+    s = 1 if ctx["direction"] == "LONG" else -1
+    oi = lambda x: float(x.get("open_interest_usd") or 0)
+    ac = [math.log(float(x.get("lsr_account") or 0)) if float(x.get("lsr_account") or 0) > 0 else None for x in st[-24:]]
+    if None in ac or oi(st[-5]) <= 0:
+        return None
+    return {"OI급증": oi(st[-1]) / oi(st[-5]) - 1 > 0.02,
+            "개인쏠림": (ac[-1] - sum(ac) / len(ac)) * s > 0.05}
+
+
+def _flow_calm(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    f = _flow_flags(ctx)
+    if f is None:
+        return None, "데이터 부족"
+    bad = [k for k, v in f.items() if v]
+    return not bad, ("과열: " + "·".join(bad)) if bad else "OI·쏠림 조용"
+
+
+# ── 통합 매매법 v3 (2026-12-12, lab.py 재판정: 시그널 601건, 조건 65개) ──
+# v2 는 미달이 너무 적었음(거르는 효과 없음) → v3 는 lab 이 이번에 통과시킨 조건만으로, 신호 절반 안팎을 거르도록.
+# +1: 15M HMA15 진입방향 · 15M 추세선 이탈(깊은 눌림) · 4H CCI 눌림 복귀 · 4H MACD 히스토그램 진입방향 증가
+# -1: 15M ZLSMA 반대편 · 15M CCI 과열 · OI 4시간 +2% 급증 · 개인 계좌 쏠림 증가
+# 점수≥+1: 342/601건 통과(43% 거름) +0.243R(앞 +0.48/뒤 +0.04) 승률 59% · 자동기준 49/88건 +0.474R(전체 +0.126R).
+# v2 대비 뺀 것: BTC 4H(앞 +0.09)·1H 슈퍼트렌드(뒤 +0.04)·주말(뒤 0.00)·1H MACD 이미반등·15M CCI 막복귀·1H ADX40(앞 차이 -0.1 미달).
+UNIFIED_V3_MIN = 1
+
+
+def _unified_v3(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    import bot
+    import features
+    s = 1 if ctx["direction"] == "LONG" else -1
+    sym, now = ctx["symbol"], ctx["now_ts"]
+    m15 = bot.fetch_completed_candles(sym, "15m", 900, now, limit=160)
+    h4 = bot.fetch_completed_candles(sym, "4h", 14400, now, limit=80)
+    if len(m15) < 130 or len(h4) < 40:
+        return None, "캔들 부족"
+    c15 = [c["c"] for c in m15]; c4 = [c["c"] for c in h4]
+    cci15, cci4 = _cci(m15), _cci(h4)
+    m40, m41 = features._macd_hist(c4), features._macd_hist(c4[:-1])
+    try:
+        flow = _flow_flags(ctx) or {}
+    except Exception:
+        flow = {}
+    good = {
+        "15M HMA": (c15[-1] - _hma_last(c15)) * s > 0,
+        "15M 추세선이탈": _tl_broken(m15, s, bot.atr_value(m15) or 0.0),
+        "4H CCI복귀": min(v * s for v in cci4[-7:-1]) < -100 and cci4[-1] * s > -100,
+        "4H MACD↑": m40 is not None and m41 is not None and (m40 - m41) * s > 0,
+    }
+    bad = {
+        "15M ZL반대": (c15[-1] - _zlsma_last(c15)) * s < 0,
+        "15M CCI과열": cci15[-1] * s > 100,
+        "OI급증": bool(flow.get("OI급증")),
+        "개인쏠림": bool(flow.get("개인쏠림")),
+    }
+    score = sum(good.values()) - sum(bad.values())
+    plus = [k for k, v in good.items() if v]; minus = [k for k, v in bad.items() if v]
+    detail = f"점수 {score:+d}" + (f" (+{'·'.join(plus)}" if plus else " (") + (f" / -{'·'.join(minus)})" if minus else ")")
+    return score >= UNIFIED_V3_MIN, detail
+
+
+EXPERIMENTS.append(Experiment(key="m15_tl_broken", name="15M 추세선 이탈(깊은 눌림)", since="2026-12-12", check=_m15_tl_broken))
+EXPERIMENTS.append(Experiment(key="flow_calm", name="OI·개인쏠림 과열 아님", since="2026-12-12", check=_flow_calm))
+EXPERIMENTS.append(Experiment(key="unified_v3", name="통합 매매법 v3", since="2026-12-12", check=_unified_v3))
 
 
 
