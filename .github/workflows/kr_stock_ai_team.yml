@@ -1,0 +1,63 @@
+name: KR Stock AI Team Review
+
+# 새 시그널 리포트가 올라오면 AI 검증팀(서로 다른 회사 AI 네 명)이 근거 번호를 달아 검토하고,
+# 숫자를 자료와 대조한 결과를 kr_stock/ai_team.json 에 남긴다(매매기록 카드에 표시, 시그널을 막지 않음).
+# 텔레그램으로는 보내지 않는다. 코인 봇 파일·시크릿 값은 바꾸지 않고, 같은 AI 키를 읽기만 한다.
+on:
+  push:
+    branches:
+      - claude/stock-morning-briefing-signals-ev46gr
+    paths:
+      - 'kr_stock/reports/**_signal.md'
+      - 'kr_stock/reports/**_closing.md'
+      - 'kr_stock/reports/**_intraday.md'
+      - 'kr_stock/reports/**_alert.md'
+      - 'kr_stock/reports/**_long.md'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '검토할 시그널 날짜 (YYYY-MM-DD, 비우면 오늘)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kr-stock-ai-team
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/stock-morning-briefing-signals-ev46gr
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Review new signals
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            python3 kr_stock/ai_team.py --date "${{ github.event.inputs.date }}"
+          else
+            python3 kr_stock/ai_team.py
+          fi
+      - name: Commit result
+        run: |
+          git config user.name "kr-stock-ai-team"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add kr_stock/ai_team.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -q -m "AI team review [skip ci]"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin claude/stock-morning-briefing-signals-ev46gr && git push -q origin HEAD:claude/stock-morning-briefing-signals-ev46gr && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
