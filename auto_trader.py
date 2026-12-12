@@ -91,6 +91,20 @@ BRAKE_PAUSE_HOURS = float(os.getenv("BRAKE_PAUSE_HOURS") or "6")  # 연속 손�
 # 일일 손실 한도: 최근 24시간 자동매매 실현 손익 합이 -DAILY_LOSS_LIMIT_R(R 단위, 손절 1회 = -1R) 이하이면
 # 신규 진입만 쉼 (보유 포지션 관리는 계속). 브레이크 모드와 상관없이 항상 적용 — 위험을 줄이는 방향만.
 DAILY_LOSS_LIMIT_R = float(os.getenv("DAILY_LOSS_LIMIT_R") or "3")
+# 계좌 안전장치 (아이디어 출처: virattt/ai-hedge-fund 의 risk/limits.py·paper/tick.py, MIT 라이선스)
+#  - 계좌 순자산(잔고+미실현손익)이 고점 대비 DD_HALVE_PCT% 떨어지면 건당 위험 절반 (회복하면 자동 해제)
+#  - DD_STOP_PCT% 떨어지면 신규 진입 정지. 사람이 확인하고 풀 때까지 유지 (자동 재개 안 함)
+#  - 진입 주문이 24시간 안에 ENTRY_FAIL_HALT번 실패하면 신규 진입 정지 (고장 난 상태로 계속 주문하는 것 방지)
+#  - TRADER_HALT=1 이면 무조건 신규 진입 정지 (수동 킬 스위치). 보유 포지션 관리는 어느 경우든 계속함
+#  - 정지 해제·고점 재설정: 저장소 변수 TRADER_RESET 값을 아무 새 값으로 바꾸기 (출금 뒤에도 고점 재설정 필요)
+#  수동 킬 스위치는 항상 적용, 나머지는 BRAKE_MODE 를 따름 (alert = 알림만, on = 실제 적용)
+DD_HALVE_PCT = float(os.getenv("DD_HALVE_PCT") or "15")
+DD_STOP_PCT = float(os.getenv("DD_STOP_PCT") or "30")
+ENTRY_FAIL_HALT = int(os.getenv("ENTRY_FAIL_HALT") or "2")
+TRADER_HALT = (os.getenv("TRADER_HALT") or "0").strip() == "1"
+TRADER_RESET = (os.getenv("TRADER_RESET") or "").strip()
+if DD_HALVE_PCT >= DD_STOP_PCT:
+    raise SystemExit("DD_HALVE_PCT 는 DD_STOP_PCT 보다 작아야 합니다.")
 
 LOOP_SECONDS = 60                 # 포지션 관리 주기
 SCAN_EVERY_SECONDS = 300          # 신규 시그널 탐색 주기
@@ -875,7 +889,100 @@ def daily_loss_blocked(state: Dict[str, Any], now: datetime) -> bool:
     return hit
 
 
+# ───────────────────────────── 계좌 안전장치 ─────────────────────────────
+def evaluate_guard(guard: Dict[str, Any], nav: float, now: datetime, reset_token: str = "",
+                   manual_halt: bool = False) -> Dict[str, Any]:
+    """고점 대비 낙폭·진입 실패·수동 정지를 판단한다. guard(상태 dict)를 고쳐서 돌려준다.
+
+    반환 guard["level"]: normal / halve(위험 절반) / halt(신규 진입 정지)
+    guard["halted"]: 사람이 풀어야 하는 정지 사유 (None 이면 없음). 리셋 토큰이 바뀌면 풀림.
+    """
+    events: List[str] = []
+    known = guard.get("reset_token")
+    if known is None:
+        guard["reset_token"] = reset_token  # 처음 보는 값은 기록만 (실수로 해제되지 않게)
+    elif reset_token != known:
+        guard["reset_token"] = reset_token
+        if guard.get("halted"):
+            events.append(f"정지 해제 (사유였던 것: {guard['halted']})")
+        guard["halted"] = None
+        guard["peak"] = nav
+        guard["entry_failures"] = []
+        events.append(f"고점을 현재 순자산 {nav:,.2f} USDT 로 재설정")
+    if nav > 0 and nav > float(guard.get("peak") or 0):
+        guard["peak"] = nav
+    peak = float(guard.get("peak") or 0)
+    dd = (1 - nav / peak) * 100 if peak > 0 and nav > 0 else 0.0
+    guard["drawdown_pct"] = round(dd, 2)
+    if not guard.get("halted") and dd >= DD_STOP_PCT:
+        guard["halted"] = f"고점 대비 -{dd:.1f}% (한도 -{DD_STOP_PCT:g}%)"
+    fails = [t for t in guard.get("entry_failures", [])
+             if (now - bot.parse_iso(t, now)).total_seconds() <= 86400]
+    guard["entry_failures"] = fails
+    if not guard.get("halted") and ENTRY_FAIL_HALT > 0 and len(fails) >= ENTRY_FAIL_HALT:
+        guard["halted"] = f"24시간 안에 진입 실패 {len(fails)}회"
+    if manual_halt:
+        level = "halt"
+    elif guard.get("halted"):
+        level = "halt"
+    elif dd >= DD_HALVE_PCT:
+        level = "halve"
+    else:
+        level = "normal"
+    guard["level"] = level
+    guard["events"] = events
+    return guard
+
+
+GUARD_LABEL = {"normal": "정상", "halve": "위험 절반", "halt": "신규 진입 정지"}
+
+
+def update_guard(state: Dict[str, Any], now: datetime, nav: float) -> Dict[str, Any]:
+    guard = state.setdefault("guard", {})
+    prev = guard.get("level", "normal")
+    prev_manual = bool(guard.get("manual"))
+    evaluate_guard(guard, nav, now, TRADER_RESET, TRADER_HALT)
+    guard["manual"] = TRADER_HALT
+    lines = list(guard.pop("events", []))
+    if TRADER_HALT != prev_manual:
+        lines.append("🛑 수동 킬 스위치 ON — 신규 진입 정지 (TRADER_HALT=1)" if TRADER_HALT
+                     else "✅ 수동 킬 스위치 OFF (TRADER_HALT 해제)")
+    if guard["level"] != prev:
+        lines.append(f"🛡️ <b>계좌 안전장치 {GUARD_LABEL[prev]} → {GUARD_LABEL[guard['level']]}</b>")
+        lines.append(f"순자산 {nav:,.2f} USDT · 고점 {float(guard.get('peak') or 0):,.2f} · 낙폭 -{guard['drawdown_pct']:.1f}%")
+        if guard.get("halted"):
+            lines.append(f"사유: {guard['halted']}. 자동으로 풀리지 않아요. 확인 후 저장소 변수 TRADER_RESET 값을 새 값으로 바꾸면 해제.")
+        elif guard["level"] == "halve":
+            lines.append(f"조치: 건당 위험 {RISK_PCT:g}% → {RISK_PCT * 0.5:g}% (낙폭 -{DD_HALVE_PCT:g}% 위로 회복하면 해제)")
+        if not TRADER_HALT and BRAKE_MODE != "on" and guard["level"] != "normal":
+            lines.append("ℹ️ 알림 모드라 실제 매매에는 적용하지 않았어요 (BRAKE_MODE=on 이어야 적용, 수동 킬 스위치는 항상 적용).")
+        lines.append("보유 포지션 관리(손절·익절)는 계속해요.")
+    if lines:
+        notify("\n".join(lines))
+    return guard
+
+
+def guard_decision(guard: Dict[str, Any]) -> Tuple[bool, float]:
+    """(신규 진입 막을지, 위험 배수)."""
+    if guard.get("manual"):
+        return True, 1.0
+    if BRAKE_MODE != "on":
+        return False, 1.0
+    if guard.get("level") == "halt":
+        return True, 1.0
+    if guard.get("level") == "halve":
+        return False, 0.5
+    return False, 1.0
+
+
 def scan_and_enter(state: Dict[str, Any], now: datetime) -> None:
+    account = get_account()
+    nav = bot.safe_float(account.get("total")) + bot.safe_float(account.get("unrealised_pnl"))
+    guard = update_guard(state, now, nav)
+    blocked, guard_scale = guard_decision(guard)
+    if blocked:
+        logging.info("scan skipped: 계좌 안전장치 정지 (%s)", guard.get("halted") or "수동 킬 스위치")
+        return
     brake = update_brake(state, now)
     if daily_loss_blocked(state, now):
         logging.info("scan skipped: 일일 손실 한도 (%.2fR)", daily_loss_r(state, now))
@@ -887,7 +994,8 @@ def scan_and_enter(state: Dict[str, Any], now: datetime) -> None:
             return
         if brake["level"] == "caution":
             risk_pct = RISK_PCT * BRAKE_RISK_SCALE
-    equity = bot.safe_float(get_account().get("total"))
+    risk_pct *= guard_scale
+    equity = bot.safe_float(account.get("total"))
     limit = max_positions_for(equity)
     if state.get("limit") != limit:
         if "limit" in state:
@@ -920,6 +1028,9 @@ def scan_and_enter(state: Dict[str, Any], now: datetime) -> None:
         except Exception as exc:
             logging.exception("entry failed for %s", sig["symbol"])
             notify(f"⚠️ {sig['symbol']} 진입 실패: {str(exc)[:200]}")
+            state.setdefault("guard", {}).setdefault("entry_failures", []).append(now.isoformat())
+            if ENTRY_FAIL_HALT > 0 and len(state["guard"]["entry_failures"]) >= ENTRY_FAIL_HALT:
+                break  # 다음 실행에서 안전장치가 정지 여부를 판단
 
 
 # ───────────────────────────── 주간 리포트 ─────────────────────────────
