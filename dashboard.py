@@ -158,7 +158,9 @@ def auto_data():
             "brake_since": brake.get("since", ""), "foreign": sorted((st.get("foreign") or {}).keys()),
             "manual": [{"sym": k, "s": k.replace("_USDT", ""), "d": "L" if v.get("d") == "LONG" else "S", "e": v.get("entry"),
                         "lv": v.get("lev"), "upnl": v.get("upnl"), "liq": v.get("liq"), "value": v.get("value"),
-                        "margin": v.get("margin"), "at": v.get("at")}
+                        "margin": v.get("margin"), "at": v.get("at"),
+                        # 수량(코인 개수) = 명목가치 / 기록 시점 가격 → 화면에서 현재가로 손익 다시 계산
+                        "q": round(f(v.get("value")) / f(v.get("mark")), 8) if f(v.get("mark")) > 0 else None}
                        for k, v in (st.get("foreign_info") or {}).items() if k in (st.get("foreign") or {})]}
 
 
