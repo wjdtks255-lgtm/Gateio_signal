@@ -387,12 +387,23 @@ def _unified_v3(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     score = sum(good.values()) - sum(bad.values())
     plus = [k for k, v in good.items() if v]; minus = [k for k, v in bad.items() if v]
     detail = f"점수 {score:+d}" + (f" (+{'·'.join(plus)}" if plus else " (") + (f" / -{'·'.join(minus)})" if minus else ")")
-    return score >= UNIFIED_V3_MIN, detail
+    return score >= UNIFIED_V3_MIN, detail + f" · 기준 +{UNIFIED_V3_MIN}"
 
 
 EXPERIMENTS.append(Experiment(key="m15_tl_broken", name="15M 추세선 이탈(깊은 눌림)", since="2026-12-12", check=_m15_tl_broken))
 EXPERIMENTS.append(Experiment(key="flow_calm", name="OI·개인쏠림 과열 아님", since="2026-12-12", check=_flow_calm))
 EXPERIMENTS.append(Experiment(key="unified_v3", name="통합 매매법 v3", since="2026-12-12", check=_unified_v3))
+
+
+# ── AI 리서치 데스크 (2026-12-12, ai_desk.py) — 반드시 맨 마지막 (앞 실험 결과를 근거로 씀) ──
+# 기존 AI 위원회(같은 질문 5명 다수결)는 찬성 +0.03R < 반대 +0.09R 로 가려내지 못함 →
+# 담당별 다른 자료 + 우리 연구의 과거 성적을 번호 근거로 주고, 팀장이 결론, 코드가 근거 대조.
+def _ai_desk(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    import ai_desk
+    return ai_desk.meeting(ctx, list(ctx.get("prior_tags") or []))
+
+
+EXPERIMENTS.append(Experiment(key="ai_desk", name="AI 리서치 데스크", since="2026-12-13", check=_ai_desk))
 
 
 
@@ -421,6 +432,7 @@ def evaluate(ctx: Dict[str, Any]) -> Dict[str, Any]:
         auto_ok, auto_why = None, "판단 불가"
     tags = []
     for exp in EXPERIMENTS:
+        ctx["prior_tags"] = tags   # 앞선 실험 결과 (AI 리서치 데스크가 근거로 씀)
         try:
             ok, detail = exp.check(ctx)
         except Exception:
@@ -438,7 +450,7 @@ def message_block(result: Dict[str, Any]) -> str:
         lines.append(f"🤖 자동봇 진입 기준: ❌ 미달 ({html.escape(result['auto_why'])})")
     for uni in (t for t in result["tags"] if t["key"].startswith("unified_")):
         if uni["ok"] is not None:
-            lines.append(f"🏁 <b>{html.escape(uni['name'])}</b>: {'✅ 통과' if uni['ok'] else '❌ 미달'} · {html.escape(uni['detail'])} (기준 +{UNIFIED_MIN})")
+            lines.append(f"🏁 <b>{html.escape(uni['name'])}</b>: {'✅ 통과' if uni['ok'] else '❌ 미달'} · {html.escape(uni['detail'])}")
     tags = [t for t in result["tags"] if not t["key"].startswith("unified_")]
     if tags:   # 실험이 늘어도 메시지가 길어지지 않게 두 줄로 압축 (세부 내용은 experiments.csv)
         ok_n = sum(1 for t in tags if t["ok"] is True)
