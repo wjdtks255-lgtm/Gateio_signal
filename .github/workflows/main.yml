@@ -45,6 +45,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # 호출하지 않을 AI 위원 (비우면 기본값 gptoss,deepseek / 모두 켜려면 none)
+          AI_DISABLED_VOTERS: ${{ vars.AI_DISABLED_VOTERS || '' }}
           AI_DESK: '1'   # AI 리서치 데스크 실험 (기록 전용)
           PYTHONUNBUFFERED: '1'
         run: python -u bot.py
