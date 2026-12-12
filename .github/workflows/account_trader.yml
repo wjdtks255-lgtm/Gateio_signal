@@ -66,6 +66,13 @@ jobs:
           REQUIRE_AI: ${{ vars.REQUIRE_AI || '0' }}
           # 성과 악화 브레이크: alert = 알림만(기본) / on = 실제 적용 / off = 끔 (저장소 변수 BRAKE_MODE)
           BRAKE_MODE: ${{ vars.BRAKE_MODE || 'alert' }}
+          # 계좌 안전장치: 고점 대비 15% 낙폭 → 위험 절반, 30% → 신규 진입 정지 (BRAKE_MODE 를 따름)
+          DD_HALVE_PCT: ${{ vars.DD_HALVE_PCT || '15' }}
+          DD_STOP_PCT: ${{ vars.DD_STOP_PCT || '30' }}
+          # 수동 킬 스위치: 1 이면 신규 진입 정지 (보유 포지션 관리는 계속)
+          TRADER_HALT: ${{ vars.TRADER_HALT || '0' }}
+          # 정지 해제·고점 재설정: 아무 새 값으로 바꾸기 (예: 날짜)
+          TRADER_RESET: ${{ vars.TRADER_RESET || '' }}
           # 건당 위험 % (손절 1회당 계좌 손실). 바꾸려면 저장소 변수 RISK_PCT 설정
           # 12/11: 3% × 1개 → 1% × 최대 3개 (비중 작게 여러 개, 전부 손절돼도 합계 3% 로 예전 1개와 같음)
           RISK_PCT: ${{ vars.RISK_PCT || '1' }}
