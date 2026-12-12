@@ -49,8 +49,16 @@ MAX_POSITIONS = int(os.getenv("MAX_POSITIONS") or "2")   # 절대 상한 (12/04:
 POSITION_TIERS = os.getenv("POSITION_TIERS") or "100:2"
 RISK_PCT = float(os.getenv("RISK_PCT") or "3")        # 손절 1회당 계좌 손실 % (저장소 변수 RISK_PCT 로 조절)
 # 레버리지 상한 (12/11): 손절폭 기준 계산값이 46~50배까지 나와 장 마감 뒤 갭에 청산 위험 → 20배로 제한.
-# 손절 시 잃는 금액은 그대로이고, 증거금을 더 쓰는 대신 청산가가 훨씬 멀어짐 (위험 축소 방향만 허용)
-MAX_AUTO_LEVERAGE = max(1, min(20, int(os.getenv("MAX_AUTO_LEVERAGE") or "20")))
+# 증거금을 더 쓰는 대신 청산가가 훨씬 멀어짐 (위험 축소 방향만 허용). 증거금 상한에 걸리면 수량이 줄어
+# 손절 손실이 RISK_PCT 보다 작아질 수 있음 → 진입 알림·기록은 실제 체결 수량 기준 1R(risk_usdt)을 씀
+def _lev_cap() -> int:
+    try:
+        return max(1, min(20, int(float((os.getenv("MAX_AUTO_LEVERAGE") or "20").strip()))))
+    except ValueError:
+        return 20  # 잘못된 값이면 기본 20배 (봇이 멈추지 않게)
+
+
+MAX_AUTO_LEVERAGE = _lev_cap()
 
 # '확실한 시그널' 기준 (bot.py 의 기본 진입 조건을 모두 통과한 뒤 추가로 적용)
 STRICT_MIN_SCORE = int(os.getenv("STRICT_MIN_SCORE", "4"))        # 품질 점수 6점 만점 중
@@ -438,6 +446,8 @@ def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, lim
     min_size = int(bot.safe_float(contract.get("order_size_min"), 1.0) or 1)
     tick = str(contract.get("order_price_round", "0"))
 
+    # 실험 판정은 주문 전에 계산 (API 호출이 많아 수 초 걸림 — 주문 뒤에 하면 상태 저장 전 공백이 생김)
+    tags = experiment_tags(sig, now)
     account = get_account()
     if account.get("in_dual_mode"):
         raise GateError("양방향(dual) 포지션 모드입니다. 단방향(one-way) 모드로 바꿔 주세요.")
@@ -492,13 +502,13 @@ def open_position(state: Dict[str, Any], sig: Dict[str, Any], now: datetime, lim
         "risk_pct": risk_pct,
         # 실제 1R 금액 = 체결 수량 기준 손절 시 손실 (증거금 부족으로 수량이 줄면 계좌 % 보다 작아짐)
         "risk_usdt": round(filled * multiplier * risk_dist, 4),
-        "tags": experiment_tags(sig, now),  # 실험 판정 (기록만, 매매에는 영향 없음)
+        "tags": tags,  # 실험 판정 (기록만, 매매에는 영향 없음)
     }
     save_state(state)
     notify(
         f"🟢 <b>진입</b> {symbol} {bot.dir_tag(direction)}\n"
         f"체결가 <code>{bot.fmt_price(fill)}</code> | 수량 {filled}계약 | {leverage}배 격리\n"
-        f"SL <code>{bot.fmt_price(stop)}</code> (계좌 -{risk_pct:g}%)\n"
+        f"SL <code>{bot.fmt_price(stop)}</code> (계좌 약 -{filled * multiplier * risk_dist / equity * 100 if equity > 0 else risk_pct:.1f}%)\n"
         f"TP1 <code>{bot.fmt_price(tp1)}</code> · TP2 <code>{bot.fmt_price(tp2)}</code> · TP3 <code>{bot.fmt_price(tp3)}</code>\n"
         f"품질 점수 {a['score']}/{bot.MAX_SCORE} · ADX {a['adx']:.1f} · 거래량 {a['volume_surge']:.2f}배"
     )
@@ -545,6 +555,18 @@ def occupied(state: Dict[str, Any]) -> int:
     return own + len(state.get("foreign", {})) if COUNT_FOREIGN_SLOTS else own
 
 
+def trigger_fired(order_id: Any) -> bool:
+    """조건부 주문이 실제로 실행됐는지 (TP3 체결 뒤 가격이 되돌아와 SL 로 잘못 기록되는 것 방지)."""
+    try:
+        oid = int(bot.safe_float(order_id))
+        if oid <= 0 or DRY_RUN:
+            return False
+        o = gate("GET", f"/futures/{SETTLE}/price_orders/{oid}") or {}
+        return o.get("status") == "finished" and o.get("finish_as") == "succeeded"
+    except Exception:
+        return False
+
+
 def adopt_position(state: Dict[str, Any], symbol: str, pos: Dict[str, Any],
                    orders: List[Dict[str, Any]], now: datetime) -> None:
     """캐시를 잃어버린 봇 포지션을 거래소 주문 정보로 복구."""
@@ -570,6 +592,11 @@ def adopt_position(state: Dict[str, Any], symbol: str, pos: Dict[str, Any],
             tp1 = order
     price_of = lambda o: bot.safe_float((o.get("trigger") or {}).get("price"))  # noqa: E731
     stop = price_of(sl) if sl else entry - sign * atr * bot.ATR_SL
+    multiplier = bot.safe_float(contract.get("quanto_multiplier"), 1.0) or 1.0
+    try:
+        equity_now = bot.safe_float(get_account().get("total"))
+    except Exception:
+        equity_now = 0.0
     state["positions"][symbol] = {
         "direction": direction, "entry_price": entry, "entry_time": now.isoformat(),
         "size": abs(size), "leverage": int(bot.safe_float(pos.get("leverage"))), "atr": atr,
@@ -581,6 +608,10 @@ def adopt_position(state: Dict[str, Any], symbol: str, pos: Dict[str, Any],
         "tp1_reached": tp1 is None, "tp2_reached": False,
         "sl_id": int(sl["id"]) if sl else 0, "tp1_id": int(tp1["id"]) if tp1 else 0,
         "tp3_id": int(tp3["id"]) if tp3 else 0, "score": 0, "adopted": True,
+        # 복구 포지션도 R·일일 손실 한도에 잡히도록 1R 을 거래소 수량·손절가로 다시 계산
+        "risk_usdt": round(abs(size) * multiplier * abs(entry - stop), 4),
+        "equity_at_entry": equity_now, "risk_pct": RISK_PCT,
+        "margin": entry * abs(size) * multiplier / (int(bot.safe_float(pos.get("leverage"))) or 1),
     }
     notify(f"🔁 <b>봇 기록 복구</b> {symbol} {bot.dir_tag(direction)}\n"
            f"저장된 기록이 없어 거래소 주문으로 다시 관리합니다. 손절 <code>{bot.fmt_price(stop)}</code>"
@@ -698,6 +729,8 @@ def record_close(state: Dict[str, Any], symbol: str, info: Dict[str, Any], reaso
         "tp1": bool(info.get("tp1_reached")), "tp2": bool(info.get("tp2_reached")),
         "pnl": round(pnl, 4) if pnl is not None else None,
         "r": round(pnl / risk_usdt, 3) if pnl is not None and risk_usdt > 0 else None,
+        # 손익 조회 실패 시 가격으로 추정한 R (일일 손실 한도용, 성적 통계에는 안 씀)
+        "r_est": round((price - info["entry_price"]) * sign / info["risk"], 3) if bot.safe_float(info.get("risk")) > 0 else None,
         "eq": round(bot.safe_float(info.get("equity_at_entry")), 2),           # 진입 당시 잔고
         "risk_usdt": round(risk_plan, 4),                                        # 계획 1R (잔고 × 위험%)
         "risk_real": info.get("risk_usdt"),                                      # 실제 1R (체결 수량 기준)
@@ -732,7 +765,7 @@ def manage(state: Dict[str, Any], now: datetime, triggers: Optional[Dict[str, Li
             size = abs(get_position_size(symbol)) if not DRY_RUN else info["size"]
 
             if size == 0:  # 거래소에서 SL/TP3 가 실행됐거나 수동 종료
-                reached_tp3 = (price - info["tp3"]) * sign >= 0
+                reached_tp3 = (price - info["tp3"]) * sign >= 0 or trigger_fired(info.get("tp3_id"))
                 record_close(state, symbol, info, "TP3" if reached_tp3 else "STOPPED", price, now)
                 continue
 
@@ -854,6 +887,8 @@ def daily_loss_r(state: Dict[str, Any], now: datetime) -> float:
     total = 0.0
     for h in state.get("history", []):
         r = h.get("r")
+        if r is None:
+            r = h.get("r_est")  # 손익 조회 실패한 거래도 한도에서 빠지지 않게
         if r is None:
             continue
         if (now - bot.parse_iso(str(h.get("closed_at", "")), now)).total_seconds() <= 86400:
