@@ -11,7 +11,7 @@
       "tp1": 0.06608179993260034,
       "tp2": 0.06113359986520069,
       "tp3": 0.05453599977533449,
-      "stop_loss": 0.06633785963165537,
+      "stop_loss": 0.06589875160136964,
       "initial_stop": 0.07498856005391971,
       "tp1_lock_price": 0.07053517999326003,
       "tp2_lock_price": 0.06608179993260034,
@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.06115,
       "max_adv": 0.07208,
-      "last_candle_ts": 1797267900,
+      "last_candle_ts": 1797268200,
       "score": 6,
       "required_score": 2,
       "rsi_1h": 38.16943143370965,
@@ -108,7 +108,7 @@
       "tp2_reached": false,
       "max_fav": 1.44,
       "max_adv": 1.464,
-      "last_candle_ts": 1797267900,
+      "last_candle_ts": 1797268200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 36.271863564482786,
@@ -194,9 +194,9 @@
       "tp2_lock_price": 11.723642353490462,
       "tp1_reached": true,
       "tp2_reached": true,
-      "max_fav": 11.34,
+      "max_fav": 11.32,
       "max_adv": 12.0,
-      "last_candle_ts": 1797267900,
+      "last_candle_ts": 1797268200,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 46.61672299780539,
@@ -282,9 +282,9 @@
       "tp2_lock_price": 53.390169046442814,
       "tp1_reached": true,
       "tp2_reached": false,
-      "max_fav": 52.99,
+      "max_fav": 52.92,
       "max_adv": 54.28,
-      "last_candle_ts": 1797267900,
+      "last_candle_ts": 1797268200,
       "score": 6,
       "required_score": 2,
       "rsi_1h": 35.93544339830396,
@@ -372,7 +372,7 @@
       "tp2_reached": false,
       "max_fav": 43.61,
       "max_adv": 44.4,
-      "last_candle_ts": 1797267900,
+      "last_candle_ts": 1797268200,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 41.183958440284165,
@@ -439,6 +439,93 @@
         "basis": "v6"
       },
       "msg_id": 5944
+    },
+    "MSTR_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 60.5,
+      "entry_time": "2026-12-14T17:15:39.211004+00:00",
+      "leverage": 19,
+      "risk": 1.0109808287334356,
+      "atr": 0.8424840239445298,
+      "tp1": 59.2362739640832,
+      "tp2": 57.972547928166414,
+      "tp3": 56.28757988027735,
+      "stop_loss": 61.51098082873344,
+      "initial_stop": 61.51098082873344,
+      "tp1_lock_price": 60.373627396408324,
+      "tp2_lock_price": 59.2362739640832,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 60.5,
+      "max_adv": 60.5,
+      "last_candle_ts": 1797268500,
+      "score": 3,
+      "required_score": 2,
+      "rsi_1h": 41.90838581111546,
+      "rsi_15m": 42.80814721538856,
+      "adx_1h": 22.883439741592525,
+      "volume_surge": 0.21624679929016685,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 22.9 (+1)",
+        "1H EMA20 기울기 -0.58% (+1)",
+        "15M 캔들 몸통 0.72 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 1,
+        "valid": 4,
+        "total": 4,
+        "avg_confidence": 67,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 45,
+            "reason": "ADX가 22.9로 추세가 약하고 숏 전략 승률이 46%로 부진합니다.",
+            "model": "gemini-flash-lite-latest",
+            "weight": 1.15,
+            "status": "보통"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "ADX 22.9로 추세 약하고 거래량 급증 부재, 최근 숏 전략 수익률 미미하여 리스크 대비 이득이 낮음.",
+            "model": "qwen/qwen3.8-27b",
+            "weight": 1.0,
+            "status": "평가 중"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "거래량 급증이 부족하고 RSI가 이미 과매도권에 근접하여 추격 매도 위험이 큽니다.",
+            "model": "gemini-flash-lite-latest",
+            "weight": 0.71,
+            "status": "보통"
+          },
+          "퀀트": {
+            "decision": "ENTER",
+            "confidence": 54,
+            "reason": "과거 661건 학습: 이길 확률 54% (평균 50%)",
+            "model": "logistic-661",
+            "weight": 1.0,
+            "status": "평가 중"
+          }
+        },
+        "weighted_yes": 1.0,
+        "weighted_no": 2.86
+      },
+      "team": {
+        "grade": "B",
+        "n": 46,
+        "win_rate": 0.543,
+        "avg_r": 0.148,
+        "basis": "v6"
+      },
+      "msg_id": 5957
     }
   },
   "stats": {
@@ -600,38 +687,39 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-14T17:10:37.191854+00:00",
+    "time": "2026-12-14T17:15:39.211004+00:00",
     "btc": "FLAT",
-    "movers": 151,
+    "movers": 155,
     "analyzed": 55,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 38,
+      "1H 추세 불일치": 39,
       "1H RSI 범위 밖": 7,
-      "15M EMA 정렬 안 됨": 5,
-      "15M 캔들 몸통 약함": 3,
-      "EMA21에서 너무 멂(추격)": 2
+      "15M EMA 정렬 안 됨": 4,
+      "EMA21에서 너무 멂(추격)": 1,
+      "15M 캔들 몸통 약함": 1,
+      "현재가 EMA9 반대편": 1
     }
   },
   "scan_agg": {
     "since": "2026-12-14T00:00:49.068162+00:00",
-    "runs": 206,
-    "analyzed": 12062,
-    "qualified": 106,
+    "runs": 207,
+    "analyzed": 12117,
+    "qualified": 107,
     "funnel": {
-      "1H 추세 불일치": 8310,
-      "1H RSI 범위 밖": 1510,
-      "15M EMA 정렬 안 됨": 835,
-      "15M 캔들 몸통 약함": 595,
-      "EMA21에서 너무 멂(추격)": 474,
+      "1H 추세 불일치": 8349,
+      "1H RSI 범위 밖": 1517,
+      "15M EMA 정렬 안 됨": 839,
+      "15M 캔들 몸통 약함": 596,
+      "EMA21에서 너무 멂(추격)": 475,
       "15M RSI 범위 밖": 16,
       "15M 마감 약함": 158,
-      "현재가 EMA9 반대편": 34,
+      "현재가 EMA9 반대편": 35,
       "눌림 없음": 1,
       "점수 미달": 3
     },
     "btc": {
-      "FLAT": 206
+      "FLAT": 207
     }
   },
   "shadow_recent": {
@@ -648,7 +736,6 @@
     "KORU_USDT": "2026-12-14T13:15:48.984330+00:00"
   },
   "reject_recent": {
-    "SKHY_USDT": "2026-12-14T11:10:39.328040+00:00",
     "MU_USDT": "2026-12-14T11:20:36.814178+00:00",
     "ICNT_USDT": "2026-12-14T11:20:36.814178+00:00",
     "SOXL_USDT": "2026-12-14T11:25:32.226714+00:00",
