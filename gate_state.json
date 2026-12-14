@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.562,
       "max_adv": 0.55,
-      "last_candle_ts": 1797212100,
+      "last_candle_ts": 1797212400,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 56.09341930188047,
@@ -107,7 +107,7 @@
       "tp2_reached": false,
       "max_fav": 0.03829,
       "max_adv": 0.03589,
-      "last_candle_ts": 1797212100,
+      "last_candle_ts": 1797212400,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 62.647195004896744,
@@ -194,7 +194,7 @@
       "tp2_reached": false,
       "max_fav": 4.011,
       "max_adv": 3.953,
-      "last_candle_ts": 1797212100,
+      "last_candle_ts": 1797212400,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 59.658341824705936,
@@ -272,7 +272,7 @@
       "tp1": 0.03951192969584708,
       "tp2": 0.03861385939169417,
       "tp3": 0.03741643231949028,
-      "stop_loss": 0.03924983881745664,
+      "stop_loss": 0.03920745340223742,
       "initial_stop": 0.041128456243322335,
       "tp1_lock_price": 0.04032019296958471,
       "tp2_lock_price": 0.03951192969584708,
@@ -280,7 +280,7 @@
       "tp2_reached": true,
       "max_fav": 0.03778,
       "max_adv": 0.04048,
-      "last_candle_ts": 1797212100,
+      "last_candle_ts": 1797212400,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 37.38717173332211,
@@ -368,7 +368,7 @@
       "tp2_reached": false,
       "max_fav": 0.5632,
       "max_adv": 0.5752,
-      "last_candle_ts": 1797212100,
+      "last_candle_ts": 1797212400,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 35.555329584400766,
@@ -433,6 +433,95 @@
         "basis": "v6"
       },
       "msg_id": 5807
+    },
+    "STRN_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 0.07103,
+      "entry_time": "2026-12-14T01:45:34.874295+00:00",
+      "leverage": 2,
+      "risk": 0.003958560053919721,
+      "atr": 0.003298800044933101,
+      "tp1": 0.06608179993260034,
+      "tp2": 0.06113359986520069,
+      "tp3": 0.05453599977533449,
+      "stop_loss": 0.07498856005391971,
+      "initial_stop": 0.07498856005391971,
+      "tp1_lock_price": 0.07053517999326003,
+      "tp2_lock_price": 0.06608179993260034,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 0.07103,
+      "max_adv": 0.07103,
+      "last_candle_ts": 1797212700,
+      "score": 6,
+      "required_score": 2,
+      "rsi_1h": 38.16943143370965,
+      "rsi_15m": 40.85628759487703,
+      "adx_1h": 28.93301761492531,
+      "volume_surge": 4.4356485850717675,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "[필수] BTC 방향 충돌 없음 (FLAT)",
+        "1H ADX 28.9 강한 추세 (+2)",
+        "거래량 급증 4.44배 (+2)",
+        "1H EMA20 기울기 -3.49% (+1)",
+        "15M 캔들 몸통 0.61 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "APPROVE",
+        "enter": 2,
+        "valid": 4,
+        "total": 4,
+        "avg_confidence": 78,
+        "votes": {
+          "Gemini": {
+            "decision": "ENTER",
+            "confidence": 85,
+            "reason": "강한 하락 추세와 거래량 동반, 손익비가 우수하여 진입 가치가 충분합니다.",
+            "model": "gemini-flash-lite-latest",
+            "weight": 1.69,
+            "status": "신뢰"
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "24시간 16.8% 급락 후 추격 숏은 리스크가 크고, 최근 동일 방향 전략의 승률(46%)과 PF(1.06)가 부진하여 기대수익이 낮음.",
+            "model": "qwen/qwen3.8-27b",
+            "weight": 1.0,
+            "status": "평가 중"
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "이미 24시간 동안 16% 이상 급락하여 과매도 구간이므로 추가 숏 진입은 반등 위험이 큽니다.",
+            "model": "gemini-flash-lite-latest",
+            "weight": 1.39,
+            "status": "보통"
+          },
+          "퀀트": {
+            "decision": "ENTER",
+            "confidence": 59,
+            "reason": "과거 638건 학습: 이길 확률 59% (평균 50%)",
+            "model": "logistic-638",
+            "weight": 1.0,
+            "status": "평가 중"
+          }
+        },
+        "weighted_yes": 2.69,
+        "weighted_no": 2.39
+      },
+      "team": {
+        "grade": "A",
+        "n": 39,
+        "win_rate": 0.59,
+        "avg_r": 0.469,
+        "basis": "v5~v6"
+      },
+      "msg_id": 5817
     }
   },
   "stats": {
@@ -564,37 +653,36 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-14T01:40:41.379459+00:00",
+    "time": "2026-12-14T01:45:34.874295+00:00",
     "btc": "FLAT",
-    "movers": 86,
+    "movers": 87,
     "analyzed": 60,
-    "qualified": 0,
+    "qualified": 2,
     "funnel": {
-      "1H 추세 불일치": 43,
+      "1H 추세 불일치": 42,
       "1H RSI 범위 밖": 7,
-      "15M EMA 정렬 안 됨": 5,
+      "15M 캔들 몸통 약함": 4,
       "EMA21에서 너무 멂(추격)": 3,
-      "15M 마감 약함": 1,
-      "15M 캔들 몸통 약함": 1
+      "15M EMA 정렬 안 됨": 2
     }
   },
   "scan_agg": {
     "since": "2026-12-14T00:00:49.068162+00:00",
-    "runs": 20,
-    "analyzed": 1200,
-    "qualified": 9,
+    "runs": 21,
+    "analyzed": 1260,
+    "qualified": 11,
     "funnel": {
-      "1H 추세 불일치": 906,
-      "1H RSI 범위 밖": 125,
-      "15M EMA 정렬 안 됨": 91,
-      "15M 캔들 몸통 약함": 37,
-      "EMA21에서 너무 멂(추격)": 19,
+      "1H 추세 불일치": 948,
+      "1H RSI 범위 밖": 132,
+      "15M EMA 정렬 안 됨": 93,
+      "15M 캔들 몸통 약함": 41,
+      "EMA21에서 너무 멂(추격)": 22,
       "15M RSI 범위 밖": 1,
       "15M 마감 약함": 11,
       "현재가 EMA9 반대편": 1
     },
     "btc": {
-      "FLAT": 20
+      "FLAT": 21
     }
   },
   "shadow_recent": {
@@ -603,7 +691,8 @@
     "SAGA_USDT": "2026-12-13T21:30:42.680849+00:00",
     "BASED_USDT": "2026-12-14T00:00:49.068162+00:00",
     "PI_USDT": "2026-12-14T01:15:37.942749+00:00",
-    "STRN_USDT": "2026-12-14T01:15:37.942749+00:00"
+    "STRN_USDT": "2026-12-14T01:15:37.942749+00:00",
+    "XPL_USDT": "2026-12-14T01:45:34.874295+00:00"
   },
   "reject_recent": {
     "PEPE_USDT": "2026-12-13T19:45:38.524977+00:00",
