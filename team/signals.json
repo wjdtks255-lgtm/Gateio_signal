@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-15T13:16:10+09:00",
+ "generated_at": "2026-12-15T13:31:50+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,81 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 8,
   "kr_stock": 4
  },
  "signals": [
+  {
+   "id": "crypto-PENGU_USDT-2026-12-15T04:30:45.469681+00:00",
+   "market": "crypto",
+   "symbol": "PENGU_USDT",
+   "name": "PENGU",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 67,
+   "similar_cases": {
+    "n": 85,
+    "win_rate": 0.482,
+    "avg_r": 0.036,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.003,
+   "stop": 0.003,
+   "targets": [
+    0.0029,
+    0.0028,
+    0.0027
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 33.5 강한 추세 (+2)",
+    "1H EMA20 기울기 -2.18% (+1)",
+    "15M 캔들 몸통 0.50 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 2,
+    "valid": 3,
+    "verdict": "APPROVE",
+    "avg_confidence": 75
+   },
+   "dissent": "1H RSI가 32.5로 과매도 구간에 임박하여 추가 하락 여력이 부족하고 반등 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "24시간 급락 후 거래량 증가 없이 추격 숏 진입은 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1H RSI가 32.5로 과매도 구간에 임박하여 추가 하락 여력이 부족하고 반등 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 54,
+     "reason": "과거 674건 학습: 이길 확률 54% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-15T04:30:45.469681+00:00"
+  },
   {
    "id": "crypto-BNB_USDT-2026-12-15T02:45:33.054789+00:00",
    "market": "crypto",
@@ -101,7 +172,7 @@
    "rule_score": 6,
    "rule_score_max": 6,
    "entry": 131.55,
-   "stop": 129.9552,
+   "stop": 129.689,
    "targets": [
     129.2373,
     126.9245,
@@ -242,7 +313,7 @@
    "rule_score": 5,
    "rule_score_max": 6,
    "entry": 39.59,
-   "stop": 39.2633,
+   "stop": 39.208,
    "targets": [
     38.8522,
     38.1144,
@@ -314,7 +385,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 43.53,
-   "stop": 42.9244,
+   "stop": 42.8731,
    "targets": [
     42.7354,
     41.9408,
@@ -455,7 +526,7 @@
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 60.5,
-   "stop": 58.0893,
+   "stop": 57.99,
    "targets": [
     59.2363,
     57.9725,
