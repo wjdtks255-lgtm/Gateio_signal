@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 81.45,
       "max_adv": 83.08,
-      "last_candle_ts": 1797358200,
+      "last_candle_ts": 1797358500,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 33.35649500650331,
@@ -87,103 +87,18 @@
         "basis": "v6"
       },
       "msg_id": 6087
-    },
-    "OP_USDT": {
-      "strategy_version": 6,
-      "direction": "SHORT",
-      "entry_price": 0.05931,
-      "entry_time": "2026-12-15T18:05:34.148006+00:00",
-      "leverage": 25,
-      "risk": 0.001181842590175903,
-      "atr": 0.000984868825146586,
-      "tp1": 0.057832696762280124,
-      "tp2": 0.056355393524560246,
-      "tp3": 0.05438565587426707,
-      "stop_loss": 0.060491842590175905,
-      "initial_stop": 0.060491842590175905,
-      "tp1_lock_price": 0.059162269676228015,
-      "tp2_lock_price": 0.057832696762280124,
-      "tp1_reached": false,
-      "tp2_reached": false,
-      "max_fav": 0.05931,
-      "max_adv": 0.06046,
-      "last_candle_ts": 1797358200,
-      "score": 2,
-      "required_score": 2,
-      "rsi_1h": 41.85471706506073,
-      "rsi_15m": 38.12085786563172,
-      "adx_1h": 22.561242199442344,
-      "volume_surge": 0.6815347537377313,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "[필수] BTC 방향 충돌 없음 (SHORT)",
-        "1H ADX 22.6 (+1)",
-        "1H EMA20 기울기 -0.10% (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 0,
-        "valid": 3,
-        "total": 4,
-        "avg_confidence": 70,
-        "votes": {
-          "Gemini": {
-            "decision": "SKIP",
-            "confidence": 75,
-            "reason": "거래량이 감소세이고 ADX가 약해 하방 추세 지속이 의심됩니다.",
-            "model": "gemini-flash-lite-latest",
-            "weight": 0.82,
-            "status": "보통"
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 85,
-            "reason": "ADX 22.6로 추세 강도가 약하고 거래량 증가가 없어 추격 매도 리스크가 큼.",
-            "model": "qwen/qwen3.8-27b",
-            "weight": 1.0,
-            "status": "평가 중"
-          },
-          "반론위원": {
-            "error": "503 서버 혼잡",
-            "weight": 0.6,
-            "status": "보통"
-          },
-          "퀀트": {
-            "decision": "SKIP",
-            "confidence": 50,
-            "reason": "과거 692건 학습: 이길 확률 50% (평균 50%)",
-            "model": "logistic-692",
-            "weight": 2.0,
-            "status": "신뢰"
-          }
-        },
-        "weighted_yes": 0,
-        "weighted_no": 3.82
-      },
-      "team": {
-        "grade": "A",
-        "n": 28,
-        "win_rate": 0.607,
-        "avg_r": 0.209,
-        "basis": "v5~v6"
-      },
-      "msg_id": 6131
     }
   },
   "stats": {
     "wins": 139,
     "draws": 0,
-    "losses": 179,
-    "total": 318,
-    "r_count": 318,
-    "sum_r": -21.386999999999983,
+    "losses": 180,
+    "total": 319,
+    "r_count": 319,
+    "sum_r": -22.436999999999983,
     "win_r": 162.97400000000005,
-    "loss_r": 184.361,
+    "loss_r": 185.411,
     "recent_r": [
-      -1.017,
       -1.028,
       -1.033,
       0.782,
@@ -232,7 +147,8 @@
       1.38,
       -1.061,
       -1.064,
-      -1.049
+      -1.049,
+      -1.05
     ],
     "positive_count": 139,
     "directional": {
@@ -246,13 +162,13 @@
         "pf": 0.5976790923824961
       },
       "SHORT": {
-        "total": 197,
+        "total": 198,
         "wins": 92,
         "draws": 0,
-        "losses": 105,
-        "win_rate": 46.7005076142132,
-        "avg_r": 0.048944162436548255,
-        "pf": 1.089913834906188
+        "losses": 106,
+        "win_rate": 46.464646464646464,
+        "avg_r": 0.04339393939393942,
+        "pf": 1.0793454370832793
       }
     },
     "strong": {
@@ -270,10 +186,10 @@
       }
     },
     "strategy_version": 6,
-    "csv_rows": 839,
+    "csv_rows": 840,
     "excluded_other_versions": 521,
     "first_closed_at": "2026-11-30T13:40:32.908923+00:00",
-    "last_closed_at": "2026-12-15T18:10:37.866468+00:00"
+    "last_closed_at": "2026-12-15T18:20:37.893160+00:00"
   },
   "closed_symbols": {
     "CRWV_USDT": {
@@ -325,6 +241,11 @@
       "time": "2026-12-15T18:10:37.866468+00:00",
       "direction": "SHORT",
       "reason": "SL"
+    },
+    "OP_USDT": {
+      "time": "2026-12-15T18:20:37.893160+00:00",
+      "direction": "SHORT",
+      "reason": "SL"
     }
   },
   "fail_count": 0,
@@ -332,32 +253,32 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-15T18:15:39.345411+00:00",
+    "time": "2026-12-15T18:20:37.893160+00:00",
     "btc": "SHORT",
-    "movers": 188,
+    "movers": 189,
     "analyzed": 60,
     "qualified": 0,
     "funnel": {
-      "1H 추세 불일치": 32,
-      "15M EMA 정렬 안 됨": 10,
-      "1H RSI 범위 밖": 9,
-      "EMA21에서 너무 멂(추격)": 6,
+      "1H 추세 불일치": 33,
+      "15M EMA 정렬 안 됨": 12,
+      "1H RSI 범위 밖": 8,
+      "EMA21에서 너무 멂(추격)": 4,
       "15M 캔들 몸통 약함": 2,
       "BTC 방향 충돌": 1
     }
   },
   "scan_agg": {
     "since": "2026-12-15T00:00:55.704220+00:00",
-    "runs": 219,
-    "analyzed": 11776,
+    "runs": 220,
+    "analyzed": 11836,
     "qualified": 63,
     "funnel": {
-      "1H 추세 불일치": 6290,
-      "1H RSI 범위 밖": 2355,
-      "EMA21에서 너무 멂(추격)": 988,
-      "BTC 방향 충돌": 410,
-      "15M EMA 정렬 안 됨": 733,
-      "15M 캔들 몸통 약함": 694,
+      "1H 추세 불일치": 6323,
+      "1H RSI 범위 밖": 2363,
+      "EMA21에서 너무 멂(추격)": 992,
+      "BTC 방향 충돌": 411,
+      "15M EMA 정렬 안 됨": 745,
+      "15M 캔들 몸통 약함": 696,
       "15M RSI 범위 밖": 63,
       "15M 마감 약함": 143,
       "점수 미달": 2,
@@ -365,7 +286,7 @@
       "눌림 없음": 8
     },
     "btc": {
-      "SHORT": 183,
+      "SHORT": 184,
       "FLAT": 36
     }
   },
