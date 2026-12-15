@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-16T00:46:21+09:00",
+ "generated_at": "2026-12-16T01:03:26+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,152 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 4,
+  "crypto": 5,
   "kr_stock": 4
  },
  "signals": [
+  {
+   "id": "crypto-ONDO_USDT-2026-12-15T16:00:55.780449+00:00",
+   "market": "crypto",
+   "symbol": "ONDO_USDT",
+   "name": "ONDO",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 83,
+   "similar_cases": {
+    "n": 27,
+    "win_rate": 0.407,
+    "avg_r": -0.063,
+    "basis": "v6"
+   },
+   "rule_score": 5,
+   "rule_score_max": 6,
+   "entry": 0.2009,
+   "stop": 0.2042,
+   "targets": [
+    0.1968,
+    0.1926,
+    0.1871
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 37.3 강한 추세 (+2)",
+    "거래량 급증 2.54배 (+2)",
+    "1H EMA20 기울기 -0.13% (+1)"
+   ],
+   "votes": {
+    "for": 2,
+    "against": 1,
+    "valid": 3,
+    "verdict": "APPROVE",
+    "avg_confidence": 71
+   },
+   "dissent": null,
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 85,
+     "reason": "강한 추세와 거래량 동반 및 BTC 방향 일치로 숏 진입 가치가 높음."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "24시간 급락 후 추격 숏이므로 리스크 대비 수익이 불리하다."
+    },
+    "반론위원": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 53,
+     "reason": "과거 689건 학습: 이길 확률 53% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-15T16:00:55.780449+00:00"
+  },
+  {
+   "id": "crypto-XLM_USDT-2026-12-15T16:00:55.780449+00:00",
+   "market": "crypto",
+   "symbol": "XLM_USDT",
+   "name": "XLM",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 67,
+   "similar_cases": {
+    "n": 91,
+    "win_rate": 0.473,
+    "avg_r": 0.022,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.1178,
+   "stop": 0.1189,
+   "targets": [
+    0.1163,
+    0.1149,
+    0.1129
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 41.8 강한 추세 (+2)",
+    "거래량 증가 1.11배 (+1)",
+    "1H EMA20 기울기 -0.11% (+1)"
+   ],
+   "votes": {
+    "for": 2,
+    "against": 1,
+    "valid": 3,
+    "verdict": "APPROVE",
+    "avg_confidence": 71
+   },
+   "dissent": null,
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 78,
+     "reason": "강한 ADX와 비트코인 방향성 일치로 숏 진입 조건이 양호합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "레버리지 43배에 손절폭 0.98%로 리스크가 과대하고, 최근 숏 전략 승률이 47%로 부진함."
+    },
+    "반론위원": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 50,
+     "reason": "과거 689건 학습: 이길 확률 50% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-15T16:00:55.780449+00:00"
+  },
   {
    "id": "crypto-ZEC_USDT-2026-12-15T14:45:36.852920+00:00",
    "market": "crypto",
@@ -30,7 +172,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 624.12,
-   "stop": 621.9374,
+   "stop": 621.0381,
    "targets": [
     605.3353,
     586.5506,
@@ -82,76 +224,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-15T14:45:36.852920+00:00"
-  },
-  {
-   "id": "crypto-FIGHT_USDT-2026-12-15T13:15:43.261675+00:00",
-   "market": "crypto",
-   "symbol": "FIGHT_USDT",
-   "name": "FIGHT",
-   "direction": "long",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 50,
-   "similar_cases": {
-    "n": 29,
-    "win_rate": 0.276,
-    "avg_r": -0.491,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 0.0419,
-   "stop": 0.0401,
-   "targets": [
-    0.0442,
-    0.0465,
-    0.0495
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 38.9 강한 추세 (+2)",
-    "1H EMA20 기울기 +1.31% (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 2,
-    "valid": 2,
-    "verdict": "REJECT",
-    "avg_confidence": 65
-   },
-   "dissent": null,
-   "members": {
-    "Gemini": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 95,
-     "reason": "동일 방향 전략 승률 38%로 부진하고 거래량 증가가 없어 추격 위험이 큼."
-    },
-    "반론위원": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 35,
-     "reason": "과거 686건 학습: 이길 확률 35% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-15T13:15:43.261675+00:00"
   },
   {
    "id": "crypto-BZ_USDT-2026-12-15T12:01:02.267906+00:00",
