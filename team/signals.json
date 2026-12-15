@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-15T22:17:58+09:00",
+ "generated_at": "2026-12-15T23:31:28+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 5,
+  "crypto": 4,
   "kr_stock": 4
  },
  "signals": [
@@ -164,9 +164,9 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 90,
-    "win_rate": 0.478,
-    "avg_r": 0.034,
+    "n": 91,
+    "win_rate": 0.473,
+    "avg_r": 0.022,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -243,7 +243,7 @@
    "rule_score": 5,
    "rule_score_max": 6,
    "entry": 124.26,
-   "stop": 125.4348,
+   "stop": 124.1132,
    "targets": [
     122.7915,
     121.323,
@@ -289,83 +289,12 @@
    },
    "status": "active",
    "progress": {
-    "tp1": false,
+    "tp1": true,
     "tp2": false
    },
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-15T07:00:50.194294+00:00"
-  },
-  {
-   "id": "crypto-CRWV_USDT-2026-12-14T22:00:51.569548+00:00",
-   "market": "crypto",
-   "symbol": "CRWV_USDT",
-   "name": "CRWV",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 67,
-   "similar_cases": {
-    "n": 90,
-    "win_rate": 0.478,
-    "avg_r": 0.034,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 39.97,
-   "stop": 41.0195,
-   "targets": [
-    38.6581,
-    37.3462,
-    35.597
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 25.5 강한 추세 (+2)",
-    "거래량 증가 1.30배 (+1)",
-    "1H EMA20 기울기 -1.17% (+1)"
-   ],
-   "votes": {
-    "for": 3,
-    "against": 1,
-    "valid": 4,
-    "verdict": "APPROVE",
-    "avg_confidence": 73
-   },
-   "dissent": "추세와 거래량이 잘 정렬되어 있어 숏 진입에 무리가 없습니다.",
-   "members": {
-    "Gemini": {
-     "decision": "ENTER",
-     "confidence": 75,
-     "reason": "정배열 숏 조건과 거래량 증가, 양호한 리스크 대비 보상 비율을 충족함."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "약한 추세(ADX 25.5)와 낮은 수익률(47%)로 리스크 대비 기대수익이 낮음."
-    },
-    "반론위원": {
-     "decision": "ENTER",
-     "confidence": 75,
-     "reason": "추세와 거래량이 잘 정렬되어 있어 숏 진입에 무리가 없습니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 57,
-     "reason": "과거 668건 학습: 이길 확률 57% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-14T22:00:51.569548+00:00"
   },
   {
    "id": "kr_stock-108490-2026-12-14",
