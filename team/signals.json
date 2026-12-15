@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-15T23:41:19+09:00",
+ "generated_at": "2026-12-15T23:47:08+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -13,76 +13,75 @@
  },
  "signals": [
   {
-   "id": "crypto-RKLB_USDT-2026-12-15T13:15:43.261675+00:00",
+   "id": "crypto-ZEC_USDT-2026-12-15T14:45:36.852920+00:00",
    "market": "crypto",
-   "symbol": "RKLB_USDT",
-   "name": "RKLB",
-   "direction": "long",
+   "symbol": "ZEC_USDT",
+   "name": "ZEC",
+   "direction": "short",
    "grade": "B",
    "grade_at_entry": "B",
-   "score": 100,
+   "score": 67,
    "similar_cases": {
-    "n": 28,
-    "win_rate": 0.571,
-    "avg_r": 0.103,
-    "basis": "v5~v6"
+    "n": 91,
+    "win_rate": 0.473,
+    "avg_r": 0.022,
+    "basis": "v6"
    },
-   "rule_score": 6,
+   "rule_score": 4,
    "rule_score_max": 6,
-   "entry": 57.51,
-   "stop": 58.3237,
+   "entry": 624.12,
+   "stop": 639.1477,
    "targets": [
-    58.3237,
-    59.1374,
-    60.2223
+    605.3353,
+    586.5506,
+    561.5044
    ],
    "reasons": [
     "[필수] 1H EMA20/50/200 추세 정렬",
     "[필수] 15M EMA21 눌림 후 재돌파",
     "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 43.6 강한 추세 (+2)",
-    "거래량 급증 2.01배 (+2)",
-    "1H EMA20 기울기 +0.14% (+1)",
-    "15M 캔들 몸통 0.67 (+1)"
+    "1H ADX 57.1 강한 추세 (+2)",
+    "거래량 증가 1.49배 (+1)",
+    "1H EMA20 기울기 -1.42% (+1)"
    ],
    "votes": {
     "for": 0,
     "against": 4,
     "valid": 4,
     "verdict": "REJECT",
-    "avg_confidence": 79
+    "avg_confidence": 65
    },
-   "dissent": "승률 38.6%와 낮은 펀드 수익비로 인해 진입 시 손실 위험이 너무 큽니다.",
+   "dissent": "이미 10퍼센트 이상 하락하여 1시간 RSI가 31.8로 과매도 구간에 진입해 추격 숏은 반등 위험이 큽니다.",
    "members": {
     "Gemini": {
      "decision": "SKIP",
-     "confidence": 85,
-     "reason": "해당 방향의 최근 전략 승률과 손익비가 너무 저조하여 진입을 기각합니다."
+     "confidence": 45,
+     "reason": "1시간봉 RSI가 31.8로 과매도 구간에 임박하여 숏 추격 진입이 부담스럽다."
     },
     "Qwen": {
      "decision": "SKIP",
-     "confidence": 95,
-     "reason": "최근 롱 전략 승률 38.6%로 손실 우위라 진입 가치가 낮음."
+     "confidence": 85,
+     "reason": "24시간 10% 급락 후 숏 추격 진입은 리스크가 크고, 최근 동일 방향 전략의 승률이 47%로 부진합니다."
     },
     "반론위원": {
      "decision": "SKIP",
-     "confidence": 95,
-     "reason": "승률 38.6%와 낮은 펀드 수익비로 인해 진입 시 손실 위험이 너무 큽니다."
+     "confidence": 85,
+     "reason": "이미 10퍼센트 이상 하락하여 1시간 RSI가 31.8로 과매도 구간에 진입해 추격 숏은 반등 위험이 큽니다."
     },
     "퀀트": {
      "decision": "SKIP",
-     "confidence": 42,
-     "reason": "과거 686건 학습: 이길 확률 42% (평균 50%)"
+     "confidence": 44,
+     "reason": "과거 688건 학습: 이길 확률 44% (평균 50%)"
     }
    },
    "status": "active",
    "progress": {
-    "tp1": true,
-    "tp2": true
+    "tp1": false,
+    "tp2": false
    },
    "source": "bot.py",
    "strategy_version": 6,
-   "created_at": "2026-12-15T13:15:43.261675+00:00"
+   "created_at": "2026-12-15T14:45:36.852920+00:00"
   },
   {
    "id": "crypto-FIGHT_USDT-2026-12-15T13:15:43.261675+00:00",
