@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-16T10:46:26+09:00",
+ "generated_at": "2026-12-16T10:56:45+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -12,6 +12,76 @@
   "kr_stock": 4
  },
  "signals": [
+  {
+   "id": "crypto-DOGE_USDT-2026-12-16T01:55:30.511859+00:00",
+   "market": "crypto",
+   "symbol": "DOGE_USDT",
+   "name": "DOGE",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 50,
+   "similar_cases": {
+    "n": 55,
+    "win_rate": 0.509,
+    "avg_r": 0.153,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 0.0443,
+   "stop": 0.045,
+   "targets": [
+    0.0435,
+    0.0427,
+    0.0416
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 31.2 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.57% (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 74
+   },
+   "dissent": "이미 1시간 RSI가 35대로 과매도권에 진입하여 추가 하락 여력이 부족하다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 75,
+     "reason": "추세와 BTC 방향이 일치하고 손익비가 양호하여 진입 가치가 있습니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "레버리지 34배에 손절폭 대비 수익비 불리하고, 최근 동일 방향 전략 승률이 46.5%로 부진함."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 1시간 RSI가 35대로 과매도권에 진입하여 추가 하락 여력이 부족하다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 49,
+     "reason": "과거 700건 학습: 이길 확률 49% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-16T01:55:30.511859+00:00"
+  },
   {
    "id": "crypto-COIN_USDT-2026-12-15T21:05:29.210639+00:00",
    "market": "crypto",
@@ -162,9 +232,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 54,
-    "win_rate": 0.5,
-    "avg_r": 0.128,
+    "n": 55,
+    "win_rate": 0.509,
+    "avg_r": 0.153,
     "basis": "v6"
    },
    "rule_score": 3,
@@ -232,9 +302,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 54,
-    "win_rate": 0.5,
-    "avg_r": 0.128,
+    "n": 55,
+    "win_rate": 0.509,
+    "avg_r": 0.153,
     "basis": "v6"
    },
    "rule_score": 3,
@@ -303,9 +373,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 54,
-    "win_rate": 0.5,
-    "avg_r": 0.128,
+    "n": 55,
+    "win_rate": 0.509,
+    "avg_r": 0.153,
     "basis": "v6"
    },
    "rule_score": 3,
@@ -435,76 +505,6 @@
    "created_at": "2026-12-15T18:45:36.203268+00:00"
   },
   {
-   "id": "crypto-SKHY_USDT-2026-12-15T18:30:46.719070+00:00",
-   "market": "crypto",
-   "symbol": "SKHY_USDT",
-   "name": "SKHY",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 50,
-   "similar_cases": {
-    "n": 54,
-    "win_rate": 0.5,
-    "avg_r": 0.128,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 121.07,
-   "stop": 117.4483,
-   "targets": [
-    118.7452,
-    116.4204,
-    113.3206
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 21.6 (+1)",
-    "1H EMA20 기울기 -0.67% (+1)",
-    "15M 캔들 몸통 0.61 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 67
-   },
-   "dissent": "이미 5% 이상 하락하여 과매도 구간이므로 추가 숏 진입은 추격 매도 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 45,
-     "reason": "거래량 증가가 미미하고 ADX가 낮아 추세 신뢰도가 부족합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "24시간 급락 후 추격 숏이므로 리스크가 큼."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "이미 5% 이상 하락하여 과매도 구간이므로 추가 숏 진입은 추격 매도 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 54,
-     "reason": "과거 697건 학습: 이길 확률 54% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": true
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-15T18:30:46.719070+00:00"
-  },
-  {
    "id": "crypto-CL_USDT-2026-12-15T18:30:46.719070+00:00",
    "market": "crypto",
    "symbol": "CL_USDT",
@@ -514,9 +514,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 54,
-    "win_rate": 0.5,
-    "avg_r": 0.128,
+    "n": 55,
+    "win_rate": 0.509,
+    "avg_r": 0.153,
     "basis": "v6"
    },
    "rule_score": 3,
