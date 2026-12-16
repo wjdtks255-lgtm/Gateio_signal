@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-16T23:01:58+09:00",
+ "generated_at": "2026-12-16T23:17:24+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -13,6 +13,77 @@
  },
  "signals": [
   {
+   "id": "crypto-ETH_USDT-2026-12-16T14:15:43.408809+00:00",
+   "market": "crypto",
+   "symbol": "ETH_USDT",
+   "name": "ETH",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 67,
+   "similar_cases": {
+    "n": 99,
+    "win_rate": 0.495,
+    "avg_r": 0.051,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 1365.79,
+   "stop": 1384.8247,
+   "targets": [
+    1341.9966,
+    1318.2032,
+    1286.4786
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 26.0 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.67% (+1)",
+    "15M 캔들 몸통 0.56 (+1)"
+   ],
+   "votes": {
+    "for": 2,
+    "against": 2,
+    "valid": 4,
+    "verdict": "APPROVE",
+    "avg_confidence": 75
+   },
+   "dissent": "이미 하락 진행 중인 과매도 구간이라 추격 매도 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 75,
+     "reason": "추세와 BTC 방향이 일치하며 위험 대비 보상 비율이 적절합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "레버리지 41배로 손절폭 대비 리스크가 과도하고, 거래량 증가가 부족하며 전략 수익성이 낮음."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 하락 진행 중인 과매도 구간이라 추격 매도 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 56,
+     "reason": "과거 711건 학습: 이길 확률 56% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-16T14:15:43.408809+00:00"
+  },
+  {
    "id": "crypto-ZEC_USDT-2026-12-16T11:50:35.797405+00:00",
    "market": "crypto",
    "symbol": "ZEC_USDT",
@@ -22,9 +93,9 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 98,
-    "win_rate": 0.49,
-    "avg_r": 0.046,
+    "n": 99,
+    "win_rate": 0.495,
+    "avg_r": 0.051,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -93,9 +164,9 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 98,
-    "win_rate": 0.49,
-    "avg_r": 0.046,
+    "n": 99,
+    "win_rate": 0.495,
+    "avg_r": 0.051,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -172,7 +243,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 162.42,
-   "stop": 163.7491,
+   "stop": 164.0384,
    "targets": [
     165.0579,
     167.6958,
@@ -242,7 +313,7 @@
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 768.99,
-   "stop": 773.6569,
+   "stop": 781.6186,
    "targets": [
     781.6186,
     794.2471,
@@ -288,7 +359,7 @@
    "status": "active",
    "progress": {
     "tp1": true,
-    "tp2": false
+    "tp2": true
    },
    "source": "bot.py",
    "strategy_version": 6,
@@ -304,9 +375,9 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 98,
-    "win_rate": 0.49,
-    "avg_r": 0.046,
+    "n": 99,
+    "win_rate": 0.495,
+    "avg_r": 0.051,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -453,7 +524,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 603.54,
-   "stop": 606.5442,
+   "stop": 607.2306,
    "targets": [
     614.6725,
     625.805,
@@ -504,76 +575,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-16T08:45:36.040320+00:00"
-  },
-  {
-   "id": "crypto-CRCL_USDT-2026-12-15T20:15:39.731497+00:00",
-   "market": "crypto",
-   "symbol": "CRCL_USDT",
-   "name": "CRCL",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 67,
-   "similar_cases": {
-    "n": 98,
-    "win_rate": 0.49,
-    "avg_r": 0.046,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 40.83,
-   "stop": 41.6038,
-   "targets": [
-    39.8627,
-    38.8954,
-    37.6057
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 41.7 강한 추세 (+2)",
-    "1H EMA20 기울기 -2.05% (+1)",
-    "15M 캔들 몸통 0.63 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 74
-   },
-   "dissent": "1시간봉 RSI가 이미 33.9로 과매도 근접하여 추가 하락 여력이 부족하다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 72,
-     "reason": "거래량이 크게 부족하고 이미 7% 급락해 반등 리스크가 큽니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "24h 급락 후 거래량 미증가로 추격 숏 리스크 높음"
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "1시간봉 RSI가 이미 33.9로 과매도 근접하여 추가 하락 여력이 부족하다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 52,
-     "reason": "과거 698건 학습: 이길 확률 52% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-15T20:15:39.731497+00:00"
   },
   {
    "id": "kr_stock-108490-2026-12-14",
