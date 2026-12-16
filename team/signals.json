@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-17T01:41:33+09:00",
+ "generated_at": "2026-12-17T01:46:52+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -12,6 +12,76 @@
   "kr_stock": 4
  },
  "signals": [
+  {
+   "id": "crypto-SOXS_USDT-2026-12-16T16:45:43.443577+00:00",
+   "market": "crypto",
+   "symbol": "SOXS_USDT",
+   "name": "SOXS",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 67,
+   "similar_cases": {
+    "n": 100,
+    "win_rate": 0.5,
+    "avg_r": 0.058,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 47.71,
+   "stop": 49.6823,
+   "targets": [
+    45.2446,
+    42.7792,
+    39.492
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 28.0 강한 추세 (+2)",
+    "1H EMA20 기울기 -2.93% (+1)",
+    "15M 캔들 몸통 0.81 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 65
+   },
+   "dissent": "1시간 RSI가 34.3으로 과매도 구간에 임박하여 추격 숏 매도가 위험합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 35,
+     "reason": "거래량이 동반되지 않았고 24시간 급락 후 추격 진입 우려가 있음"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "24시간 급락 후 추격 숏이므로 리스크 대비 수익 구조가 불리함."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1시간 RSI가 34.3으로 과매도 구간에 임박하여 추격 숏 매도가 위험합니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 56,
+     "reason": "과거 716건 학습: 이길 확률 56% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-16T16:45:43.443577+00:00"
+  },
   {
    "id": "crypto-XAG_USDT-2026-12-16T14:50:47.055105+00:00",
    "market": "crypto",
@@ -172,7 +242,7 @@
    "rule_score": 5,
    "rule_score_max": 6,
    "entry": 0.187,
-   "stop": 0.1861,
+   "stop": 0.1859,
    "targets": [
     0.1828,
     0.1786,
@@ -236,9 +306,9 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 99,
-    "win_rate": 0.495,
-    "avg_r": 0.051,
+    "n": 100,
+    "win_rate": 0.5,
+    "avg_r": 0.058,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -298,77 +368,6 @@
    "created_at": "2026-12-16T14:15:43.408809+00:00"
   },
   {
-   "id": "crypto-ZEC_USDT-2026-12-16T11:50:35.797405+00:00",
-   "market": "crypto",
-   "symbol": "ZEC_USDT",
-   "name": "ZEC",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 67,
-   "similar_cases": {
-    "n": 99,
-    "win_rate": 0.495,
-    "avg_r": 0.051,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 613.95,
-   "stop": 610.0817,
-   "targets": [
-    597.329,
-    580.708,
-    558.5466
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (SHORT)",
-    "1H ADX 35.3 강한 추세 (+2)",
-    "1H EMA20 기울기 -0.76% (+1)",
-    "15M 캔들 몸통 0.70 (+1)"
-   ],
-   "votes": {
-    "for": 3,
-    "against": 1,
-    "valid": 4,
-    "verdict": "APPROVE",
-    "avg_confidence": 74
-   },
-   "dissent": "강한 추세와 지표 정렬로 숏 진입 조건이 충분히 충족되었습니다.",
-   "members": {
-    "Gemini": {
-     "decision": "ENTER",
-     "confidence": 85,
-     "reason": "강한 추세와 BTC 방향성 일치하며 리스크 대비 보상 비율이 양호합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "거래량 급증 부재와 낮은 승률로 추격 매도 리스크가 큼"
-    },
-    "반론위원": {
-     "decision": "ENTER",
-     "confidence": 85,
-     "reason": "강한 추세와 지표 정렬로 숏 진입 조건이 충분히 충족되었습니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 51,
-     "reason": "과거 710건 학습: 이길 확률 51% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-16T11:50:35.797405+00:00"
-  },
-  {
    "id": "crypto-XRP_USDT-2026-12-16T11:45:37.826139+00:00",
    "market": "crypto",
    "symbol": "XRP_USDT",
@@ -378,15 +377,15 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 99,
-    "win_rate": 0.495,
-    "avg_r": 0.051,
+    "n": 100,
+    "win_rate": 0.5,
+    "avg_r": 0.058,
     "basis": "v6"
    },
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.736,
-   "stop": 0.7287,
+   "stop": 0.728,
    "targets": [
     0.7251,
     0.7142,
@@ -449,15 +448,15 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 99,
-    "win_rate": 0.495,
-    "avg_r": 0.051,
+    "n": 100,
+    "win_rate": 0.5,
+    "avg_r": 0.058,
     "basis": "v6"
    },
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.1158,
-   "stop": 0.1141,
+   "stop": 0.114,
    "targets": [
     0.1142,
     0.1127,
