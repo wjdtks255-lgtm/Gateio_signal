@@ -27,13 +27,13 @@ TIMEOUT = 60
 KEEP_DAYS = 120
 
 ROLES = [
-    {"key": "biz", "name": "기업 담당", "provider": "gemini",
+    {"key": "biz", "name": "기업 담당", "provider": "gemini", "backup": ["groq-alt", "gemini-lite"],
      "ask": "이 회사에 오늘 실제로 새 재료(공시·수주·실적·정책·목표주가)가 있었는지, 시그널 근거가 자료로 뒷받침되는지 본다."},
-    {"key": "quant", "name": "퀀트 담당", "provider": "groq",
+    {"key": "quant", "name": "퀀트 담당", "provider": "groq", "backup": ["groq-alt"],
      "ask": "가격 흐름(최근 5·20거래일 등락, 석 달 최고가 대비 위치, 거래량 배수)과 과거 비슷한 사례 성적으로 지금 진입이 유리한지 본다."},
-    {"key": "macro", "name": "거시 담당", "provider": "openrouter",
+    {"key": "macro", "name": "거시 담당", "provider": "openrouter", "backup": ["groq-alt", "gemini-lite"],
      "ask": "코스피·코스닥 흐름이 이 시그널에 우호적인지 본다."},
-    {"key": "risk", "name": "위험 담당", "provider": "gemini-lite",
+    {"key": "risk", "name": "위험 담당", "provider": "gemini-lite", "backup": ["groq-alt"],
      "ask": "반대 의견 담당이다. 이 시그널이 틀릴 수 있는 이유(추격 매수, 손절 폭, 공시 주의, 시장 약세)를 가장 강하게 찾는다."},
 ]
 
@@ -172,6 +172,9 @@ def call(provider, system, prompt):
         return model, "".join(p.get("text", "") for p in parts if not p.get("thought"))
     if provider == "groq":
         key, url, models = os.getenv("GROQ_API_KEY"), "https://api.groq.com/openai/v1/chat/completions", [os.getenv("KR_GROQ_MODEL", "openai/gpt-oss-120b")]
+    elif provider == "groq-alt":
+        # 다른 담당이 한도(429)에 걸렸을 때 쓰는 예비 모델
+        key, url, models = os.getenv("GROQ_API_KEY"), "https://api.groq.com/openai/v1/chat/completions", [os.getenv("KR_GROQ_ALT_MODEL", "llama-3.3-70b-versatile")]
     else:
         key, url = os.getenv("OPENROUTER_API_KEY"), "https://openrouter.ai/api/v1/chat/completions"
         models = [m for m in os.getenv("KR_OPENROUTER_MODELS", "").split(",") if m] or openrouter_free()
@@ -260,12 +263,19 @@ def review(sig, rt, idx, dry=False):
     def one(role):
         if dry:
             return role, {"stance": "찬성", "point": "(시험 실행)", "claims": [{"text": f"현재 기준가는 {ev[0][1].split('기준가 ')[1].split('원')[0]}원입니다 [e1]", "cites": ["e1"]}]}, "dry"
-        try:
-            model, text = call(role["provider"], SYSTEM.format(**role), prompt)
-            return role, parse(text), model
-        except Exception as e:
-            print(role["name"], "실패:", str(e)[:200])
-            return role, None, None
+        # 본 담당 모델이 한도에 걸리거나 답이 깨지면 예비 모델 순서대로 다시 묻는다
+        for i, prov in enumerate([role["provider"]] + role.get("backup", [])):
+            if i:
+                time.sleep(3 + 2 * ROLES.index(role))  # 같은 무료 한도를 한꺼번에 두드리지 않게
+            try:
+                model, text = call(prov, SYSTEM.format(**role), prompt)
+                d = parse(text)
+                if d:
+                    return role, d, model
+                print(role["name"], prov, "답 형식 오류")
+            except Exception as e:
+                print(role["name"], prov, "실패:", str(e)[:200])
+        return role, None, None
     with ThreadPoolExecutor(4) as pool:
         res = list(pool.map(one, ROLES))
     members, yes, no = [], 0, 0
