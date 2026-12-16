@@ -175,7 +175,26 @@ def _call_gemini_text(model: str, system: str, prompt: str) -> Optional[str]:
 # OpenAI 직접 호출(GPT 위원) 추론 강도. GPT-6 계열 추론 모델은 추론 강도가 none 일 때만
 # temperature 를 받고, 그 밖에는 temperature 를 보내면 400(unsupported_parameter)으로 거부한다.
 # 기본 none(빠르고 싸고 temperature 0.2 유지). 빈 값이면 reasoning_effort·temperature 둘 다 보내지 않는다.
+# 주의: none 을 받는 모델은 GPT-6 Luna·Sol·6.1 Terra 등이고, GPT-6 Astra 계열(6.3 Astra 포함)·6.1 Sol 은
+# none 을 400 으로 거부한다. GPT_MODEL 을 바꿀 때는 GPT_REASONING_EFFORT 도 그 모델이 받는 값(예: low)으로 맞출 것.
+# 맞추지 않아도 아래 _call_openai_style 이 거부를 감지하면 두 파라미터를 빼고 한 번 다시 시도한다.
 GPT_REASONING_EFFORT = os.getenv("GPT_REASONING_EFFORT", "none").strip()
+# 추론 강도·temperature 를 거부한 OpenAI 모델 (같은 실행 안에서 다시 400 을 맞지 않도록 기억)
+_openai_no_sampling_models: set = set()
+
+
+def _rejects_sampling(response: Any) -> bool:
+    """400 응답이 reasoning_effort 나 temperature 값·파라미터 거부인지."""
+    if response.status_code != 400:
+        return False
+    try:
+        err = (response.json() or {}).get("error") or {}
+    except Exception:
+        err = {}
+    param = str(err.get("param") or "")
+    text = (str(err.get("message") or "") + " " + response.text[:500]).lower()
+    return param in ("reasoning_effort", "temperature") or (
+        ("reasoning_effort" in text or "temperature" in text) and "unsupported" in text)
 
 
 def _call_openai_style(url: str, key: str, label: str, model: str,
@@ -190,12 +209,21 @@ def _call_openai_style(url: str, key: str, label: str, model: str,
     }
     if not openai_direct:
         body["temperature"] = 0.2          # Groq·OpenRouter: 기존 동작 그대로
-    elif GPT_REASONING_EFFORT:
+    elif GPT_REASONING_EFFORT and model not in _openai_no_sampling_models:
         body["reasoning_effort"] = GPT_REASONING_EFFORT
         if GPT_REASONING_EFFORT == "none":
             body["temperature"] = 0.2      # 추론 none 일 때만 sampling 파라미터 허용
     response = requests.post(url, headers={"Authorization": f"Bearer {key}"},
                              json=body, timeout=timeout)
+    if openai_direct and ("reasoning_effort" in body or "temperature" in body) and _rejects_sampling(response):
+        # 모델이 이 추론 강도(예: Astra 의 none)나 temperature 를 거부 → 둘 다 빼고 한 번만 재시도
+        logging.warning("%s(%s) reasoning_effort=%s 거부 → 파라미터 없이 재시도 (GPT_REASONING_EFFORT 를 모델에 맞출 것): %s",
+                        label, model, GPT_REASONING_EFFORT, response.text[:200])
+        _openai_no_sampling_models.add(model)
+        body.pop("reasoning_effort", None)
+        body.pop("temperature", None)
+        response = requests.post(url, headers={"Authorization": f"Bearer {key}"},
+                                 json=body, timeout=timeout)
     if response.status_code != 200:
         logging.warning("%s(%s) 응답 오류: %s %s", label, model, response.status_code, response.text[:300])
         raise _http_error(response.status_code)
