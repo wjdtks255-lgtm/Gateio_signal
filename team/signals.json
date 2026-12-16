@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-17T02:46:27+09:00",
+ "generated_at": "2026-12-17T02:51:17+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 7,
   "kr_stock": 4
  },
  "signals": [
@@ -223,77 +223,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-16T16:45:43.443577+00:00"
-  },
-  {
-   "id": "crypto-XAG_USDT-2026-12-16T14:50:47.055105+00:00",
-   "market": "crypto",
-   "symbol": "XAG_USDT",
-   "name": "XAG",
-   "direction": "short",
-   "grade": "A",
-   "grade_at_entry": "A",
-   "score": 100,
-   "similar_cases": {
-    "n": 44,
-    "win_rate": 0.591,
-    "avg_r": 0.47,
-    "basis": "v5~v6"
-   },
-   "rule_score": 6,
-   "rule_score_max": 6,
-   "entry": 42.01,
-   "stop": 41.9072,
-   "targets": [
-    41.4639,
-    40.9178,
-    40.1896
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 25.8 강한 추세 (+2)",
-    "거래량 급증 1.91배 (+2)",
-    "1H EMA20 기울기 -0.44% (+1)",
-    "15M 캔들 몸통 0.72 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 1,
-    "valid": 2,
-    "verdict": "APPROVE",
-    "avg_confidence": 74
-   },
-   "dissent": null,
-   "members": {
-    "Gemini": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "50배 레버리지에 손절폭 대비 수익 구조가 취약하고, 최근 동일 방향 전략의 승률이 50% 미만으로 기대수익이 낮음."
-    },
-    "반론위원": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 62,
-     "reason": "과거 714건 학습: 이길 확률 62% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-16T14:50:47.055105+00:00"
   },
   {
    "id": "crypto-KAITO_USDT-2026-12-16T14:45:42.386939+00:00",
