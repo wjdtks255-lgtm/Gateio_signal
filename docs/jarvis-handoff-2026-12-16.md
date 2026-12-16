@@ -228,12 +228,16 @@ PR #141(클로드·GPT 위원)은 `ai_committee.py`만 변경했고, workflows �
 
 PR #141: 클로드·GPT 위원 추가 (기본 비활성+기록 전용), 브랜치 `jarvis/claude-gpt-voters`, 변경 파일 `ai_committee.py` 1개.
 
-- 기본 비활성인지: `AI_DISABLED_VOTERS` 기본값에 `claude,gpt`가 포함돼, 키를 등록해도 변수를 바꾸기 전에는 호출이 없어야 한다.
+- 기본 비활성인지: 유료 위원(`claude`, `gpt`)은 `AI_PAID_ENABLED`에 이름이 있을 때만 켜진다. `AI_DISABLED_VOTERS`(무료 위원 전용, 기본 `gptoss,deepseek`)를 어떻게 바꿔도 켜지지 않는다. (PR #148에서 변경)
 - 기록 전용인지: `AI_SHADOW_VOTERS` 기본값 `claude,gpt`로, 켜도 판정·가중 다수결·평균 확신도에서 제외되고 기록과 성적표에만 쌓이며 메시지에 [기록 전용] 표시가 붙어야 한다.
 - 유료 호출 상한: `AI_PAID_MAX_PER_RUN`(기본 20)이 동작하고, 키가 없으면 조용히 건너뛰는지.
 - 기존 위원 동작과 기록 열 순서가 바뀌지 않았는지 (새 위원은 명단 맨 뒤).
 - 모델 ID 기본값(`CLAUDE_MODEL`, `GPT_MODEL` 환경변수로 교체 가능)이 키 등록 시점 콘솔의 현재 모델과 맞는지. 실제 키 호출 테스트는 아직 안 됐으므로 첫 실행 로그로 응답 형식을 확인할 것.
-- 기록 전용으로 켜는 방법: Variables의 `AI_DISABLED_VOTERS` 설정에서 `claude,gpt`만 제외한다. 승격(판정 반영)은 성적표 비교 후 사용자 결정으로만 한다.
+- 기록 전용으로 켜는 방법: Variables에 `AI_PAID_ENABLED`를 `claude,gpt`(또는 하나만)로 등록하고, `main.yml` 봇 실행 단계 env에 아래 줄을 키 전달 두 줄(4절)과 함께 별도 PR로 추가한다. 이 줄이 없으면 변수를 등록해도 켜지지 않는다. 승격(판정 반영)은 성적표 비교 후 사용자 결정으로만 한다.
+  ```yaml
+          AI_PAID_ENABLED: ${{ vars.AI_PAID_ENABLED || '' }}
+  ```
+- GPT 모델을 바꿀 때: `GPT_MODEL`을 GPT-6 Astra 계열(6.3 Astra 포함)이나 6.1 Sol로 바꾸면 기본 추론 강도 `none`이 거부된다. `GPT_REASONING_EFFORT`도 그 모델이 받는 값(예: `low`)으로 맞춘다. 맞추지 않으면 코드가 거부를 감지해 파라미터 없이 한 번 재시도한다(로그에 경고).
 
 ## 원칙 (공통)
 
