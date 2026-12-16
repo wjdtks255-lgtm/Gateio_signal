@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-16T19:01:59+09:00",
+ "generated_at": "2026-12-16T19:11:21+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,81 +8,10 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 6,
   "kr_stock": 4
  },
  "signals": [
-  {
-   "id": "crypto-ONDO_USDT-2026-12-16T09:10:40.354408+00:00",
-   "market": "crypto",
-   "symbol": "ONDO_USDT",
-   "name": "ONDO",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 50,
-   "similar_cases": {
-    "n": 59,
-    "win_rate": 0.475,
-    "avg_r": 0.07,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 0.1985,
-   "stop": 0.1981,
-   "targets": [
-    0.1947,
-    0.1908,
-    0.1857
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (SHORT)",
-    "1H ADX 22.7 (+1)",
-    "1H EMA20 기울기 -0.52% (+1)",
-    "15M 캔들 몸통 0.71 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 66
-   },
-   "dissent": "RSI가 이미 40 미만으로 과매도권에 진입해 있어 추가 하락 여력이 부족합니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 40,
-     "reason": "승률과 수익팩터가 낮고 ADX가 약해 숏 진입 근거가 부족합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "ADX 22.7로 추세 강도가 약하고 거래량 증가가 미미하며, 최근 숏 전략의 승률이 45.9%로 부진하여 리스크가 큼."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "RSI가 이미 40 미만으로 과매도권에 진입해 있어 추가 하락 여력이 부족합니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 52,
-     "reason": "과거 706건 학습: 이길 확률 52% (평균 49%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-16T09:10:40.354408+00:00"
-  },
   {
    "id": "crypto-MSTR_USDT-2026-12-16T09:00:56.949981+00:00",
    "market": "crypto",
@@ -93,9 +22,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 59,
-    "win_rate": 0.475,
-    "avg_r": 0.07,
+    "n": 60,
+    "win_rate": 0.483,
+    "avg_r": 0.08,
     "basis": "v6"
    },
    "rule_score": 3,
@@ -444,9 +373,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 59,
-    "win_rate": 0.475,
-    "avg_r": 0.07,
+    "n": 60,
+    "win_rate": 0.483,
+    "avg_r": 0.08,
     "basis": "v6"
    },
    "rule_score": 3,
