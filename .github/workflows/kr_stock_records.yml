@@ -5,6 +5,12 @@ name: KR stock records
 on:
   schedule:
     - cron: '22,52 0-7 * * 1-5'   # 한국시간 09:22 ~ 16:52 평일, 30분마다
+  # 예약 실행은 GitHub 사정으로 자주 건너뛰어짐 → 자주 도는 자동매매 워크플로가
+  # 끝날 때마다 깨우되, 아래 가드가 장중 시간대와 30분 간격을 검사한다.
+  # (클로드 브리핑 작업이 깨워 주던 구조를 대체해 토큰 소진 시에도 갱신이 멈추지 않게 함)
+  workflow_run:
+    workflows: ["Account Bot & Auto Trader"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -21,15 +27,45 @@ jobs:
     env:
       BRANCH: claude/stock-morning-briefing-signals-ev46gr
     steps:
-      - uses: actions/checkout@v4
+      - id: guard
+        run: |
+          run=true
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            dow=$(TZ=Asia/Seoul date +%u)
+            hour=$(TZ=Asia/Seoul date +%H)
+            if [ "$dow" -gt 5 ] || [ "$hour" -lt 9 ] || [ "$hour" -gt 16 ]; then
+              run=false
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "bucket=$(( $(date +%s) / 1800 ))" >> "$GITHUB_OUTPUT"
+      - id: seen
+        if: steps.guard.outputs.run == 'true' && github.event_name == 'workflow_run'
+        uses: actions/cache/restore@v4
+        with:
+          path: .kr_records_gate
+          key: kr-records-gate-${{ steps.guard.outputs.bucket }}
+          lookup-only: true
+      - id: decide
+        run: |
+          if [ "${{ steps.guard.outputs.run }}" = "true" ] && [ "${{ steps.seen.outputs.cache-hit }}" != "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.decide.outputs.run == 'true'
+        uses: actions/checkout@v4
         with:
           ref: ${{ env.BRANCH }}
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - if: steps.decide.outputs.run == 'true'
+        uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run: python3 kr_stock/update_records.py
+      - if: steps.decide.outputs.run == 'true'
+        run: python3 kr_stock/update_records.py
       - name: Commit if changed
+        if: steps.decide.outputs.run == 'true'
         run: |
           git diff --quiet kr_stock/signals.json kr_stock/reports_index.json && { echo "no change"; exit 0; }
           git config user.name "github-actions[bot]"
@@ -41,3 +77,11 @@ jobs:
             sleep $((i * 5))
           done
           exit 1
+      - if: steps.decide.outputs.run == 'true' && github.event_name == 'workflow_run'
+        run: echo ok > .kr_records_gate
+      - if: steps.decide.outputs.run == 'true' && github.event_name == 'workflow_run'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .kr_records_gate
+          key: kr-records-gate-${{ steps.guard.outputs.bucket }}
