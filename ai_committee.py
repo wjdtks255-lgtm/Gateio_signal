@@ -6,6 +6,7 @@ AI 위원회 v2 (1단계: 참고·기록 전용) - 5명 위원회
   / OpenRouter 무료 모델(DeepSeek 우선, 없으면 다른 회사 무료 모델 자동 선택)
   / 반론 위원(Gemini Flash-Lite, 약점 찾기 전담)
 - 클로드(Anthropic API)·GPT(OpenAI API) 위원은 기본 비활성 + 기록 전용(shadow)으로 준비만 돼 있다.
+  켜는 스위치는 AI_PAID_ENABLED 하나뿐이다(AI_DISABLED_VOTERS 로는 켜지지 않음).
   켜도 판정·가중 다수결에는 들어가지 않고 기록만 쌓이며, 성적 비교 후 승격은 별도 결정이다.
 - 각 위원은 "진입/보류 + 확신도 + 근거"를 내고, 결과는 텔레그램 메시지와 ai_trades.csv 에 기록됩니다.
 - 시그널 진입 여부에는 영향을 주지 않습니다.
@@ -88,7 +89,13 @@ PROVIDER_KEYS = {"gemini": GEMINI_API_KEY, "groq": GROQ_API_KEY, "openrouter": O
 #   gptoss  : 진입 평균 -0.11R / 보류 평균 +0.11R
 #   deepseek: 진입 평균 -0.10R / 보류 평균 +0.09R  (OpenRouter 무료 모델)
 # 다시 켜려면 저장소 변수 AI_DISABLED_VOTERS 를 빈 값이 아닌 다른 값(예: none)으로.
-AI_DISABLED_VOTERS = {v.strip() for v in (os.getenv("AI_DISABLED_VOTERS") or "gptoss,deepseek,claude,gpt").split(",") if v.strip()}
+# 주의: 이 변수는 무료 위원 끄기 전용. 유료 위원은 아래 AI_PAID_ENABLED 로만 켜진다.
+_DISABLED_RAW = {v.strip() for v in (os.getenv("AI_DISABLED_VOTERS") or "gptoss,deepseek").split(",") if v.strip()}
+# 유료 위원(클로드·GPT): AI_DISABLED_VOTERS 를 바꿔도(none 포함) 켜지지 않도록 별도 허용 목록으로만 켠다.
+# 켜려면 AI_PAID_ENABLED 에 위원 이름을 쉼표로 (예: claude,gpt). 비어 있으면 둘 다 꺼짐.
+PAID_VOTERS = {"claude", "gpt"}
+AI_PAID_ENABLED = {v.strip() for v in (os.getenv("AI_PAID_ENABLED") or "").split(",") if v.strip()} & PAID_VOTERS
+AI_DISABLED_VOTERS = _DISABLED_RAW | (PAID_VOTERS - AI_PAID_ENABLED)
 # 기록 전용(shadow) 위원: 켜져 있어도 판정·가중 다수결·평균 확신도에 들어가지 않고 기록만 쌓임.
 # 성적표 비교 후 승격하려면 AI_SHADOW_VOTERS 를 빈 값이 아닌 다른 값(예: none)으로.
 AI_SHADOW_VOTERS = {v.strip() for v in (os.getenv("AI_SHADOW_VOTERS") or "claude,gpt").split(",") if v.strip()}
@@ -165,16 +172,28 @@ def _call_gemini_text(model: str, system: str, prompt: str) -> Optional[str]:
     return _call_gemini(model, system, prompt, json_mode=False)
 
 
+# OpenAI 직접 호출(GPT 위원) 추론 강도. GPT-6 계열 추론 모델은 추론 강도가 none 일 때만
+# temperature 를 받고, 그 밖에는 temperature 를 보내면 400(unsupported_parameter)으로 거부한다.
+# 기본 none(빠르고 싸고 temperature 0.2 유지). 빈 값이면 reasoning_effort·temperature 둘 다 보내지 않는다.
+GPT_REASONING_EFFORT = os.getenv("GPT_REASONING_EFFORT", "none").strip()
+
+
 def _call_openai_style(url: str, key: str, label: str, model: str,
-                       system: str, prompt: str, timeout: float = AI_TIMEOUT_SEC) -> Optional[str]:
-    body = {
+                       system: str, prompt: str, timeout: float = AI_TIMEOUT_SEC,
+                       openai_direct: bool = False) -> Optional[str]:
+    body: Dict[str, Any] = {
         "model": model,
-        "temperature": 0.2,
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ],
     }
+    if not openai_direct:
+        body["temperature"] = 0.2          # Groq·OpenRouter: 기존 동작 그대로
+    elif GPT_REASONING_EFFORT:
+        body["reasoning_effort"] = GPT_REASONING_EFFORT
+        if GPT_REASONING_EFFORT == "none":
+            body["temperature"] = 0.2      # 추론 none 일 때만 sampling 파라미터 허용
     response = requests.post(url, headers={"Authorization": f"Bearer {key}"},
                              json=body, timeout=timeout)
     if response.status_code != 200:
@@ -263,7 +282,7 @@ def _ask(provider: str, models: List[str], role: str, prompt: str) -> Dict[str, 
             elif provider == "openai":
                 text = _call_openai_style("https://api.openai.com/v1/chat/completions",
                                           OPENAI_API_KEY, "GPT", model, system, prompt,
-                                          timeout=timeout)
+                                          timeout=timeout, openai_direct=True)
             else:
                 text = _call_openai_style("https://openrouter.ai/api/v1/chat/completions",
                                           OPENROUTER_API_KEY, "OpenRouter", model, system, prompt,
