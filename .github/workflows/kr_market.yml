@@ -7,6 +7,10 @@ on:
     - cron: '22 22 * * 1-5'        # 한국시간 화~토 07:22 (미국장 마감 반영)
     - cron: '22,52 23 * * 0-4'     # 한국시간 평일 08:22, 08:52
     - cron: '22,52 0-7 * * 1-5'    # 한국시간 평일 09:22 ~ 16:52, 30분마다
+  # 예약 실행 누락 대비: 자주 도는 자동매매 워크플로 완료 시 깨우고 가드가 거른다
+  workflow_run:
+    workflows: ["Account Bot & Auto Trader"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -23,14 +27,44 @@ jobs:
     env:
       BRANCH: claude/stock-morning-briefing-signals-ev46gr
     steps:
-      - uses: actions/checkout@v4
+      - id: guard
+        run: |
+          run=true
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            dow=$(TZ=Asia/Seoul date +%u)
+            hour=$(TZ=Asia/Seoul date +%H)
+            if [ "$dow" -gt 5 ] || [ "$hour" -lt 7 ] || [ "$hour" -gt 16 ]; then
+              run=false
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "bucket=$(( $(date +%s) / 1800 ))" >> "$GITHUB_OUTPUT"
+      - id: seen
+        if: steps.guard.outputs.run == 'true' && github.event_name == 'workflow_run'
+        uses: actions/cache/restore@v4
+        with:
+          path: .kr_market_gate
+          key: kr-market-gate-${{ steps.guard.outputs.bucket }}
+          lookup-only: true
+      - id: decide
+        run: |
+          if [ "${{ steps.guard.outputs.run }}" = "true" ] && [ "${{ steps.seen.outputs.cache-hit }}" != "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.decide.outputs.run == 'true'
+        uses: actions/checkout@v4
         with:
           ref: ${{ env.BRANCH }}
-      - uses: actions/setup-python@v5
+      - if: steps.decide.outputs.run == 'true'
+        uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run: python3 kr_stock/market_data.py
+      - if: steps.decide.outputs.run == 'true'
+        run: python3 kr_stock/market_data.py
       - name: Commit if changed
+        if: steps.decide.outputs.run == 'true'
         run: |
           git diff --quiet kr_stock/market.json && { echo "no change"; exit 0; }
           git config user.name "github-actions[bot]"
@@ -42,3 +76,11 @@ jobs:
             sleep $((i * 5))
           done
           exit 1
+      - if: steps.decide.outputs.run == 'true' && github.event_name == 'workflow_run'
+        run: echo ok > .kr_market_gate
+      - if: steps.decide.outputs.run == 'true' && github.event_name == 'workflow_run'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .kr_market_gate
+          key: kr-market-gate-${{ steps.guard.outputs.bucket }}
