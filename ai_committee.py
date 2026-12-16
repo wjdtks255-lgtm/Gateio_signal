@@ -5,6 +5,8 @@ AI 위원회 v2 (1단계: 참고·기록 전용) - 5명 위원회
 - Gemini Flash(구글) / GPT-OSS 120B(OpenAI, Groq) / Qwen(알리바바, Groq)
   / OpenRouter 무료 모델(DeepSeek 우선, 없으면 다른 회사 무료 모델 자동 선택)
   / 반론 위원(Gemini Flash-Lite, 약점 찾기 전담)
+- 클로드(Anthropic API)·GPT(OpenAI API) 위원은 기본 비활성 + 기록 전용(shadow)으로 준비만 돼 있다.
+  켜도 판정·가중 다수결에는 들어가지 않고 기록만 쌓이며, 성적 비교 후 승격은 별도 결정이다.
 - 각 위원은 "진입/보류 + 확신도 + 근거"를 내고, 결과는 텔레그램 메시지와 ai_trades.csv 에 기록됩니다.
 - 시그널 진입 여부에는 영향을 주지 않습니다.
 - 이 파일에서 무슨 오류가 나도 bot.py 는 평소처럼 동작하도록 모든 공개 함수가 예외를 삼킵니다.
@@ -16,6 +18,7 @@ import json
 import logging
 import os
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -27,6 +30,8 @@ import requests
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 
 AI_TIMEOUT_SEC = 30          # 요청 한 번당 응답 대기 한도
 VOTER_BUDGET_SEC = 40        # 위원 한 명이 후보 모델들을 돌아가며 시도하는 총 시간 한도
@@ -69,14 +74,28 @@ VOTERS = [
      [os.getenv("SKEPTIC_MODEL", "gemini-flash-lite-latest")], "skeptic"),
     # 퀀트 위원: LLM 이 아니라 봇 자신의 지난 거래로 다시 배우는 계산식 (quant_voter.py, API 호출 없음)
     ("퀀트", "quant", "local", ["logistic"], "quant"),
+    # 유료 위원(기록 전용 준비): 기본 비활성. 기록 파일 열 순서를 지키려고 명단 맨 뒤에 둠.
+    # 작은 모델이 기본, 승격 시 환경변수로 큰 모델 지정 (예: CLAUDE_MODEL, GPT_MODEL).
+    ("Claude", "claude", "anthropic",
+     [os.getenv("CLAUDE_MODEL", "claude-haiku-5-5")], "normal"),
+    ("GPT", "gpt", "openai",
+     [os.getenv("GPT_MODEL", "gpt-6-luna")], "normal"),
 ]
-PROVIDER_KEYS = {"gemini": GEMINI_API_KEY, "groq": GROQ_API_KEY, "openrouter": OPENROUTER_API_KEY, "local": "on"}
+PROVIDER_KEYS = {"gemini": GEMINI_API_KEY, "groq": GROQ_API_KEY, "openrouter": OPENROUTER_API_KEY,
+                 "anthropic": ANTHROPIC_API_KEY, "openai": OPENAI_API_KEY, "local": "on"}
 # 호출하지 않을 위원(기록용 이름, 쉼표 구분). 명단(VOTERS)은 기록 파일 열 구성 때문에 그대로 두고 호출만 뺌.
 # 기본으로 뺀 위원: 12/12 기준 608건에서 '진입' 의견 거래가 '보류' 의견 거래보다 성과가 나빴던 위원
 #   gptoss  : 진입 평균 -0.11R / 보류 평균 +0.11R
 #   deepseek: 진입 평균 -0.10R / 보류 평균 +0.09R  (OpenRouter 무료 모델)
 # 다시 켜려면 저장소 변수 AI_DISABLED_VOTERS 를 빈 값이 아닌 다른 값(예: none)으로.
-AI_DISABLED_VOTERS = {v.strip() for v in (os.getenv("AI_DISABLED_VOTERS") or "gptoss,deepseek").split(",") if v.strip()}
+AI_DISABLED_VOTERS = {v.strip() for v in (os.getenv("AI_DISABLED_VOTERS") or "gptoss,deepseek,claude,gpt").split(",") if v.strip()}
+# 기록 전용(shadow) 위원: 켜져 있어도 판정·가중 다수결·평균 확신도에 들어가지 않고 기록만 쌓임.
+# 성적표 비교 후 승격하려면 AI_SHADOW_VOTERS 를 빈 값이 아닌 다른 값(예: none)으로.
+AI_SHADOW_VOTERS = {v.strip() for v in (os.getenv("AI_SHADOW_VOTERS") or "claude,gpt").split(",") if v.strip()}
+# 유료 제공처(anthropic/openai) 실행 1회당 호출 상한. 일일 상한은 제공처 콘솔의 지출 한도로 건다.
+AI_PAID_MAX_PER_RUN = int(os.getenv("AI_PAID_MAX_PER_RUN") or "20")
+_paid_calls = {"anthropic": 0, "openai": 0}
+_paid_lock = threading.Lock()
 
 AI_LOG_FILE = Path(os.getenv("AI_LOG_FILE", "ai_trades.csv"))
 AI_LOG_FIELDS = [
@@ -164,6 +183,26 @@ def _call_openai_style(url: str, key: str, label: str, model: str,
     return response.json()["choices"][0]["message"].get("content") or ""
 
 
+def _call_anthropic(model: str, system: str, prompt: str,
+                    timeout: float = AI_TIMEOUT_SEC) -> Optional[str]:
+    body = {
+        "model": model,
+        "max_tokens": 300,
+        "temperature": 0.2,
+        "system": system,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    response = requests.post(
+        "https://api.anthropic.com/v1/messages",
+        headers={"x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01"},
+        json=body, timeout=timeout)
+    if response.status_code != 200:
+        logging.warning("Claude(%s) 응답 오류: %s %s", model, response.status_code, response.text[:300])
+        raise _http_error(response.status_code)
+    blocks = response.json().get("content", [])
+    return "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
+
+
 # 위원회에 이미 있는 회사(OpenAI·알리바바·구글)는 피하고, 다른 회사 모델을 우선
 OPENROUTER_PREFERENCE = ["deepseek/", "mistralai/", "meta-llama/", "z-ai/", "moonshotai/",
                          "minimax/", "nvidia/", "microsoft/"]
@@ -194,6 +233,11 @@ def _openrouter_free_models() -> List[str]:
 def _ask(provider: str, models: List[str], role: str, prompt: str) -> Dict[str, Any]:
     """성공하면 투표, 실패하면 {"error": 이유} 를 돌려줌."""
     system = SKEPTIC_PROMPT if role == "skeptic" else NORMAL_PROMPT
+    if provider in _paid_calls:
+        with _paid_lock:
+            if _paid_calls[provider] >= AI_PAID_MAX_PER_RUN:
+                return {"error": "유료 호출 상한"}
+            _paid_calls[provider] += 1
     error = "응답 없음"
     candidates = [m.strip() for m in models if m.strip()]
     if provider == "openrouter" and candidates == ["auto"]:
@@ -214,6 +258,12 @@ def _ask(provider: str, models: List[str], role: str, prompt: str) -> Dict[str, 
             elif provider == "groq":
                 text = _call_openai_style("https://api.groq.com/openai/v1/chat/completions",
                                           GROQ_API_KEY, "Groq", model, system, prompt, timeout=timeout)
+            elif provider == "anthropic":
+                text = _call_anthropic(model, system, prompt, timeout=timeout)
+            elif provider == "openai":
+                text = _call_openai_style("https://api.openai.com/v1/chat/completions",
+                                          OPENAI_API_KEY, "GPT", model, system, prompt,
+                                          timeout=timeout)
             else:
                 text = _call_openai_style("https://openrouter.ai/api/v1/chat/completions",
                                           OPENROUTER_API_KEY, "OpenRouter", model, system, prompt,
@@ -302,8 +352,11 @@ def _review(signal: Dict[str, Any]) -> Dict[str, Any]:
         if vote:
             vote["weight"] = float((scores.get(slug) or {}).get("weight", 1.0))
             vote["status"] = (scores.get(slug) or {}).get("status", "평가 중")
+            vote["shadow"] = slug in AI_SHADOW_VOTERS
 
-    valid = [vote for vote in votes.values() if vote and "decision" in vote]
+    # 기록 전용 위원은 판정 계산에서 제외 (기록과 성적표에만 남음)
+    valid = [vote for vote in votes.values()
+             if vote and "decision" in vote and not vote.get("shadow")]
     enter = sum(1 for vote in valid if vote["decision"] == "ENTER")
     # 가중 다수결: 성적 좋은 위원의 표는 무겁게, 벤치(가중치 0) 위원의 표는 세지 않음
     w_yes = round(sum(v["weight"] for v in valid if v["decision"] == "ENTER"), 2)
@@ -319,7 +372,8 @@ def _review(signal: Dict[str, Any]) -> Dict[str, Any]:
     else:
         verdict = "SPLIT"
     avg_conf = round(sum(vote["confidence"] for vote in valid) / len(valid)) if valid else 0
-    return {"verdict": verdict, "enter": enter, "valid": len(valid), "total": len(active),
+    total = sum(1 for _n, slug, *_ in active if slug not in AI_SHADOW_VOTERS)
+    return {"verdict": verdict, "enter": enter, "valid": len(valid), "total": total,
             "avg_confidence": avg_conf, "votes": votes, "weighted_yes": w_yes, "weighted_no": w_no}
 
 
@@ -351,7 +405,9 @@ def _format_block(review: Dict[str, Any]) -> str:
         label = "진입" if vote["decision"] == "ENTER" else "보류"
         shown = html.escape(vote.get("label", name))
         tag = ""
-        if vote.get("status") == "벤치":
+        if vote.get("shadow"):
+            tag = " [기록 전용]"
+        elif vote.get("status") == "벤치":
             tag = " [벤치]"
         elif "weight" in vote and vote["weight"] != 1.0:
             tag = f" [가중 {vote['weight']:.1f}]"
