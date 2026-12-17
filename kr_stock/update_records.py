@@ -66,7 +66,10 @@ def trading_days_after(start, end, hol):
 
 
 def num(s):
-    return float(str(s).replace(",", ""))
+    try:
+        return float(str(s).replace(",", ""))
+    except ValueError:   # 장 시작 전 시세는 시가 등이 '-' 로 온다
+        return 0.0
 
 
 def fetch(kind, codes):
