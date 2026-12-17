@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-17T09:12:20+09:00",
+ "generated_at": "2026-12-17T09:17:01+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -51,6 +51,78 @@
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/8003d75df9ab35874bab3d13f3c33aa0de09c089/kr_stock/reports/2026-12-17/0851_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-17T08:47:00+09:00"
+  },
+  {
+   "id": "crypto-FARTCOIN_USDT-2026-12-17T00:16:00.763450+00:00",
+   "market": "crypto",
+   "symbol": "FARTCOIN_USDT",
+   "name": "FARTCOIN",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 83,
+   "similar_cases": {
+    "n": 30,
+    "win_rate": 0.433,
+    "avg_r": -0.069,
+    "basis": "v5~v6"
+   },
+   "rule_score": 5,
+   "rule_score_max": 6,
+   "entry": 0.0634,
+   "stop": 0.0616,
+   "targets": [
+    0.0657,
+    0.068,
+    0.071
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 33.8 강한 추세 (+2)",
+    "거래량 증가 1.45배 (+1)",
+    "1H EMA20 기울기 +2.41% (+1)",
+    "15M 캔들 몸통 0.56 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 80
+   },
+   "dissent": "승률 40.3%와 수익팩터 0.65로 전략의 과거 성과가 너무 부진하다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략 승률이 40% 미만이고 수익 팩터가 낮아 진입을 거부합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "최근 롱 전략 성과가 부진하고 24시간 급등 후 추격 진입 위험이 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "승률 40.3%와 수익팩터 0.65로 전략의 과거 성과가 너무 부진하다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 45,
+     "reason": "과거 726건 학습: 이길 확률 45% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-17T00:16:00.763450+00:00"
   },
   {
    "id": "crypto-ANT_USDT-2026-12-16T22:30:47.244331+00:00",
@@ -203,9 +275,9 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 106,
-    "win_rate": 0.5,
-    "avg_r": 0.066,
+    "n": 107,
+    "win_rate": 0.505,
+    "avg_r": 0.08,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -423,7 +495,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 610.73,
-   "stop": 630.7757,
+   "stop": 630.7913,
    "targets": [
     624.1132,
     637.4964,
@@ -474,76 +546,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-16T18:00:57.197509+00:00"
-  },
-  {
-   "id": "crypto-SOXS_USDT-2026-12-16T16:45:43.443577+00:00",
-   "market": "crypto",
-   "symbol": "SOXS_USDT",
-   "name": "SOXS",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 67,
-   "similar_cases": {
-    "n": 106,
-    "win_rate": 0.5,
-    "avg_r": 0.066,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 47.71,
-   "stop": 43.7112,
-   "targets": [
-    45.2446,
-    42.7792,
-    39.492
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 28.0 강한 추세 (+2)",
-    "1H EMA20 기울기 -2.93% (+1)",
-    "15M 캔들 몸통 0.81 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 65
-   },
-   "dissent": "1시간 RSI가 34.3으로 과매도 구간에 임박하여 추격 숏 매도가 위험합니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 35,
-     "reason": "거래량이 동반되지 않았고 24시간 급락 후 추격 진입 우려가 있음"
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "24시간 급락 후 추격 숏이므로 리스크 대비 수익 구조가 불리함."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "1시간 RSI가 34.3으로 과매도 구간에 임박하여 추격 숏 매도가 위험합니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 56,
-     "reason": "과거 716건 학습: 이길 확률 56% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": true
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-16T16:45:43.443577+00:00"
   },
   {
    "id": "kr_stock-034730-2026-12-14",
