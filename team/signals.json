@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-17T10:12:11+09:00",
+ "generated_at": "2026-12-17T10:18:00+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -51,6 +51,78 @@
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/8003d75df9ab35874bab3d13f3c33aa0de09c089/kr_stock/reports/2026-12-17/0851_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-17T08:47:00+09:00"
+  },
+  {
+   "id": "crypto-EVAA_USDT-2026-12-17T01:15:56.440145+00:00",
+   "market": "crypto",
+   "symbol": "EVAA_USDT",
+   "name": "EVAA",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 83,
+   "similar_cases": {
+    "n": 32,
+    "win_rate": 0.406,
+    "avg_r": -0.086,
+    "basis": "v6"
+   },
+   "rule_score": 5,
+   "rule_score_max": 6,
+   "entry": 0.4827,
+   "stop": 0.5014,
+   "targets": [
+    0.4594,
+    0.436,
+    0.4049
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 25.8 강한 추세 (+2)",
+    "거래량 증가 1.14배 (+1)",
+    "1H EMA20 기울기 -0.60% (+1)",
+    "15M 캔들 몸통 0.75 (+1)"
+   ],
+   "votes": {
+    "for": 3,
+    "against": 0,
+    "valid": 3,
+    "verdict": "APPROVE",
+    "avg_confidence": 76
+   },
+   "dissent": "모든 지표가 정렬되어 결정적 약점이 없으므로 숏 진입을 허용한다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 82,
+     "reason": "추세 정렬과 ADX 조건이 우수하며 보상 대비 손절 비율이 양호함."
+    },
+    "Qwen": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "반론위원": {
+     "decision": "ENTER",
+     "confidence": 85,
+     "reason": "모든 지표가 정렬되어 결정적 약점이 없으므로 숏 진입을 허용한다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 61,
+     "reason": "과거 729건 학습: 이길 확률 61% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-17T01:15:56.440145+00:00"
   },
   {
    "id": "crypto-BLESS_USDT-2026-12-17T00:40:37.151122+00:00",
@@ -276,9 +348,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 60,
-    "win_rate": 0.4,
-    "avg_r": -0.211,
+    "n": 61,
+    "win_rate": 0.41,
+    "avg_r": -0.182,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -406,76 +478,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-16T20:45:35.666708+00:00"
-  },
-  {
-   "id": "crypto-LITE_USDT-2026-12-16T18:00:57.197509+00:00",
-   "market": "crypto",
-   "symbol": "LITE_USDT",
-   "name": "LITE",
-   "direction": "long",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 60,
-    "win_rate": 0.4,
-    "avg_r": -0.211,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 610.73,
-   "stop": 631.6959,
-   "targets": [
-    624.1132,
-    637.4964,
-    655.3406
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 28.0 강한 추세 (+2)",
-    "1H EMA20 기울기 +0.76% (+1)",
-    "15M 캔들 몸통 0.64 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 79
-   },
-   "dissent": "최근 동일 방향 승률이 40%로 저조하고 BTC가 숏 바이어스라 하락 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "BTC 하방 압력과 해당 방향의 저조한 승률 및 수익비로 인해 진입을 보류합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 95,
-     "reason": "BTC 숏 바이어스 충돌과 롱 전략의 낮은 승률, 부진한 수익률로 리스크가 큼."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 90,
-     "reason": "최근 동일 방향 승률이 40%로 저조하고 BTC가 숏 바이어스라 하락 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 46,
-     "reason": "과거 718건 학습: 이길 확률 46% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": true
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-16T18:00:57.197509+00:00"
   },
   {
    "id": "kr_stock-034730-2026-12-14",
