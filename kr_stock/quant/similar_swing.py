@@ -10,6 +10,7 @@ swing_cases.csv.gz(지난 약 3년, 당일 +3~15% 상승·거래대금 100억 �
 유형만 제외한다.
   제외 1) 최근 5거래일 +15% 이상 이미 오른 종목 중 코스닥이거나, 거래량 평소 4배 이상이거나, 고가 대비 밀려 끝난 경우
   제외 2) 코스닥 종목이 60거래일 최고가를 넘어선 날(돌파 추격)
+제외 3) 아침 시그널에서 전날 같은 시장에서 오른 종목이 40% 미만인 날(6회, --breadth-check 를 주면 breadth.py 로 자동 확인, --breadth 퍼센트로 직접 줄 수 있음)
 등급: 비슷한 사례 평균이 전체보다 0.2%p 이상 나으면 A, 비슷하면 B, 0.2%p 이상 나쁘면 C. 모두 참고용 상대 성적이다.
 
 사용: python3 kr_stock/quant/similar_swing.py --chg 6.4 --volx 2.1 --high-ratio 99.1 --r5 8.0 --vs-hi60 97 --market K
@@ -84,6 +85,24 @@ def main():
     d = out.get("avg", base) - base
     out["grade"] = "A" if d >= 0.2 else "C" if d <= -0.2 else "B"
     reason = block_reason(chg, volx, hr, r5, hi60, mkt)
+    # 퀀트 연구실 6회(12/17 사용자 승인): 전날 같은 시장에서 오른 종목이 40% 미만이면 새 단기 후보를 내지 않는다.
+    # 아침 시그널만 적용: --breadth-check(자동 확인) 또는 --breadth 퍼센트를 줄 때만 본다.
+    bp = arg("--breadth")
+    if bp is None and "--breadth-check" in sys.argv:
+        try:
+            import breadth as _b
+            br = _b.breadth()
+            bp = br.get(mkt, {}).get("pct")
+            out["breadth_day"] = br.get("day")
+        except Exception:
+            bp = None
+    if bp is None:
+        if "--breadth-check" in sys.argv:
+            out["breadth_note"] = "시장 폭 확인 못함(직접 확인: python3 kr_stock/quant/breadth.py)"
+    else:
+        out["breadth"] = bp
+        if not reason and bp < 40:
+            reason = f"전날 {'코스피' if mkt == 'K' else '코스닥'}에서 오른 종목이 {bp}%뿐인 약한 날이라 새 단기 후보를 쉼"
     out["result"] = "FAIL" if reason else "PASS"
     if reason:
         out["note"] = reason
