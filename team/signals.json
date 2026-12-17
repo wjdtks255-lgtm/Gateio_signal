@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-17T11:27:12+09:00",
+ "generated_at": "2026-12-17T11:31:34+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 7,
   "kr_stock": 4
  },
  "signals": [
@@ -548,76 +548,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-16T22:20:35.684028+00:00"
-  },
-  {
-   "id": "crypto-TIA_USDT-2026-12-16T20:45:35.666708+00:00",
-   "market": "crypto",
-   "symbol": "TIA_USDT",
-   "name": "TIA",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 33,
-   "similar_cases": {
-    "n": 29,
-    "win_rate": 0.586,
-    "avg_r": 0.165,
-    "basis": "v5~v6"
-   },
-   "rule_score": 2,
-   "rule_score_max": 6,
-   "entry": 0.2229,
-   "stop": 0.228,
-   "targets": [
-    0.2165,
-    0.2101,
-    0.2016
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (SHORT)",
-    "1H ADX 24.0 (+1)",
-    "1H EMA20 기울기 -1.32% (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 62
-   },
-   "dissent": "이미 24시간 동안 3% 이상 하락하여 추격 매도 리스크가 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 40,
-     "reason": "거래량 증가가 미미하고 승률과 수익비가 기준에 미치지 못합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "거래량 급증 부재와 낮은 ADX로 추세 강도가 약해 추격 숏 리스크가 큼."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "이미 24시간 동안 3% 이상 하락하여 추격 매도 리스크가 큽니다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 49,
-     "reason": "과거 724건 학습: 이길 확률 49% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-16T20:45:35.666708+00:00"
   },
   {
    "id": "kr_stock-034730-2026-12-14",
