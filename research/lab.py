@@ -424,6 +424,9 @@ VERSIONS = {
     # v3 는 점수≥+1 이 진입 기준(신호 절반 안팎을 거르도록). 아래 비교표는 모두 ≥+2 기준이라 v3 실제 기준은 score_study 참고.
     "v3": (["m15_hma15", "m15_tl_broken", "h4_cci_recovered", "h4_macd_rising"],
            ["m15_zlsma_other", "m15_cci_extreme", "q_oi_rise_4h", "q_crowd_rising"]),
+    # v4 (12/17) 진입 기준은 점수≥0 (자동기준을 절반 넘게 줄이지 않도록). 비교표는 ≥+2 기준.
+    "v4": (["btc_h4_ema_stack_same", "m15_hma15", "h1_ema_stack", "m15_tl_broken"],
+           ["q_crowd_rising", "m15_zlsma_other", "m15_cci_extreme", "h4_macd_side", "q_oi_rise_4h", "q_fund_crowded", "q_oi_rise_24h"]),
 }
 NEW_SINCE = "2026-12-09"   # v1·청산 연구 이후 새 데이터 (v2 는 2026-12-10~)
 
