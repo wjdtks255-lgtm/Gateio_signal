@@ -6,7 +6,9 @@
 그래서 시장 폭 40% 미만인 시장의 새 단기 후보는 내지 않는다(보유 종목에는 적용하지 않음).
 
 데이터: KRX 일별 시세(build.py 와 같은 캐시 ~/.cache/kr_quant). 아직 안 올라왔으면 네이버 시세(전 종목, 정규장 종가 기준)로 대신 센다.
-사용: python3 kr_stock/quant/breadth.py [--day YYYYMMDD] [--json]
+사용: python3 kr_stock/quant/breadth.py [--day YYYYMMDD|today] [--json] [--save]
+  --save: 결과를 breadth_log.json 에 남긴다(장 마감 뒤 기록 갱신 예약이 '--day today --save' 로 매일 저장, 아침에는 이 기록을 먼저 읽음).
+  네이버 시세는 장 시작 전(PREOPEN)에는 등락률이 0으로 나오므로, 오늘 15:40 이후에 오늘을 셀 때만 쓴다.
   --day 를 빼면 오늘(한국시간) 이전 가장 최근 거래일. 출력: 시장별 오른 종목 비율과 쉬는 날 여부.
 """
 import json, os, sys, urllib.request
@@ -84,6 +86,8 @@ def from_naver():
         except Exception:
             continue
         for x in data.get("datas", []):
+            if x.get("marketStatus") == "PREOPEN":
+                continue
             try:
                 fl = float(str(x.get("fluctuationsRatioRaw", x.get("fluctuationsRatio"))).replace(",", ""))
             except (TypeError, ValueError):
@@ -92,13 +96,31 @@ def from_naver():
             m[0] += fl > 0
             m[1] += 1
     out.pop("?", None)
-    return out if sum(v[1] for v in out.values()) > 500 else None
+    return out if sum(v[1] for v in out.values()) > 500 and sum(v[0] for v in out.values()) > 0 else None
 
 
-def breadth(day=None):
+LOG = os.path.join(HERE, "breadth_log.json")
+
+
+def load_log():
+    try:
+        return json.load(open(LOG))
+    except Exception:
+        return {}
+
+
+def breadth(day=None, naver_ok=None):
+    """naver_ok: 네이버 시세가 그 날의 정규장 결과인지. 기본은 '오늘 장 마감(15:40) 뒤 오늘을 셀 때'만 참."""
+    now = datetime.now(KST)
+    today = now.strftime("%Y%m%d")
     day = day or prev_trading_day()
+    if naver_ok is None:
+        naver_ok = day == today and now.strftime("%H%M") >= "1540"
+    log = load_log()
+    if day in log:
+        return log[day]
     cnt, src = from_krx(day), "KRX"
-    if not cnt:
+    if not cnt and naver_ok:
         cnt, src = from_naver(), "네이버"
     if not cnt:
         return {"day": day, "source": None, "error": "시장 폭을 확인하지 못했습니다"}
@@ -110,9 +132,21 @@ def breadth(day=None):
     return res
 
 
+def save(res):
+    if res.get("source") and "K" in res:
+        log = load_log()
+        log[res["day"]] = res
+        log = dict(sorted(log.items())[-60:])
+        json.dump(log, open(LOG, "w"), ensure_ascii=False, indent=1)
+
+
 def main():
     day = sys.argv[sys.argv.index("--day") + 1] if "--day" in sys.argv else None
+    if day == "today":
+        day = datetime.now(KST).strftime("%Y%m%d")
     r = breadth(day)
+    if "--save" in sys.argv:
+        save(r)
     if "--json" in sys.argv:
         print(json.dumps(r, ensure_ascii=False))
         return
