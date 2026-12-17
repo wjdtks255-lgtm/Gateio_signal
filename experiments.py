@@ -186,7 +186,8 @@ def _cci_check(ctx: Dict[str, Any], tf: str, sec: int, mode: str) -> Tuple[Optio
 # 12/12 BTC 4H 같은 방향 복귀: 재확인 '실패'는 미달 2건으로 낸 판정이라 무효 (하락장이라 거의 다 통과).
 #   Q4 검증(시간 상관 반영)에서 가장 강한 조건(4구간 모두 +, 일자묶음 CI +0.02~+0.63, 12/09~ 통과 +0.05R vs 미달 -0.58R)
 #   → 같은 key 로 이어서 기록, 재확인에 미달 5건이 모일 때까지 판정 보류.
-EXPERIMENTS.append(Experiment(key="btc_h4_same", name="BTC 4H 같은 방향", since="2026-12-08", check=_btc_h4_same))
+# 12/17 정리: BTC 4H 같은 방향 재확인 실패 — 재확인 통과 181건 -0.20R vs 미달 -0.25R (차이 +0.05R < +0.1R).
+#   1차 30건 +0.27R 은 우연이었던 것으로 판단. (함수는 기록용으로 남김)
 EXPERIMENTS.append(Experiment(key="h4_cci_recovered", name="4H CCI 눌림 복귀", since="2026-12-08",
                               check=lambda ctx: _cci_check(ctx, "4h", 14400, "recovered")))
 
@@ -339,6 +340,26 @@ def _flow_flags(ctx: Dict[str, Any]) -> Optional[Dict[str, bool]]:
             "개인쏠림": (ac[-1] - sum(ac) / len(ac)) * s > 0.05}
 
 
+def _flow_flags_v4(ctx: Dict[str, Any]) -> Optional[Dict[str, bool]]:
+    """v4 용: Q1 두 개 + 펀딩비 과열·OI 24시간 +5% 증가 (lab quant_conds 와 같은 기준, 진입 전 스냅샷만)."""
+    import math
+    import bot
+    now = ctx["now_ts"]
+    raw = bot.api_get("/contract_stats", {"contract": ctx["symbol"], "interval": "1h", "from": now - 30 * 3600, "limit": 40})
+    st = sorted((x for x in (raw or []) if int(x.get("time", 0)) < now), key=lambda x: int(x["time"]))
+    if len(st) < 25:
+        return None
+    s = 1 if ctx["direction"] == "LONG" else -1
+    oi = lambda x: float(x.get("open_interest_usd") or 0)
+    ac = [math.log(float(x.get("lsr_account") or 0)) if float(x.get("lsr_account") or 0) > 0 else None for x in st[-24:]]
+    if None in ac or oi(st[-5]) <= 0 or oi(st[-25]) <= 0:
+        return None
+    return {"OI급증": oi(st[-1]) / oi(st[-5]) - 1 > 0.02,
+            "개인쏠림": (ac[-1] - sum(ac) / len(ac)) * s > 0.05,
+            "펀딩과열": float(st[-1].get("last_funding_rate") or 0) * s > 0.0001,
+            "OI 24h↑": oi(st[-1]) / oi(st[-25]) - 1 > 0.05}
+
+
 def _flow_calm(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     f = _flow_flags(ctx)
     if f is None:
@@ -390,9 +411,83 @@ def _unified_v3(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     return score >= UNIFIED_V3_MIN, detail + f" · 기준 +{UNIFIED_V3_MIN}"
 
 
-EXPERIMENTS.append(Experiment(key="m15_tl_broken", name="15M 추세선 이탈(깊은 눌림)", since="2026-12-12", check=_m15_tl_broken))
-EXPERIMENTS.append(Experiment(key="flow_calm", name="OI·개인쏠림 과열 아님", since="2026-12-12", check=_flow_calm))
-EXPERIMENTS.append(Experiment(key="unified_v3", name="통합 매매법 v3", since="2026-12-12", check=_unified_v3))
+# 12/17 정리 (exp_stage 1차 판정, 함수는 기록용으로 남김):
+#   15M 추세선 이탈 통과 30건 -0.20R, 차이 -0.05R · OI·개인쏠림 과열 아님 1차 차이 +0.06R ·
+#   통합 v3 1차 통과 -0.43R, 차이 +0.10R 미만(경계) → 모두 치움. 하락·횡보장에서 좋은점 조건들이 거르는 힘을 잃음.
+
+
+# ── 통합 매매법 v4 (2026-12-17, lab.py 재판정: 시그널 724건, 조건 66개) ──
+# v3 는 1차 통과 30건 -0.43R, 차이 +0.10R 미만으로 치움. v4 는 이번 lab 이 통과시킨 조건 전부로 다시 구성.
+# +1: BTC 4H 정배열 같은 방향 · 15M HMA15 진입방향 · 1H EMA20/50/200 정배열 · 15M 추세선 이탈(깊은 눌림)
+# -1: 개인 쏠림 증가 · 15M ZLSMA 반대편 · 15M CCI 과열 · 4H MACD 히스토그램 이미 진입방향 · OI 4h +2% · 펀딩비 과열 · OI 24h +5%
+# 점수≥0: 492/724건(32% 거름) +0.220R(앞 +0.317/뒤 +0.127, 전체 +0.070R) 승률 57% · 자동기준 79/107건 +0.241R.
+# (≥+1 은 320건 +0.287R 이지만 자동기준을 45/107 로 절반 넘게 줄여 기준 0)
+UNIFIED_V4_MIN = 0
+
+
+def _unified_v4(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    import bot
+    import features
+    s = 1 if ctx["direction"] == "LONG" else -1
+    sym, now = ctx["symbol"], ctx["now_ts"]
+    m15 = bot.fetch_completed_candles(sym, "15m", 900, now, limit=160)
+    h1 = bot.fetch_completed_candles(sym, "1h", 3600, now, limit=260)
+    h4 = bot.fetch_completed_candles(sym, "4h", 14400, now, limit=80)
+    if len(m15) < 130 or len(h1) < 210 or len(h4) < 40:
+        return None, "캔들 부족"
+    c15 = [c["c"] for c in m15]; c1 = [c["c"] for c in h1]; c4 = [c["c"] for c in h4]
+    e20, e50, e200 = (bot.ema_series(c1, n)[-1] for n in (20, 50, 200))
+    btc_ok, _ = _btc_h4_same(ctx)
+    m40 = features._macd_hist(c4)
+    try:
+        flow = _flow_flags_v4(ctx) or {}
+    except Exception:
+        flow = {}
+    good = {
+        "BTC 4H": bool(btc_ok),
+        "15M HMA": (c15[-1] - _hma_last(c15)) * s > 0,
+        "1H 정배열": (e20 - e50) * s > 0 and (e50 - e200) * s > 0,
+        "15M 추세선이탈": _tl_broken(m15, s, bot.atr_value(m15) or 0.0),
+    }
+    bad = {
+        "개인쏠림": bool(flow.get("개인쏠림")),
+        "15M ZL반대": (c15[-1] - _zlsma_last(c15)) * s < 0,
+        "15M CCI과열": _cci(m15)[-1] * s > 100,
+        "4H MACD 이미": m40 is not None and m40 * s > 0,
+        "OI급증": bool(flow.get("OI급증")),
+        "펀딩과열": bool(flow.get("펀딩과열")),
+        "OI 24h↑": bool(flow.get("OI 24h↑")),
+    }
+    score = sum(good.values()) - sum(bad.values())
+    plus = [k for k, v in good.items() if v]; minus = [k for k, v in bad.items() if v]
+    detail = f"점수 {score:+d}" + (f" (+{'·'.join(plus)}" if plus else " (") + (f" / -{'·'.join(minus)})" if minus else ")")
+    return score >= UNIFIED_V4_MIN, detail + f" · 기준 {UNIFIED_V4_MIN:+d}"
+
+
+EXPERIMENTS.append(Experiment(key="unified_v4", name="통합 매매법 v4", since="2026-12-17", check=_unified_v4))
+
+
+# ── 시장 국면: BTC 4H 추세장 (2026-12-17 퀀트 Q3) ──
+# 시그널 726건(11/12~12/17)을 진입 직전 완성된 BTC 4H 봉 기준 국면으로 나눔:
+#   ADX≥25 이고 BTC 4H 종가가 EMA50 기준 진입 방향 쪽 335건 +0.232R vs 나머지 391건 -0.074R
+#   (앞 절반 +0.276 vs -0.019 / 뒤 절반 +0.138 vs -0.103) · 자동기준 42건 +0.207R vs 65건 +0.139R.
+#   BTC 4H ADX<20(횡보장) 210건 -0.156R (앞 -0.145 / 뒤 -0.161) → 횡보장 진입이 손실의 큰 몫.
+#   과거 데이터 한 번 본 결과라 우연일 수 있음 → 새 데이터 30건으로 판정.
+def _btc_trend_regime(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    import bot
+    cs = bot.fetch_completed_candles("BTC_USDT", "4h", 14400, ctx["now_ts"], limit=120)
+    if len(cs) < 60:
+        return None, "캔들 부족"
+    adx = bot.adx_value(cs)
+    if adx is None:
+        return None, "캔들 부족"
+    e50 = bot.ema_series([c["c"] for c in cs], 50)[-1]
+    s = 1 if ctx["direction"] == "LONG" else -1
+    ok = adx >= 25 and (cs[-1]["c"] - e50) * s > 0
+    return ok, f"BTC 4H ADX {adx:.0f} · {'방향 일치' if (cs[-1]['c'] - e50) * s > 0 else '방향 반대'}"
+
+
+EXPERIMENTS.append(Experiment(key="btc_trend_regime", name="BTC 4H 추세장(ADX≥25·방향 일치)", since="2026-12-17", check=_btc_trend_regime))
 
 
 # ── AI 리서치 데스크 (2026-12-12, ai_desk.py) — 반드시 맨 마지막 (앞 실험 결과를 근거로 씀) ──
@@ -403,7 +498,8 @@ def _ai_desk(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     return ai_desk.meeting(ctx, list(ctx.get("prior_tags") or []))
 
 
-EXPERIMENTS.append(Experiment(key="ai_desk", name="AI 리서치 데스크", since="2026-12-13", check=_ai_desk))
+# 12/17 정리: AI 리서치 데스크 1차 판정 — 팀장 '진입' 30건 -0.35R, '보류'와 차이 -0.01R → 가려내는 힘 없음.
+#   (기존 AI 위원회에 이어 두 번째 실패) 실험에서 빼서 회의·AI 호출을 멈춤. 코드(ai_desk.py)와 기록은 남김.
 
 
 
