@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-19T02:06:36+09:00",
+ "generated_at": "2026-12-19T02:17:43+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,152 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 5,
+  "crypto": 7,
   "kr_stock": 8
  },
  "signals": [
+  {
+   "id": "crypto-OPENAI_USDT-2026-12-18T17:15:44.500585+00:00",
+   "market": "crypto",
+   "symbol": "OPENAI_USDT",
+   "name": "OPENAI",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 50,
+   "similar_cases": {
+    "n": 66,
+    "win_rate": 0.485,
+    "avg_r": 0.093,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 1285.66,
+   "stop": 1304.7693,
+   "targets": [
+    1261.7733,
+    1237.8867,
+    1206.0378
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 22.9 (+1)",
+    "1H EMA20 기울기 -0.50% (+1)",
+    "15M 캔들 몸통 0.52 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 65
+   },
+   "dissent": "거래량이 0.86으로 부족하고 ADX가 약해 추세 지속성이 의심됩니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 40,
+     "reason": "ADX가 낮고 거래량 증가가 없어 약한 추세로 판단되므로 진입을 보류합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 22.9로 추세 약하고 거래량 미증가, 승률 47%로 기대수익 낮음."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "거래량이 0.86으로 부족하고 ADX가 약해 추세 지속성이 의심됩니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 51,
+     "reason": "과거 756건 학습: 이길 확률 51% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-18T17:15:44.500585+00:00"
+  },
+  {
+   "id": "crypto-PIEVERSE_USDT-2026-12-18T17:15:44.500585+00:00",
+   "market": "crypto",
+   "symbol": "PIEVERSE_USDT",
+   "name": "PIEVERSE",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 50,
+   "similar_cases": {
+    "n": 66,
+    "win_rate": 0.485,
+    "avg_r": 0.093,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 4.0098,
+   "stop": 4.2018,
+   "targets": [
+    3.7698,
+    3.5298,
+    3.2098
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 20.5 (+1)",
+    "1H EMA20 기울기 -0.20% (+1)",
+    "15M 캔들 몸통 0.76 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 64
+   },
+   "dissent": "ADX가 20.5로 낮고 거래량도 부족해 추세 지속성이 의심됩니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 35,
+     "reason": "ADX가 약하고 거래량 증가가 없어 숏 진입 근거가 부족합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 20.5로 추세 약하고 거래량 증가 없이 손절 대비 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX가 20.5로 낮고 거래량도 부족해 추세 지속성이 의심됩니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 51,
+     "reason": "과거 756건 학습: 이길 확률 51% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-18T17:15:44.500585+00:00"
+  },
   {
    "id": "crypto-INIT_USDT-2026-12-18T16:30:48.430301+00:00",
    "market": "crypto",
@@ -102,7 +244,7 @@
    "rule_score": 6,
    "rule_score_max": 6,
    "entry": 136.45,
-   "stop": 136.8457,
+   "stop": 137.0594,
    "targets": [
     138.8777,
     141.3055,
@@ -244,7 +386,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 70.49,
-   "stop": 71.9149,
+   "stop": 72.0559,
    "targets": [
     71.4581,
     72.4263,
@@ -314,7 +456,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 26.526,
-   "stop": 27.3296,
+   "stop": 27.3785,
    "targets": [
     27.2353,
     27.9445,
