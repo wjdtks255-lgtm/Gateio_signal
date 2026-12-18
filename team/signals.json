@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-19T07:01:47+09:00",
+ "generated_at": "2026-12-19T07:12:12+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,80 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 8,
   "kr_stock": 8
  },
  "signals": [
+  {
+   "id": "crypto-NG_USDT-2026-12-18T22:10:53.636929+00:00",
+   "market": "crypto",
+   "symbol": "NG_USDT",
+   "name": "NG",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 67,
+   "similar_cases": {
+    "n": 110,
+    "win_rate": 0.491,
+    "avg_r": 0.048,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 3.125,
+   "stop": 3.1528,
+   "targets": [
+    3.0903,
+    3.0555,
+    3.0092
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 32.7 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.09% (+1)",
+    "15M 캔들 몸통 0.71 (+1)"
+   ],
+   "votes": {
+    "for": 2,
+    "against": 2,
+    "valid": 4,
+    "verdict": "APPROVE",
+    "avg_confidence": 78
+   },
+   "dissent": "천연가스 숏 포지션은 이미 RSI가 과매도권에 근접하여 추격 매도 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 85,
+     "reason": "강한 추세와 우수한 위험 대비 보상 비율로 쇼트 진입 타당함"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "레버리지 37배에 거래량 증가 미미, 최근 숏 전략 수익률 부진으로 리스크 대비 기대수익 낮음."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "천연가스 숏 포지션은 이미 RSI가 과매도권에 근접하여 추격 매도 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 55,
+     "reason": "과거 760건 학습: 이길 확률 55% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-18T22:10:53.636929+00:00"
+  },
   {
    "id": "crypto-HYPE_USDT-2026-12-18T21:45:39.002068+00:00",
    "market": "crypto",
