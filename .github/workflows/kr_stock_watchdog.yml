@@ -1,0 +1,59 @@
+name: KR stock missed-report watchdog
+
+# 평일 09:10 KST에 오늘 브리핑·시그널 파일이 작업 브랜치에 있는지 확인합니다.
+# 없으면 GitHub 이슈만 엽니다. 텔레그램에는 아무것도 보내지 않습니다.
+on:
+  schedule:
+    - cron: "10 0 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: kr-stock-watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      BRANCH: claude/stock-morning-briefing-signals-ev46gr
+      LABEL: kr-watchdog
+    steps:
+      - name: Check today's morning reports
+        run: |
+          set -euo pipefail
+          DAY=$(TZ=Asia/Seoul date +%F)
+          # KRX 휴장일이면 건너뜀
+          HOL=$(gh api "repos/$REPO/contents/kr_stock/holidays.json?ref=$BRANCH" \
+                  -H "Accept: application/vnd.github.raw" 2>/dev/null || echo '{}')
+          if echo "$HOL" | jq -e --arg d "$DAY" '.holidays[$d] // empty' >/dev/null; then
+            echo "holiday $DAY"; exit 0
+          fi
+          NAMES=$(gh api "repos/$REPO/contents/kr_stock/reports/$DAY?ref=$BRANCH" \
+                    --jq '.[].name' 2>/dev/null || true)
+          MISSING=()
+          echo "$NAMES" | grep -q '_briefing\.md$' || MISSING+=("아침 브리핑")
+          echo "$NAMES" | grep -q '_signal\.md$'   || MISSING+=("아침 시그널")
+          if [ ${#MISSING[@]} -eq 0 ]; then
+            echo "ok $DAY"; exit 0
+          fi
+          TITLE="[kr-watchdog] $DAY 보고서 누락: ${MISSING[*]}"
+          if gh api -X GET "repos/$REPO/issues" -f state=open -f labels="$LABEL" -f per_page=100 \
+               --jq '.[].title' 2>/dev/null | grep -Fxq "$TITLE"; then
+            echo "already reported"; exit 0
+          fi
+          gh api "repos/$REPO/labels" -f name="$LABEL" -f color="d93f0b" \
+            -f description="주식 보고서 누락 감시" >/dev/null 2>&1 || true
+          BODY=$(printf '%s\n\n%s\n%s\n\n%s' \
+            "09:10 KST 기준으로 \`kr_stock/reports/$DAY/\`(브랜치 \`$BRANCH\`)에 다음 파일이 없습니다: ${MISSING[*]}." \
+            "- 해당 시각의 예약 루틴이 실행됐는지 확인해 주세요." \
+            "- 이 이슈는 알림 전용이며 텔레그램으로는 아무것도 보내지 않습니다." \
+            "확인 후 닫아 주세요.")
+          gh api "repos/$REPO/issues" -f title="$TITLE" -f body="$BODY" -f "labels[]=$LABEL" >/dev/null
+          echo "issue opened: $TITLE"

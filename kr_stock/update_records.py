@@ -66,7 +66,10 @@ def trading_days_after(start, end, hol):
 
 
 def num(s):
-    return float(str(s).replace(",", ""))
+    try:
+        return float(str(s).replace(",", ""))
+    except ValueError:   # 장 시작 전 시세는 시가 등이 '-' 로 온다
+        return 0.0
 
 
 def fetch(kind, codes):
@@ -236,7 +239,23 @@ def main():
     print(f"updated: active {len(act)} closed {len(closed)}")
 
 
+def ensure_merge_driver():
+    """signals.json 충돌 자동 해결 드라이버 등록(merge_records.py, .gitattributes). 실패해도 무시."""
+    try:
+        import subprocess
+        root = Path(__file__).resolve().parent.parent
+        drv = "python3 kr_stock/merge_records.py %O %A %B"
+        cur = subprocess.run(["git", "-C", str(root), "config", "--get", "merge.krrecords.driver"],
+                             capture_output=True, text=True).stdout.strip()
+        if cur != drv:
+            subprocess.run(["git", "-C", str(root), "config", "merge.krrecords.driver", drv], capture_output=True)
+            subprocess.run(["git", "-C", str(root), "config", "merge.krrecords.name", "KR signals.json merge"], capture_output=True)
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
+    ensure_merge_driver()
     if "--is-open" in sys.argv:
         _now = datetime.now(KST)
         _hol = holidays()
