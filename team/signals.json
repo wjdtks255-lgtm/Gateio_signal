@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-18T12:52:42+09:00",
+ "generated_at": "2026-12-18T12:56:19+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 4,
+  "crypto": 3,
   "kr_stock": 8
  },
  "signals": [
@@ -185,77 +185,6 @@
    "created_at": "2026-12-18T08:58:00+09:00"
   },
   {
-   "id": "crypto-VVV_USDT-2026-12-18T03:30:46.748432+00:00",
-   "market": "crypto",
-   "symbol": "VVV_USDT",
-   "name": "VVV",
-   "direction": "long",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 65,
-    "win_rate": 0.431,
-    "avg_r": -0.099,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 26.505,
-   "stop": 25.9297,
-   "targets": [
-    27.2242,
-    27.9433,
-    28.9022
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 44.5 강한 추세 (+2)",
-    "1H EMA20 기울기 +0.87% (+1)",
-    "15M 캔들 몸통 0.83 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 2,
-    "valid": 2,
-    "verdict": "REJECT",
-    "avg_confidence": 68
-   },
-   "dissent": null,
-   "members": {
-    "Gemini": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 95,
-     "reason": "동일 방향 전략의 평균 수익률과 수익률이 마이너스인 부진한 성과가 확인됨."
-    },
-    "반론위원": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 40,
-     "reason": "과거 743건 학습: 이길 확률 40% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-18T03:30:46.748432+00:00"
-  },
-  {
    "id": "crypto-WLD_USDT-2026-12-18T01:31:00.962554+00:00",
    "market": "crypto",
    "symbol": "WLD_USDT",
@@ -407,9 +336,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 65,
-    "win_rate": 0.431,
-    "avg_r": -0.099,
+    "n": 66,
+    "win_rate": 0.424,
+    "avg_r": -0.113,
     "basis": "v6"
    },
    "rule_score": 4,
