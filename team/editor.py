@@ -180,20 +180,28 @@ def kr_signals(data: Dict[str, Any], quant_dir: Path) -> List[Dict[str, Any]]:
 # ───────────────────────── 성적표 ─────────────────────────
 
 def _bucket() -> Dict[str, Any]:
-    return {"n": 0, "wins": 0, "sum_r": 0.0}
+    return {"n": 0, "wins": 0, "sum_r": 0.0, "gross_win_r": 0.0, "gross_loss_r": 0.0}
 
 
 def _add(b: Dict[str, Any], r: float, win: bool) -> None:
     b["n"] += 1
     b["wins"] += int(win)
     b["sum_r"] += r
+    if r > 0:
+        b["gross_win_r"] += r
+    elif r < 0:
+        b["gross_loss_r"] += -r
 
 
 def _finish(b: Dict[str, Any]) -> Dict[str, Any]:
     n = b["n"]
     return {"n": n, "win_rate": round(b["wins"] / n, 3) if n else None,
             "avg_r": round(b["sum_r"] / n, 3) if n else None,
-            "total_r": round(b["sum_r"], 2)}
+            "total_r": round(b["sum_r"], 2),
+            "gross_win_r": round(b["gross_win_r"], 3),
+            "gross_loss_r": round(b["gross_loss_r"], 3),
+            "profit_factor": (round(b["gross_win_r"] / b["gross_loss_r"], 3)
+                              if b["gross_loss_r"] > 0 else None)}
 
 
 def scorecard(ai_csv: Path) -> Dict[str, Any]:

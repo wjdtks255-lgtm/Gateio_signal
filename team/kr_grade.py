@@ -62,11 +62,16 @@ def live_record(closed: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
             if s.get("bench_base") and s.get("bench_exit"):
                 excess.append(r - (s["bench_exit"] / s["bench_base"] - 1) * 100)
         n = len(rets)
+        gross_win = sum(r for r in rets if r > 0)
+        gross_loss = sum(-r for r in rets if r < 0)
         out[kind] = {
             "label": TYPE_LABEL[kind], "n": n,
             "win_rate": round(sum(r > 0 for r in rets) / n, 3) if n else None,
             "avg_pct": round(sum(rets) / n, 2) if n else None,
             "avg_excess_pct": round(sum(excess) / len(excess), 2) if excess else None,
+            "gross_win_pct": round(gross_win, 3),
+            "gross_loss_pct": round(gross_loss, 3),
+            "profit_factor": round(gross_win / gross_loss, 3) if gross_loss > 0 else None,
         }
     return out
 
