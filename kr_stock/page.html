@@ -633,6 +633,12 @@ html.locked .nickbox .brand{display:block}
     <div class="links"><a href="#howto" data-open="howto">채널 이용 방법 ›</a><a href="#appguide" data-open="appguide">앱 사용법 ›</a></div>
   </section>
 
+  <section class="card" id="scoresummary" hidden aria-label="시그널 성적표 요약">
+    <div class="mk-h"><b>시그널 성적표 요약</b><small id="scoresummaryat"></small></div>
+    <p id="scoresummarybody" style="margin:6px 0 0"></p>
+    <div class="links"><a href="https://signal-scoreboard-wjdtks255-lgtm.vercel.app" target="_blank" rel="noopener">자세한 성적표 보기 ›</a></div>
+  </section>
+
   <section class="mk" id="mk" hidden aria-label="시장 한눈에">
     <div class="mk-h"><b>시장 한눈에</b><small id="mkat"></small></div>
     <div class="mk-row" id="mkrow"></div>
@@ -2394,6 +2400,19 @@ const live = (() => {
   return { start(){ tick(); plan(); } };
 })();
 
+async function loadScoreSummary(){
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/team/scorecard.json?t=` + Date.now(), {cache: "no-store"});
+    if (!r.ok) return;
+    const d = await r.json();
+    const by = (d.kr_stock || {}).by_type || {};
+    const n = Object.values(by).reduce((t, v) => t + (v.n || 0), 0);
+    $("scoresummarybody").textContent = `종료 표본 ${n}건 · ${n < 100 ? "표본 100건 미만이라 판정 보류" : "판정 가능 표본"}`;
+    $("scoresummaryat").textContent = (d.generated_at || "").slice(0, 16).replace("T", " ");
+    $("scoresummary").hidden = false;
+  } catch (e) {}
+}
+loadScoreSummary();
 load().then(d => {
   ROWS = [...(d.active || []).map(s => normalize(s, false)), ...(d.closed || []).map(s => normalize(s, true))];
   const lc = (d.active || []).map(s => (s.last_check || "").slice(0, 16)).sort().pop();
