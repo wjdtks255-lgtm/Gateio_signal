@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.07078,
       "max_adv": 0.0667,
-      "last_candle_ts": 1797565500,
+      "last_candle_ts": 1797565800,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 60.61228317088112,
@@ -109,9 +109,9 @@
       "tp2_lock_price": 3.761175277090043,
       "tp1_reached": false,
       "tp2_reached": false,
-      "max_fav": 3.93,
+      "max_fav": 3.9104,
       "max_adv": 4.0539,
-      "last_candle_ts": 1797565500,
+      "last_candle_ts": 1797565800,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 38.335485227747505,
@@ -199,7 +199,7 @@
       "tp2_reached": false,
       "max_fav": 0.2301,
       "max_adv": 0.2258,
-      "last_candle_ts": 1797565500,
+      "last_candle_ts": 1797565800,
       "score": 6,
       "required_score": 3,
       "rsi_1h": 63.71234255414957,
@@ -272,105 +272,18 @@
         "basis": "v5~v6"
       },
       "msg_id": 6432
-    },
-    "VVV_USDT": {
-      "strategy_version": 6,
-      "direction": "LONG",
-      "entry_price": 26.505,
-      "entry_time": "2026-12-18T03:30:46.748432+00:00",
-      "leverage": 11,
-      "risk": 0.5753253337118377,
-      "atr": 0.4794377780931981,
-      "tp1": 27.224156667139795,
-      "tp2": 27.943313334279594,
-      "tp3": 28.90218889046599,
-      "stop_loss": 25.92967466628816,
-      "initial_stop": 25.92967466628816,
-      "tp1_lock_price": 26.57691566671398,
-      "tp2_lock_price": 27.224156667139795,
-      "tp1_reached": false,
-      "tp2_reached": false,
-      "max_fav": 26.796,
-      "max_adv": 25.979,
-      "last_candle_ts": 1797565500,
-      "score": 4,
-      "required_score": 3,
-      "rsi_1h": 60.00889952164097,
-      "rsi_15m": 54.516331269482784,
-      "adx_1h": 44.465506725328794,
-      "volume_surge": 0.26027155704461297,
-      "reasons": [
-        "[필수] 1H EMA20/50/200 추세 정렬",
-        "[필수] 15M EMA21 눌림 후 재돌파",
-        "[필수] BTC 방향 충돌 없음 (FLAT)",
-        "1H ADX 44.5 강한 추세 (+2)",
-        "1H EMA20 기울기 +0.87% (+1)",
-        "15M 캔들 몸통 0.83 (+1)"
-      ],
-      "missing_ticker_count": 0,
-      "missing_ticker_alerted": false,
-      "ai": {
-        "verdict": "REJECT",
-        "enter": 0,
-        "valid": 2,
-        "total": 4,
-        "avg_confidence": 68,
-        "votes": {
-          "Gemini": {
-            "error": "503 서버 혼잡",
-            "weight": 0.83,
-            "status": "보통",
-            "shadow": false
-          },
-          "Qwen": {
-            "decision": "SKIP",
-            "confidence": 95,
-            "reason": "동일 방향 전략의 평균 수익률과 수익률이 마이너스인 부진한 성과가 확인됨.",
-            "model": "qwen/qwen3.8-27b",
-            "weight": 1.0,
-            "status": "평가 중",
-            "shadow": false
-          },
-          "반론위원": {
-            "error": "503 서버 혼잡",
-            "weight": 0.94,
-            "status": "보통",
-            "shadow": false
-          },
-          "퀀트": {
-            "decision": "SKIP",
-            "confidence": 40,
-            "reason": "과거 743건 학습: 이길 확률 40% (평균 50%)",
-            "model": "logistic-743",
-            "weight": 2.0,
-            "status": "신뢰",
-            "shadow": false
-          }
-        },
-        "weighted_yes": 0,
-        "weighted_no": 3.0
-      },
-      "team": {
-        "grade": "C",
-        "n": 65,
-        "win_rate": 0.431,
-        "avg_r": -0.099,
-        "basis": "v6"
-      },
-      "msg_id": 6435
     }
   },
   "stats": {
     "wins": 168,
     "draws": 0,
-    "losses": 197,
-    "total": 365,
-    "r_count": 365,
-    "sum_r": -1.7369999999999792,
+    "losses": 198,
+    "total": 366,
+    "r_count": 366,
+    "sum_r": -2.782999999999979,
     "win_r": 201.62400000000005,
-    "loss_r": 203.361,
+    "loss_r": 204.40699999999998,
     "recent_r": [
-      -1.061,
       -1.064,
       -1.049,
       -1.05,
@@ -419,18 +332,19 @@
       0.824,
       -1.055,
       -1.042,
-      -1.053
+      -1.053,
+      -1.046
     ],
     "positive_count": 168,
     "directional": {
       "LONG": {
-        "total": 136,
+        "total": 137,
         "wins": 58,
         "draws": 0,
-        "losses": 78,
-        "win_rate": 42.64705882352941,
-        "avg_r": -0.13416911764705872,
-        "pf": 0.7755486124778589
+        "losses": 79,
+        "win_rate": 42.33576642335766,
+        "avg_r": -0.14082481751824807,
+        "pf": 0.7656967282796144
       },
       "SHORT": {
         "total": 229,
@@ -457,45 +371,51 @@
       }
     },
     "strategy_version": 6,
-    "csv_rows": 886,
+    "csv_rows": 887,
     "excluded_other_versions": 521,
     "first_closed_at": "2026-11-30T13:40:32.908923+00:00",
-    "last_closed_at": "2026-12-17T23:40:42.360049+00:00"
+    "last_closed_at": "2026-12-18T03:55:39.331398+00:00"
   },
-  "closed_symbols": {},
+  "closed_symbols": {
+    "VVV_USDT": {
+      "time": "2026-12-18T03:55:39.331398+00:00",
+      "direction": "LONG",
+      "reason": "SL"
+    }
+  },
   "fail_count": 0,
   "last_report_date": "2026-12-18",
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-18T03:50:52.953517+00:00",
+    "time": "2026-12-18T03:55:39.331398+00:00",
     "btc": "FLAT",
-    "movers": 203,
+    "movers": 206,
     "analyzed": 60,
     "qualified": 0,
     "funnel": {
-      "1H 추세 불일치": 41,
+      "1H 추세 불일치": 39,
       "15M 캔들 몸통 약함": 10,
-      "15M EMA 정렬 안 됨": 8,
-      "1H RSI 범위 밖": 1
+      "15M EMA 정렬 안 됨": 9,
+      "1H RSI 범위 밖": 2
     }
   },
   "scan_agg": {
     "since": "2026-12-18T00:00:57.000140+00:00",
-    "runs": 47,
-    "analyzed": 2820,
+    "runs": 48,
+    "analyzed": 2880,
     "qualified": 2,
     "funnel": {
-      "1H 추세 불일치": 1716,
-      "1H RSI 범위 밖": 334,
-      "15M EMA 정렬 안 됨": 425,
-      "15M 캔들 몸통 약함": 231,
+      "1H 추세 불일치": 1755,
+      "1H RSI 범위 밖": 336,
+      "15M EMA 정렬 안 됨": 434,
+      "15M 캔들 몸통 약함": 241,
       "EMA21에서 너무 멂(추격)": 95,
       "15M 마감 약함": 16,
       "15M RSI 범위 밖": 1
     },
     "btc": {
-      "FLAT": 47
+      "FLAT": 48
     }
   },
   "shadow_recent": {
