@@ -1156,9 +1156,11 @@ function renderTeam() {
   const g = T.g || {}, rows = ["A", "B", "C", "-"].filter(k => g[k]);
   const total = rows.reduce((t, k) => t + (g[k].n || 0), 0);
   $("teamSub").textContent = `종료 ${total}건 채점`;
-  $("teamBody").innerHTML = total ? `<table class="gtable"><tr><th>등급</th><th>건수</th><th>승률</th><th>거래당 평균</th></tr>` +
+  const S = T.s || {};
+  const summary = S.n ? `<div class="note" style="margin-bottom:8px">시그널 성적표 요약 · 표본 <b>${S.n}건</b> · 승률 <b>${S.win_rate != null ? (S.win_rate * 100).toFixed(1) + "%" : "–"}</b> · Profit Factor <b>${S.profit_factor != null ? S.profit_factor.toFixed(3) : "측정 중"}</b> · <a href="https://signal-scoreboard-wjdtks255-lgtm.vercel.app" target="_blank" rel="noopener">자세한 성적표 보기</a></div>` : "";
+  $("teamBody").innerHTML = summary + (total ? `<table class="gtable"><tr><th>등급</th><th>건수</th><th>승률</th><th>거래당 평균</th></tr>` +
     rows.map(k => `<tr><td>${k === "-" ? "등급 없음" : gradePill(k)}</td><td class="num">${g[k].n}건</td><td class="num">${g[k].win_rate != null ? Math.round(g[k].win_rate * 100) + "%" : "–"}</td><td class="num ${cls(g[k].avg)}">${g[k].avg != null ? fR(g[k].avg) : "–"}</td></tr>`).join("") + "</table>"
-    : `<div class="empty">아직 채점된 거래가 없어요 · 등급을 매긴 신호가 끝나면 여기에 쌓여요</div>`;
+    : `<div class="empty">아직 채점된 거래가 없어요 · 등급을 매긴 신호가 끝나면 여기에 쌓여요</div>`);
 }
 function renderSlots() {
   const slots = liveSlots || DATA.slots || [];

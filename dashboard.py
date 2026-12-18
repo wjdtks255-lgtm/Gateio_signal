@@ -311,7 +311,7 @@ def team_grades():
     """AI 분석팀 등급별 실제 성적 (team/scorecard.json 의 by_grade.crypto)."""
     try:
         d = json.loads(Path("team/scorecard.json").read_text(encoding="utf-8"))
-        return {"g": d["by_grade"]["crypto"], "at": d.get("generated_at", "")}
+        return {"g": d["by_grade"]["crypto"], "s": (d.get("crypto") or {}).get("overall"), "at": d.get("generated_at", "")}
     except Exception:
         return None
 
