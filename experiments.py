@@ -464,7 +464,8 @@ def _unified_v4(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     return score >= UNIFIED_V4_MIN, detail + f" · 기준 {UNIFIED_V4_MIN:+d}"
 
 
-EXPERIMENTS.append(Experiment(key="unified_v4", name="통합 매매법 v4", since="2026-12-17", check=_unified_v4))
+# 12/19 실험 끝: 통과 30건 1차 판정 차이 작음 (통과 -0.04R vs 미달 -0.01R) → 뺌
+# EXPERIMENTS.append(Experiment(key="unified_v4", name="통합 매매법 v4", since="2026-12-17", check=_unified_v4))
 
 
 # ── 시장 국면: BTC 4H 추세장 (2026-12-17 퀀트 Q3) ──
@@ -488,6 +489,19 @@ def _btc_trend_regime(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
 
 
 EXPERIMENTS.append(Experiment(key="btc_trend_regime", name="BTC 4H 추세장(ADX≥25·방향 일치)", since="2026-12-17", check=_btc_trend_regime))
+
+
+# ── ICT 런던 킬존 피하기 (2026-12-19 연구, IDEAS 18 ICT 세부) ──
+# 시그널 758건(11/12~12/18): 진입 시각이 KST 16~19시(UTC 07~10시, ICT 런던 킬존)인 97건 -0.087R vs 나머지 +0.107R
+#   (앞 절반 차이 -0.27 / 뒤 절반 -0.12 / 자동기준 -0.28) · 뉴욕 킬존은 오히려 +0.19R 라 '킬존 = 좋다'는 아님.
+#   롱은 반대(+0.19)·숏만 나쁨(-0.36) → 우연일 수 있음 → 새 데이터 30건으로 판정. 기록만 (진입 안 바꿈).
+def _not_london_kz(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    import datetime as _dt
+    h = _dt.datetime.fromtimestamp(ctx["now_ts"], _dt.timezone(_dt.timedelta(hours=9))).hour
+    return not (16 <= h < 19), f"KST {h}시"
+
+
+EXPERIMENTS.append(Experiment(key="not_london_kz", name="런던 킬존(KST 16~19시) 아님", since="2026-12-19", check=_not_london_kz))
 
 
 # ── AI 리서치 데스크 (2026-12-12, ai_desk.py) — 반드시 맨 마지막 (앞 실험 결과를 근거로 씀) ──
