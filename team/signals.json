@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-20T01:02:00+09:00",
+ "generated_at": "2026-12-20T01:16:54+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -13,6 +13,77 @@
  },
  "signals": [
   {
+   "id": "crypto-INIT_USDT-2026-12-19T16:15:34.211281+00:00",
+   "market": "crypto",
+   "symbol": "INIT_USDT",
+   "name": "INIT",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 79,
+    "win_rate": 0.468,
+    "avg_r": -0.034,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.3244,
+   "stop": 0.3039,
+   "targets": [
+    0.35,
+    0.3756,
+    0.4098
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 45.5 강한 추세 (+2)",
+    "1H EMA20 기울기 +3.83% (+1)",
+    "15M 캔들 몸통 0.57 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 72
+   },
+   "dissent": "24시간 동안 29% 급등하여 추격 매수 위험이 높고 손익비와 승률이 불리하다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "24시간 29% 급등으로 추격 매수 위험이 높고 전략 승률이 부진합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "24시간 29% 급등 후 추격 진입이며, 동일 방향 전략의 평균 수익률과 승률이 부진함."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "24시간 동안 29% 급등하여 추격 매수 위험이 높고 손익비와 승률이 불리하다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 41,
+     "reason": "과거 771건 학습: 이길 확률 41% (평균 51%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-19T16:15:34.211281+00:00"
+  },
+  {
    "id": "crypto-TRUMP_USDT-2026-12-19T12:45:40.083399+00:00",
    "market": "crypto",
    "symbol": "TRUMP_USDT",
@@ -22,9 +93,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 78,
-    "win_rate": 0.462,
-    "avg_r": -0.043,
+    "n": 79,
+    "win_rate": 0.468,
+    "avg_r": -0.034,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -235,9 +306,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 78,
-    "win_rate": 0.462,
-    "avg_r": -0.043,
+    "n": 79,
+    "win_rate": 0.468,
+    "avg_r": -0.034,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -294,77 +365,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-19T11:30:49.933268+00:00"
-  },
-  {
-   "id": "crypto-ENA_USDT-2026-12-19T10:35:31.783057+00:00",
-   "market": "crypto",
-   "symbol": "ENA_USDT",
-   "name": "ENA",
-   "direction": "long",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 78,
-    "win_rate": 0.462,
-    "avg_r": -0.043,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 0.1243,
-   "stop": 0.1247,
-   "targets": [
-    0.1276,
-    0.131,
-    0.1355
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 49.8 강한 추세 (+2)",
-    "1H EMA20 기울기 +1.41% (+1)",
-    "15M 캔들 몸통 0.73 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 71
-   },
-   "dissent": "최근 동일 방향 전략의 승률이 46%로 저조하고 수익팩터도 1 미만이다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "거래량 뒷받침이 매우 부족하고 최근 롱 전략 성과가 부진함"
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "24시간 9.5% 급등 후 추격 진입이며, 동일 방향 전략의 평균 수익률이 마이너스라 리스크가 큼."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "최근 동일 방향 전략의 승률이 46%로 저조하고 수익팩터도 1 미만이다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 39,
-     "reason": "과거 766건 학습: 이길 확률 39% (평균 51%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-19T10:35:31.783057+00:00"
   },
   {
    "id": "crypto-SNDK_USDT-2026-12-19T06:30:49.663389+00:00",
@@ -446,9 +446,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 78,
-    "win_rate": 0.462,
-    "avg_r": -0.043,
+    "n": 79,
+    "win_rate": 0.468,
+    "avg_r": -0.034,
     "basis": "v6"
    },
    "rule_score": 4,
