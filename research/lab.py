@@ -202,6 +202,14 @@ def conds(s, I, t_entry):
             if (s > 0 and o15["l"][k] > o15["h"][k - 2]) or (s < 0 and o15["h"][k] < o15["l"][k - 2]):
                 fvg = True
         out["m15_fvg_recent"] = fvg
+    # ICT 세부 (12/19, IDEAS 18): OTE(스윙의 61.8~78.6% 되돌림)·4H 할인/프리미엄
+    for tf, p in (("1h", "h1"), ("4h", "h4")):
+        hx, lx, cx = g(tf, "hh50"), g(tf, "ll50"), g(tf, "c")
+        if not math.isnan(hx) and hx > lx:
+            pos = (cx - lx) / (hx - lx)
+            out[f"{p}_ote"] = ok(0.214 <= pos <= 0.382 if s > 0 else 0.618 <= pos <= 0.786)
+            if p == "h4":
+                out["h4_discount_zone"] = ok(pos < 0.5 if s > 0 else pos > 0.5)
     # 4H
     h4e20, h4e50 = g("4h", "e20"), g("4h", "e50")
     out["h4_ema_stack"] = ok((g("4h", "c") - h4e20) * s > 0 and (h4e20 - h4e50) * s > 0) if not math.isnan(h4e50) else None
@@ -211,6 +219,9 @@ def conds(s, I, t_entry):
     out["kst_europe_16_21"] = 16 <= kst.hour < 22
     out["kst_us_22_04"] = kst.hour >= 22 or kst.hour < 5
     out["weekend"] = kst.weekday() >= 5
+    out["kz_london"] = 16 <= kst.hour < 19                     # ICT 런던 킬존 (07~10 UTC)
+    out["kz_newyork"] = kst.hour in (22, 23, 0)                # ICT 뉴욕 킬존 (13~16 UTC 근사)
+    out["kz_any"] = out["kz_london"] or out["kz_newyork"]
     return out
 
 
