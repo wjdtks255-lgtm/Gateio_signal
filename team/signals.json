@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-20T08:22:05+09:00",
+ "generated_at": "2026-12-20T09:06:47+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 7,
   "kr_stock": 8
  },
  "signals": [
@@ -235,9 +235,9 @@
    "grade_at_entry": "A",
    "score": 100,
    "similar_cases": {
-    "n": 22,
-    "win_rate": 0.591,
-    "avg_r": 0.273,
+    "n": 23,
+    "win_rate": 0.609,
+    "avg_r": 0.312,
     "basis": "v6"
    },
    "rule_score": 6,
@@ -367,78 +367,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-19T17:05:31.523727+00:00"
-  },
-  {
-   "id": "crypto-INJ_USDT-2026-12-19T12:20:42.020531+00:00",
-   "market": "crypto",
-   "symbol": "INJ_USDT",
-   "name": "INJ",
-   "direction": "long",
-   "grade": "A",
-   "grade_at_entry": "A",
-   "score": 100,
-   "similar_cases": {
-    "n": 22,
-    "win_rate": 0.591,
-    "avg_r": 0.273,
-    "basis": "v6"
-   },
-   "rule_score": 6,
-   "rule_score_max": 6,
-   "entry": 5.055,
-   "stop": 5.1361,
-   "targets": [
-    5.1361,
-    5.2173,
-    5.3255
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 35.6 강한 추세 (+2)",
-    "거래량 급증 1.55배 (+2)",
-    "1H EMA20 기울기 +0.86% (+1)",
-    "15M 캔들 몸통 0.68 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 2,
-    "valid": 3,
-    "verdict": "APPROVE",
-    "avg_confidence": 59
-   },
-   "dissent": "과거 동일 방향 전략의 승률이 46%로 저조하고 수익 손실비가 불리합니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 40,
-     "reason": "동일 방향 전략 승률과 손익비가 저조하여 진입 가치가 낮습니다."
-    },
-    "Qwen": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "과거 동일 방향 전략의 승률이 46%로 저조하고 수익 손실비가 불리합니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 53,
-     "reason": "과거 769건 학습: 이길 확률 53% (평균 51%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": true
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-19T12:20:42.020531+00:00"
   },
   {
    "id": "crypto-AVGO_USDT-2026-12-19T11:30:49.933268+00:00",
