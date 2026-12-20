@@ -204,12 +204,31 @@ def _finish(b: Dict[str, Any]) -> Dict[str, Any]:
                               if b["gross_loss_r"] > 0 else None)}
 
 
+def _finish_cross(b: Dict[str, Any]) -> Dict[str, Any]:
+    """교차표 칸 마감. 표본 100건 미만은 판정 보류로 표시한다."""
+    out = _finish(b)
+    out["judgeable"] = b["n"] >= 100
+    return out
+
+
+def _nested_finish(table: Dict[str, Dict[str, Dict[str, Any]]]) -> Dict[str, Any]:
+    return {k: {kk: _finish_cross(vv) for kk, vv in sorted(v.items())}
+            for k, v in sorted(table.items())}
+
+
 def scorecard(ai_csv: Path) -> Dict[str, Any]:
     """판정별(찬성/반대) 성과와 위원별 '맞힌 비율'.
 
     위원이 맞혔다 = ENTER 했는데 이겼거나, SKIP 했는데 졌다.
+    선택 편향 확인용으로 판정×방향·종목·종료 월 교차표도 함께 낸다.
+    기록 전용 집계이며 거래 규칙·주문에는 영향을 주지 않는다.
     """
     by_verdict: Dict[str, Dict[str, Any]] = {}
+    by_verdict_direction: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    by_verdict_symbol: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    by_verdict_month: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    symbol_counts: Dict[str, int] = {}
+    rows = []
     members: Dict[str, Dict[str, int]] = {}
     total = _bucket()
     if ai_csv.exists():
@@ -222,6 +241,12 @@ def scorecard(ai_csv: Path) -> Dict[str, Any]:
                 _add(total, r, win)
                 verdict = (row.get("ai_verdict") or "NONE").strip() or "NONE"
                 _add(by_verdict.setdefault(verdict, _bucket()), r, win)
+                direction = (row.get("direction") or "").strip().lower() or "unknown"
+                symbol = (row.get("symbol") or "").strip().upper() or "UNKNOWN"
+                closed_at = (row.get("closed_at") or "").strip()
+                month = closed_at[:7] if len(closed_at) >= 7 and closed_at[4] == "-" else "unknown"
+                rows.append((r, win, verdict, direction, symbol, month))
+                symbol_counts[symbol] = symbol_counts.get(symbol, 0) + 1
                 for col, label in MEMBER_COLUMNS.items():
                     decision = (row.get(f"{col}_decision") or "").strip().upper()
                     if decision not in ("ENTER", "SKIP"):
@@ -230,11 +255,26 @@ def scorecard(ai_csv: Path) -> Dict[str, Any]:
                     m["n"] += 1
                     m["enter"] += int(decision == "ENTER")
                     m["correct"] += int((decision == "ENTER") == win)
+    # 종목 교차표는 표본 많은 상위 10개 종목만 따로 두고 나머지는 OTHER로 묶는다.
+    top_symbols = {sym for sym, _ in sorted(symbol_counts.items(),
+                                            key=lambda kv: (-kv[1], kv[0]))[:10]}
+    for r, win, verdict, direction, symbol, month in rows:
+        _add(by_verdict_direction.setdefault(verdict, {}).setdefault(direction, _bucket()), r, win)
+        sym_key = symbol if symbol in top_symbols else "OTHER"
+        _add(by_verdict_symbol.setdefault(verdict, {}).setdefault(sym_key, _bucket()), r, win)
+        _add(by_verdict_month.setdefault(verdict, {}).setdefault(month, _bucket()), r, win)
     return {
         "market": "crypto",
         "source": "ai_trades.csv",
         "overall": _finish(total),
         "by_ai_verdict": {k: _finish(v) for k, v in sorted(by_verdict.items())},
+        "crosstab": {
+            "by_verdict_direction": _nested_finish(by_verdict_direction),
+            "by_verdict_symbol": _nested_finish(by_verdict_symbol),
+            "by_verdict_month": _nested_finish(by_verdict_month),
+            "note": "선택 편향 확인용 기록 전용 교차표. 각 칸 n·승률·평균 R·Profit Factor, "
+                    "judgeable=false(표본 100건 미만)는 판정 보류. 종목은 상위 10개 외 OTHER.",
+        },
         "members": {
             k: {"n": v["n"], "accuracy": round(v["correct"] / v["n"], 3) if v["n"] else None,
                 "enter_rate": round(v["enter"] / v["n"], 3) if v["n"] else None}
