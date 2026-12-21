@@ -5,6 +5,12 @@ name: KR stock missed-report watchdog
 on:
   schedule:
     - cron: "10 0 * * 1-5"
+  # 이 저장소에서는 예약 실행이 자주 건너뛰어짐(2026-12-21 첫 슬롯 누락) →
+  # 5분마다 도는 자동매매 워크플로가 끝날 때마다 깨우되, 아래 가드가
+  # 평일 09:10~11:59 KST 사이에 하루 한 번만 검사하도록 막는다.
+  workflow_run:
+    workflows: ["Account Bot & Auto Trader"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +31,34 @@ jobs:
       BRANCH: claude/stock-morning-briefing-signals-ev46gr
       LABEL: kr-watchdog
     steps:
+      - id: guard
+        run: |
+          run=true
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            dow=$(TZ=Asia/Seoul date +%u)
+            hm=$(TZ=Asia/Seoul date +%H%M)
+            if [ "$dow" -gt 5 ] || [ "$hm" -lt 0910 ] || [ "$hm" -ge 1200 ]; then
+              run=false
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "day=$(TZ=Asia/Seoul date +%F)" >> "$GITHUB_OUTPUT"
+      - id: seen
+        if: steps.guard.outputs.run == 'true' && github.event_name == 'workflow_run'
+        uses: actions/cache/restore@v4
+        with:
+          path: .kr_watchdog_gate
+          key: kr-watchdog-gate-${{ steps.guard.outputs.day }}
+          lookup-only: true
+      - id: decide
+        run: |
+          if [ "${{ steps.guard.outputs.run }}" = "true" ] && [ "${{ steps.seen.outputs.cache-hit }}" != "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Check today's morning reports
+        if: steps.decide.outputs.run == 'true'
         run: |
           set -euo pipefail
           DAY=$(TZ=Asia/Seoul date +%F)
@@ -57,3 +90,11 @@ jobs:
             "확인 후 닫아 주세요.")
           gh api "repos/$REPO/issues" -f title="$TITLE" -f body="$BODY" -f "labels[]=$LABEL" >/dev/null
           echo "issue opened: $TITLE"
+      - if: steps.decide.outputs.run == 'true' && github.event_name == 'workflow_run'
+        run: echo ok > .kr_watchdog_gate
+      - if: steps.decide.outputs.run == 'true' && github.event_name == 'workflow_run'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .kr_watchdog_gate
+          key: kr-watchdog-gate-${{ steps.guard.outputs.day }}
