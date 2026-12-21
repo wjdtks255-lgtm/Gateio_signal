@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-21T12:07:43+09:00",
+ "generated_at": "2026-12-21T12:11:32+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 6,
+  "crypto": 5,
   "kr_stock": 11
  },
  "signals": [
@@ -224,9 +224,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 69,
-    "win_rate": 0.493,
-    "avg_r": 0.11,
+    "n": 70,
+    "win_rate": 0.5,
+    "avg_r": 0.129,
     "basis": "v6"
    },
    "rule_score": 3,
@@ -295,9 +295,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 69,
-    "win_rate": 0.493,
-    "avg_r": 0.11,
+    "n": 70,
+    "win_rate": 0.5,
+    "avg_r": 0.129,
     "basis": "v6"
    },
    "rule_score": 3,
@@ -355,76 +355,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-20T18:10:44.410472+00:00"
-  },
-  {
-   "id": "crypto-GALA_USDT-2026-12-20T15:20:35.233142+00:00",
-   "market": "crypto",
-   "symbol": "GALA_USDT",
-   "name": "GALA",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 50,
-   "similar_cases": {
-    "n": 69,
-    "win_rate": 0.493,
-    "avg_r": 0.11,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 0.001,
-   "stop": 0.0009,
-   "targets": [
-    0.0009,
-    0.0009,
-    0.0009
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 36.4 강한 추세 (+2)",
-    "1H EMA20 기울기 -1.18% (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 71
-   },
-   "dissent": "이미 24시간 동안 5% 이상 하락하여 추가 숏 진입 시 과매도 구간 추격 매도가 될 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "ENTER",
-     "confidence": 75,
-     "reason": "강한 1H 추세와 정렬된 EMA 조건으로 숏 진입 가치가 있습니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "거래량 급증 부재와 낮은 승률로 리스크 대비 수익성이 부족함"
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "이미 24시간 동안 5% 이상 하락하여 추가 숏 진입 시 과매도 구간 추격 매도가 될 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 50,
-     "reason": "과거 795건 학습: 이길 확률 50% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-20T15:20:35.233142+00:00"
   },
   {
    "id": "crypto-EDEN_USDT-2026-12-20T14:45:38.707791+00:00",
