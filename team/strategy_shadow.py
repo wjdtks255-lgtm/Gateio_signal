@@ -4,6 +4,8 @@
 2026-12-20 재검증에서 살아남은 후보만 실제 시장 데이터로 나란히 기록한다.
   - 코인: VWAP 돌파 확인, RSI 50선·과매도 (롱·숏)
   - 주식: MACD×RSI (매수만)
+  - 주식: 전고점 돌파 즉시 진입(prev_high_breakout)·눌림 재시험 확인
+    (prev_high_retest) (매수만, 2026-12-21 백테스트 후 사용자 승인으로 추가)
 백테스트와 같은 규칙: 일봉 종가 신호 → 다음 봉 시가 가상 체결, 미래 정보 없음,
 전략·종목·변형당 동시 1포지션. 청산 변형 3개를 나란히 기록한다.
   - base: 보유 20봉 · 손절 2ATR (백테스트 기본)
@@ -192,7 +194,59 @@ def signals(market: str, bars: List[Dict[str, float]]) -> Dict[str, List[Tuple[i
                     and r[i] is not None and 50 <= r[i] < 70):
                 macd_sig.append((i, 1))  # 주식은 매수만
         out["macd_rsi"] = macd_sig
+        out["prev_high_breakout"], out["prev_high_retest"] = prev_high_signals(bars)
     return out
+
+
+def prev_high_signals(bars: List[Dict[str, float]]) -> Tuple[List[Tuple[int, int]],
+                                                              List[Tuple[int, int]]]:
+    """전고점 돌파 A(즉시)·B(눌림 재시험 확인) 신호. 주식 매수만.
+
+    2026-12-21 백테스트와 동일 규칙: 좌우 2봉 프랙탈 스윙을 확정(중심+2봉)
+    후에만 쓰고, 최근 확정 스윙 저점 2개 상승(HL) 상태에서 종가가 직전 확정
+    스윙 고점(PH)을 아래에서 위로 돌파하면 A 신호. B는 돌파 후 20봉 안에
+    저가가 PH±0.5ATR(돌파일 ATR) 구간에 들어오고 종가가 PH 이상 마감하면
+    그날이 신호, 종가가 PH 아래 마감하면 무효. 청산 신호는 없다(손절·보유
+    기간 변형만으로 청산, 백테스트 기본 청산과 동일).
+    """
+    atrs = atr(bars)
+    highs: List[Tuple[int, float]] = []   # (확정 index, 가격)
+    lows: List[Tuple[int, float]] = []
+    for i in range(2, len(bars) - 2):
+        h, l = bars[i]["high"], bars[i]["low"]
+        if (h > bars[i - 2]["high"] and h > bars[i - 1]["high"]
+                and h > bars[i + 1]["high"] and h > bars[i + 2]["high"]):
+            highs.append((i + 2, h))
+        if (l < bars[i - 2]["low"] and l < bars[i - 1]["low"]
+                and l < bars[i + 1]["low"] and l < bars[i + 2]["low"]):
+            lows.append((i + 2, l))
+    a_sig: List[Tuple[int, int]] = []
+    b_sig: List[Tuple[int, int]] = []
+    conf_highs: List[float] = []
+    conf_lows: List[float] = []
+    hi_ptr = lo_ptr = 0
+    for i in range(1, len(bars)):
+        while hi_ptr < len(highs) and highs[hi_ptr][0] <= i:
+            conf_highs.append(highs[hi_ptr][1]); hi_ptr += 1
+        while lo_ptr < len(lows) and lows[lo_ptr][0] <= i:
+            conf_lows.append(lows[lo_ptr][1]); lo_ptr += 1
+        if len(conf_lows) < 2 or not conf_highs:
+            continue
+        level = conf_highs[-1]
+        hl = conf_lows[-1] > conf_lows[-2]
+        if not (hl and bars[i - 1]["close"] <= level < bars[i]["close"]):
+            continue
+        if atrs[i] <= 0 or not math.isfinite(atrs[i]):
+            continue
+        a_sig.append((i, 1))
+        zone = 0.5 * atrs[i]
+        for j in range(i + 1, min(i + 1 + 20, len(bars))):
+            if bars[j]["close"] < level:
+                break  # 종가 전고점 아래 마감 → 무효
+            if level - zone <= bars[j]["low"] <= level + zone:
+                b_sig.append((j, 1))
+                break
+    return a_sig, b_sig
 
 
 _EXIT_CACHE: Dict[Tuple[str, int, int], Any] = {}
