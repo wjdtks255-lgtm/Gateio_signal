@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-21T13:27:29+09:00",
+ "generated_at": "2026-12-21T13:32:37+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 5,
+  "crypto": 6,
   "kr_stock": 11
  },
  "signals": [
@@ -142,6 +142,148 @@
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
+  },
+  {
+   "id": "crypto-POWER_USDT-2026-12-21T04:30:45.542767+00:00",
+   "market": "crypto",
+   "symbol": "POWER_USDT",
+   "name": "POWER",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 96,
+    "win_rate": 0.427,
+    "avg_r": -0.139,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.1383,
+   "stop": 0.1321,
+   "targets": [
+    0.1462,
+    0.154,
+    0.1644
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 47.8 강한 추세 (+2)",
+    "거래량 증가 1.22배 (+1)",
+    "1H EMA20 기울기 +2.63% (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 72
+   },
+   "dissent": "이미 20% 급등하여 추격 매수 위험이 크고 승률과 팩터 수익비가 너무 저조하다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "24시간 19% 급등으로 추격 위험이 높고 전략 승률이 부진함"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 90,
+     "reason": "24시간 20% 급등 후 추격 진입이며, 동일 방향 전략의 평균 수익률과 승률이 모두 부진함."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 20% 급등하여 추격 매수 위험이 크고 승률과 팩터 수익비가 너무 저조하다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 40,
+     "reason": "과거 802건 학습: 이길 확률 40% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-21T04:30:45.542767+00:00"
+  },
+  {
+   "id": "crypto-HYPE_USDT-2026-12-21T04:30:45.542767+00:00",
+   "market": "crypto",
+   "symbol": "HYPE_USDT",
+   "name": "HYPE",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 50,
+   "similar_cases": {
+    "n": 41,
+    "win_rate": 0.366,
+    "avg_r": -0.284,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 67.645,
+   "stop": 66.5989,
+   "targets": [
+    68.9527,
+    70.2604,
+    72.004
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 20.9 (+1)",
+    "1H EMA20 기울기 +0.32% (+1)",
+    "15M 캔들 몸통 0.85 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 74
+   },
+   "dissent": "과거 동일 방향 전략의 승률이 45% 미만이고 수익팩터도 0.87로 저조합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "과거 해당 방향의 전략 성과가 부진하고 PF가 낮아 진입을 보류합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "ADX 20.9로 추세 약하고 거래량 부족, 동일 방향 전략 수익률 부진."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "과거 동일 방향 전략의 승률이 45% 미만이고 수익팩터도 0.87로 저조합니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 42,
+     "reason": "과거 802건 학습: 이길 확률 42% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-21T04:30:45.542767+00:00"
   },
   {
    "id": "crypto-CYS_USDT-2026-12-21T00:45:42.094762+00:00",
@@ -355,77 +497,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-20T18:10:44.410472+00:00"
-  },
-  {
-   "id": "crypto-EDEN_USDT-2026-12-20T14:45:38.707791+00:00",
-   "market": "crypto",
-   "symbol": "EDEN_USDT",
-   "name": "EDEN",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 67,
-   "similar_cases": {
-    "n": 112,
-    "win_rate": 0.482,
-    "avg_r": 0.037,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 0.0672,
-   "stop": 0.0643,
-   "targets": [
-    0.0632,
-    0.0591,
-    0.0538
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 30.9 강한 추세 (+2)",
-    "1H EMA20 기울기 -3.34% (+1)",
-    "15M 캔들 몸통 0.90 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 2,
-    "valid": 3,
-    "verdict": "APPROVE",
-    "avg_confidence": 58
-   },
-   "dissent": "이미 24시간 동안 13% 이상 급락하여 추가 하락 시 추격 매도가 될 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 35,
-     "reason": "이미 24시간 동안 13% 이상 하락하여 숏 추격 진입은 과매도 위험이 큽니다."
-    },
-    "Qwen": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "이미 24시간 동안 13% 이상 급락하여 추가 하락 시 추격 매도가 될 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 55,
-     "reason": "과거 793건 학습: 이길 확률 55% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-20T14:45:38.707791+00:00"
   },
   {
    "id": "crypto-TRUST_USDT-2026-12-20T13:45:52.403165+00:00",
