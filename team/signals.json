@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-21T17:06:27+09:00",
+ "generated_at": "2026-12-21T17:07:04+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -9,9 +9,180 @@
  },
  "count": {
   "crypto": 3,
-  "kr_stock": 8
+  "kr_stock": 12
  },
  "signals": [
+  {
+   "id": "kr_stock-032620-2026-12-21",
+   "market": "kr_stock",
+   "symbol": "032620",
+   "name": "GC메디아이",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": "A",
+   "score": null,
+   "grade_basis": "backtest",
+   "similar_cases": {
+    "n": 152,
+    "win": 50.0,
+    "avg": 0.89,
+    "basis": "상승률·거래량 배수·고가 근처 여부가 같은 경우 · 같은 시장",
+    "result": "PASS"
+   },
+   "type": "close",
+   "entry": [
+    4665,
+    4755
+   ],
+   "stop": 4570,
+   "targets": [
+    4850,
+    4990
+   ],
+   "reasons": [
+    "24일 비대면 진료 정식 시행으로 의료 관련주 강세",
+    "의사랑 AI 가입 의료기관 2천 곳 돌파 발표",
+    "+11.22%, 고가의 99.2%, 거래량 20일 평균의 약 5.7배"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 4625,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/f7412eed7bc6d86ee6331f1ca5eec03143de4380/kr_stock/reports/2026-12-21/1507_closing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-21T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-012330-2026-12-21",
+   "market": "kr_stock",
+   "symbol": "012330",
+   "name": "현대모비스",
+   "exchange": "KOSPI",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "단기",
+    "n": 4,
+    "win_rate": 0.25,
+    "avg_pct": -1.1,
+    "avg_excess_pct": -0.61,
+    "gross_win_pct": 11.349,
+    "gross_loss_pct": 15.743,
+    "profit_factor": 0.721
+   },
+   "type": "swing",
+   "entry": [
+    405000,
+    414000
+   ],
+   "stop": 386000,
+   "targets": [
+    456500,
+    480000
+   ],
+   "reasons": [
+    "금요일 +5.64%, 거래대금 3,221억원",
+    "자동차주 동반 강세·테슬라 +4.60%",
+    "사업 재편으로 목표주가 상향(iM 58만원)"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 445000,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c6770f3e557675b263fa3092b6d7c4619a380413/kr_stock/reports/2026-12-21/0849_signal.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-21T08:47:00+09:00"
+  },
+  {
+   "id": "kr_stock-009450-2026-12-21",
+   "market": "kr_stock",
+   "symbol": "009450",
+   "name": "경동나비엔",
+   "exchange": "KOSPI",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "중장기",
+    "n": 0,
+    "win_rate": null,
+    "avg_pct": null,
+    "avg_excess_pct": null,
+    "gross_win_pct": 0,
+    "gross_loss_pct": 0,
+    "profit_factor": null
+   },
+   "type": "long",
+   "entry": [
+    61300,
+    63800
+   ],
+   "stop": 56500,
+   "targets": [
+    74700,
+    80700
+   ],
+   "reasons": [
+    "3분기 영업이익 378억원(전년 80억원), 매출 25% 증가",
+    "2분기 영업이익 65% 증가",
+    "PER 약 6.5배·PBR 약 1.0배",
+    "목표주가 11만원(DS·신한)"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 64200,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-21T08:23:00+09:00"
+  },
+  {
+   "id": "kr_stock-294870-2026-12-21",
+   "market": "kr_stock",
+   "symbol": "294870",
+   "name": "IPARK현대산업개발",
+   "exchange": "KOSPI",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "중장기",
+    "n": 0,
+    "win_rate": null,
+    "avg_pct": null,
+    "avg_excess_pct": null,
+    "gross_win_pct": 0,
+    "gross_loss_pct": 0,
+    "profit_factor": null
+   },
+   "type": "long",
+   "entry": [
+    24600,
+    25600
+   ],
+   "stop": 22300,
+   "targets": [
+    30700,
+    33500
+   ],
+   "reasons": [
+    "3분기 영업이익 127% 증가, 매출 증가",
+    "2분기 영업이익 53% 증가",
+    "PER 약 6.5배·PBR 약 0.5배",
+    "유안타증권 목표주가 36,000원(12/18)"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 26300,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-21T08:23:00+09:00"
+  },
   {
    "id": "crypto-ZHIPU_USDT-2026-12-21T07:01:09.944662+00:00",
    "market": "crypto",
@@ -263,7 +434,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 177400,
+   "last_price": 178900,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bb9d186bec60bdc24ca691cad98dbeb2d680ff30/kr_stock/reports/2026-12-18/0858_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-18T08:58:00+09:00"
@@ -306,7 +477,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 75600,
+   "last_price": 76800,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bb9d186bec60bdc24ca691cad98dbeb2d680ff30/kr_stock/reports/2026-12-18/0858_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-18T08:58:00+09:00"
@@ -349,7 +520,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 54900,
+   "last_price": 55200,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bb9d186bec60bdc24ca691cad98dbeb2d680ff30/kr_stock/reports/2026-12-18/0858_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-18T08:58:00+09:00"
@@ -392,7 +563,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 312500,
+   "last_price": 319000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bb9d186bec60bdc24ca691cad98dbeb2d680ff30/kr_stock/reports/2026-12-18/0858_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-18T08:58:00+09:00"
@@ -435,7 +606,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 980000,
+   "last_price": 998000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/8003d75df9ab35874bab3d13f3c33aa0de09c089/kr_stock/reports/2026-12-17/0851_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-17T08:47:00+09:00"
@@ -478,7 +649,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 533000,
+   "last_price": 551000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/8bc5f8a929a6dc2a053a67ee3193ac1db4083ce9/kr_stock/reports/2026-12-14/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-14T08:23:00+09:00"
@@ -521,7 +692,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 531000,
+   "last_price": 546000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/86ff0072d94581ee95855580e273435af94bacb9/kr_stock/reports/2026-12-10/0848_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-10T08:47:00+09:00"
@@ -564,7 +735,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 29750,
+   "last_price": 30200,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/2111b0af0150c9a75487e9edfa6b01ae151b0757/kr_stock/reports/2026-12-08/0937_alert.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-08T09:37:00+09:00"
