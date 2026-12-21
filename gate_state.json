@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 0.723,
       "max_adv": 0.752,
-      "last_candle_ts": 1797853500,
+      "last_candle_ts": 1797853800,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 34.19453850733041,
@@ -111,7 +111,7 @@
       "tp2_reached": false,
       "max_fav": 73.2,
       "max_adv": 70.68,
-      "last_candle_ts": 1797853500,
+      "last_candle_ts": 1797853800,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 62.8949446260682,
@@ -203,7 +203,7 @@
       "tp2_reached": false,
       "max_fav": 942.02,
       "max_adv": 935.0,
-      "last_candle_ts": 1797853500,
+      "last_candle_ts": 1797853800,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 57.757896047279935,
@@ -291,7 +291,7 @@
       "tp2_reached": false,
       "max_fav": 0.0777,
       "max_adv": 0.0797,
-      "last_candle_ts": 1797853500,
+      "last_candle_ts": 1797853800,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 35.494200187351225,
@@ -384,7 +384,7 @@
       "tp2_reached": false,
       "max_fav": 0.0594,
       "max_adv": 0.06041,
-      "last_candle_ts": 1797853500,
+      "last_candle_ts": 1797853800,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 39.75983610442157,
@@ -471,7 +471,7 @@
       "tp2_reached": false,
       "max_fav": 0.006028,
       "max_adv": 0.006109,
-      "last_candle_ts": 1797853500,
+      "last_candle_ts": 1797853800,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 30.43741851550618,
@@ -562,7 +562,7 @@
       "tp2_reached": false,
       "max_fav": 0.4519,
       "max_adv": 0.4575,
-      "last_candle_ts": 1797853500,
+      "last_candle_ts": 1797853800,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 38.51868254049766,
@@ -631,6 +631,97 @@
         "basis": "v6"
       },
       "msg_id": 6819
+    },
+    "SQQQ_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 38.65,
+      "entry_time": "2026-12-21T11:55:37.580468+00:00",
+      "leverage": 26,
+      "risk": 0.3374296752980087,
+      "atr": 0.2811913960816739,
+      "tp1": 38.228212905877484,
+      "tp2": 37.80642581175498,
+      "tp3": 37.24404301959163,
+      "stop_loss": 38.98742967529801,
+      "initial_stop": 38.98742967529801,
+      "tp1_lock_price": 38.60782129058775,
+      "tp2_lock_price": 38.228212905877484,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 38.65,
+      "max_adv": 38.65,
+      "last_candle_ts": 1797854100,
+      "score": 3,
+      "required_score": 2,
+      "rsi_1h": 40.169307691628276,
+      "rsi_15m": 42.28706254922387,
+      "adx_1h": 23.9167186536632,
+      "volume_surge": 0.4402697452356715,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 23.9 (+1)",
+        "1H EMA20 기울기 -0.49% (+1)",
+        "15M 캔들 몸통 0.72 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "APPROVE",
+        "enter": 1,
+        "valid": 4,
+        "total": 4,
+        "avg_confidence": 74,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 75,
+            "reason": "ADX가 약하고 거래량 증가가 없어 추세 지속성이 의심됩니다.",
+            "model": "gemini-flash-lite-latest",
+            "weight": 0.0,
+            "status": "벤치",
+            "shadow": false
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "ADX 23.9로 추세 강도가 약하고 거래량 증가가 없어 추격 매도 리스크가 큼.",
+            "model": "qwen/qwen3.8-27b",
+            "weight": 1.0,
+            "status": "평가 중",
+            "shadow": false
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "SQQQ는 3배 레버리지 상품으로 변동성이 과도하여 숏 포지션 진입 시 손실 위험이 너무 큽니다.",
+            "model": "gemini-flash-lite-latest",
+            "weight": 0.0,
+            "status": "벤치",
+            "shadow": false
+          },
+          "퀀트": {
+            "decision": "ENTER",
+            "confidence": 53,
+            "reason": "과거 807건 학습: 이길 확률 53% (평균 50%)",
+            "model": "logistic-807",
+            "weight": 2.0,
+            "status": "신뢰",
+            "shadow": false
+          }
+        },
+        "weighted_yes": 2.0,
+        "weighted_no": 1.0
+      },
+      "team": {
+        "grade": "B",
+        "n": 71,
+        "win_rate": 0.507,
+        "avg_r": 0.142,
+        "basis": "v6"
+      },
+      "msg_id": 6824
     }
   },
   "stats": {
@@ -736,11 +827,6 @@
     "last_closed_at": "2026-12-21T09:55:38.953812+00:00"
   },
   "closed_symbols": {
-    "TRUST_USDT": {
-      "time": "2026-12-21T07:50:47.273878+00:00",
-      "direction": "LONG",
-      "reason": "ROTATE"
-    },
     "EVAA_USDT": {
       "time": "2026-12-21T08:00:52.209198+00:00",
       "direction": "SHORT",
@@ -757,27 +843,26 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-21T11:50:43.130993+00:00",
+    "time": "2026-12-21T11:55:37.580468+00:00",
     "btc": "FLAT",
-    "movers": 175,
-    "analyzed": 54,
-    "qualified": 0,
+    "movers": 179,
+    "analyzed": 55,
+    "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 39,
+      "1H 추세 불일치": 38,
       "1H RSI 범위 밖": 12,
-      "15M 캔들 몸통 약함": 2,
-      "EMA21에서 너무 멂(추격)": 1
+      "15M 캔들 몸통 약함": 4
     }
   },
   "scan_agg": {
     "since": "2026-12-21T00:00:52.010945+00:00",
-    "runs": 143,
-    "analyzed": 8376,
-    "qualified": 29,
+    "runs": 144,
+    "analyzed": 8431,
+    "qualified": 30,
     "funnel": {
-      "1H 추세 불일치": 6075,
-      "1H RSI 범위 밖": 1385,
-      "15M 캔들 몸통 약함": 250,
+      "1H 추세 불일치": 6113,
+      "1H RSI 범위 밖": 1397,
+      "15M 캔들 몸통 약함": 254,
       "15M EMA 정렬 안 됨": 283,
       "EMA21에서 너무 멂(추격)": 274,
       "15M RSI 범위 밖": 15,
@@ -786,7 +871,7 @@
       "눌림 없음": 3
     },
     "btc": {
-      "FLAT": 143
+      "FLAT": 144
     }
   },
   "shadow_recent": {
