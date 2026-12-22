@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-22T16:42:42+09:00",
+ "generated_at": "2026-12-22T16:46:28+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 6,
+  "crypto": 7,
   "kr_stock": 10
  },
  "signals": [
@@ -138,6 +138,77 @@
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/dc53af2f532b88f2b124bd471f5943d7e4b98541/kr_stock/reports/2026-12-22/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-22T15:07:00+09:00"
+  },
+  {
+   "id": "crypto-OP_USDT-2026-12-22T07:45:44.862522+00:00",
+   "market": "crypto",
+   "symbol": "OP_USDT",
+   "name": "OP",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 67,
+   "similar_cases": {
+    "n": 116,
+    "win_rate": 0.491,
+    "avg_r": 0.044,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.0584,
+   "stop": 0.0592,
+   "targets": [
+    0.0574,
+    0.0564,
+    0.0551
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 40.4 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.28% (+1)",
+    "15M 캔들 몸통 0.64 (+1)"
+   ],
+   "votes": {
+    "for": 2,
+    "against": 2,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 76
+   },
+   "dissent": "이미 3% 이상 하락하여 과매도 구간에 진입해 추가 하락 여력이 부족하다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 85,
+     "reason": "강한 1H 추세와 우수한 지표 정렬 상태로 숏 진입 가치 충분함."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "거래량 급증 부재와 낮은 승률로 리스크 대비 수익이 불확실합니다."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 3% 이상 하락하여 과매도 구간에 진입해 추가 하락 여력이 부족하다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 51,
+     "reason": "과거 826건 학습: 이길 확률 51% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-22T07:45:44.862522+00:00"
   },
   {
    "id": "crypto-XAU_USDT-2026-12-22T06:20:40.748366+00:00",
@@ -297,7 +368,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.2299,
-   "stop": 0.2278,
+   "stop": 0.2275,
    "targets": [
     0.2258,
     0.2218,
@@ -368,7 +439,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 41.94,
-   "stop": 41.7976,
+   "stop": 41.7569,
    "targets": [
     41.5779,
     41.2158,
@@ -438,7 +509,7 @@
    "rule_score": 2,
    "rule_score_max": 6,
    "entry": 0.73,
-   "stop": 0.7136,
+   "stop": 0.7126,
    "targets": [
     0.7148,
     0.6996,
