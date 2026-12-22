@@ -14,6 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   issues: write
 
@@ -43,20 +44,28 @@ jobs:
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "day=$(TZ=Asia/Seoul date +%F)" >> "$GITHUB_OUTPUT"
-      - id: seen
-        if: steps.guard.outputs.run == 'true' && github.event_name == 'workflow_run'
-        uses: actions/cache/restore@v4
-        with:
-          path: .kr_watchdog_gate
-          key: kr-watchdog-gate-${{ steps.guard.outputs.day }}
-          lookup-only: true
+      # 하루 한 번 게이트: 연쇄 workflow_run 토큰은 캐시 쓰기가 막혀 있어
+      # (cache write denied: token has no writable scopes) 캐시 대신
+      # 오늘 09:10 KST 이후 이 워크플로의 이전 실행 중 검사 단계가 성공한
+      # 것이 있는지 Actions API로 확인한다.
       - id: decide
         run: |
-          if [ "${{ steps.guard.outputs.run }}" = "true" ] && [ "${{ steps.seen.outputs.cache-hit }}" != "true" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
+          run="${{ steps.guard.outputs.run }}"
+          if [ "$run" = "true" ] && [ "${{ github.event_name }}" = "workflow_run" ]; then
+            SINCE="${{ steps.guard.outputs.day }}T00:10:00Z"
+            IDS=$(gh api -X GET "repos/$REPO/actions/workflows/kr_stock_watchdog.yml/runs" \
+                    -f created=">=$SINCE" -f status=success -f per_page=100 \
+                    --jq '[.workflow_runs[] | select(.id != ${{ github.run_id }})] | sort_by(.created_at) | .[:5][] | .id' \
+                  2>/dev/null || true)
+            for id in $IDS; do
+              if gh api "repos/$REPO/actions/runs/$id/jobs" \
+                   --jq '.jobs[].steps[] | select(.name == "Check today'"'"'s morning reports") | .conclusion' \
+                   2>/dev/null | grep -qx success; then
+                echo "already checked today in run $id"; run=false; break
+              fi
+            done
           fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
       - name: Check today's morning reports
         if: steps.decide.outputs.run == 'true'
         run: |
@@ -90,11 +99,3 @@ jobs:
             "확인 후 닫아 주세요.")
           gh api "repos/$REPO/issues" -f title="$TITLE" -f body="$BODY" -f "labels[]=$LABEL" >/dev/null
           echo "issue opened: $TITLE"
-      - if: steps.decide.outputs.run == 'true' && github.event_name == 'workflow_run'
-        run: echo ok > .kr_watchdog_gate
-      - if: steps.decide.outputs.run == 'true' && github.event_name == 'workflow_run'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: .kr_watchdog_gate
-          key: kr-watchdog-gate-${{ steps.guard.outputs.day }}
