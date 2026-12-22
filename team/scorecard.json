@@ -1,27 +1,27 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-19T07:12:12+09:00",
+ "generated_at": "2026-12-22T11:16:49+09:00",
  "crypto": {
   "market": "crypto",
   "source": "ai_trades.csv",
   "overall": {
-   "n": 760,
-   "win_rate": 0.503,
+   "n": 820,
+   "win_rate": 0.504,
    "avg_r": 0.073,
-   "total_r": 55.52,
-   "gross_win_r": 447.968,
-   "gross_loss_r": 392.447,
-   "profit_factor": 1.141
+   "total_r": 60.18,
+   "gross_win_r": 481.682,
+   "gross_loss_r": 421.501,
+   "profit_factor": 1.143
   },
   "by_ai_verdict": {
    "APPROVE": {
-    "n": 165,
-    "win_rate": 0.455,
-    "avg_r": -0.006,
-    "total_r": -1.0,
-    "gross_win_r": 95.384,
-    "gross_loss_r": 96.385,
-    "profit_factor": 0.99
+    "n": 175,
+    "win_rate": 0.463,
+    "avg_r": 0.021,
+    "total_r": 3.65,
+    "gross_win_r": 103.433,
+    "gross_loss_r": 99.787,
+    "profit_factor": 1.037
    },
    "NONE": {
     "n": 4,
@@ -33,22 +33,22 @@
     "profit_factor": 2.384
    },
    "REJECT": {
-    "n": 569,
-    "win_rate": 0.508,
-    "avg_r": 0.082,
-    "total_r": 46.56,
-    "gross_win_r": 334.118,
-    "gross_loss_r": 287.554,
-    "profit_factor": 1.162
+    "n": 617,
+    "win_rate": 0.507,
+    "avg_r": 0.076,
+    "total_r": 47.14,
+    "gross_win_r": 359.254,
+    "gross_loss_r": 312.113,
+    "profit_factor": 1.151
    },
    "SPLIT": {
-    "n": 19,
-    "win_rate": 0.632,
-    "avg_r": 0.28,
-    "total_r": 5.33,
-    "gross_win_r": 12.71,
-    "gross_loss_r": 7.385,
-    "profit_factor": 1.721
+    "n": 21,
+    "win_rate": 0.619,
+    "avg_r": 0.227,
+    "total_r": 4.76,
+    "gross_win_r": 13.239,
+    "gross_loss_r": 8.478,
+    "profit_factor": 1.562
    },
    "UNAVAILABLE": {
     "n": 3,
@@ -60,6 +60,525 @@
     "profit_factor": null
    }
   },
+  "crosstab": {
+   "by_verdict_direction": {
+    "APPROVE": {
+     "long": {
+      "n": 29,
+      "win_rate": 0.379,
+      "avg_r": -0.188,
+      "total_r": -5.46,
+      "gross_win_r": 14.038,
+      "gross_loss_r": 19.499,
+      "profit_factor": 0.72,
+      "judgeable": false
+     },
+     "short": {
+      "n": 146,
+      "win_rate": 0.479,
+      "avg_r": 0.062,
+      "total_r": 9.11,
+      "gross_win_r": 89.395,
+      "gross_loss_r": 80.288,
+      "profit_factor": 1.113,
+      "judgeable": true
+     }
+    },
+    "NONE": {
+     "long": {
+      "n": 1,
+      "win_rate": 0.0,
+      "avg_r": -1.123,
+      "total_r": -1.12,
+      "gross_win_r": 0.0,
+      "gross_loss_r": 1.123,
+      "profit_factor": 0.0,
+      "judgeable": false
+     },
+     "short": {
+      "n": 3,
+      "win_rate": 1.0,
+      "avg_r": 0.892,
+      "total_r": 2.68,
+      "gross_win_r": 2.677,
+      "gross_loss_r": 0.0,
+      "profit_factor": null,
+      "judgeable": false
+     }
+    },
+    "REJECT": {
+     "long": {
+      "n": 254,
+      "win_rate": 0.445,
+      "avg_r": -0.107,
+      "total_r": -27.14,
+      "gross_win_r": 118.384,
+      "gross_loss_r": 145.521,
+      "profit_factor": 0.814,
+      "judgeable": true
+     },
+     "short": {
+      "n": 363,
+      "win_rate": 0.551,
+      "avg_r": 0.205,
+      "total_r": 74.28,
+      "gross_win_r": 240.87,
+      "gross_loss_r": 166.592,
+      "profit_factor": 1.446,
+      "judgeable": true
+     }
+    },
+    "SPLIT": {
+     "long": {
+      "n": 3,
+      "win_rate": 1.0,
+      "avg_r": 1.253,
+      "total_r": 3.76,
+      "gross_win_r": 3.758,
+      "gross_loss_r": 0.0,
+      "profit_factor": null,
+      "judgeable": false
+     },
+     "short": {
+      "n": 18,
+      "win_rate": 0.556,
+      "avg_r": 0.056,
+      "total_r": 1.0,
+      "gross_win_r": 9.481,
+      "gross_loss_r": 8.478,
+      "profit_factor": 1.118,
+      "judgeable": false
+     }
+    },
+    "UNAVAILABLE": {
+     "long": {
+      "n": 1,
+      "win_rate": 1.0,
+      "avg_r": 0.47,
+      "total_r": 0.47,
+      "gross_win_r": 0.47,
+      "gross_loss_r": 0.0,
+      "profit_factor": null,
+      "judgeable": false
+     },
+     "short": {
+      "n": 2,
+      "win_rate": 1.0,
+      "avg_r": 1.304,
+      "total_r": 2.61,
+      "gross_win_r": 2.609,
+      "gross_loss_r": 0.0,
+      "profit_factor": null,
+      "judgeable": false
+     }
+    }
+   },
+   "by_verdict_symbol": {
+    "APPROVE": {
+     "BTC_USDT": {
+      "n": 6,
+      "win_rate": 0.667,
+      "avg_r": 0.688,
+      "total_r": 4.13,
+      "gross_win_r": 6.275,
+      "gross_loss_r": 2.149,
+      "profit_factor": 2.92,
+      "judgeable": false
+     },
+     "CRCL_USDT": {
+      "n": 4,
+      "win_rate": 0.25,
+      "avg_r": -0.127,
+      "total_r": -0.51,
+      "gross_win_r": 2.651,
+      "gross_loss_r": 3.157,
+      "profit_factor": 0.84,
+      "judgeable": false
+     },
+     "LTC_USDT": {
+      "n": 3,
+      "win_rate": 0.333,
+      "avg_r": -0.432,
+      "total_r": -1.29,
+      "gross_win_r": 0.875,
+      "gross_loss_r": 2.17,
+      "profit_factor": 0.403,
+      "judgeable": false
+     },
+     "MSTR_USDT": {
+      "n": 5,
+      "win_rate": 0.4,
+      "avg_r": -0.32,
+      "total_r": -1.6,
+      "gross_win_r": 1.546,
+      "gross_loss_r": 3.148,
+      "profit_factor": 0.491,
+      "judgeable": false
+     },
+     "NG_USDT": {
+      "n": 2,
+      "win_rate": 0.0,
+      "avg_r": -0.64,
+      "total_r": -1.28,
+      "gross_win_r": 0.0,
+      "gross_loss_r": 1.281,
+      "profit_factor": 0.0,
+      "judgeable": false
+     },
+     "OTHER": {
+      "n": 138,
+      "win_rate": 0.457,
+      "avg_r": 0.003,
+      "total_r": 0.4,
+      "gross_win_r": 80.796,
+      "gross_loss_r": 80.396,
+      "profit_factor": 1.005,
+      "judgeable": true
+     },
+     "PIEVERSE_USDT": {
+      "n": 1,
+      "win_rate": 0.0,
+      "avg_r": -1.032,
+      "total_r": -1.03,
+      "gross_win_r": 0.0,
+      "gross_loss_r": 1.032,
+      "profit_factor": 0.0,
+      "judgeable": false
+     },
+     "PUMP_USDT": {
+      "n": 2,
+      "win_rate": 1.0,
+      "avg_r": 0.745,
+      "total_r": 1.49,
+      "gross_win_r": 1.489,
+      "gross_loss_r": 0.0,
+      "profit_factor": null,
+      "judgeable": false
+     },
+     "SOL_USDT": {
+      "n": 5,
+      "win_rate": 0.6,
+      "avg_r": 0.233,
+      "total_r": 1.17,
+      "gross_win_r": 3.283,
+      "gross_loss_r": 2.118,
+      "profit_factor": 1.55,
+      "judgeable": false
+     },
+     "XAG_USDT": {
+      "n": 5,
+      "win_rate": 0.6,
+      "avg_r": 0.543,
+      "total_r": 2.72,
+      "gross_win_r": 4.948,
+      "gross_loss_r": 2.231,
+      "profit_factor": 2.218,
+      "judgeable": false
+     },
+     "ZEC_USDT": {
+      "n": 4,
+      "win_rate": 0.5,
+      "avg_r": -0.134,
+      "total_r": -0.54,
+      "gross_win_r": 1.57,
+      "gross_loss_r": 2.105,
+      "profit_factor": 0.746,
+      "judgeable": false
+     }
+    },
+    "NONE": {
+     "OTHER": {
+      "n": 3,
+      "win_rate": 0.667,
+      "avg_r": 0.243,
+      "total_r": 0.73,
+      "gross_win_r": 1.851,
+      "gross_loss_r": 1.123,
+      "profit_factor": 1.648,
+      "judgeable": false
+     },
+     "ZEC_USDT": {
+      "n": 1,
+      "win_rate": 1.0,
+      "avg_r": 0.826,
+      "total_r": 0.83,
+      "gross_win_r": 0.826,
+      "gross_loss_r": 0.0,
+      "profit_factor": null,
+      "judgeable": false
+     }
+    },
+    "REJECT": {
+     "BTC_USDT": {
+      "n": 6,
+      "win_rate": 0.5,
+      "avg_r": -0.091,
+      "total_r": -0.55,
+      "gross_win_r": 2.6,
+      "gross_loss_r": 3.146,
+      "profit_factor": 0.826,
+      "judgeable": false
+     },
+     "CRCL_USDT": {
+      "n": 13,
+      "win_rate": 0.615,
+      "avg_r": 0.175,
+      "total_r": 2.27,
+      "gross_win_r": 7.537,
+      "gross_loss_r": 5.264,
+      "profit_factor": 1.432,
+      "judgeable": false
+     },
+     "LTC_USDT": {
+      "n": 9,
+      "win_rate": 0.556,
+      "avg_r": 0.33,
+      "total_r": 2.97,
+      "gross_win_r": 7.187,
+      "gross_loss_r": 4.215,
+      "profit_factor": 1.705,
+      "judgeable": false
+     },
+     "MSTR_USDT": {
+      "n": 11,
+      "win_rate": 0.727,
+      "avg_r": 0.982,
+      "total_r": 10.8,
+      "gross_win_r": 13.954,
+      "gross_loss_r": 3.156,
+      "profit_factor": 4.421,
+      "judgeable": false
+     },
+     "NG_USDT": {
+      "n": 11,
+      "win_rate": 0.182,
+      "avg_r": -0.6,
+      "total_r": -6.6,
+      "gross_win_r": 2.403,
+      "gross_loss_r": 9.001,
+      "profit_factor": 0.267,
+      "judgeable": false
+     },
+     "OTHER": {
+      "n": 522,
+      "win_rate": 0.498,
+      "avg_r": 0.051,
+      "total_r": 26.72,
+      "gross_win_r": 295.13,
+      "gross_loss_r": 268.409,
+      "profit_factor": 1.1,
+      "judgeable": true
+     },
+     "PIEVERSE_USDT": {
+      "n": 11,
+      "win_rate": 0.818,
+      "avg_r": 0.605,
+      "total_r": 6.65,
+      "gross_win_r": 8.693,
+      "gross_loss_r": 2.042,
+      "profit_factor": 4.257,
+      "judgeable": false
+     },
+     "PUMP_USDT": {
+      "n": 10,
+      "win_rate": 0.2,
+      "avg_r": -0.643,
+      "total_r": -6.43,
+      "gross_win_r": 1.922,
+      "gross_loss_r": 8.351,
+      "profit_factor": 0.23,
+      "judgeable": false
+     },
+     "SOL_USDT": {
+      "n": 8,
+      "win_rate": 0.875,
+      "avg_r": 1.117,
+      "total_r": 8.94,
+      "gross_win_r": 10.004,
+      "gross_loss_r": 1.065,
+      "profit_factor": 9.393,
+      "judgeable": false
+     },
+     "XAG_USDT": {
+      "n": 8,
+      "win_rate": 0.5,
+      "avg_r": 0.027,
+      "total_r": 0.21,
+      "gross_win_r": 4.557,
+      "gross_loss_r": 4.344,
+      "profit_factor": 1.049,
+      "judgeable": false
+     },
+     "ZEC_USDT": {
+      "n": 8,
+      "win_rate": 0.625,
+      "avg_r": 0.268,
+      "total_r": 2.15,
+      "gross_win_r": 5.267,
+      "gross_loss_r": 3.12,
+      "profit_factor": 1.688,
+      "judgeable": false
+     }
+    },
+    "SPLIT": {
+     "BTC_USDT": {
+      "n": 1,
+      "win_rate": 0.0,
+      "avg_r": -1.093,
+      "total_r": -1.09,
+      "gross_win_r": 0.0,
+      "gross_loss_r": 1.093,
+      "profit_factor": 0.0,
+      "judgeable": false
+     },
+     "CRCL_USDT": {
+      "n": 1,
+      "win_rate": 0.0,
+      "avg_r": -1.052,
+      "total_r": -1.05,
+      "gross_win_r": 0.0,
+      "gross_loss_r": 1.052,
+      "profit_factor": 0.0,
+      "judgeable": false
+     },
+     "OTHER": {
+      "n": 16,
+      "win_rate": 0.625,
+      "avg_r": 0.239,
+      "total_r": 3.83,
+      "gross_win_r": 10.16,
+      "gross_loss_r": 6.333,
+      "profit_factor": 1.604,
+      "judgeable": false
+     },
+     "PUMP_USDT": {
+      "n": 1,
+      "win_rate": 1.0,
+      "avg_r": 1.368,
+      "total_r": 1.37,
+      "gross_win_r": 1.368,
+      "gross_loss_r": 0.0,
+      "profit_factor": null,
+      "judgeable": false
+     },
+     "XAG_USDT": {
+      "n": 2,
+      "win_rate": 1.0,
+      "avg_r": 0.855,
+      "total_r": 1.71,
+      "gross_win_r": 1.711,
+      "gross_loss_r": 0.0,
+      "profit_factor": null,
+      "judgeable": false
+     }
+    },
+    "UNAVAILABLE": {
+     "OTHER": {
+      "n": 3,
+      "win_rate": 1.0,
+      "avg_r": 1.026,
+      "total_r": 3.08,
+      "gross_win_r": 3.079,
+      "gross_loss_r": 0.0,
+      "profit_factor": null,
+      "judgeable": false
+     }
+    }
+   },
+   "by_verdict_month": {
+    "APPROVE": {
+     "2026-11": {
+      "n": 101,
+      "win_rate": 0.485,
+      "avg_r": 0.079,
+      "total_r": 8.01,
+      "gross_win_r": 63.962,
+      "gross_loss_r": 55.949,
+      "profit_factor": 1.143,
+      "judgeable": true
+     },
+     "2026-12": {
+      "n": 74,
+      "win_rate": 0.432,
+      "avg_r": -0.059,
+      "total_r": -4.37,
+      "gross_win_r": 39.471,
+      "gross_loss_r": 43.838,
+      "profit_factor": 0.9,
+      "judgeable": false
+     }
+    },
+    "NONE": {
+     "2026-11": {
+      "n": 4,
+      "win_rate": 0.75,
+      "avg_r": 0.388,
+      "total_r": 1.55,
+      "gross_win_r": 2.677,
+      "gross_loss_r": 1.123,
+      "profit_factor": 2.384,
+      "judgeable": false
+     }
+    },
+    "REJECT": {
+     "2026-11": {
+      "n": 264,
+      "win_rate": 0.553,
+      "avg_r": 0.151,
+      "total_r": 39.96,
+      "gross_win_r": 161.589,
+      "gross_loss_r": 121.63,
+      "profit_factor": 1.329,
+      "judgeable": true
+     },
+     "2026-12": {
+      "n": 353,
+      "win_rate": 0.473,
+      "avg_r": 0.02,
+      "total_r": 7.18,
+      "gross_win_r": 197.665,
+      "gross_loss_r": 190.483,
+      "profit_factor": 1.038,
+      "judgeable": true
+     }
+    },
+    "SPLIT": {
+     "2026-11": {
+      "n": 18,
+      "win_rate": 0.611,
+      "avg_r": 0.25,
+      "total_r": 4.49,
+      "gross_win_r": 11.876,
+      "gross_loss_r": 7.385,
+      "profit_factor": 1.608,
+      "judgeable": false
+     },
+     "2026-12": {
+      "n": 3,
+      "win_rate": 0.667,
+      "avg_r": 0.09,
+      "total_r": 0.27,
+      "gross_win_r": 1.363,
+      "gross_loss_r": 1.093,
+      "profit_factor": 1.247,
+      "judgeable": false
+     }
+    },
+    "UNAVAILABLE": {
+     "2026-11": {
+      "n": 3,
+      "win_rate": 1.0,
+      "avg_r": 1.026,
+      "total_r": 3.08,
+      "gross_win_r": 3.079,
+      "gross_loss_r": 0.0,
+      "profit_factor": null,
+      "judgeable": false
+     }
+    }
+   },
+   "note": "선택 편향 확인용 기록 전용 교차표. 각 칸 n·승률·평균 R·Profit Factor, judgeable=false(표본 100건 미만)는 판정 보류. 종목은 상위 10개 외 OTHER."
+  },
   "members": {
    "GPT-OSS": {
     "n": 610,
@@ -67,9 +586,9 @@
     "enter_rate": 0.111
    },
    "Gemini": {
-    "n": 677,
+    "n": 731,
     "accuracy": 0.517,
-    "enter_rate": 0.535
+    "enter_rate": 0.502
    },
    "OpenRouter": {
     "n": 606,
@@ -77,14 +596,14 @@
     "enter_rate": 0.069
    },
    "Qwen": {
-    "n": 699,
-    "accuracy": 0.491,
-    "enter_rate": 0.169
+    "n": 751,
+    "accuracy": 0.49,
+    "enter_rate": 0.157
    },
    "반론위원": {
-    "n": 698,
-    "accuracy": 0.507,
-    "enter_rate": 0.325
+    "n": 753,
+    "accuracy": 0.505,
+    "enter_rate": 0.303
    }
   },
   "note": "accuracy = ENTER 후 승리 또는 SKIP 후 패배 비율. 표본이 적은 항목은 참고만."
@@ -104,12 +623,12 @@
    },
    "close": {
     "label": "종가 베팅",
-    "n": 2,
+    "n": 3,
     "win_rate": 0.0,
-    "avg_pct": -3.21,
-    "avg_excess_pct": -3.24,
+    "avg_pct": -2.54,
+    "avg_excess_pct": 25.88,
     "gross_win_pct": 0,
-    "gross_loss_pct": 6.417,
+    "gross_loss_pct": 7.617,
     "profit_factor": 0.0
    },
    "long": {
@@ -128,19 +647,19 @@
   "crypto": {
    "unit": "R",
    "A": {
-    "n": 18,
-    "win_rate": 0.444,
-    "avg": -0.065
+    "n": 22,
+    "win_rate": 0.5,
+    "avg": 0.044
    },
    "B": {
-    "n": 86,
-    "win_rate": 0.488,
-    "avg": 0.02
+    "n": 102,
+    "win_rate": 0.529,
+    "avg": 0.144
    },
    "C": {
-    "n": 73,
-    "win_rate": 0.452,
-    "avg": 0.033
+    "n": 113,
+    "win_rate": 0.434,
+    "avg": -0.071
    },
    "-": {
     "n": 0,
@@ -151,7 +670,7 @@
   "kr_stock": {
    "unit": "%",
    "A": {
-    "n": 1,
+    "n": 2,
     "win_rate": 0.0,
     "avg": -1.21
    },
@@ -171,8 +690,8 @@
     "avg": -6.13
    }
   },
-  "logged": 195,
-  "open_or_unmatched": 16,
+  "logged": 258,
+  "open_or_unmatched": 18,
   "note": "진입 때 매긴 등급 기준. '-'는 표본 부족 등으로 등급이 없던 시그널."
  }
 }

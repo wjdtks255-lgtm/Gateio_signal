@@ -2,6 +2,7 @@ name: AI Team Editor
 
 # AI 분석팀 편집장: 코인 봇·주식 기록 결과를 team/ 에 공통 형식으로 정리 (주문·알림 없음)
 # 기존 파일은 읽기만 하고, team/signals.json · team/scorecard.json · team/grade_log.csv 만 커밋한다
+# 후보 매매법 기록 전용 섀도(team/strategy_shadow.py)도 여기서 돌리고 team/shadow_* 를 커밋한다 (주문·알림 없음)
 on:
   workflow_run:
     workflows: ["Gateio Signal Bot", "KR stock records"]
@@ -20,7 +21,7 @@ concurrency:
 jobs:
   edit:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 7
     env:
       KR_BRANCH: claude/stock-morning-briefing-signals-ev46gr
     steps:
@@ -40,9 +41,24 @@ jobs:
             echo "KR_ROOT=." >> "$GITHUB_ENV"
           fi
       - run: python3 team/editor.py --kr-root "$KR_ROOT"
+      # 기록 전용 섀도: 공개 시세만 쓰고 마감된 일봉만 처리해 중복 기록이 없다.
+      # 실패하거나 느려도 편집장 결과 커밋은 막지 않는다.
+      - name: Strategy shadow (record only)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python3 team/strategy_shadow.py
       - name: Commit if changed
         run: |
           git add team/signals.json team/scorecard.json team/grade_log.csv
+          # 섀도 성적표는 generated_at 만 바뀌었으면 되돌려 불필요한 커밋을 막는다
+          if git ls-files --error-unmatch team/shadow_scorecard.json >/dev/null 2>&1 \
+             && git diff --quiet -I '"generated_at"' -- team/shadow_scorecard.json; then
+            git checkout -- team/shadow_scorecard.json
+          fi
+          # 거래가 없으면 shadow_trades.csv 가 아직 없을 수 있어 있는 파일만 올린다
+          for f in team/shadow_state.json team/shadow_trades.csv team/shadow_scorecard.json; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

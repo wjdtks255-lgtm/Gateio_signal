@@ -7,6 +7,7 @@
 환경 변수
     GITHUB_TOKEN, GITHUB_REPOSITORY   (Actions 가 넣어 줌)
     OPS_TELEGRAM_TOKEN, OPS_TELEGRAM_CHAT_ID   (선택: 운영 알림 전용. 시그널 채널과 분리)
+    GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY   (선택: 새 문제에 AI 원인 추정을 붙임, ai_diagnose.py)
     DRY_RUN=1   이슈·알림 없이 결과만 출력
 표준 라이브러리만 사용.
 """
@@ -177,6 +178,21 @@ def notify(text: str) -> None:
          {"chat_id": chat, "text": text, "disable_web_page_preview": True})
 
 
+def ai_note(p: Dict[str, str]) -> str:
+    """새 문제에 붙일 AI 원인 추정 (클로드 없이). 실패해도 감시는 계속된다."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import ai_diagnose as D
+        ev = ""
+        if p["key"].startswith("workflow-fail:"):
+            url = p["detail"].split()[2] if len(p["detail"].split()) > 2 else ""
+            ev = D.workflow_evidence(gh, API, TOKEN, url)
+        return D.diagnose(p, ev)
+    except Exception as e:
+        print(f"ai_note failed: {str(e)[:160]}")
+        return ""
+
+
 def marker(key: str) -> str:
     return f"<!-- health-key: {key} -->"
 
@@ -193,11 +209,13 @@ def sync_issues(problems: List[Dict[str, str]], errors: List[str]) -> None:
     for p in problems:
         if p["key"] in by_key:
             continue
-        body = (f"{p['detail']}\n\n발견: {now_kst} (감시 담당 자동 점검)\n\n"
+        note = ai_note(p)
+        ai_block = f"### 🤖 AI 원인 추정 (참고용)\n{note}\n\n" if note else ""
+        body = (f"{p['detail']}\n\n발견: {now_kst} (감시 담당 자동 점검)\n\n" + ai_block +
                 "수리 담당이 원인을 찾아 PR을 올립니다. 문제가 풀리면 이 이슈는 자동으로 닫힙니다.\n\n"
                 + marker(p["key"]))
         issue = gh("/issues", "POST", {"title": f"[감시] {p['title']}", "body": body, "labels": [LABEL]})
-        notify(f"🚨 {p['title']}\n{p['detail']}\n{issue.get('html_url', '')}")
+        notify(f"🚨 {p['title']}\n{p['detail']}\n" + (f"\n🤖 {note}\n" if note else "") + f"{issue.get('html_url', '')}")
     # 점검이 아예 실패한 항목(API 오류 등)은 '풀림'으로 판단하지 않는다
     if errors:
         return
