@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-22T10:37:32+09:00",
+ "generated_at": "2026-12-22T10:41:12+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 6,
   "kr_stock": 11
  },
  "signals": [
@@ -225,76 +225,6 @@
    "created_at": "2026-12-21T19:15:58.740556+00:00"
   },
   {
-   "id": "crypto-XAG_USDT-2026-12-21T19:00:54.244987+00:00",
-   "market": "crypto",
-   "symbol": "XAG_USDT",
-   "name": "XAG",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 50,
-   "similar_cases": {
-    "n": 75,
-    "win_rate": 0.507,
-    "avg_r": 0.13,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 42.17,
-   "stop": 42.1367,
-   "targets": [
-    41.8367,
-    41.5033,
-    41.0589
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 23.6 (+1)",
-    "1H EMA20 기울기 -0.68% (+1)",
-    "15M 캔들 몸통 1.00 (+1)"
-   ],
-   "votes": {
-    "for": 2,
-    "against": 2,
-    "valid": 4,
-    "verdict": "SPLIT",
-    "avg_confidence": 75
-   },
-   "dissent": "1시간 RSI가 30.9로 과매도 구간에 임박하여 추격 숏 손실 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "ENTER",
-     "confidence": 75,
-     "reason": "비트코인 방향과 일치하고 이평선 정렬 및 숏 포지션 조건이 양호합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "RSI 과매도 영역에서 숏 추격 진입은 리스크가 크고 거래량 증가가 미미함."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "1시간 RSI가 30.9로 과매도 구간에 임박하여 추격 숏 손실 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 54,
-     "reason": "과거 814건 학습: 이길 확률 54% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-21T19:00:54.244987+00:00"
-  },
-  {
    "id": "crypto-XLM_USDT-2026-12-21T18:30:53.155583+00:00",
    "market": "crypto",
    "symbol": "XLM_USDT",
@@ -304,9 +234,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 75,
-    "win_rate": 0.507,
-    "avg_r": 0.13,
+    "n": 76,
+    "win_rate": 0.513,
+    "avg_r": 0.136,
     "basis": "v6"
    },
    "rule_score": 3,
@@ -589,7 +519,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 65600,
+   "last_price": 65500,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
@@ -762,7 +692,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 53700,
+   "last_price": 53600,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bb9d186bec60bdc24ca691cad98dbeb2d680ff30/kr_stock/reports/2026-12-18/0858_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-18T08:58:00+09:00"
@@ -805,7 +735,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 305000,
+   "last_price": 305500,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bb9d186bec60bdc24ca691cad98dbeb2d680ff30/kr_stock/reports/2026-12-18/0858_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-18T08:58:00+09:00"
@@ -977,7 +907,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 30950,
+   "last_price": 30800,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/2111b0af0150c9a75487e9edfa6b01ae151b0757/kr_stock/reports/2026-12-08/0937_alert.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-08T09:37:00+09:00"
