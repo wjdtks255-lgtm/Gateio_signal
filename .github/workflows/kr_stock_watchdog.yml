@@ -5,9 +5,16 @@ name: KR stock missed-report watchdog
 on:
   schedule:
     - cron: "10 0 * * 1-5"
+  # 이 저장소에서는 예약 실행이 자주 건너뛰어짐(2026-12-21 첫 슬롯 누락) →
+  # 5분마다 도는 자동매매 워크플로가 끝날 때마다 깨우되, 아래 가드가
+  # 평일 09:10~11:59 KST 사이에 하루 한 번만 검사하도록 막는다.
+  workflow_run:
+    workflows: ["Account Bot & Auto Trader"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   issues: write
 
@@ -25,7 +32,42 @@ jobs:
       BRANCH: claude/stock-morning-briefing-signals-ev46gr
       LABEL: kr-watchdog
     steps:
+      - id: guard
+        run: |
+          run=true
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            dow=$(TZ=Asia/Seoul date +%u)
+            hm=$(TZ=Asia/Seoul date +%H%M)
+            if [ "$dow" -gt 5 ] || [ "$hm" -lt 0910 ] || [ "$hm" -ge 1200 ]; then
+              run=false
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "day=$(TZ=Asia/Seoul date +%F)" >> "$GITHUB_OUTPUT"
+      # 하루 한 번 게이트: 연쇄 workflow_run 토큰은 캐시 쓰기가 막혀 있어
+      # (cache write denied: token has no writable scopes) 캐시 대신
+      # 오늘 09:10 KST 이후 이 워크플로의 이전 실행 중 검사 단계가 성공한
+      # 것이 있는지 Actions API로 확인한다.
+      - id: decide
+        run: |
+          run="${{ steps.guard.outputs.run }}"
+          if [ "$run" = "true" ] && [ "${{ github.event_name }}" = "workflow_run" ]; then
+            SINCE="${{ steps.guard.outputs.day }}T00:10:00Z"
+            IDS=$(gh api -X GET "repos/$REPO/actions/workflows/kr_stock_watchdog.yml/runs" \
+                    -f created=">=$SINCE" -f status=success -f per_page=100 \
+                    --jq '[.workflow_runs[] | select(.id != ${{ github.run_id }})] | sort_by(.created_at) | .[:5][] | .id' \
+                  2>/dev/null || true)
+            for id in $IDS; do
+              if gh api "repos/$REPO/actions/runs/$id/jobs" \
+                   --jq '.jobs[].steps[] | select(.name == "Check today'"'"'s morning reports") | .conclusion' \
+                   2>/dev/null | grep -qx success; then
+                echo "already checked today in run $id"; run=false; break
+              fi
+            done
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
       - name: Check today's morning reports
+        if: steps.decide.outputs.run == 'true'
         run: |
           set -euo pipefail
           DAY=$(TZ=Asia/Seoul date +%F)
