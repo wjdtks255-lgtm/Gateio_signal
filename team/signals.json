@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-22T10:27:44+09:00",
+ "generated_at": "2026-12-22T10:32:02+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,81 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 6,
+  "crypto": 7,
   "kr_stock": 11
  },
  "signals": [
+  {
+   "id": "crypto-AVGO_USDT-2026-12-22T01:30:39.989342+00:00",
+   "market": "crypto",
+   "symbol": "AVGO_USDT",
+   "name": "AVGO",
+   "direction": "long",
+   "grade": "A",
+   "grade_at_entry": "A",
+   "score": 100,
+   "similar_cases": {
+    "n": 24,
+    "win_rate": 0.625,
+    "avg_r": 0.334,
+    "basis": "v6"
+   },
+   "rule_score": 6,
+   "rule_score_max": 6,
+   "entry": 398.02,
+   "stop": 394.3272,
+   "targets": [
+    402.636,
+    407.2519,
+    413.4065
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 33.5 강한 추세 (+2)",
+    "거래량 급증 1.64배 (+2)",
+    "1H EMA20 기울기 +0.57% (+1)",
+    "15M 캔들 몸통 1.00 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "SPLIT",
+    "avg_confidence": 78
+   },
+   "dissent": "비트코인이 1시간봉 기준 하방 압력을 받고 있어 롱 진입이 위험합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "비트코인 1시간 방향성과 충돌하며 최근 롱 전략 승률이 부진합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 90,
+     "reason": "BTC 숏 바이어스 충돌과 롱 전략의 낮은 승률 및 기대손실 구조가 리스크를 키웁니다."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "비트코인이 1시간봉 기준 하방 압력을 받고 있어 롱 진입이 위험합니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 53,
+     "reason": "과거 819건 학습: 이길 확률 53% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-22T01:30:39.989342+00:00"
+  },
   {
    "id": "crypto-TRUMP_USDT-2026-12-21T21:05:41.282671+00:00",
    "market": "crypto",
