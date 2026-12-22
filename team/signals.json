@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-22T14:27:19+09:00",
+ "generated_at": "2026-12-22T14:31:25+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 6,
+  "crypto": 5,
   "kr_stock": 8
  },
  "signals": [
@@ -154,76 +154,6 @@
    "created_at": "2026-12-22T03:50:39.156271+00:00"
   },
   {
-   "id": "crypto-COIN_USDT-2026-12-22T02:30:48.909477+00:00",
-   "market": "crypto",
-   "symbol": "COIN_USDT",
-   "name": "COIN",
-   "direction": "long",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 101,
-    "win_rate": 0.426,
-    "avg_r": -0.144,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 97.93,
-   "stop": 96.7493,
-   "targets": [
-    99.4058,
-    100.8817,
-    102.8495
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 25.4 강한 추세 (+2)",
-    "1H EMA20 기울기 +0.62% (+1)",
-    "15M 캔들 몸통 0.83 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 78
-   },
-   "dissent": "최근 동일 방향 전략의 승률이 44%로 저조하고 비트코인이 하락세입니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "비트코인 1시간 방향성과 충돌하며 최근 롱 전략 승률과 손익비가 저조함."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 95,
-     "reason": "BTC 숏 바이어스 충돌과 롱 전략의 낮은 승률, 부진한 수익률로 리스크가 큼."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "최근 동일 방향 전략의 승률이 44%로 저조하고 비트코인이 하락세입니다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 46,
-     "reason": "과거 821건 학습: 이길 확률 46% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-22T02:30:48.909477+00:00"
-  },
-  {
    "id": "crypto-TRUMP_USDT-2026-12-21T21:05:41.282671+00:00",
    "market": "crypto",
    "symbol": "TRUMP_USDT",
@@ -241,7 +171,7 @@
    "rule_score": 2,
    "rule_score_max": 6,
    "entry": 0.73,
-   "stop": 0.7422,
+   "stop": 0.7222,
    "targets": [
     0.7148,
     0.6996,
@@ -286,7 +216,7 @@
    },
    "status": "active",
    "progress": {
-    "tp1": false,
+    "tp1": true,
     "tp2": false
    },
    "source": "bot.py",
