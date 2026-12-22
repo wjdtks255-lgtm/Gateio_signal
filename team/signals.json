@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-23T05:56:20+09:00",
+ "generated_at": "2026-12-23T06:02:02+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,80 +8,10 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 1,
+  "crypto": 0,
   "kr_stock": 10
  },
  "signals": [
-  {
-   "id": "crypto-XAG_USDT-2026-12-22T18:01:13.006256+00:00",
-   "market": "crypto",
-   "symbol": "XAG_USDT",
-   "name": "XAG",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 67,
-   "similar_cases": {
-    "n": 126,
-    "win_rate": 0.484,
-    "avg_r": 0.024,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 41.16,
-   "stop": 41.5557,
-   "targets": [
-    40.6654,
-    40.1707,
-    39.5112
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 29.3 강한 추세 (+2)",
-    "1H EMA20 기울기 -0.38% (+1)",
-    "15M 캔들 몸통 0.75 (+1)"
-   ],
-   "votes": {
-    "for": 2,
-    "against": 2,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 75
-   },
-   "dissent": "이미 2.4퍼센트 하락해 추격 매도 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "ENTER",
-     "confidence": 75,
-     "reason": "강한 1H 추세와 정렬된 지표 조건으로 숏 진입 가치가 있습니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "50배 레버리지에 손절폭 대비 수익비 불리하고 최근 숏 성과 부진."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "이미 2.4퍼센트 하락해 추격 매도 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 56,
-     "reason": "과거 835건 학습: 이길 확률 56% (평균 50%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-22T18:01:13.006256+00:00"
-  },
   {
    "id": "kr_stock-083650-2026-12-22",
    "market": "kr_stock",
