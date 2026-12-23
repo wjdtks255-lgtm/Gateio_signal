@@ -7,10 +7,13 @@
 - 어제 종가 ≤ 전고점(가장 최근 확정 고점의 고가) < 오늘 현재가  → 오늘 처음 종가로 넘는 날
 - 직전 20거래일 평균 거래대금 50억 원 이상, 주가 1,000원 이상
 - 같은 종목은 앞선 돌파 뒤 15거래일 안의 돌파는 다시 세지 않는다(백테스트와 같음)
+- (10회, 12/23 사용자 승인) 돌파한 날 같은 시장(코스피/코스닥)에서 전날보다 오른 종목이 40% 이상이고,
+  그 종목의 당일 거래대금이 직전 20거래일 평균의 2배 이상일 때만 낸다.
+  15:07 거래대금은 하루치가 다 차지 않은 값이라 실제보다 약간 엄격하게 걸린다.
 매매: 돌파한 날 종가(15:20~15:30 종가 단일가)에 산다. 손절 = 전고점 × 0.97, 목표 = 손실 폭의 2배(2R), 최대 10거래일.
   ※ 다음 날 시가에 사면 두 기간 모두 마이너스(-0.43%, -0.35%)라 반드시 돌파한 날 종가에 산다.
-백테스트(2024-01 ~ 2026-12, 수수료·세금 0.23% 뺀 값): 3,518번 · 승률 37.5% · 평균 +0.28%
-  (2024~2025 +0.15%, 2026 +0.49%, 2024년만 -0.79%).
+백테스트(2024-01 ~ 2026-12, 수수료·세금 0.23% 뺀 값): 1,326번 · 승률 39.3% · 평균 +0.65%
+  (2024~2025 +0.54%, 2026 +0.81%, 2024년만 -0.98%). 10회 전 기본 규칙은 3,518번 · 평균 +0.28%.
 
 사용:
   python3 kr_stock/quant/breakout_scan.py            # 장중(15:00 전후): 네이버 현재가로 오늘 봉을 붙여 찾는다
@@ -23,7 +26,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CACHE = os.path.expanduser("~/.cache/kr_quant")
 K, WAIT, LOOKBACK = 5, 15, 160
-BT = {"n": 3518, "win": 37.5, "avg": 0.28, "front": 0.15, "back": 0.49, "basis": "저점 상승 중 전고점을 종가로 처음 넘은 날 종가 매수 · 전고점 -3% 손절 · 목표 2R · 10거래일 (2024-01~2026-12)"}
+BT = {"n": 1326, "win": 39.3, "avg": 0.65, "front": 0.54, "back": 0.81, "basis": "저점 상승 중 전고점을 종가로 처음 넘은 날 종가 매수 · 그날 시장에서 오른 종목 40% 이상 · 거래대금 평소 2배 이상 · 전고점 -3% 손절 · 목표 2R · 10거래일 (2024-01~2026-12)"}
+MIN_BREADTH, MIN_VALUE_X = 40.0, 2.0
+
+
+def breadth(hist, today):
+    """오늘 시장별로 전날보다 오른 종목 비율(%). 백테스트 breadth_map 과 같은 계산."""
+    up, tot = {}, {}
+    for H in hist.values():
+        if len(H) < 2 or H[-1][0] != today or H[-2][1] <= 0:
+            continue
+        r = H[-1][1] / H[-2][1] - 1
+        if abs(r) > 0.31:
+            continue
+        m = H[-1][8]
+        tot[m] = tot.get(m, 0) + 1
+        up[m] = up.get(m, 0) + (r > 0)
+    return {m: round(up[m] / v * 100, 1) for m, v in tot.items() if v >= 200}
 
 
 def num(x):
@@ -135,7 +154,8 @@ def main():
             if c in hist:
                 p, o, h, l, v, val, r = b
                 hist[c].append((today, p, o, h, l, v, val, r, hist[c][-1][8]))
-    out = []
+    br = breadth(hist, today)
+    out, skipped = [], []
     for code, H in hist.items():
         if len(H) < 60 or H[-1][0] != today:
             continue
@@ -150,12 +170,23 @@ def main():
         stop = down(P * 0.97)
         risk = p - stop
         nm, mk = names.get(code, (code, "K" if H[-1][8] == "K" else "Q"))
-        out.append({"code": code, "name": nm, "market": "KOSPI" if H[-1][8] == "K" else "KOSDAQ", "price": int(p),
+        avg = sum(x[6] for x in H[-21:-1]) / 20
+        vx = round(H[-1][6] / avg, 2) if avg else 0
+        b = br.get(H[-1][8])
+        why = []
+        if b is None or b < MIN_BREADTH:
+            why.append(f"시장 폭 {b}%")
+        if vx < MIN_VALUE_X:
+            why.append(f"거래대금 평소의 {vx}배")
+        if why:
+            skipped.append({"code": code, "name": nm, "price": int(p), "chg": round(H[-1][7], 2), "why": " · ".join(why)})
+            continue
+        out.append({"breadth": b, "value_x": vx, "code": code, "name": nm, "market": "KOSPI" if H[-1][8] == "K" else "KOSDAQ", "price": int(p),
                     "chg": round(H[-1][7], 2), "prior_high": int(P), "above_high_pct": round((p / P - 1) * 100, 2),
                     "stop": stop, "risk_pct": round(risk / p * 100, 2), "t1": up(p + risk * 2), "t2": up(p + risk * 3),
                     "avg_value_억": int(sum(x[6] for x in H[-21:-1]) / 20 / 1e8), "value_억": int(H[-1][6] / 1e8)})
     out.sort(key=lambda x: -x["value_억"])
-    print(json.dumps({"day": today, "backtest": BT, "candidates": out}, ensure_ascii=False, indent=1))
+    print(json.dumps({"day": today, "backtest": BT, "breadth": br, "candidates": out, "skipped": skipped}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
