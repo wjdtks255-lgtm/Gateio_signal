@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-24T00:06:48+09:00",
+ "generated_at": "2026-12-24T00:31:49+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,81 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 6,
+  "crypto": 7,
   "kr_stock": 9
  },
  "signals": [
+  {
+   "id": "crypto-NBIS_USDT-2026-12-23T15:30:53.566889+00:00",
+   "market": "crypto",
+   "symbol": "NBIS_USDT",
+   "name": "NBIS",
+   "direction": "short",
+   "grade": "A",
+   "grade_at_entry": "A",
+   "score": 100,
+   "similar_cases": {
+    "n": 47,
+    "win_rate": 0.596,
+    "avg_r": 0.457,
+    "basis": "v5~v6"
+   },
+   "rule_score": 6,
+   "rule_score_max": 6,
+   "entry": 92.67,
+   "stop": 94.1422,
+   "targets": [
+    90.8297,
+    88.9895,
+    86.5358
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 29.9 강한 추세 (+2)",
+    "거래량 급증 3.31배 (+2)",
+    "1H EMA20 기울기 -0.19% (+1)",
+    "15M 캔들 몸통 0.63 (+1)"
+   ],
+   "votes": {
+    "for": 3,
+    "against": 1,
+    "valid": 4,
+    "verdict": "APPROVE",
+    "avg_confidence": 78
+   },
+   "dissent": "최근 승률은 다소 낮으나 지표와 거래량 조건이 완벽하여 진입합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 82,
+     "reason": "강한 추세와 거래량 급증을 동반한 숏 진입 조건이 우수합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "25배 레버리지에 손절폭 대비 목표가 구조가 취약하고, 동일 방향 전략의 승률이 50% 미만으로 기대수익이 낮아 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "ENTER",
+     "confidence": 85,
+     "reason": "최근 승률은 다소 낮으나 지표와 거래량 조건이 완벽하여 진입합니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 59,
+     "reason": "과거 856건 학습: 이길 확률 59% (평균 49%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-23T15:30:53.566889+00:00"
+  },
   {
    "id": "kr_stock-010130-2026-12-23",
    "market": "kr_stock",
@@ -215,7 +286,7 @@
    "rule_score": 5,
    "rule_score_max": 6,
    "entry": 31.16,
-   "stop": 31.2682,
+   "stop": 31.279,
    "targets": [
     32.2424,
     33.3248,
