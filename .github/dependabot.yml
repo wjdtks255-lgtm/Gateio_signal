@@ -1,0 +1,14 @@
+# 워크플로 액션은 커밋 SHA 로 고정돼 있음 → 한 달에 한 번 새 버전을 PR 하나로 묶어 제안.
+# 자동 머지 없음. 사용자 승인 후 머지하고, main 을 주식 작업 브랜치에도 병합한다.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # 갓 나온 버전은 7일 지난 뒤에만 제안 (변조된 릴리스를 바로 받지 않도록)
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
