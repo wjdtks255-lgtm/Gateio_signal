@@ -323,5 +323,39 @@ def weekly_report() -> str:
     missed = [r for r in rows if float(r["net_r"]) < 0 and b.safe_float(r.get("mfe_r")) >= 0.8]
     if missed:
         lines.append(f"💡 +0.8R 이상 갔다가 손실로 끝난 건 {len(missed)}건")
+    lines.extend(_research_lines())
     lines.append(f"\n📊 <a href='{SIGNAL_DASH}'>대시보드에서 자세히</a>")
     return "\n".join(lines)
+
+
+EXP_ST_KO = {"wip": "1차", "recheck": "재확인", "adopt": "채택 후보", "drop": "치움"}
+
+
+def _research_lines() -> List[str]:
+    """주간 리포트 끝: 실험 단계(1차·재확인·채택·치움) + 필터 검증 한 줄 (12/23 연구 개선 대기열 a)."""
+    try:
+        import dashboard
+        exp = dashboard.experiment_board() or {}
+        rej = dashboard.reject_board() or {}
+    except Exception:
+        logging.exception("weekly research lines failed")
+        return []
+    out = []
+    items = exp.get("list") or []
+    if items:
+        parts = []
+        for x in items:
+            st = x.get("st", "wip")
+            n = x.get("cp") if st in ("recheck", "adopt") else x.get("np")
+            parts.append(f"{x.get('n', x.get('k'))} {EXP_ST_KO.get(st, st)}({n or 0}/{30})")
+        out.append("🧪 실험: " + " · ".join(parts))
+    rows = [r for r in (rej.get("rows") or []) if r.get("n", 0) >= 30]
+    if rows:
+        good = [f"{r['k']} {r['avg']:+.2f}R" for r in rows if r["avg"] <= -0.1]
+        bad = [f"{r['k']} {r['avg']:+.2f}R" for r in rows if r["avg"] >= 0.1]
+        line = "🔎 필터 검증(걸러진 신호가 들어갔다면): "
+        line += ("잘 거름 " + ", ".join(good)) if good else "잘 거름 없음"
+        if bad:
+            line += " / 좋은 신호 막음 " + ", ".join(bad)
+        out.append(line)
+    return out

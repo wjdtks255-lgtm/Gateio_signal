@@ -501,7 +501,8 @@ def _not_london_kz(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     return not (16 <= h < 19), f"KST {h}시"
 
 
-EXPERIMENTS.append(Experiment(key="not_london_kz", name="런던 킬존(KST 16~19시) 아님", since="2026-12-19", check=_not_london_kz))
+# 12/23 실험 끝: 1차 미달 1건뿐(거르는 비율 낮음) · 새 데이터 통과 129건 -0.25R vs 미달 11건 +0.06R 로 가설과 반대 → 뺌
+# EXPERIMENTS.append(Experiment(key="not_london_kz", name="런던 킬존(KST 16~19시) 아님", since="2026-12-19", check=_not_london_kz))
 
 
 # ── AI 리서치 데스크 (2026-12-12, ai_desk.py) — 반드시 맨 마지막 (앞 실험 결과를 근거로 씀) ──
