@@ -6,6 +6,10 @@
   - 주식: MACD×RSI (매수만)
   - 주식: 전고점 돌파 즉시 진입(prev_high_breakout)·눌림 재시험 확인
     (prev_high_retest) (매수만, 2026-12-21 백테스트 후 사용자 승인으로 추가)
+  - 주식: RSI 과매도 기본형(stock_rsi_oversold, RSI14≤30)과 국면 필터형
+    (stock_rsi_oversold_regime, RSI14≤30이고 신호일 KOSPI≤60일선)
+    (매수만, 2026-12-22~23 백테스트·국면 검증 후 사용자 승인으로 추가.
+    이 두 전략은 백테스트 기본 청산(base: 보유 20봉·손절 2ATR)만 기록한다)
 백테스트와 같은 규칙: 일봉 종가 신호 → 다음 봉 시가 가상 체결, 미래 정보 없음,
 전략·종목·변형당 동시 1포지션. 청산 변형 3개를 나란히 기록한다.
   - base: 보유 20봉 · 손절 2ATR (백테스트 기본)
@@ -56,6 +60,10 @@ STOCKS = {  # 재검증 24종목과 동일
 VARIANTS = {"base": {"hold": 20, "stop_atr": 2.0},
             "hold40": {"hold": 40, "stop_atr": 2.0},
             "stop15": {"hold": 20, "stop_atr": 1.5}}
+# 전략별 기록할 청산 변형. 없으면 전부 기록한다. RSI 과매도 두 전략은
+# 기본형 대 국면 필터형 비교가 목적이라 백테스트 기본 청산(base)만 쓴다.
+STRATEGY_VARIANTS = {"stock_rsi_oversold": ("base",),
+                     "stock_rsi_oversold_regime": ("base",)}
 COIN_COST_SIDE = 0.0010          # 수수료+슬리피지 편도
 STOCK_COST_ROUNDTRIP = 0.0031    # 수수료·슬리피지·매도세금 왕복
 MIN_SAMPLE = 100                 # 판정 기준
@@ -148,7 +156,9 @@ def regime_at(bars: List[Dict[str, float]], idx: int,
 
 # ---------- 신호 (백테스트 규칙 그대로) ----------
 
-def signals(market: str, bars: List[Dict[str, float]]) -> Dict[str, List[Tuple[int, int]]]:
+def signals(market: str, bars: List[Dict[str, float]],
+            kospi_below_ma60: Optional[Dict[str, bool]] = None
+            ) -> Dict[str, List[Tuple[int, int]]]:
     """전략명 → [(신호 봉 index, 방향 +1/-1)] 와 청산 신호를 함께 계산한다."""
     closes = [b["close"] for b in bars]
     r = rsi(closes)
@@ -195,6 +205,18 @@ def signals(market: str, bars: List[Dict[str, float]]) -> Dict[str, List[Tuple[i
                 macd_sig.append((i, 1))  # 주식은 매수만
         out["macd_rsi"] = macd_sig
         out["prev_high_breakout"], out["prev_high_retest"] = prev_high_signals(bars)
+        # RSI 과매도: RSI14≤30인 날이 신호(매수만). 청산 신호는 없고
+        # 손절·보유 기간(base)으로만 청산한다(백테스트와 동일).
+        # 국면 필터형은 신호일 KOSPI 종가가 60일선 이하일 때만 기록한다.
+        # KOSPI 국면 데이터가 없는 날은 필터형 신호를 만들지 않는다.
+        rsi_os, rsi_os_regime = [], []
+        for i in range(len(bars)):
+            if r[i] is not None and r[i] <= 30:
+                rsi_os.append((i, 1))
+                if kospi_below_ma60 and kospi_below_ma60.get(date_of(bars[i]["t"])):
+                    rsi_os_regime.append((i, 1))
+        out["stock_rsi_oversold"] = rsi_os
+        out["stock_rsi_oversold_regime"] = rsi_os_regime
     return out
 
 
@@ -311,8 +333,9 @@ def fetch_funding(contract: str, since: int) -> List[Tuple[int, float]]:
 
 
 def fetch_stock_bars(code: str) -> List[Dict[str, float]]:
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{code}.KS"
-           "?range=2y&interval=1d")
+    symbol = code if ("." in code or code.startswith("^")) else f"{code}.KS"
+    url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
+           + urllib.parse.quote(symbol, safe=".") + "?range=2y&interval=1d")
     res = _get_json(url)["chart"]["result"][0]
     ts, q = res["timestamp"], res["indicators"]["quote"][0]
     bars = []
@@ -324,6 +347,20 @@ def fetch_stock_bars(code: str) -> List[Dict[str, float]]:
                      "volume": float(q["volume"][i] or 0)})
     # 마지막 봉은 장중일 수 있어 제외한다(다음 실행에서 마감분으로 들어온다)
     return bars[:-1] if len(bars) > 1 else bars
+
+
+def fetch_kospi_below_ma60() -> Dict[str, bool]:
+    """날짜 → 신호일 KOSPI 종가 ≤ 60일선(당일 포함 60봉 평균) 여부.
+
+    국면 검증(2026-12-23)과 같은 계산이다. 60봉이 안 쌓인 날짜는 넣지 않는다.
+    """
+    bars = fetch_stock_bars("^KS11")
+    closes = [b["close"] for b in bars]
+    out: Dict[str, bool] = {}
+    for i in range(59, len(bars)):
+        ma60 = sum(closes[i - 59:i + 1]) / 60
+        out[date_of(bars[i]["t"])] = closes[i] <= ma60
+    return out
 
 
 def date_of(t: int) -> str:
@@ -364,17 +401,19 @@ def close_trade(pos: Dict[str, Any], exit_t: int, exit_price: float, reason: str
 
 def process_symbol(market: str, symbol: str, bars: List[Dict[str, float]],
                    state: Dict[str, Any],
-                   funding: Optional[List[Tuple[int, float]]] = None
+                   funding: Optional[List[Tuple[int, float]]] = None,
+                   kospi_below_ma60: Optional[Dict[str, bool]] = None
                    ) -> List[Dict[str, Any]]:
     """새로 마감된 봉까지 신호 기록·가상 체결·청산을 진행한다. 종료 거래 목록 반환."""
     if len(bars) <= WARMUP + 1:
         return []
     atrs, adxs = atr(bars), adx(bars)
-    sigs = signals(market, bars)
+    sigs = signals(market, bars, kospi_below_ma60)
     closed: List[Dict[str, Any]] = []
     for strategy, entries in sigs.items():
         entry_by_idx = dict(entries)
-        for variant, cfg in VARIANTS.items():
+        for variant in STRATEGY_VARIANTS.get(strategy, tuple(VARIANTS)):
+            cfg = VARIANTS[variant]
             key = f"{market}|{symbol}|{strategy}|{variant}"
             pos = state["open"].get(key)
             if key not in state["last_signal_t"]:
@@ -495,10 +534,16 @@ def run(dry_run: bool = False) -> Dict[str, Any]:
             all_closed += process_symbol("crypto", contract, bars, state, funding)
         except Exception as exc:  # 한 종목 실패가 전체를 막지 않게
             errors.append(f"{contract}: {exc}")
+    try:
+        kospi_below_ma60: Optional[Dict[str, bool]] = fetch_kospi_below_ma60()
+    except Exception as exc:  # 국면 데이터 실패 시 필터형만 쉬고 나머지는 기록
+        kospi_below_ma60 = None
+        errors.append(f"KOSPI: {exc}")
     for code in STOCKS:
         try:
             bars = fetch_stock_bars(code)
-            all_closed += process_symbol("kr_stock", code, bars, state)
+            all_closed += process_symbol("kr_stock", code, bars, state,
+                                         kospi_below_ma60=kospi_below_ma60)
         except Exception as exc:
             errors.append(f"{code}: {exc}")
     if not dry_run:
