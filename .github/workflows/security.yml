@@ -25,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 200
       - uses: actions/setup-python@v5

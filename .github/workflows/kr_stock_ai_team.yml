@@ -43,9 +43,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          INPUT_DATE: ${{ github.event.inputs.date }}
         run: |
-          if [ -n "${{ github.event.inputs.date }}" ]; then
-            python3 kr_stock/ai_team.py --date "${{ github.event.inputs.date }}"
+          if [ -n "$INPUT_DATE" ]; then
+            python3 kr_stock/ai_team.py --date "$INPUT_DATE"
           else
             python3 kr_stock/ai_team.py
           fi

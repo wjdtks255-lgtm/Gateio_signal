@@ -18,8 +18,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   gate:
@@ -31,6 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           sparse-checkout: |
             trades.csv
@@ -83,6 +82,11 @@ jobs:
   deploy:
     needs: gate
     if: needs.gate.outputs.run == 'true'
+    # Pages 배포 권한은 이 잡에만 (gate 는 읽기만)
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     # 변화 확인(gate)은 동시에 여러 개 돌아도 되고, 배포만 한 번에 하나(최신 우선)
     concurrency:
       group: pages
@@ -95,6 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
       - uses: actions/setup-python@v5
         with:
