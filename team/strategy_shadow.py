@@ -10,6 +10,9 @@
     (stock_rsi_oversold_regime, RSI14≤30이고 신호일 KOSPI≤60일선)
     (매수만, 2026-12-22~23 백테스트·국면 검증 후 사용자 승인으로 추가.
     이 두 전략은 백테스트 기본 청산(base: 보유 20봉·손절 2ATR)만 기록한다)
+  - 주식: 기준봉 후 눌림 진입(stock_base_pullback) (매수만, 2026-12-23
+    개미 털기 vs 세력 이탈 백테스트 후 사용자 승인으로 추가. 거래량 급감·
+    중심선 지지 조건은 성적을 깎아 넣지 않고, base 청산만 기록한다)
 백테스트와 같은 규칙: 일봉 종가 신호 → 다음 봉 시가 가상 체결, 미래 정보 없음,
 전략·종목·변형당 동시 1포지션. 청산 변형 3개를 나란히 기록한다.
   - base: 보유 20봉 · 손절 2ATR (백테스트 기본)
@@ -63,7 +66,8 @@ VARIANTS = {"base": {"hold": 20, "stop_atr": 2.0},
 # 전략별 기록할 청산 변형. 없으면 전부 기록한다. RSI 과매도 두 전략은
 # 기본형 대 국면 필터형 비교가 목적이라 백테스트 기본 청산(base)만 쓴다.
 STRATEGY_VARIANTS = {"stock_rsi_oversold": ("base",),
-                     "stock_rsi_oversold_regime": ("base",)}
+                     "stock_rsi_oversold_regime": ("base",),
+                     "stock_base_pullback": ("base",)}
 COIN_COST_SIDE = 0.0010          # 수수료+슬리피지 편도
 STOCK_COST_ROUNDTRIP = 0.0031    # 수수료·슬리피지·매도세금 왕복
 MIN_SAMPLE = 100                 # 판정 기준
@@ -217,6 +221,38 @@ def signals(market: str, bars: List[Dict[str, float]],
                     rsi_os_regime.append((i, 1))
         out["stock_rsi_oversold"] = rsi_os
         out["stock_rsi_oversold_regime"] = rsi_os_regime
+        out["stock_base_pullback"] = base_pullback_signals(bars)
+    return out
+
+
+def base_pullback_signals(bars: List[Dict[str, float]]) -> List[Tuple[int, int]]:
+    """기준봉 후 눌림 진입 신호. 주식 매수만.
+
+    2026-12-23 백테스트(A0)와 동일 규칙: 기준봉은 양봉 + 전일 대비 종가
+    상승률 3% 이상 + 거래량 직전 20일 평균(당일 제외)의 2배 이상.
+    기준봉 후 10봉 안에 저가가 중심선((시가+종가)/2)+1% 이내로 처음
+    눌린 날이 신호다. 거래량 급감·중심선 지지 조건은 백테스트에서
+    성적을 깎아 넣지 않았다. 청산 신호는 없고 손절·보유 기간(base)으로만
+    청산한다.
+    """
+    out: List[Tuple[int, int]] = []
+    seen = set()
+    for i in range(20, len(bars)):
+        bar, prev = bars[i], bars[i - 1]
+        if prev["close"] <= 0 or bar["close"] <= bar["open"]:
+            continue
+        if bar["close"] / prev["close"] - 1 < 0.03:
+            continue
+        volavg20 = sum(b["volume"] for b in bars[i - 20:i]) / 20
+        if volavg20 <= 0 or bar["volume"] < 2.0 * volavg20:
+            continue
+        center = (bar["open"] + bar["close"]) / 2
+        for j in range(i + 1, min(i + 1 + 10, len(bars))):
+            if bars[j]["low"] <= center * 1.01:
+                if j not in seen:
+                    seen.add(j)
+                    out.append((j, 1))
+                break
     return out
 
 
