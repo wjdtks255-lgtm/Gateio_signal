@@ -82,3 +82,15 @@ jobs:
           else
             echo "State files unchanged; no commit needed."
           fi
+
+      # 실행 누락 감시(healthchecks.io): 앞 단계가 모두 성공한 실행만 신호를 보낸다. 본문 없음.
+      # main push 로 돈 실행은 정기 실행이 아니므로 제외 (정기 실행이 멈춘 것을 가리지 않게)
+      - name: Healthchecks ping
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          HC_PING_KEY: ${{ secrets.HC_PING_KEY }}
+        run: |
+          if [ -z "$HC_PING_KEY" ]; then echo "HC_PING_KEY not set; skip"; exit 0; fi
+          curl -fsS -m 10 --retry 3 --retry-max-time 30 -o /dev/null "https://hc-ping.com/${HC_PING_KEY}/gate-signal-bot"
