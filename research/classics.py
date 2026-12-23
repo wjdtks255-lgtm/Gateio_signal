@@ -343,6 +343,25 @@ def s_box_break(d, tf, n=30, width=6.0):
     return simulate(d, sig, make)
 
 
+def s_wyckoff_spring(d, tf, n=30):
+    """와이코프 스프링/업스러스트 (12/23): 200EMA 위에서 직전 30봉 저점을 꼬리로 깼다가 그 위로 마감 → 롱
+    (아래에서 30봉 고점 꼬리 돌파 후 아래 마감 → 숏). 손절 = 그 봉 꼬리 끝 -0.2ATR, 익절 2R, 반대편 30봉 범위 중간 이탈 없음, 30봉 타임아웃."""
+    h, l, c = d["h"], d["l"], d["c"]
+    lo = np.roll(lowest(l, n), 1); hi = np.roll(highest(h, n), 1)
+    e200 = ema(c, 200); a = atr(d, 14)
+    sig = np.zeros(len(c), dtype=int)
+    sig[(l < lo) & (c > lo) & (c > e200)] = 1
+    sig[(h > hi) & (c < hi) & (c < e200)] = -1
+    sig[np.isnan(lo) | np.isnan(a) | np.isnan(e200)] = 0
+
+    def make(i, s):
+        stop = (l[i] - 0.2 * a[i]) if s > 0 else (h[i] + 0.2 * a[i])
+        rk = abs(c[i] - stop)
+        if not rk:
+            return None
+        return Trade(i, s, c[i], stop, tps=[(c[i] + s * 2 * rk, 1.0, None)], timeout=30)
+    return simulate(d, sig, make)
+
 CLASSICS = {
     "EMA_CROSS": s_ema_cross,
     "TURTLE20": s_turtle,
@@ -358,6 +377,7 @@ CLASSICS = {
     "BB_CCI_TREND": s_bb_cci_trend,
     "TL_BOUNCE": s_tl_bounce,
     "BOX_BREAK": s_box_break,
+    "WYCKOFF_SPRING": s_wyckoff_spring,
 }
 
 

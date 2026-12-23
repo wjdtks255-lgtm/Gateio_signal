@@ -168,6 +168,51 @@ def conds(s, I, t_entry):
         if o_ is not None and i_ is not None and i_ >= 0:
             for k, v in tl_box(o_, i_, s, o_["c"][i_]).items():
                 out[f"{p}_{k}"] = v
+    # TradingView 테크니컬 레이팅 근사 (12/23, IDEAS 10-1): 이평 11개(EMA/SMA 10·20·50·100·200 + HMA) + 오실레이터 5개
+    # (RSI·CCI·ADX·MACD·모멘텀, TV 공식 규칙) → (매수-매도)/개수 평균. 진입 방향 기준 +0.5↑ 강매수 / +0.1↑ 매수 / -0.1↓ 반대
+    for tf, p in (("15m", "m15"), ("1h", "h1"), ("4h", "h4")):
+        c_ = g(tf, "c")
+        mas = [g(tf, k) for k in ("e10", "e20", "e50", "e100", "e200", "s10", "s20", "s50", "s100", "s200", "hma")]
+        if math.isnan(c_) or any(math.isnan(v) for v in mas):
+            continue
+        ma_r = sum((1 if c_ > v else -1 if c_ < v else 0) for v in mas) / len(mas)
+        r0, r1 = g(tf, "rsi"), g(tf, "rsi", 1)
+        q0, q1 = g(tf, "cci"), g(tf, "cci", 1)
+        a0, a1 = g(tf, "adx"), g(tf, "adx", 1)
+        dp, dm, hs = g(tf, "dip"), g(tf, "dim"), g(tf, "hist")
+        m0, m1 = c_ - g(tf, "c", 10), g(tf, "c", 1) - g(tf, "c", 11)
+        if any(math.isnan(v) for v in (r0, r1, q0, q1, a0, a1, dp, dm, hs, m0, m1)):
+            continue
+        os_ = [(1 if r0 < 30 and r0 > r1 else -1 if r0 > 70 and r0 < r1 else 0),
+               (1 if q0 < -100 and q0 > q1 else -1 if q0 > 100 and q0 < q1 else 0),
+               (1 if a0 > 20 and a0 > a1 and dp > dm else -1 if a0 > 20 and a0 > a1 and dp < dm else 0),
+               (1 if hs > 0 else -1 if hs < 0 else 0),
+               (1 if m0 > m1 else -1 if m0 < m1 else 0)]
+        tv = (ma_r + sum(os_) / len(os_)) / 2 * s
+        out[f"{p}_tv_strong"] = tv > 0.5
+        out[f"{p}_tv_buy"] = tv > 0.1
+        out[f"{p}_tv_against"] = tv < -0.1
+    # 와이코프 스프링/업스러스트 (12/23, IDEAS 22): 최근 3봉 안에 직전 20봉 저점(숏은 고점)을 꼬리로 깼다가
+    # 지금 종가가 그 선 위(숏은 아래)로 복귀 = 스프링. 반대로 진입 방향 쪽 20봉 고점을 깼다가 되밀림 = 업스러스트(피할점 후보)
+    for tf, p in (("15m", "m15"), ("1h", "h1")):
+        c_ = g(tf, "c")
+        if math.isnan(c_):
+            continue
+        spring = upthrust = False
+        for k in range(0, 3):
+            lo_ref, hi_ref = g(tf, "ll20", k + 1), g(tf, "hh20", k + 1)
+            lo_k, hi_k = g(tf, "l", k), g(tf, "h", k)
+            if any(math.isnan(v) for v in (lo_ref, hi_ref, lo_k, hi_k)):
+                break
+            if s > 0:
+                spring |= lo_k < lo_ref and c_ > lo_ref
+                upthrust |= hi_k > hi_ref and c_ < hi_ref
+            else:
+                spring |= hi_k > hi_ref and c_ < hi_ref
+                upthrust |= lo_k < lo_ref and c_ > lo_ref
+        else:
+            out[f"{p}_wyckoff_spring"] = bool(spring)
+            out[f"{p}_wyckoff_upthrust"] = bool(upthrust)
     # 1H 전용
     c = g("1h", "c")
     e20, e50, e200 = g("1h", "e20"), g("1h", "e50"), g("1h", "e200")

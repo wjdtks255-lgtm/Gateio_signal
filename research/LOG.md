@@ -216,3 +216,14 @@
 - 실험: h4_cci_recovered 재확인 23/30 (-0.27R vs 미달 +0.02R, 불리) · btc_trend_regime 통과 0/149 (BTC 4H 추세장 없음) · not_london_kz 자동 drop (1차 미달 1건 — 거르는 비율 낮은 조건의 구조적 한계, IDEAS 9-2. 통과 -0.31 vs 미달 +0.31 로 가설과도 반대). 코드 정리는 12/23 연구에서.
 - 공유 기준: a ✅ (자동기준 118건 +0.21R) · b ❌ (BTC 12/05→12/09 +25% 구간 자동기준 18건 -0.15R, 롱 3건 -0.42R) · c ✅ (실거래 56건 +0.83R, 건당 차이 -0.04R) · d ✅ (앞 +0.36 / 뒤 +0.06R).
 - 반영: 고칠 것 없음 → PR 없음.
+
+## 2026-12-23 정기 연구 (PR #171)
+- 상태: account_trader·main.yml 최근 100회 전부 성공 · shadow resolve/reject resolve 정상(reject 대기 76).
+- 실험: not_london_kz drop (새 데이터 통과 129건 -0.25R vs 미달 11건 +0.06R) → 뺌 · h4_cci_recovered 재확인 27/30 (-0.17 vs -0.02, 불리) · btc_trend_regime 통과 0/207.
+- lab (시그널 841건, 조건 78개, 기준 +0.062R): 좋은점 h1_ema_stack·m15_hma15·btc_h4_ema_stack_same (m15_tl_broken 뒤 +0.098 로 탈락) / 피할점 q_oi_rise_4h·kz_london·m15_zlsma_other·q_oi_rise_24h·q_crowd_rising·h1_tl_exists(새). m15_cci_extreme·q_fund_crowded·h4_macd_side 탈락.
+  - 통합 점수(좋3·피6) ≥0 520건 +0.180R(앞 +0.279/뒤 +0.084) 자동 82/122 · ≥+1 312건 +0.358R 이지만 자동기준을 60% 줄임. 12/19 결정대로 점수 합산 실험(v5)은 쉼 — v1~v4 가 lab 에선 좋고 실시간에선 4번 연속 실패.
+- 새 연구: TV 테크니컬 레이팅(10-1, lab conds tv_strong/buy/against 15m·1h·4h) → 모두 앞뒤 기준 미달, 버림. 와이코프(22): classics WYCKOFF_SPRING 1H 3807건 -0.109R · 15M 3976건 -0.183R, lab 조건 wyckoff_spring/upthrust 15m·1h 기준 미달 → 버림. (주의: lab 조건은 bool 로 넣어야 함 — np.bool_ 은 'is True' 집계에서 빠짐)
+- 청산 (since 12-09, 296건, 일치 99%): 현행 -0.051 · TP1 2.0R -0.034(앞 -0.024/뒤 +0.059) · 1.75R -0.031 → 기준 미달.
+- 필터 검증: BTC 방향 충돌 61건 +0.304(앞 +0.002/뒤 +0.597) · 15M 마감 약함 33건 +0.182(앞 +0.363/뒤 +0.012) → 둘 다 완화 실험 기준 미달. 잘 거름: 추격 166건 -0.196 · 15M EMA 정렬 218건 -0.126.
+- 개선 대기열 (a) 완료: 주간 텔레그램 리포트에 실험 단계·필터 검증 한 줄.
+- 다음: VCP·가격행동(23), 4H CCI 복귀 판정.
