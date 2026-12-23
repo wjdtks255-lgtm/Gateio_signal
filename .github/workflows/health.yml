@@ -28,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           sparse-checkout: eng
       - uses: actions/setup-python@v5
