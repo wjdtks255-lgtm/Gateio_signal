@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-25T02:36:57+09:00",
+ "generated_at": "2026-12-25T02:46:22+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 7,
   "kr_stock": 6
  },
  "signals": [
@@ -22,9 +22,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 115,
-    "win_rate": 0.426,
-    "avg_r": -0.132,
+    "n": 116,
+    "win_rate": 0.431,
+    "avg_r": -0.122,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -235,9 +235,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 115,
-    "win_rate": 0.426,
-    "avg_r": -0.132,
+    "n": 116,
+    "win_rate": 0.431,
+    "avg_r": -0.122,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -377,9 +377,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 115,
-    "win_rate": 0.426,
-    "avg_r": -0.132,
+    "n": 116,
+    "win_rate": 0.431,
+    "avg_r": -0.122,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -456,7 +456,7 @@
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 183.17,
-   "stop": 185.2002,
+   "stop": 185.3461,
    "targets": [
     185.6792,
     188.1884,
@@ -508,76 +508,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-24T04:00:49.903750+00:00"
-  },
-  {
-   "id": "crypto-NVDA_USDT-2026-12-24T01:45:45.537345+00:00",
-   "market": "crypto",
-   "symbol": "NVDA_USDT",
-   "name": "NVDA",
-   "direction": "long",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 115,
-    "win_rate": 0.426,
-    "avg_r": -0.132,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 140.5,
-   "stop": 142.0614,
-   "targets": [
-    142.5455,
-    144.591,
-    147.3183
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 27.0 강한 추세 (+2)",
-    "1H EMA20 기울기 +1.23% (+1)",
-    "15M 캔들 몸통 0.84 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 3,
-    "valid": 3,
-    "verdict": "REJECT",
-    "avg_confidence": 72
-   },
-   "dissent": null,
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "승률이 낮고 수익 창출력이 부족한 전략 성과로 인해 진입을 보류합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 95,
-     "reason": "동일 방향 전략의 평균 수익률과 수익률 배율이 모두 마이너스인 부진한 성과로 진입 가치가 없다."
-    },
-    "반론위원": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 45,
-     "reason": "과거 860건 학습: 이길 확률 45% (평균 49%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-24T01:45:45.537345+00:00"
   },
   {
    "id": "kr_stock-083650-2026-12-22",
