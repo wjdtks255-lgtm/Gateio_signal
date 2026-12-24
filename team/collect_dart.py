@@ -5,6 +5,7 @@
 나중에 섀도 거래에 붙일 라벨 후보일 뿐이며, 시그널·주문·알림·매매 규칙에 쓰지 않는다.
 
 - 하루 한 번만 성공하면 되고, 실패하면 30분 간격으로 하루 최대 3번까지 시도한다.
+  하루는 밤 9시(KST)에 바뀐다. 예약이 새벽에 늦게 돌아도 그날 밤 수집을 막지 않는다.
 - 접수번호(rcept_no)로 중복을 없앤다. 기존 행은 고치지 않는다.
 - DART 목록에는 접수 시각이 없다. 백테스트·라벨에 쓸 때는 접수일 당일 장중에 알았다고
   가정하지 말고 다음 거래일부터 쓴다. first_seen_kst 는 이 수집기가 처음 본 시각이다.
@@ -45,6 +46,7 @@ LOOKBACK_DAYS = 7      # 늦게 올라온 공시까지 다시 훑는 기간
 MAX_LOOKBACK = 90      # 오래 멈췄다 돌아왔을 때 따라잡는 최대 기간
 MAX_ATTEMPTS = 3       # 하루 최대 시도 (실패 알림 폭주 방지)
 RETRY_GAP_MIN = 30
+DAY_START_HOUR = 21    # 수집 하루가 시작되는 시각 (KST, 워크플로의 21~22시대와 맞춘다)
 
 
 class ApiError(Exception):
@@ -125,8 +127,13 @@ def load_state() -> Dict[str, Any]:
         return {}
 
 
+def collect_day(now: datetime) -> str:
+    """수집 날짜. 밤 9시부터는 다음 날짜로 친다 (24일 21시 ~ 25일 20시 59분 → 25일)."""
+    return (now + timedelta(hours=24 - DAY_START_HOUR)).strftime("%Y-%m-%d")
+
+
 def should_run(state: Dict[str, Any], now: datetime) -> bool:
-    today = now.strftime("%Y-%m-%d")
+    today = collect_day(now)
     if state.get("last_success") == today:
         print("오늘 이미 수집함")
         return False
@@ -160,7 +167,7 @@ def main() -> int:
         print("DART_API_KEY 없음: 건너뜀")
         return 0
     now = datetime.now(KST).replace(microsecond=0)
-    today = now.strftime("%Y-%m-%d")
+    today = collect_day(now)
     state = load_state()
     if not args.force and not should_run(state, now):
         return 0
@@ -172,7 +179,8 @@ def main() -> int:
     before = len(rows)
     days = LOOKBACK_DAYS
     if state.get("last_success"):
-        gap = (now.date() - datetime.strptime(state["last_success"], "%Y-%m-%d").date()).days
+        gap = (datetime.strptime(today, "%Y-%m-%d")
+               - datetime.strptime(state["last_success"], "%Y-%m-%d")).days
         days = min(MAX_LOOKBACK, max(LOOKBACK_DAYS, gap + 1))
     begin, end = (now - timedelta(days=days)).strftime("%Y%m%d"), now.strftime("%Y%m%d")
 
