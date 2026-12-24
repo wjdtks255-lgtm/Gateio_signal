@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-24T20:16:27+09:00",
+ "generated_at": "2026-12-24T20:32:04+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,81 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 8,
   "kr_stock": 6
  },
  "signals": [
+  {
+   "id": "crypto-ETC_USDT-2026-12-24T11:30:49.133761+00:00",
+   "market": "crypto",
+   "symbol": "ETC_USDT",
+   "name": "ETC",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 50,
+   "similar_cases": {
+    "n": 48,
+    "win_rate": 0.375,
+    "avg_r": -0.248,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 5.002,
+   "stop": 4.952,
+   "targets": [
+    5.0645,
+    5.127,
+    5.2104
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (LONG)",
+    "1H ADX 22.7 (+1)",
+    "1H EMA20 기울기 +0.55% (+1)",
+    "15M 캔들 몸통 0.60 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 61
+   },
+   "dissent": "최근 승률 44.2%와 0.87의 낮은 수익팩터로 인해 손실 위험이 너무 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 35,
+     "reason": "최근 롱 전략의 승률과 수익팩터(PF)가 낮아 진입 가치가 부족합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "최근 롱 전략 수익률 부진과 ADX 약세로 추격 진입 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "최근 승률 44.2%와 0.87의 낮은 수익팩터로 인해 손실 위험이 너무 큽니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 40,
+     "reason": "과거 869건 학습: 이길 확률 40% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-24T11:30:49.133761+00:00"
+  },
   {
    "id": "crypto-CRWV_USDT-2026-12-24T10:15:41.745694+00:00",
    "market": "crypto",
@@ -173,7 +244,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.0644,
-   "stop": 0.0654,
+   "stop": 0.0655,
    "targets": [
     0.0655,
     0.0666,
@@ -315,7 +386,7 @@
    "rule_score": 6,
    "rule_score_max": 6,
    "entry": 0.2587,
-   "stop": 0.2631,
+   "stop": 0.2636,
    "targets": [
     0.2664,
     0.274,
