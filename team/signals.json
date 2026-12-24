@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-25T03:21:37+09:00",
+ "generated_at": "2026-12-25T05:31:55+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,81 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 1,
+  "crypto": 2,
   "kr_stock": 6
  },
  "signals": [
+  {
+   "id": "crypto-HOME_USDT-2026-12-24T20:30:50.945329+00:00",
+   "market": "crypto",
+   "symbol": "HOME_USDT",
+   "name": "HOME",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 119,
+    "win_rate": 0.42,
+    "avg_r": -0.145,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.0084,
+   "stop": 0.0079,
+   "targets": [
+    0.0091,
+    0.0098,
+    0.0107
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (LONG)",
+    "1H ADX 26.2 강한 추세 (+2)",
+    "1H EMA20 기울기 +2.68% (+1)",
+    "15M 캔들 몸통 0.95 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 73
+   },
+   "dissent": "과거 동일 방향 전략의 승률이 44%로 저조하고 수익팩터도 0.85로 불리합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "거래량 뒷받침이 없고 최근 롱 전략 성과(PF 0.85)가 부진함."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략의 평균 수익률과 수익률이 마이너스인 부진한 성과가 진입을 저지한다."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "과거 동일 방향 전략의 승률이 44%로 저조하고 수익팩터도 0.85로 불리합니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 47,
+     "reason": "과거 885건 학습: 이길 확률 47% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-24T20:30:50.945329+00:00"
+  },
   {
    "id": "crypto-MMT_USDT-2026-12-24T18:00:51.548020+00:00",
    "market": "crypto",
