@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-24T13:27:33+09:00",
+ "generated_at": "2026-12-24T13:31:50+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,81 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 8,
   "kr_stock": 7
  },
  "signals": [
+  {
+   "id": "crypto-PUMP_USDT-2026-12-24T04:31:00.304162+00:00",
+   "market": "crypto",
+   "symbol": "PUMP_USDT",
+   "name": "PUMP",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 111,
+    "win_rate": 0.414,
+    "avg_r": -0.17,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.0028,
+   "stop": 0.0027,
+   "targets": [
+    0.0028,
+    0.0029,
+    0.003
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 29.7 강한 추세 (+2)",
+    "1H EMA20 기울기 +1.75% (+1)",
+    "15M 캔들 몸통 0.62 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 65
+   },
+   "dissent": "낮은 승률과 0.81의 저조한 수익팩터로 인해 손실 가능성이 높습니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 35,
+     "reason": "최근 롱 전략의 승률과 수익팩터(PF)가 저조하여 진입을 보류합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "동일 방향 전략의 평균 수익률과 PF가 마이너스인 부진한 성과로 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "낮은 승률과 0.81의 저조한 수익팩터로 인해 손실 가능성이 높습니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 46,
+     "reason": "과거 865건 학습: 이길 확률 46% (평균 50%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-24T04:31:00.304162+00:00"
+  },
   {
    "id": "crypto-BCH_USDT-2026-12-24T04:00:49.903750+00:00",
    "market": "crypto",
@@ -384,7 +455,7 @@
    "rule_score": 5,
    "rule_score_max": 6,
    "entry": 1355.5,
-   "stop": 1362.2182,
+   "stop": 1363.1967,
    "targets": [
     1366.0755,
     1376.651,
