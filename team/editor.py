@@ -16,6 +16,9 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
+import urllib.parse
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -216,6 +219,158 @@ def _nested_finish(table: Dict[str, Dict[str, Dict[str, Any]]]) -> Dict[str, Any
             for k, v in sorted(table.items())}
 
 
+def _parse_time(value: str) -> Optional[datetime]:
+    """entry_time/closed_at 문자열을 aware datetime으로. 형식을 모르면 None."""
+    text = (value or "").strip()
+    if not text:
+        return None
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+            try:
+                dt = datetime.strptime(text, fmt)
+                break
+            except ValueError:
+                continue
+        else:
+            return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=KST)
+    return dt
+
+
+def _btc_regime_by_date() -> Dict[str, str]:
+    """BTC 일봉으로 날짜별 시장 국면 라벨. 신호일 이전 봉만으로 판정한다(미래 정보 없음).
+
+    라벨: 고변동(최근 20일 일간수익률 표준편차 상위 구간, 절대 기준 3% 이상) /
+    추세(ADX14 >= 25) / 횡보(ADX14 < 20) / 전환(그 사이).
+    공개 시세 조회 실패 시 빈 dict를 돌려 국면 교차표만 비운다(나머지 집계는 계속).
+    """
+    url = "https://api.gateio.ws/api/v4/futures/usdt/candlesticks?" + urllib.parse.urlencode(
+        {"contract": "BTC_USDT", "interval": "1d", "limit": 400})
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return {}
+    bars = sorted(
+        ({"t": int(d["t"]), "high": float(d["h"]), "low": float(d["l"]),
+          "close": float(d["c"])} for d in raw),
+        key=lambda b: b["t"])
+    if len(bars) < 60:
+        return {}
+    closes = [b["close"] for b in bars]
+    # ADX14 (Wilder)
+    trs, plus_dm, minus_dm = [], [], []
+    for i in range(1, len(bars)):
+        h, l, pc = bars[i]["high"], bars[i]["low"], closes[i - 1]
+        trs.append(max(h - l, abs(h - pc), abs(l - pc)))
+        up, dn = h - bars[i - 1]["high"], bars[i - 1]["low"] - l
+        plus_dm.append(up if up > dn and up > 0 else 0.0)
+        minus_dm.append(dn if dn > up and dn > 0 else 0.0)
+
+    def _wilder(vals: List[float], period: int = 14) -> List[Optional[float]]:
+        out: List[Optional[float]] = [None] * len(vals)
+        if len(vals) < period:
+            return out
+        s = sum(vals[:period])
+        out[period - 1] = s
+        for i in range(period, len(vals)):
+            s = s - s / period + vals[i]
+            out[i] = s
+        return out
+
+    atr_s, plus_s, minus_s = _wilder(trs), _wilder(plus_dm), _wilder(minus_dm)
+    dx: List[Optional[float]] = []
+    for i in range(len(trs)):
+        if atr_s[i] and atr_s[i] > 0:
+            plus_di = 100 * (plus_s[i] or 0) / atr_s[i]
+            minus_di = 100 * (minus_s[i] or 0) / atr_s[i]
+            denom = plus_di + minus_di
+            dx.append(100 * abs(plus_di - minus_di) / denom if denom > 0 else 0.0)
+        else:
+            dx.append(None)
+    adx: List[Optional[float]] = [None] * len(dx)
+    valid = [v for v in dx if v is not None]
+    if len(valid) >= 14:
+        start = dx.index(valid[0])
+        seed = valid[:14]
+        cur = sum(seed) / 14
+        adx[start + 13] = cur
+        for j in range(14, len(valid)):
+            cur = (cur * 13 + valid[j]) / 14
+            adx[start + j] = cur
+    out: Dict[str, str] = {}
+    for i in range(40, len(bars)):
+        # i일 국면은 i-1일까지의 봉으로만 판정해 신호 당일 미래 정보를 쓰지 않는다.
+        rets = [closes[k] / closes[k - 1] - 1 for k in range(i - 19, i) if closes[k - 1] > 0]
+        if len(rets) < 15:
+            continue
+        mean = sum(rets) / len(rets)
+        vol = math.sqrt(sum((x - mean) ** 2 for x in rets) / len(rets))
+        a = adx[i - 2] if i >= 2 else None  # adx 인덱스는 bars보다 1 짧다
+        if vol >= 0.03:
+            label = "고변동"
+        elif a is not None and a >= 25:
+            label = "추세"
+        elif a is not None and a < 20:
+            label = "횡보"
+        else:
+            label = "전환"
+        day = datetime.fromtimestamp(bars[i]["t"], tz=timezone.utc).date().isoformat()
+        out[day] = label
+    return out
+
+
+def _matched_pairs(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """AI 승인 vs 유사 조건 AI 거절 1:1 매칭(기록 전용 집계).
+
+    방향이 같고, 종목이 같으면 우선, 진입 시각이 가까운 거절 건을 짝짓는다.
+    최대 100쌍. 평균 차이(승인-거절)와 짝 차이의 95% 신뢰구간만 낸다.
+    """
+    approve = [r for r in rows if r["verdict"] == "APPROVE"]
+    reject = [r for r in rows if r["verdict"] == "REJECT"]
+    used = [False] * len(reject)
+    diffs: List[float] = []
+    same_symbol = 0
+    for a in approve:
+        if len(diffs) >= 100:
+            break
+        best, best_key = None, None
+        for j, r in enumerate(reject):
+            if used[j] or r["direction"] != a["direction"]:
+                continue
+            gap = abs((r["when"] - a["when"]).total_seconds()) if r["when"] and a["when"] else 9e18
+            key = (0 if r["symbol"] == a["symbol"] else 1, gap)
+            if best_key is None or key < best_key:
+                best, best_key = j, key
+        if best is None:
+            continue
+        used[best] = True
+        same_symbol += int(reject[best]["symbol"] == a["symbol"])
+        diffs.append(a["r"] - reject[best]["r"])
+    n = len(diffs)
+    if n == 0:
+        return {"pairs": 0, "note": "짝지을 표본 없음"}
+    mean = sum(diffs) / n
+    if n > 1:
+        sd = math.sqrt(sum((d - mean) ** 2 for d in diffs) / (n - 1))
+        half = 1.96 * sd / math.sqrt(n)
+    else:
+        half = None
+    return {
+        "pairs": n,
+        "same_symbol_pairs": same_symbol,
+        "mean_diff_r": round(mean, 3),
+        "ci95_r": [round(mean - half, 3), round(mean + half, 3)] if half is not None else None,
+        "judgeable": n >= 100,
+        "note": "승인-거절 평균 R 차이. 방향 동일, 종목 동일 우선, 진입 시각 근접 순으로 1:1 매칭(최대 100쌍). "
+                "ai_trades.csv에 등급·점수 열이 없어 등급 매칭은 제외. 기록 전용, 판정은 100쌍부터.",
+    }
+
+
 def scorecard(ai_csv: Path) -> Dict[str, Any]:
     """판정별(찬성/반대) 성과와 위원별 '맞힌 비율'.
 
@@ -245,7 +400,9 @@ def scorecard(ai_csv: Path) -> Dict[str, Any]:
                 symbol = (row.get("symbol") or "").strip().upper() or "UNKNOWN"
                 closed_at = (row.get("closed_at") or "").strip()
                 month = closed_at[:7] if len(closed_at) >= 7 and closed_at[4] == "-" else "unknown"
-                rows.append((r, win, verdict, direction, symbol, month))
+                rows.append({"r": r, "win": win, "verdict": verdict,
+                             "direction": direction, "symbol": symbol, "month": month,
+                             "when": _parse_time(row.get("entry_time") or closed_at)})
                 symbol_counts[symbol] = symbol_counts.get(symbol, 0) + 1
                 for col, label in MEMBER_COLUMNS.items():
                     decision = (row.get(f"{col}_decision") or "").strip().upper()
@@ -258,11 +415,18 @@ def scorecard(ai_csv: Path) -> Dict[str, Any]:
     # 종목 교차표는 표본 많은 상위 10개 종목만 따로 두고 나머지는 OTHER로 묶는다.
     top_symbols = {sym for sym, _ in sorted(symbol_counts.items(),
                                             key=lambda kv: (-kv[1], kv[0]))[:10]}
-    for r, win, verdict, direction, symbol, month in rows:
+    by_verdict_regime: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    regime_by_date = _btc_regime_by_date()
+    for row in rows:
+        r, win, verdict = row["r"], row["win"], row["verdict"]
+        direction, symbol, month = row["direction"], row["symbol"], row["month"]
         _add(by_verdict_direction.setdefault(verdict, {}).setdefault(direction, _bucket()), r, win)
         sym_key = symbol if symbol in top_symbols else "OTHER"
         _add(by_verdict_symbol.setdefault(verdict, {}).setdefault(sym_key, _bucket()), r, win)
         _add(by_verdict_month.setdefault(verdict, {}).setdefault(month, _bucket()), r, win)
+        when = row["when"]
+        regime = regime_by_date.get(when.date().isoformat()) if when else None
+        _add(by_verdict_regime.setdefault(verdict, {}).setdefault(regime or "unknown", _bucket()), r, win)
     return {
         "market": "crypto",
         "source": "ai_trades.csv",
@@ -272,9 +436,13 @@ def scorecard(ai_csv: Path) -> Dict[str, Any]:
             "by_verdict_direction": _nested_finish(by_verdict_direction),
             "by_verdict_symbol": _nested_finish(by_verdict_symbol),
             "by_verdict_month": _nested_finish(by_verdict_month),
+            "by_verdict_regime": _nested_finish(by_verdict_regime),
             "note": "선택 편향 확인용 기록 전용 교차표. 각 칸 n·승률·평균 R·Profit Factor, "
-                    "judgeable=false(표본 100건 미만)는 판정 보류. 종목은 상위 10개 외 OTHER.",
+                    "judgeable=false(표본 100건 미만)는 판정 보류. 종목은 상위 10개 외 OTHER. "
+                    "국면은 진입일 BTC 일봉 라벨(신호일 이전 봉만으로 판정: 고변동/추세/횡보/전환, "
+                    "조회 실패·라벨 없음은 unknown).",
         },
+        "matched_pairs": _matched_pairs(rows),
         "members": {
             k: {"n": v["n"], "accuracy": round(v["correct"] / v["n"], 3) if v["n"] else None,
                 "enter_rate": round(v["enter"] / v["n"], 3) if v["n"] else None}
