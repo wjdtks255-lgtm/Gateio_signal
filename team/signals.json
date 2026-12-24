@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-24T10:42:38+09:00",
+ "generated_at": "2026-12-24T10:46:51+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,151 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 6,
+  "crypto": 8,
   "kr_stock": 7
  },
  "signals": [
+  {
+   "id": "crypto-NVDA_USDT-2026-12-24T01:45:45.537345+00:00",
+   "market": "crypto",
+   "symbol": "NVDA_USDT",
+   "name": "NVDA",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 108,
+    "win_rate": 0.407,
+    "avg_r": -0.182,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 140.5,
+   "stop": 138.8636,
+   "targets": [
+    142.5455,
+    144.591,
+    147.3183
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 27.0 강한 추세 (+2)",
+    "1H EMA20 기울기 +1.23% (+1)",
+    "15M 캔들 몸통 0.84 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 3,
+    "valid": 3,
+    "verdict": "REJECT",
+    "avg_confidence": 72
+   },
+   "dissent": null,
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "승률이 낮고 수익 창출력이 부족한 전략 성과로 인해 진입을 보류합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "동일 방향 전략의 평균 수익률과 수익률 배율이 모두 마이너스인 부진한 성과로 진입 가치가 없다."
+    },
+    "반론위원": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 45,
+     "reason": "과거 860건 학습: 이길 확률 45% (평균 49%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-24T01:45:45.537345+00:00"
+  },
+  {
+   "id": "crypto-EWY_USDT-2026-12-24T01:45:45.537345+00:00",
+   "market": "crypto",
+   "symbol": "EWY_USDT",
+   "name": "EWY",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 108,
+    "win_rate": 0.407,
+    "avg_r": -0.182,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 127.85,
+   "stop": 126.8946,
+   "targets": [
+    129.0442,
+    130.2384,
+    131.8306
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 24.1 (+1)",
+    "거래량 증가 1.06배 (+1)",
+    "1H EMA20 기울기 +0.51% (+1)",
+    "15M 캔들 몸통 0.91 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 79
+   },
+   "dissent": "과거 해당 방향의 승률이 낮고 수익성이 악화되어 있어 손실 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략의 승률과 PF가 저조하여 진입 기대수익이 낮습니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "동일 방향 전략의 평균 수익률과 수익률 배율이 마이너스인 부진한 성과로 진입 가치가 낮음."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 90,
+     "reason": "과거 해당 방향의 승률이 낮고 수익성이 악화되어 있어 손실 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 45,
+     "reason": "과거 860건 학습: 이길 확률 45% (평균 49%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-24T01:45:45.537345+00:00"
+  },
   {
    "id": "crypto-XPT_USDT-2026-12-24T01:15:41.778326+00:00",
    "market": "crypto",
@@ -315,7 +456,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.1466,
-   "stop": 0.1501,
+   "stop": 0.1505,
    "targets": [
     0.1527,
     0.1588,
@@ -386,7 +527,7 @@
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 29.992,
-   "stop": 32.0085,
+   "stop": 32.0495,
    "targets": [
     30.905,
     31.8179,
