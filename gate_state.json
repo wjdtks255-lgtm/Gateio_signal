@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 158.13,
       "max_adv": 156.02,
-      "last_candle_ts": 1798191900,
+      "last_candle_ts": 1798192200,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 62.78138758529332,
@@ -111,7 +111,7 @@
       "tp2_reached": false,
       "max_fav": 56.89,
       "max_adv": 56.18,
-      "last_candle_ts": 1798191900,
+      "last_candle_ts": 1798192200,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 60.53134616228851,
@@ -203,7 +203,7 @@
       "tp2_reached": false,
       "max_fav": 624.15,
       "max_adv": 631.81,
-      "last_candle_ts": 1798191900,
+      "last_candle_ts": 1798192200,
       "score": 3,
       "required_score": 2,
       "rsi_1h": 41.65288146662751,
@@ -294,7 +294,7 @@
       "tp2_reached": false,
       "max_fav": 97.05,
       "max_adv": 93.58,
-      "last_candle_ts": 1798191900,
+      "last_candle_ts": 1798192200,
       "score": 3,
       "required_score": 3,
       "rsi_1h": 56.43379602599947,
@@ -381,9 +381,9 @@
       "tp2_lock_price": 0.11808433109501643,
       "tp1_reached": true,
       "tp2_reached": false,
-      "max_fav": 0.1198,
+      "max_fav": 0.1199,
       "max_adv": 0.1153,
-      "last_candle_ts": 1798191900,
+      "last_candle_ts": 1798192200,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 56.765428997677844,
@@ -475,7 +475,7 @@
       "tp2_reached": false,
       "max_fav": 0.00706,
       "max_adv": 0.00695,
-      "last_candle_ts": 1798191900,
+      "last_candle_ts": 1798192200,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 60.72007000020932,
@@ -566,8 +566,8 @@
       "tp1_reached": false,
       "tp2_reached": false,
       "max_fav": 0.7108,
-      "max_adv": 0.7053,
-      "last_candle_ts": 1798191900,
+      "max_adv": 0.7042,
+      "last_candle_ts": 1798192200,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 58.2203976785353,
@@ -760,40 +760,42 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-25T09:50:44.077917+00:00",
+    "time": "2026-12-25T09:55:53.813363+00:00",
     "btc": "LONG",
-    "movers": 142,
+    "movers": 136,
     "analyzed": 60,
-    "qualified": 1,
+    "qualified": 0,
     "funnel": {
-      "1H 추세 불일치": 32,
-      "1H RSI 범위 밖": 12,
-      "EMA21에서 너무 멂(추격)": 6,
+      "1H 추세 불일치": 34,
+      "1H RSI 범위 밖": 10,
+      "EMA21에서 너무 멂(추격)": 5,
       "15M 캔들 몸통 약함": 4,
       "BTC 방향 충돌": 3,
-      "15M EMA 정렬 안 됨": 2
+      "15M EMA 정렬 안 됨": 2,
+      "현재가 EMA9 반대편": 1,
+      "15M RSI 범위 밖": 1
     }
   },
   "scan_agg": {
     "since": "2026-12-25T00:01:05.406474+00:00",
-    "runs": 118,
-    "analyzed": 7080,
+    "runs": 119,
+    "analyzed": 7140,
     "qualified": 169,
     "funnel": {
-      "1H 추세 불일치": 3780,
-      "1H RSI 범위 밖": 1038,
+      "1H 추세 불일치": 3814,
+      "1H RSI 범위 밖": 1048,
       "15M 마감 약함": 194,
-      "BTC 방향 충돌": 420,
-      "15M EMA 정렬 안 됨": 486,
-      "15M 캔들 몸통 약함": 531,
-      "EMA21에서 너무 멂(추격)": 368,
-      "현재가 EMA9 반대편": 24,
+      "BTC 방향 충돌": 423,
+      "15M EMA 정렬 안 됨": 488,
+      "15M 캔들 몸통 약함": 535,
+      "EMA21에서 너무 멂(추격)": 373,
+      "현재가 EMA9 반대편": 25,
       "눌림 없음": 26,
       "점수 미달": 24,
-      "15M RSI 범위 밖": 20
+      "15M RSI 범위 밖": 21
     },
     "btc": {
-      "LONG": 118
+      "LONG": 119
     }
   },
   "shadow_recent": {
@@ -816,8 +818,6 @@
     "XLM_USDT": "2026-12-25T09:50:44.077917+00:00"
   },
   "reject_recent": {
-    "ARB_USDT": "2026-12-25T03:55:49.281363+00:00",
-    "TIA_USDT": "2026-12-25T03:55:49.281363+00:00",
     "INIT_USDT": "2026-12-25T04:00:51.547813+00:00",
     "ONDO_USDT": "2026-12-25T04:10:53.652890+00:00",
     "GPRO_USDT": "2026-12-25T04:10:53.652890+00:00",
@@ -902,6 +902,7 @@
     "Q_USDT": "2026-12-25T09:45:38.465368+00:00",
     "SUI_USDT": "2026-12-25T09:50:44.077917+00:00",
     "ETHFI_USDT": "2026-12-25T09:50:44.077917+00:00",
-    "AXTI_USDT": "2026-12-25T09:50:44.077917+00:00"
+    "AXTI_USDT": "2026-12-25T09:50:44.077917+00:00",
+    "ARB_USDT": "2026-12-25T09:55:53.813363+00:00"
   }
 }
