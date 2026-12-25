@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-26T01:36:31+09:00",
+ "generated_at": "2026-12-26T02:16:36+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -12,6 +12,77 @@
   "kr_stock": 6
  },
  "signals": [
+  {
+   "id": "crypto-RIVER_USDT-2026-12-25T17:15:42.775486+00:00",
+   "market": "crypto",
+   "symbol": "RIVER_USDT",
+   "name": "RIVER",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 50,
+   "similar_cases": {
+    "n": 55,
+    "win_rate": 0.4,
+    "avg_r": -0.193,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 1.278,
+   "stop": 1.2313,
+   "targets": [
+    1.3364,
+    1.3947,
+    1.4725
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 21.1 (+1)",
+    "1H EMA20 기울기 +0.42% (+1)",
+    "15M 캔들 몸통 0.69 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 77
+   },
+   "dissent": "낮은 승률과 1 미만의 팩터로 인해 손실 가능성이 높습니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략 승률과 손익비가 부진하여 진입 가치가 낮습니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "롱 전략 성과 부진(승률 43%, PF 0.83)과 ADX 21의 약한 추세로 진입 가치 부족."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "낮은 승률과 1 미만의 팩터로 인해 손실 가능성이 높습니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 44,
+     "reason": "과거 897건 학습: 이길 확률 44% (평균 49%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-25T17:15:42.775486+00:00"
+  },
   {
    "id": "crypto-PI_USDT-2026-12-25T14:30:43.700406+00:00",
    "market": "crypto",
@@ -82,78 +153,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-25T14:30:43.700406+00:00"
-  },
-  {
-   "id": "crypto-HOME_USDT-2026-12-25T13:15:35.701699+00:00",
-   "market": "crypto",
-   "symbol": "HOME_USDT",
-   "name": "HOME",
-   "direction": "long",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 83,
-   "similar_cases": {
-    "n": 29,
-    "win_rate": 0.448,
-    "avg_r": 0.017,
-    "basis": "v6"
-   },
-   "rule_score": 5,
-   "rule_score_max": 6,
-   "entry": 0.0086,
-   "stop": 0.0089,
-   "targets": [
-    0.0093,
-    0.0099,
-    0.0107
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (LONG)",
-    "1H ADX 23.5 (+1)",
-    "거래량 급증 1.74배 (+2)",
-    "1H EMA20 기울기 +2.32% (+1)",
-    "15M 캔들 몸통 0.61 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 75
-   },
-   "dissent": "최근 동일 방향 전략 승률이 낮고 팩터 PF가 1 미만으로 손실 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "최근 롱 전략의 승률과 수익팩터(PF)가 저조하여 진입하기에 리스크가 큽니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 90,
-     "reason": "동일 방향 전략의 평균 수익률과 수익률 배율이 마이너스인 부진한 성과가 확인됨."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "최근 동일 방향 전략 승률이 낮고 팩터 PF가 1 미만으로 손실 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 50,
-     "reason": "과거 893건 학습: 이길 확률 50% (평균 49%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-25T13:15:35.701699+00:00"
   },
   {
    "id": "crypto-GPRO_USDT-2026-12-25T09:15:39.899506+00:00",
