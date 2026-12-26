@@ -213,6 +213,19 @@ def conds(s, I, t_entry):
         else:
             out[f"{p}_wyckoff_spring"] = bool(spring)
             out[f"{p}_wyckoff_upthrust"] = bool(upthrust)
+    # VCP 변동성 수축 (12/26, IDEAS 23 미너비니): 최근 10봉·그 전 10봉·그 전 10봉 고저폭이 차례로 줄고
+    # (마지막 폭 < 처음 폭의 60%) 최근 10봉 거래량 평균 < 그 전 20봉 평균 = 수축. 추세(EMA50 진입 방향 쪽)일 때만 참
+    for tf, p in (("15m", "m15"), ("1h", "h1")):
+        hs_ = [g(tf, "h", k) for k in range(30)]; ls_ = [g(tf, "l", k) for k in range(30)]
+        vs_ = [g(tf, "v", k) for k in range(30)]
+        c_, e50_ = g(tf, "c"), g(tf, "e50")
+        if any(math.isnan(v) for v in hs_ + ls_ + vs_ + [c_, e50_]):
+            continue
+        rg = [max(hs_[a:a + 10]) - min(ls_[a:a + 10]) for a in (0, 10, 20)]
+        contracting = rg[0] < rg[1] < rg[2] and rg[0] < 0.6 * rg[2]
+        dry = sum(vs_[:10]) / 10 < sum(vs_[10:30]) / 20
+        out[f"{p}_vcp"] = bool(contracting and dry and (c_ - e50_) * s > 0)
+        out[f"{p}_range_contract"] = bool(contracting)
     # 1H 전용
     c = g("1h", "c")
     e20, e50, e200 = g("1h", "e20"), g("1h", "e50"), g("1h", "e200")

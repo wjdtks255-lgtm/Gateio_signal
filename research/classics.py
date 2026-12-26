@@ -362,6 +362,32 @@ def s_wyckoff_spring(d, tf, n=30):
         return Trade(i, s, c[i], stop, tps=[(c[i] + s * 2 * rk, 1.0, None)], timeout=30)
     return simulate(d, sig, make)
 
+def s_vcp(d, tf, n=10):
+    """VCP 변동성 수축 돌파 (12/26, 미너비니): 50EMA>150EMA 상승 추세에서 최근 10·20·30봉 구간 고저폭이 차례로 줄고
+    (마지막 < 처음 60%) 거래량이 마른 뒤, 직전 10봉 고점을 종가로 돌파 → 롱 (하락 추세 거울은 숏).
+    손절 = 직전 10봉 저점(숏은 고점), 익절 2R 전량, 40봉 타임아웃."""
+    h, l, c, v = d["h"], d["l"], d["c"], d["v"]
+    hi1 = np.roll(highest(h, n), 1); lo1 = np.roll(lowest(l, n), 1)
+    hi2 = np.roll(highest(h, n), n + 1); lo2 = np.roll(lowest(l, n), n + 1)
+    hi3 = np.roll(highest(h, n), 2 * n + 1); lo3 = np.roll(lowest(l, n), 2 * n + 1)
+    r1, r2, r3 = hi1 - lo1, hi2 - lo2, hi3 - lo3
+    vs = np.roll(sma(v, n), 1); vl = np.roll(sma(v, 2 * n), n + 1)
+    e50, e150 = ema(c, 50), ema(c, 150)
+    tight = (r1 < r2) & (r2 < r3) & (r1 < 0.6 * r3) & (vs < vl)
+    sig = np.zeros(len(c), dtype=int)
+    sig[tight & (e50 > e150) & (c > hi1)] = 1
+    sig[tight & (e50 < e150) & (c < lo1)] = -1
+    sig[np.isnan(r3) | np.isnan(vl) | np.isnan(e150)] = 0
+    sig[: 3 * n + 2] = 0
+
+    def make(i, s):
+        stop = lo1[i] if s > 0 else hi1[i]
+        rk = abs(c[i] - stop)
+        if not rk or np.isnan(rk):
+            return None
+        return Trade(i, s, c[i], stop, tps=[(c[i] + s * 2 * rk, 1.0, None)], timeout=40)
+    return simulate(d, sig, make)
+
 CLASSICS = {
     "EMA_CROSS": s_ema_cross,
     "TURTLE20": s_turtle,
@@ -378,6 +404,7 @@ CLASSICS = {
     "TL_BOUNCE": s_tl_bounce,
     "BOX_BREAK": s_box_break,
     "WYCKOFF_SPRING": s_wyckoff_spring,
+    "VCP": s_vcp,
 }
 
 
