@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-27T02:22:36+09:00",
+ "generated_at": "2026-12-27T02:47:17+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,82 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 6,
+  "crypto": 7,
   "kr_stock": 6
  },
  "signals": [
+  {
+   "id": "crypto-FLOKI_USDT-2026-12-26T17:45:40.290990+00:00",
+   "market": "crypto",
+   "symbol": "FLOKI_USDT",
+   "name": "FLOKI",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 100,
+   "similar_cases": {
+    "n": 20,
+    "win_rate": 0.4,
+    "avg_r": -0.017,
+    "basis": "v6"
+   },
+   "rule_score": 6,
+   "rule_score_max": 6,
+   "entry": 0.0,
+   "stop": 0.0,
+   "targets": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 26.8 강한 추세 (+2)",
+    "거래량 급증 1.57배 (+2)",
+    "1H EMA20 기울기 -0.45% (+1)",
+    "15M 캔들 몸통 0.60 (+1)"
+   ],
+   "votes": {
+    "for": 2,
+    "against": 2,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 79
+   },
+   "dissent": "이미 2퍼센트 하락한 상태에서 RSI가 34로 낮아 과매도 구간 추격 매도 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "ENTER",
+     "confidence": 85,
+     "reason": "지표 정렬과 거래량 증가가 뚜렷하며 손익비가 유리한 숏 진입 찬스입니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "22배 레버리지에 손절폭 대비 목표가 구조가 취약하고, 최근 숏 전략 수익률이 낮아 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 2퍼센트 하락한 상태에서 RSI가 34로 낮아 과매도 구간 추격 매도 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 62,
+     "reason": "과거 915건 학습: 이길 확률 62% (평균 49%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-26T17:45:40.290990+00:00"
+  },
   {
    "id": "crypto-LIT_USDT-2026-12-26T14:00:54.774683+00:00",
    "market": "crypto",
