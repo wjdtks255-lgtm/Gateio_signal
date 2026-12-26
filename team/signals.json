@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-26T10:06:33+09:00",
+ "generated_at": "2026-12-26T10:17:14+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,151 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 5,
+  "crypto": 7,
   "kr_stock": 6
  },
  "signals": [
+  {
+   "id": "crypto-FRAX_USDT-2026-12-26T01:15:42.204016+00:00",
+   "market": "crypto",
+   "symbol": "FRAX_USDT",
+   "name": "FRAX",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 128,
+    "win_rate": 0.406,
+    "avg_r": -0.18,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.37,
+   "stop": 0.3597,
+   "targets": [
+    0.3829,
+    0.3958,
+    0.413
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (LONG)",
+    "1H ADX 36.9 강한 추세 (+2)",
+    "1H EMA20 기울기 +0.47% (+1)",
+    "15M 캔들 몸통 0.67 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 64
+   },
+   "dissent": "과거 동일 방향 승률이 43%로 저조하고 수익성이 매우 낮아 손실 위험이 크다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 40,
+     "reason": "동방향 전략 승률이 43%로 부진하고 PF가 1 미만이라 진입 가치가 낮습니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 90,
+     "reason": "동일 방향 전략의 평균 R이 음수이고 승률이 43%로 기대수익이 부진함."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "과거 동일 방향 승률이 43%로 저조하고 수익성이 매우 낮아 손실 위험이 크다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 41,
+     "reason": "과거 901건 학습: 이길 확률 41% (평균 49%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-26T01:15:42.204016+00:00"
+  },
+  {
+   "id": "crypto-SOXL_USDT-2026-12-26T01:15:42.204016+00:00",
+   "market": "crypto",
+   "symbol": "SOXL_USDT",
+   "name": "SOXL",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 50,
+   "similar_cases": {
+    "n": 85,
+    "win_rate": 0.518,
+    "avg_r": 0.129,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 38.14,
+   "stop": 38.4839,
+   "targets": [
+    37.7102,
+    37.2804,
+    36.7073
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 22.7 (+1)",
+    "1H EMA20 기울기 -0.19% (+1)",
+    "15M 캔들 몸통 0.58 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 74
+   },
+   "dissent": "비트코인이 상승 추세인데 반도체 3배 레버리지를 숏 치는 것은 역추세 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "비트코인 1시간 방향이 롱이며 거래량 증가가 없어 숏 진입은 부적절합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "BTC 롱 바이어스 충돌과 낮은 ADX, 부진한 전략 성과로 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "비트코인이 상승 추세인데 반도체 3배 레버리지를 숏 치는 것은 역추세 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 53,
+     "reason": "과거 901건 학습: 이길 확률 53% (평균 49%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-26T01:15:42.204016+00:00"
+  },
   {
    "id": "crypto-BCH_USDT-2026-12-26T00:45:42.167709+00:00",
    "market": "crypto",
