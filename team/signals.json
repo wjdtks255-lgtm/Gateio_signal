@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-27T05:02:25+09:00",
+ "generated_at": "2026-12-27T06:22:29+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 6,
   "kr_stock": 6
  },
  "signals": [
@@ -378,9 +378,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 86,
-    "win_rate": 0.512,
-    "avg_r": 0.115,
+    "n": 87,
+    "win_rate": 0.517,
+    "avg_r": 0.119,
     "basis": "v6"
    },
    "rule_score": 3,
@@ -438,76 +438,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-26T11:45:43.150754+00:00"
-  },
-  {
-   "id": "crypto-SOXL_USDT-2026-12-26T01:15:42.204016+00:00",
-   "market": "crypto",
-   "symbol": "SOXL_USDT",
-   "name": "SOXL",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 50,
-   "similar_cases": {
-    "n": 86,
-    "win_rate": 0.512,
-    "avg_r": 0.115,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 38.14,
-   "stop": 38.4839,
-   "targets": [
-    37.7102,
-    37.2804,
-    36.7073
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 22.7 (+1)",
-    "1H EMA20 기울기 -0.19% (+1)",
-    "15M 캔들 몸통 0.58 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 74
-   },
-   "dissent": "비트코인이 상승 추세인데 반도체 3배 레버리지를 숏 치는 것은 역추세 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "비트코인 1시간 방향이 롱이며 거래량 증가가 없어 숏 진입은 부적절합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "BTC 롱 바이어스 충돌과 낮은 ADX, 부진한 전략 성과로 리스크가 큼."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "비트코인이 상승 추세인데 반도체 3배 레버리지를 숏 치는 것은 역추세 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 53,
-     "reason": "과거 901건 학습: 이길 확률 53% (평균 49%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-26T01:15:42.204016+00:00"
   },
   {
    "id": "kr_stock-083650-2026-12-22",
