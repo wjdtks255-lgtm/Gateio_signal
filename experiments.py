@@ -188,8 +188,9 @@ def _cci_check(ctx: Dict[str, Any], tf: str, sec: int, mode: str) -> Tuple[Optio
 #   → 같은 key 로 이어서 기록, 재확인에 미달 5건이 모일 때까지 판정 보류.
 # 12/17 정리: BTC 4H 같은 방향 재확인 실패 — 재확인 통과 181건 -0.20R vs 미달 -0.25R (차이 +0.05R < +0.1R).
 #   1차 30건 +0.27R 은 우연이었던 것으로 판단. (함수는 기록용으로 남김)
-EXPERIMENTS.append(Experiment(key="h4_cci_recovered", name="4H CCI 눌림 복귀", since="2026-12-08",
-                              check=lambda ctx: _cci_check(ctx, "4h", 14400, "recovered")))
+# 12/26 실험 끝: 재확인 실패 — 재확인 통과 52건 -0.32R vs 미달 388건 -0.01R → 뺌
+# EXPERIMENTS.append(Experiment(key="h4_cci_recovered", name="4H CCI 눌림 복귀", since="2026-12-08",
+#                              check=lambda ctx: _cci_check(ctx, "4h", 14400, "recovered")))
 
 
 # ── 통합 매매법 v1 (2026-12-08, research/lab.py score_study) ──
@@ -488,7 +489,8 @@ def _btc_trend_regime(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     return ok, f"BTC 4H ADX {adx:.0f} · {'방향 일치' if (cs[-1]['c'] - e50) * s > 0 else '방향 반대'}"
 
 
-EXPERIMENTS.append(Experiment(key="btc_trend_regime", name="BTC 4H 추세장(ADX≥25·방향 일치)", since="2026-12-17", check=_btc_trend_regime))
+# 12/26 실험 끝: 1차 차이 작음 (통과 30건 -0.09R vs 미달 -0.06R) · 재확인 구간 통과 49건 -0.25R → 뺌
+# EXPERIMENTS.append(Experiment(key="btc_trend_regime", name="BTC 4H 추세장(ADX≥25·방향 일치)", since="2026-12-17", check=_btc_trend_regime))
 
 
 # ── ICT 런던 킬존 피하기 (2026-12-19 연구, IDEAS 18 ICT 세부) ──
@@ -588,3 +590,20 @@ def record(entry_time: str, symbol: str, direction: str, result: Dict[str, Any])
             })
     except OSError:
         logging.exception("experiments.csv write failed")
+
+
+# ── 15M 최근 FVG 없음 = 급하게 뻗은 직후 추격 진입 피하기 (2026-12-26 연구) ──
+# lab 시그널 898건(11/12~12/26): 진입 직전 15M 5봉 안에 진입 방향 FVG(3봉 갭)가 생긴 327건 -0.039R vs 나머지 +0.094R
+#   (앞 절반 차이 -0.11 / 뒤 -0.14 / 자동기준 -0.24) · 12/19 에 이어 두 번째 피할점. 우연일 수 있음 → 새 데이터 30건으로 판정. 기록만.
+def _no_m15_fvg(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    import bot
+    cs = bot.fetch_completed_candles(ctx["symbol"], "15m", 900, ctx["now_ts"], limit=20)
+    if len(cs) < 7:
+        return None, "캔들 부족"
+    s = 1 if ctx["direction"] == "LONG" else -1
+    fvg = any((cs[k]["l"] > cs[k - 2]["h"]) if s > 0 else (cs[k]["h"] < cs[k - 2]["l"])
+              for k in range(len(cs) - 5, len(cs)))
+    return not fvg, "15M 최근 FVG 있음(급등락 직후)" if fvg else "15M 최근 FVG 없음"
+
+
+EXPERIMENTS.append(Experiment(key="no_m15_fvg", name="15M 최근 FVG 없음(추격 피하기)", since="2026-12-26", check=_no_m15_fvg))
