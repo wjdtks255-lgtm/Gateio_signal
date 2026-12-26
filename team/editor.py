@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import csv
 import json
 import math
@@ -324,6 +325,217 @@ def _btc_regime_by_date() -> Dict[str, str]:
     return out
 
 
+def _fetch_gate_json(path: str, params: Dict[str, Any]) -> Any:
+    url = "https://api.gateio.ws/api/v4" + path + "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _contract_name(symbol: str) -> str:
+    if "_" in symbol:
+        return symbol
+    if symbol.endswith("USDT") and len(symbol) > 4:
+        return symbol[:-4] + "_USDT"
+    return symbol
+
+
+def _ema_series(vals: List[float], period: int) -> List[Optional[float]]:
+    out: List[Optional[float]] = [None] * len(vals)
+    if len(vals) < period:
+        return out
+    k = 2 / (period + 1)
+    cur = sum(vals[:period]) / period
+    out[period - 1] = cur
+    for i in range(period, len(vals)):
+        cur = vals[i] * k + cur * (1 - k)
+        out[i] = cur
+    return out
+
+
+def _symbol_indicators(symbol: str) -> Optional[Dict[str, Any]]:
+    """종목 일봉으로 진입 직전 완료 봉 기준 지표 배열을 만든다(기록 전용).
+
+    공개 시세 조회 실패 시 None을 돌려 해당 거래는 unknown 칸으로만 집계한다.
+    지표는 각 봉까지의 데이터만으로 계산하므로 미래 정보를 쓰지 않는다.
+    """
+    contract = _contract_name(symbol)
+    try:
+        raw = _fetch_gate_json("/futures/usdt/candlesticks",
+                               {"contract": contract, "interval": "1d", "limit": 400})
+    except Exception:
+        return None
+    bars = []
+    for d in raw or []:
+        try:
+            bars.append({"t": int(d["t"]), "open": float(d["o"]), "high": float(d["h"]),
+                         "low": float(d["l"]), "close": float(d["c"]),
+                         "vol": float(d.get("v") or 0),
+                         "quote_vol": float(d.get("sum") or 0)})
+        except Exception:
+            continue
+    bars.sort(key=lambda b: b["t"])
+    if len(bars) < 30:
+        return None
+    closes = [b["close"] for b in bars]
+    n = len(bars)
+    # VWAP20 (전형가격 x 거래량, quote 거래대금이 있으면 우선)
+    vwap20: List[Optional[float]] = [None] * n
+    for i in range(19, n):
+        window = bars[i - 19:i + 1]
+        qv = sum(b["quote_vol"] for b in window)
+        vv = sum(b["vol"] for b in window)
+        if qv > 0 and vv > 0:
+            vwap20[i] = qv / vv
+        elif vv > 0:
+            vwap20[i] = sum(((b["high"] + b["low"] + b["close"]) / 3) * b["vol"]
+                             for b in window) / vv
+    # RSI14 (Wilder)
+    rsi: List[Optional[float]] = [None] * n
+    if n > 14:
+        gains = [max(closes[i] - closes[i - 1], 0.0) for i in range(1, n)]
+        losses = [max(closes[i - 1] - closes[i], 0.0) for i in range(1, n)]
+        avg_g = sum(gains[:14]) / 14
+        avg_l = sum(losses[:14]) / 14
+        rsi[14] = 100.0 if avg_l == 0 else 100 - 100 / (1 + avg_g / avg_l)
+        for i in range(15, n):
+            avg_g = (avg_g * 13 + gains[i - 1]) / 14
+            avg_l = (avg_l * 13 + losses[i - 1]) / 14
+            rsi[i] = 100.0 if avg_l == 0 else 100 - 100 / (1 + avg_g / avg_l)
+    ema60 = _ema_series(closes, 60)
+    ema12 = _ema_series(closes, 12)
+    ema26 = _ema_series(closes, 26)
+    macd_line: List[Optional[float]] = [
+        (a - b) if (a is not None and b is not None) else None
+        for a, b in zip(ema12, ema26)]
+    macd_vals = [v for v in macd_line if v is not None]
+    signal_vals = _ema_series(macd_vals, 9)
+    macd_hist: List[Optional[float]] = [None] * n
+    offset = n - len(macd_vals)
+    for j, sig in enumerate(signal_vals):
+        if sig is not None:
+            macd_hist[offset + j] = macd_vals[j] - sig
+    # ADX14 / ATR14 (Wilder)
+    trs, plus_dm, minus_dm = [], [], []
+    for i in range(1, n):
+        h, l, pc = bars[i]["high"], bars[i]["low"], closes[i - 1]
+        trs.append(max(h - l, abs(h - pc), abs(l - pc)))
+        up, dn = h - bars[i - 1]["high"], bars[i - 1]["low"] - l
+        plus_dm.append(up if up > dn and up > 0 else 0.0)
+        minus_dm.append(dn if dn > up and dn > 0 else 0.0)
+
+    def _wilder(vals: List[float], period: int = 14) -> List[Optional[float]]:
+        out: List[Optional[float]] = [None] * len(vals)
+        if len(vals) < period:
+            return out
+        cur = sum(vals[:period])
+        out[period - 1] = cur
+        for i in range(period, len(vals)):
+            cur = cur - cur / period + vals[i]
+            out[i] = cur
+        return out
+
+    atr_s, plus_s, minus_s = _wilder(trs), _wilder(plus_dm), _wilder(minus_dm)
+    atr_pct: List[Optional[float]] = [None] * n
+    dx: List[Optional[float]] = []
+    for i in range(len(trs)):
+        if atr_s[i]:
+            atr_pct[i + 1] = (atr_s[i] / 14) / closes[i + 1] * 100 if closes[i + 1] else None
+            plus_di = 100 * (plus_s[i] or 0) / atr_s[i]
+            minus_di = 100 * (minus_s[i] or 0) / atr_s[i]
+            denom = plus_di + minus_di
+            dx.append(100 * abs(plus_di - minus_di) / denom if denom > 0 else 0.0)
+        else:
+            dx.append(None)
+    adx: List[Optional[float]] = [None] * n
+    valid = [(i, v) for i, v in enumerate(dx) if v is not None]
+    if len(valid) >= 14:
+        cur = sum(v for _, v in valid[:14]) / 14
+        adx[valid[13][0] + 1] = cur
+        for j in range(14, len(valid)):
+            cur = (cur * 13 + valid[j][1]) / 14
+            adx[valid[j][0] + 1] = cur
+    vol_ratio: List[Optional[float]] = [None] * n
+    for i in range(20, n):
+        prev_avg = sum(b["vol"] for b in bars[i - 20:i]) / 20
+        if prev_avg > 0:
+            vol_ratio[i] = bars[i]["vol"] / prev_avg
+    # 펀딩비 부호 (진입 이전 마지막 값만 사용)
+    funding: List[Any] = []
+    try:
+        raw_f = _fetch_gate_json("/futures/usdt/funding_rate",
+                                 {"contract": contract, "limit": 1000})
+        funding = sorted((int(d["t"]), float(d["r"])) for d in raw_f or [])
+    except Exception:
+        funding = []
+    return {"bars": bars, "closes": closes, "vwap20": vwap20, "rsi": rsi,
+            "ema60": ema60, "macd_hist": macd_hist, "adx": adx,
+            "atr_pct": atr_pct, "vol_ratio": vol_ratio, "funding": funding}
+
+
+def _indicator_buckets(data: Optional[Dict[str, Any]],
+                       entry_when: Optional[datetime]) -> Dict[str, str]:
+    """진입 직전 완료 일봉 기준 지표 구간 라벨. 못 구하면 unknown."""
+    keys = ("vwap20_position", "vwap20_breakout", "rsi14_band", "rsi50_cross",
+            "ema60_position", "macd_hist_sign", "adx14_band", "atr_pct_band",
+            "volume_ratio_band", "funding_sign")
+    out = {k: "unknown" for k in keys}
+    if not data or entry_when is None:
+        return out
+    entry_ts = entry_when.timestamp()
+    bars = data["bars"]
+    # 완료된 봉만 사용: 봉 시작 + 1일 <= 진입 시각
+    idx = bisect.bisect_right([b["t"] + 86400 for b in bars], entry_ts) - 1
+    if idx < 0:
+        return out
+    closes = data["closes"]
+    vwap = data["vwap20"][idx]
+    if vwap:
+        out["vwap20_position"] = "위" if closes[idx] > vwap else "아래"
+        prev_vwap = data["vwap20"][idx - 1] if idx > 0 else None
+        if prev_vwap:
+            if closes[idx - 1] <= prev_vwap and closes[idx] > vwap:
+                out["vwap20_breakout"] = "상향돌파"
+            elif closes[idx - 1] >= prev_vwap and closes[idx] < vwap:
+                out["vwap20_breakout"] = "하향돌파"
+            else:
+                out["vwap20_breakout"] = "돌파없음"
+    r = data["rsi"][idx]
+    if r is not None:
+        out["rsi14_band"] = ("<30" if r < 30 else "30-50" if r < 50
+                             else "50-70" if r < 70 else ">=70")
+        prev_r = data["rsi"][idx - 1] if idx > 0 else None
+        if prev_r is not None:
+            if prev_r < 50 <= r:
+                out["rsi50_cross"] = "상향교차"
+            elif prev_r >= 50 > r:
+                out["rsi50_cross"] = "하향교차"
+            else:
+                out["rsi50_cross"] = "교차없음"
+    e = data["ema60"][idx]
+    if e:
+        out["ema60_position"] = "위" if closes[idx] > e else "아래"
+    mh = data["macd_hist"][idx]
+    if mh is not None:
+        out["macd_hist_sign"] = "양" if mh > 0 else "음"
+    a = data["adx"][idx]
+    if a is not None:
+        out["adx14_band"] = "<20" if a < 20 else "20-25" if a < 25 else ">=25"
+    ap = data["atr_pct"][idx]
+    if ap is not None:
+        out["atr_pct_band"] = "<3%" if ap < 3 else "3-6%" if ap < 6 else ">=6%"
+    vr = data["vol_ratio"][idx]
+    if vr is not None:
+        out["volume_ratio_band"] = "<0.8" if vr < 0.8 else "0.8-1.5" if vr < 1.5 else ">=1.5"
+    funding = data["funding"]
+    if funding:
+        fi = bisect.bisect_right([t for t, _ in funding], entry_ts) - 1
+        if fi >= 0:
+            rate = funding[fi][1]
+            out["funding_sign"] = "양" if rate > 0 else "음" if rate < 0 else "0"
+    return out
+
+
 def _matched_pairs(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     """AI 승인 vs 유사 조건 AI 거절 1:1 매칭(기록 전용 집계).
 
@@ -410,7 +622,8 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
                 month = closed_at[:7] if len(closed_at) >= 7 and closed_at[4] == "-" else "unknown"
                 rows.append({"r": r, "win": win, "verdict": verdict,
                              "direction": direction, "symbol": symbol, "month": month,
-                             "when": _parse_time(row.get("entry_time") or closed_at)})
+                             "when": _parse_time(row.get("entry_time") or closed_at),
+                             "entry_when": _parse_time(row.get("entry_time") or "")})
                 symbol_counts[symbol] = symbol_counts.get(symbol, 0) + 1
                 # 등급×판정: 진입 때 매긴 등급(grade_log)을 symbol+entry_time으로 연결.
                 # 등급 기록이 시작되기 전 거래와 '-'는 '등급없음'으로 묶는다(소급 채점 없음).
@@ -456,6 +669,23 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
         when = row["when"]
         regime = regime_by_date.get(when.date().isoformat()) if when else None
         _add(by_verdict_regime.setdefault(verdict, {}).setdefault(regime or "unknown", _bucket()), r, win)
+    # 지표 겹침: 진입 직전 완료 일봉으로 계산한 지표 구간별 집계(기록 전용).
+    # 종목별 공개 일봉·펀딩비를 한 번씩만 조회하고, 실패한 종목은 unknown 칸으로만 센다.
+    indicator_overlap: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    symbol_cache: Dict[str, Optional[Dict[str, Any]]] = {}
+    for row in rows:
+        symbol = row["symbol"]
+        if symbol not in symbol_cache:
+            symbol_cache[symbol] = _symbol_indicators(symbol)
+        labels = _indicator_buckets(symbol_cache[symbol], row.get("entry_when"))
+        for ind, label in labels.items():
+            cell = indicator_overlap.setdefault(ind, {}).setdefault(
+                label, {"overall": _bucket(), "by_direction": {}, "by_verdict": {}})
+            _add(cell["overall"], row["r"], row["win"])
+            _add(cell["by_direction"].setdefault(row["direction"], _bucket()),
+                 row["r"], row["win"])
+            _add(cell["by_verdict"].setdefault(row["verdict"], _bucket()),
+                 row["r"], row["win"])
     return {
         "market": "crypto",
         "source": "ai_trades.csv",
@@ -484,6 +714,22 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
                     "각 칸 n·승률·평균 R·Profit Factor, judgeable=false(100건 미만)는 판정 보류. "
                     "과거 데이터에서 찾은 조합은 새 표본에서 다시 검증해야 한다.",
         },
+        "indicator_overlap": {
+            ind: {label: {"overall": _finish_cross(cell["overall"]),
+                          "by_direction": {k: _finish_cross(v) for k, v in
+                                           sorted(cell["by_direction"].items())},
+                          "by_verdict": {k: _finish_cross(v) for k, v in
+                                         sorted(cell["by_verdict"].items())}}
+                  for label, cell in sorted(labels.items())}
+            for ind, labels in sorted(indicator_overlap.items())
+        },
+        "indicator_overlap_note": "진입 직전 완료 일봉(봉 시작+1일<=진입 시각)만으로 계산한 "
+                                  "지표 구간별 기록 전용 집계. 미래 정보 없음. VWAP20 위치·돌파, "
+                                  "RSI14 구간·50선 교차, EMA60 위치, MACD 히스토그램 부호, "
+                                  "ADX14 구간, ATR% 구간, 거래량 배수(직전 20일 평균 대비), "
+                                  "펀딩비 부호(진입 이전 마지막 값). 각 칸 n·승률·평균 R·PF, "
+                                  "judgeable=false(100건 미만)는 판정 보류. 조회 실패·자료 부족은 "
+                                  "unknown. 과거 데이터에서 찾은 조건은 새 표본에서 다시 검증해야 한다.",
         "matched_pairs": _matched_pairs(rows),
         "members": {
             k: {"n": v["n"], "accuracy": round(v["correct"] / v["n"], 3) if v["n"] else None,
