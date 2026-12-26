@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-26T20:51:11+09:00",
+ "generated_at": "2026-12-26T21:03:48+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,81 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 6,
+  "crypto": 7,
   "kr_stock": 6
  },
  "signals": [
+  {
+   "id": "crypto-SHIB_USDT-2026-12-26T12:00:52.305689+00:00",
+   "market": "crypto",
+   "symbol": "SHIB_USDT",
+   "name": "SHIB",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 50,
+   "similar_cases": {
+    "n": 85,
+    "win_rate": 0.518,
+    "avg_r": 0.129,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 0.0,
+   "stop": 0.0,
+   "targets": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 23.0 (+1)",
+    "1H EMA20 기울기 -0.53% (+1)",
+    "15M 캔들 몸통 0.60 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 64
+   },
+   "dissent": "1시간 RSI가 36.6으로 이미 과매도권에 인접해 추가 하락 여력이 부족합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 35,
+     "reason": "1시간봉 RSI가 36.6으로 숏 진입하기에는 이미 과매도권에 근접하여 매도 여력이 부족합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 23으로 추세 약하고 거래량 급증 부재, 37배 레버리지 리스크 과대."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1시간 RSI가 36.6으로 이미 과매도권에 인접해 추가 하락 여력이 부족합니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 51,
+     "reason": "과거 911건 학습: 이길 확률 51% (평균 49%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-26T12:00:52.305689+00:00"
+  },
   {
    "id": "crypto-TAO_USDT-2026-12-26T11:45:43.150754+00:00",
    "market": "crypto",
@@ -317,7 +388,7 @@
    "rule_score": 6,
    "rule_score_max": 6,
    "entry": 0.0795,
-   "stop": 0.0803,
+   "stop": 0.0805,
    "targets": [
     0.0815,
     0.0836,
