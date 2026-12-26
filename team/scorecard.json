@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-26T12:17:14+09:00",
+ "generated_at": "2026-12-26T12:30:32+09:00",
  "crypto": {
   "market": "crypto",
   "source": "ai_trades.csv",
@@ -1655,6 +1655,2697 @@
    },
    "note": "위원 투표 조합별 기록 전용 집계. 패턴은 member_order 순서로 위원:ENTER/SKIP/-(무효·미참여). by_enter_count는 ENTER수/유효투표수. 각 칸 n·승률·평균 R·Profit Factor, judgeable=false(100건 미만)는 판정 보류. 과거 데이터에서 찾은 조합은 새 표본에서 다시 검증해야 한다."
   },
+  "indicator_overlap": {
+   "adx14_band": {
+    "20-25": {
+     "overall": {
+      "n": 138,
+      "win_rate": 0.493,
+      "avg_r": -0.03,
+      "total_r": -4.18,
+      "gross_win_r": 68.767,
+      "gross_loss_r": 72.946,
+      "profit_factor": 0.943,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 48,
+       "win_rate": 0.417,
+       "avg_r": -0.209,
+       "total_r": -10.03,
+       "gross_win_r": 19.507,
+       "gross_loss_r": 29.533,
+       "profit_factor": 0.661,
+       "judgeable": false
+      },
+      "short": {
+       "n": 90,
+       "win_rate": 0.533,
+       "avg_r": 0.065,
+       "total_r": 5.85,
+       "gross_win_r": 49.26,
+       "gross_loss_r": 43.413,
+       "profit_factor": 1.135,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 34,
+       "win_rate": 0.441,
+       "avg_r": -0.214,
+       "total_r": -7.26,
+       "gross_win_r": 13.121,
+       "gross_loss_r": 20.385,
+       "profit_factor": 0.644,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 99,
+       "win_rate": 0.495,
+       "avg_r": 0.001,
+       "total_r": 0.14,
+       "gross_win_r": 51.658,
+       "gross_loss_r": 51.516,
+       "profit_factor": 1.003,
+       "judgeable": false
+      },
+      "SPLIT": {
+       "n": 4,
+       "win_rate": 0.75,
+       "avg_r": 0.468,
+       "total_r": 1.87,
+       "gross_win_r": 2.916,
+       "gross_loss_r": 1.045,
+       "profit_factor": 2.79,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 1.072,
+       "total_r": 1.07,
+       "gross_win_r": 1.072,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "<20": {
+     "overall": {
+      "n": 178,
+      "win_rate": 0.5,
+      "avg_r": 0.102,
+      "total_r": 18.13,
+      "gross_win_r": 110.7,
+      "gross_loss_r": 92.569,
+      "profit_factor": 1.196,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 88,
+       "win_rate": 0.511,
+       "avg_r": 0.145,
+       "total_r": 12.73,
+       "gross_win_r": 57.812,
+       "gross_loss_r": 45.085,
+       "profit_factor": 1.282,
+       "judgeable": false
+      },
+      "short": {
+       "n": 90,
+       "win_rate": 0.489,
+       "avg_r": 0.06,
+       "total_r": 5.4,
+       "gross_win_r": 52.888,
+       "gross_loss_r": 47.484,
+       "profit_factor": 1.114,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 33,
+       "win_rate": 0.455,
+       "avg_r": 0.061,
+       "total_r": 2.02,
+       "gross_win_r": 20.295,
+       "gross_loss_r": 18.272,
+       "profit_factor": 1.111,
+       "judgeable": false
+      },
+      "NONE": {
+       "n": 2,
+       "win_rate": 1.0,
+       "avg_r": 0.799,
+       "total_r": 1.6,
+       "gross_win_r": 1.598,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 141,
+       "win_rate": 0.496,
+       "avg_r": 0.092,
+       "total_r": 13.02,
+       "gross_win_r": 87.316,
+       "gross_loss_r": 74.297,
+       "profit_factor": 1.175,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 1.021,
+       "total_r": 1.02,
+       "gross_win_r": 1.021,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 0.47,
+       "total_r": 0.47,
+       "gross_win_r": 0.47,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    ">=25": {
+     "overall": {
+      "n": 576,
+      "win_rate": 0.491,
+      "avg_r": 0.049,
+      "total_r": 28.46,
+      "gross_win_r": 332.359,
+      "gross_loss_r": 303.9,
+      "profit_factor": 1.094,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 201,
+       "win_rate": 0.408,
+       "avg_r": -0.204,
+       "total_r": -40.97,
+       "gross_win_r": 82.39,
+       "gross_loss_r": 123.355,
+       "profit_factor": 0.668,
+       "judgeable": true
+      },
+      "short": {
+       "n": 375,
+       "win_rate": 0.536,
+       "avg_r": 0.185,
+       "total_r": 69.42,
+       "gross_win_r": 249.969,
+       "gross_loss_r": 180.545,
+       "profit_factor": 1.385,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 114,
+       "win_rate": 0.456,
+       "avg_r": 0.034,
+       "total_r": 3.89,
+       "gross_win_r": 70.305,
+       "gross_loss_r": 66.416,
+       "profit_factor": 1.059,
+       "judgeable": true
+      },
+      "NONE": {
+       "n": 2,
+       "win_rate": 0.5,
+       "avg_r": -0.022,
+       "total_r": -0.04,
+       "gross_win_r": 1.079,
+       "gross_loss_r": 1.123,
+       "profit_factor": 0.961,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 442,
+       "win_rate": 0.498,
+       "avg_r": 0.05,
+       "total_r": 22.32,
+       "gross_win_r": 250.136,
+       "gross_loss_r": 227.82,
+       "profit_factor": 1.098,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 17,
+       "win_rate": 0.529,
+       "avg_r": 0.045,
+       "total_r": 0.76,
+       "gross_win_r": 9.302,
+       "gross_loss_r": 8.541,
+       "profit_factor": 1.089,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 1.537,
+       "total_r": 1.54,
+       "gross_win_r": 1.537,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "unknown": {
+     "overall": {
+      "n": 12,
+      "win_rate": 0.417,
+      "avg_r": -0.147,
+      "total_r": -1.76,
+      "gross_win_r": 5.564,
+      "gross_loss_r": 7.325,
+      "profit_factor": 0.76,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 5,
+       "win_rate": 0.2,
+       "avg_r": -0.597,
+       "total_r": -2.99,
+       "gross_win_r": 1.222,
+       "gross_loss_r": 4.209,
+       "profit_factor": 0.29,
+       "judgeable": false
+      },
+      "short": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.175,
+       "total_r": 1.23,
+       "gross_win_r": 4.342,
+       "gross_loss_r": 3.116,
+       "profit_factor": 1.393,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.403,
+       "total_r": 1.21,
+       "gross_win_r": 2.283,
+       "gross_loss_r": 1.075,
+       "profit_factor": 2.124,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 9,
+       "win_rate": 0.333,
+       "avg_r": -0.33,
+       "total_r": -2.97,
+       "gross_win_r": 3.281,
+       "gross_loss_r": 6.25,
+       "profit_factor": 0.525,
+       "judgeable": false
+      }
+     }
+    }
+   },
+   "atr_pct_band": {
+    "3-6%": {
+     "overall": {
+      "n": 149,
+      "win_rate": 0.53,
+      "avg_r": 0.206,
+      "total_r": 30.76,
+      "gross_win_r": 103.555,
+      "gross_loss_r": 72.797,
+      "profit_factor": 1.423,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 55,
+       "win_rate": 0.491,
+       "avg_r": 0.008,
+       "total_r": 0.47,
+       "gross_win_r": 31.052,
+       "gross_loss_r": 30.587,
+       "profit_factor": 1.015,
+       "judgeable": false
+      },
+      "short": {
+       "n": 94,
+       "win_rate": 0.553,
+       "avg_r": 0.322,
+       "total_r": 30.29,
+       "gross_win_r": 72.503,
+       "gross_loss_r": 42.21,
+       "profit_factor": 1.718,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 37,
+       "win_rate": 0.541,
+       "avg_r": 0.362,
+       "total_r": 13.4,
+       "gross_win_r": 31.479,
+       "gross_loss_r": 18.079,
+       "profit_factor": 1.741,
+       "judgeable": false
+      },
+      "NONE": {
+       "n": 1,
+       "win_rate": 0.0,
+       "avg_r": -1.123,
+       "total_r": -1.12,
+       "gross_win_r": 0.0,
+       "gross_loss_r": 1.123,
+       "profit_factor": 0.0,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 105,
+       "win_rate": 0.524,
+       "avg_r": 0.159,
+       "total_r": 16.72,
+       "gross_win_r": 68.097,
+       "gross_loss_r": 51.373,
+       "profit_factor": 1.326,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 6,
+       "win_rate": 0.667,
+       "avg_r": 0.293,
+       "total_r": 1.76,
+       "gross_win_r": 3.979,
+       "gross_loss_r": 2.222,
+       "profit_factor": 1.791,
+       "judgeable": false
+      }
+     }
+    },
+    "<3%": {
+     "overall": {
+      "n": 32,
+      "win_rate": 0.562,
+      "avg_r": 0.21,
+      "total_r": 6.73,
+      "gross_win_r": 21.561,
+      "gross_loss_r": 14.832,
+      "profit_factor": 1.454,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 10,
+       "win_rate": 0.5,
+       "avg_r": 0.15,
+       "total_r": 1.5,
+       "gross_win_r": 5.989,
+       "gross_loss_r": 4.493,
+       "profit_factor": 1.333,
+       "judgeable": false
+      },
+      "short": {
+       "n": 22,
+       "win_rate": 0.591,
+       "avg_r": 0.238,
+       "total_r": 5.23,
+       "gross_win_r": 15.572,
+       "gross_loss_r": 10.339,
+       "profit_factor": 1.506,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 4,
+       "win_rate": 0.75,
+       "avg_r": 0.325,
+       "total_r": 1.3,
+       "gross_win_r": 2.528,
+       "gross_loss_r": 1.227,
+       "profit_factor": 2.06,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 26,
+       "win_rate": 0.5,
+       "avg_r": 0.131,
+       "total_r": 3.4,
+       "gross_win_r": 17.01,
+       "gross_loss_r": 13.605,
+       "profit_factor": 1.25,
+       "judgeable": false
+      },
+      "SPLIT": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 1.553,
+       "total_r": 1.55,
+       "gross_win_r": 1.553,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 0.47,
+       "total_r": 0.47,
+       "gross_win_r": 0.47,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    ">=6%": {
+     "overall": {
+      "n": 714,
+      "win_rate": 0.482,
+      "avg_r": 0.006,
+      "total_r": 4.05,
+      "gross_win_r": 387.932,
+      "gross_loss_r": 383.878,
+      "profit_factor": 1.011,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 275,
+       "win_rate": 0.422,
+       "avg_r": -0.149,
+       "total_r": -41.1,
+       "gross_win_r": 123.89,
+       "gross_loss_r": 164.985,
+       "profit_factor": 0.751,
+       "judgeable": true
+      },
+      "short": {
+       "n": 439,
+       "win_rate": 0.519,
+       "avg_r": 0.103,
+       "total_r": 45.15,
+       "gross_win_r": 264.042,
+       "gross_loss_r": 218.893,
+       "profit_factor": 1.206,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 140,
+       "win_rate": 0.421,
+       "avg_r": -0.115,
+       "total_r": -16.05,
+       "gross_win_r": 69.714,
+       "gross_loss_r": 85.767,
+       "profit_factor": 0.813,
+       "judgeable": true
+      },
+      "NONE": {
+       "n": 3,
+       "win_rate": 1.0,
+       "avg_r": 0.892,
+       "total_r": 2.68,
+       "gross_win_r": 2.677,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 554,
+       "win_rate": 0.491,
+       "avg_r": 0.026,
+       "total_r": 14.48,
+       "gross_win_r": 305.225,
+       "gross_loss_r": 290.747,
+       "profit_factor": 1.05,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 15,
+       "win_rate": 0.533,
+       "avg_r": 0.023,
+       "total_r": 0.34,
+       "gross_win_r": 7.707,
+       "gross_loss_r": 7.364,
+       "profit_factor": 1.047,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 2,
+       "win_rate": 1.0,
+       "avg_r": 1.304,
+       "total_r": 2.61,
+       "gross_win_r": 2.609,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "unknown": {
+     "overall": {
+      "n": 9,
+      "win_rate": 0.444,
+      "avg_r": -0.099,
+      "total_r": -0.89,
+      "gross_win_r": 4.342,
+      "gross_loss_r": 5.233,
+      "profit_factor": 0.83,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 2,
+       "win_rate": 0.0,
+       "avg_r": -1.058,
+       "total_r": -2.12,
+       "gross_win_r": 0.0,
+       "gross_loss_r": 2.117,
+       "profit_factor": 0.0,
+       "judgeable": false
+      },
+      "short": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.175,
+       "total_r": 1.23,
+       "gross_win_r": 4.342,
+       "gross_loss_r": 3.116,
+       "profit_factor": 1.393,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.403,
+       "total_r": 1.21,
+       "gross_win_r": 2.283,
+       "gross_loss_r": 1.075,
+       "profit_factor": 2.124,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 6,
+       "win_rate": 0.333,
+       "avg_r": -0.35,
+       "total_r": -2.1,
+       "gross_win_r": 2.059,
+       "gross_loss_r": 4.158,
+       "profit_factor": 0.495,
+       "judgeable": false
+      }
+     }
+    }
+   },
+   "ema60_position": {
+    "unknown": {
+     "overall": {
+      "n": 14,
+      "win_rate": 0.5,
+      "avg_r": -0.044,
+      "total_r": -0.62,
+      "gross_win_r": 6.706,
+      "gross_loss_r": 7.325,
+      "profit_factor": 0.915,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 7,
+       "win_rate": 0.429,
+       "avg_r": -0.264,
+       "total_r": -1.85,
+       "gross_win_r": 2.364,
+       "gross_loss_r": 4.209,
+       "profit_factor": 0.562,
+       "judgeable": false
+      },
+      "short": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.175,
+       "total_r": 1.23,
+       "gross_win_r": 4.342,
+       "gross_loss_r": 3.116,
+       "profit_factor": 1.393,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.403,
+       "total_r": 1.21,
+       "gross_win_r": 2.283,
+       "gross_loss_r": 1.075,
+       "profit_factor": 2.124,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 11,
+       "win_rate": 0.455,
+       "avg_r": -0.166,
+       "total_r": -1.83,
+       "gross_win_r": 4.423,
+       "gross_loss_r": 6.25,
+       "profit_factor": 0.708,
+       "judgeable": false
+      }
+     }
+    },
+    "아래": {
+     "overall": {
+      "n": 756,
+      "win_rate": 0.493,
+      "avg_r": 0.054,
+      "total_r": 41.1,
+      "gross_win_r": 439.4,
+      "gross_loss_r": 398.303,
+      "profit_factor": 1.103,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 228,
+       "win_rate": 0.404,
+       "avg_r": -0.177,
+       "total_r": -40.43,
+       "gross_win_r": 101.45,
+       "gross_loss_r": 141.877,
+       "profit_factor": 0.715,
+       "judgeable": true
+      },
+      "short": {
+       "n": 528,
+       "win_rate": 0.532,
+       "avg_r": 0.154,
+       "total_r": 81.52,
+       "gross_win_r": 337.95,
+       "gross_loss_r": 256.426,
+       "profit_factor": 1.318,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 171,
+       "win_rate": 0.45,
+       "avg_r": -0.009,
+       "total_r": -1.59,
+       "gross_win_r": 98.204,
+       "gross_loss_r": 99.798,
+       "profit_factor": 0.984,
+       "judgeable": true
+      },
+      "NONE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.261,
+       "total_r": 0.78,
+       "gross_win_r": 1.905,
+       "gross_loss_r": 1.123,
+       "profit_factor": 1.696,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 559,
+       "win_rate": 0.499,
+       "avg_r": 0.062,
+       "total_r": 34.54,
+       "gross_win_r": 323.443,
+       "gross_loss_r": 288.904,
+       "profit_factor": 1.12,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 21,
+       "win_rate": 0.619,
+       "avg_r": 0.227,
+       "total_r": 4.76,
+       "gross_win_r": 13.239,
+       "gross_loss_r": 8.478,
+       "profit_factor": 1.562,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 2,
+       "win_rate": 1.0,
+       "avg_r": 1.304,
+       "total_r": 2.61,
+       "gross_win_r": 2.609,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "위": {
+     "overall": {
+      "n": 134,
+      "win_rate": 0.485,
+      "avg_r": 0.001,
+      "total_r": 0.17,
+      "gross_win_r": 71.284,
+      "gross_loss_r": 71.112,
+      "profit_factor": 1.002,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 107,
+       "win_rate": 0.495,
+       "avg_r": 0.01,
+       "total_r": 1.02,
+       "gross_win_r": 57.117,
+       "gross_loss_r": 56.096,
+       "profit_factor": 1.018,
+       "judgeable": true
+      },
+      "short": {
+       "n": 27,
+       "win_rate": 0.444,
+       "avg_r": -0.031,
+       "total_r": -0.85,
+       "gross_win_r": 14.167,
+       "gross_loss_r": 15.016,
+       "profit_factor": 0.943,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 10,
+       "win_rate": 0.5,
+       "avg_r": 0.024,
+       "total_r": 0.24,
+       "gross_win_r": 5.517,
+       "gross_loss_r": 5.275,
+       "profit_factor": 1.046,
+       "judgeable": false
+      },
+      "NONE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 0.772,
+       "total_r": 0.77,
+       "gross_win_r": 0.772,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 121,
+       "win_rate": 0.479,
+       "avg_r": -0.002,
+       "total_r": -0.2,
+       "gross_win_r": 64.525,
+       "gross_loss_r": 64.729,
+       "profit_factor": 0.997,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 1,
+       "win_rate": 0.0,
+       "avg_r": -1.108,
+       "total_r": -1.11,
+       "gross_win_r": 0.0,
+       "gross_loss_r": 1.108,
+       "profit_factor": 0.0,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 0.47,
+       "total_r": 0.47,
+       "gross_win_r": 0.47,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    }
+   },
+   "funding_sign": {
+    "0": {
+     "overall": {
+      "n": 203,
+      "win_rate": 0.478,
+      "avg_r": 0.062,
+      "total_r": 12.57,
+      "gross_win_r": 118.946,
+      "gross_loss_r": 106.378,
+      "profit_factor": 1.118,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 115,
+       "win_rate": 0.461,
+       "avg_r": -0.02,
+       "total_r": -2.31,
+       "gross_win_r": 61.717,
+       "gross_loss_r": 64.029,
+       "profit_factor": 0.964,
+       "judgeable": true
+      },
+      "short": {
+       "n": 88,
+       "win_rate": 0.5,
+       "avg_r": 0.169,
+       "total_r": 14.88,
+       "gross_win_r": 57.229,
+       "gross_loss_r": 42.349,
+       "profit_factor": 1.351,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 40,
+       "win_rate": 0.375,
+       "avg_r": -0.147,
+       "total_r": -5.9,
+       "gross_win_r": 20.295,
+       "gross_loss_r": 26.194,
+       "profit_factor": 0.775,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 159,
+       "win_rate": 0.497,
+       "avg_r": 0.099,
+       "total_r": 15.82,
+       "gross_win_r": 94.893,
+       "gross_loss_r": 79.076,
+       "profit_factor": 1.2,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 4,
+       "win_rate": 0.75,
+       "avg_r": 0.662,
+       "total_r": 2.65,
+       "gross_win_r": 3.758,
+       "gross_loss_r": 1.108,
+       "profit_factor": 3.392,
+       "judgeable": false
+      }
+     }
+    },
+    "unknown": {
+     "overall": {
+      "n": 295,
+      "win_rate": 0.597,
+      "avg_r": 0.255,
+      "total_r": 75.11,
+      "gross_win_r": 200.457,
+      "gross_loss_r": 125.35,
+      "profit_factor": 1.599,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 45,
+       "win_rate": 0.556,
+       "avg_r": 0.1,
+       "total_r": 4.5,
+       "gross_win_r": 25.638,
+       "gross_loss_r": 21.141,
+       "profit_factor": 1.213,
+       "judgeable": false
+      },
+      "short": {
+       "n": 250,
+       "win_rate": 0.604,
+       "avg_r": 0.282,
+       "total_r": 70.61,
+       "gross_win_r": 174.819,
+       "gross_loss_r": 104.209,
+       "profit_factor": 1.678,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 79,
+       "win_rate": 0.532,
+       "avg_r": 0.195,
+       "total_r": 15.4,
+       "gross_win_r": 55.054,
+       "gross_loss_r": 39.65,
+       "profit_factor": 1.388,
+       "judgeable": false
+      },
+      "NONE": {
+       "n": 4,
+       "win_rate": 0.75,
+       "avg_r": 0.388,
+       "total_r": 1.55,
+       "gross_win_r": 2.677,
+       "gross_loss_r": 1.123,
+       "profit_factor": 2.384,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 193,
+       "win_rate": 0.617,
+       "avg_r": 0.277,
+       "total_r": 53.5,
+       "gross_win_r": 130.695,
+       "gross_loss_r": 77.192,
+       "profit_factor": 1.693,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 16,
+       "win_rate": 0.562,
+       "avg_r": 0.098,
+       "total_r": 1.57,
+       "gross_win_r": 8.952,
+       "gross_loss_r": 7.385,
+       "profit_factor": 1.212,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 3,
+       "win_rate": 1.0,
+       "avg_r": 1.026,
+       "total_r": 3.08,
+       "gross_win_r": 3.079,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "양": {
+     "overall": {
+      "n": 229,
+      "win_rate": 0.432,
+      "avg_r": -0.109,
+      "total_r": -24.99,
+      "gross_win_r": 111.549,
+      "gross_loss_r": 136.538,
+      "profit_factor": 0.817,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 113,
+       "win_rate": 0.389,
+       "avg_r": -0.222,
+       "total_r": -25.04,
+       "gross_win_r": 47.078,
+       "gross_loss_r": 72.114,
+       "profit_factor": 0.653,
+       "judgeable": true
+      },
+      "short": {
+       "n": 116,
+       "win_rate": 0.474,
+       "avg_r": 0.0,
+       "total_r": 0.05,
+       "gross_win_r": 64.471,
+       "gross_loss_r": 64.424,
+       "profit_factor": 1.001,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 34,
+       "win_rate": 0.412,
+       "avg_r": -0.14,
+       "total_r": -4.75,
+       "gross_win_r": 16.477,
+       "gross_loss_r": 21.228,
+       "profit_factor": 0.776,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 193,
+       "win_rate": 0.435,
+       "avg_r": -0.102,
+       "total_r": -19.67,
+       "gross_win_r": 94.543,
+       "gross_loss_r": 114.217,
+       "profit_factor": 0.828,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 2,
+       "win_rate": 0.5,
+       "avg_r": -0.282,
+       "total_r": -0.56,
+       "gross_win_r": 0.529,
+       "gross_loss_r": 1.093,
+       "profit_factor": 0.484,
+       "judgeable": false
+      }
+     }
+    },
+    "음": {
+     "overall": {
+      "n": 177,
+      "win_rate": 0.412,
+      "avg_r": -0.124,
+      "total_r": -22.04,
+      "gross_win_r": 86.438,
+      "gross_loss_r": 108.474,
+      "profit_factor": 0.797,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 69,
+       "win_rate": 0.377,
+       "avg_r": -0.267,
+       "total_r": -18.4,
+       "gross_win_r": 26.498,
+       "gross_loss_r": 44.898,
+       "profit_factor": 0.59,
+       "judgeable": false
+      },
+      "short": {
+       "n": 108,
+       "win_rate": 0.435,
+       "avg_r": -0.034,
+       "total_r": -3.64,
+       "gross_win_r": 59.94,
+       "gross_loss_r": 63.576,
+       "profit_factor": 0.943,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 31,
+       "win_rate": 0.419,
+       "avg_r": -0.158,
+       "total_r": -4.9,
+       "gross_win_r": 14.178,
+       "gross_loss_r": 19.076,
+       "profit_factor": 0.743,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 146,
+       "win_rate": 0.411,
+       "avg_r": -0.117,
+       "total_r": -17.14,
+       "gross_win_r": 72.26,
+       "gross_loss_r": 89.398,
+       "profit_factor": 0.808,
+       "judgeable": true
+      }
+     }
+    }
+   },
+   "macd_hist_sign": {
+    "unknown": {
+     "overall": {
+      "n": 13,
+      "win_rate": 0.462,
+      "avg_r": -0.061,
+      "total_r": -0.79,
+      "gross_win_r": 6.536,
+      "gross_loss_r": 7.325,
+      "profit_factor": 0.892,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 6,
+       "win_rate": 0.333,
+       "avg_r": -0.336,
+       "total_r": -2.02,
+       "gross_win_r": 2.194,
+       "gross_loss_r": 4.209,
+       "profit_factor": 0.521,
+       "judgeable": false
+      },
+      "short": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.175,
+       "total_r": 1.23,
+       "gross_win_r": 4.342,
+       "gross_loss_r": 3.116,
+       "profit_factor": 1.393,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.403,
+       "total_r": 1.21,
+       "gross_win_r": 2.283,
+       "gross_loss_r": 1.075,
+       "profit_factor": 2.124,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 10,
+       "win_rate": 0.4,
+       "avg_r": -0.2,
+       "total_r": -2.0,
+       "gross_win_r": 4.253,
+       "gross_loss_r": 6.25,
+       "profit_factor": 0.68,
+       "judgeable": false
+      }
+     }
+    },
+    "양": {
+     "overall": {
+      "n": 567,
+      "win_rate": 0.481,
+      "avg_r": 0.004,
+      "total_r": 2.16,
+      "gross_win_r": 309.17,
+      "gross_loss_r": 307.011,
+      "profit_factor": 1.007,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 308,
+       "win_rate": 0.432,
+       "avg_r": -0.134,
+       "total_r": -41.24,
+       "gross_win_r": 141.6,
+       "gross_loss_r": 182.842,
+       "profit_factor": 0.774,
+       "judgeable": true
+      },
+      "short": {
+       "n": 259,
+       "win_rate": 0.541,
+       "avg_r": 0.168,
+       "total_r": 43.4,
+       "gross_win_r": 167.57,
+       "gross_loss_r": 124.169,
+       "profit_factor": 1.35,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 91,
+       "win_rate": 0.451,
+       "avg_r": -0.046,
+       "total_r": -4.16,
+       "gross_win_r": 49.395,
+       "gross_loss_r": 53.558,
+       "profit_factor": 0.922,
+       "judgeable": false
+      },
+      "NONE": {
+       "n": 2,
+       "win_rate": 0.5,
+       "avg_r": -0.175,
+       "total_r": -0.35,
+       "gross_win_r": 0.772,
+       "gross_loss_r": 1.123,
+       "profit_factor": 0.687,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 462,
+       "win_rate": 0.483,
+       "avg_r": 0.009,
+       "total_r": 4.33,
+       "gross_win_r": 252.377,
+       "gross_loss_r": 248.048,
+       "profit_factor": 1.017,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 11,
+       "win_rate": 0.636,
+       "avg_r": 0.17,
+       "total_r": 1.87,
+       "gross_win_r": 6.156,
+       "gross_loss_r": 4.282,
+       "profit_factor": 1.438,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 0.47,
+       "total_r": 0.47,
+       "gross_win_r": 0.47,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "음": {
+     "overall": {
+      "n": 324,
+      "win_rate": 0.512,
+      "avg_r": 0.121,
+      "total_r": 39.28,
+      "gross_win_r": 201.684,
+      "gross_loss_r": 162.404,
+      "profit_factor": 1.242,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 28,
+       "win_rate": 0.464,
+       "avg_r": 0.072,
+       "total_r": 2.01,
+       "gross_win_r": 17.137,
+       "gross_loss_r": 15.131,
+       "profit_factor": 1.133,
+       "judgeable": false
+      },
+      "short": {
+       "n": 296,
+       "win_rate": 0.517,
+       "avg_r": 0.126,
+       "total_r": 37.27,
+       "gross_win_r": 184.547,
+       "gross_loss_r": 147.273,
+       "profit_factor": 1.253,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 90,
+       "win_rate": 0.456,
+       "avg_r": 0.031,
+       "total_r": 2.81,
+       "gross_win_r": 54.326,
+       "gross_loss_r": 51.515,
+       "profit_factor": 1.055,
+       "judgeable": false
+      },
+      "NONE": {
+       "n": 2,
+       "win_rate": 1.0,
+       "avg_r": 0.952,
+       "total_r": 1.9,
+       "gross_win_r": 1.905,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 219,
+       "win_rate": 0.525,
+       "avg_r": 0.138,
+       "total_r": 30.18,
+       "gross_win_r": 135.761,
+       "gross_loss_r": 105.585,
+       "profit_factor": 1.286,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 11,
+       "win_rate": 0.545,
+       "avg_r": 0.162,
+       "total_r": 1.78,
+       "gross_win_r": 7.083,
+       "gross_loss_r": 5.304,
+       "profit_factor": 1.335,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 2,
+       "win_rate": 1.0,
+       "avg_r": 1.304,
+       "total_r": 2.61,
+       "gross_win_r": 2.609,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    }
+   },
+   "rsi14_band": {
+    "30-50": {
+     "overall": {
+      "n": 496,
+      "win_rate": 0.506,
+      "avg_r": 0.07,
+      "total_r": 34.75,
+      "gross_win_r": 289.693,
+      "gross_loss_r": 254.944,
+      "profit_factor": 1.136,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 148,
+       "win_rate": 0.399,
+       "avg_r": -0.203,
+       "total_r": -30.05,
+       "gross_win_r": 63.698,
+       "gross_loss_r": 93.746,
+       "profit_factor": 0.679,
+       "judgeable": true
+      },
+      "short": {
+       "n": 348,
+       "win_rate": 0.552,
+       "avg_r": 0.186,
+       "total_r": 64.8,
+       "gross_win_r": 225.995,
+       "gross_loss_r": 161.198,
+       "profit_factor": 1.402,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 112,
+       "win_rate": 0.455,
+       "avg_r": -0.023,
+       "total_r": -2.63,
+       "gross_win_r": 62.077,
+       "gross_loss_r": 64.709,
+       "profit_factor": 0.959,
+       "judgeable": true
+      },
+      "NONE": {
+       "n": 4,
+       "win_rate": 0.75,
+       "avg_r": 0.388,
+       "total_r": 1.55,
+       "gross_win_r": 2.677,
+       "gross_loss_r": 1.123,
+       "profit_factor": 2.384,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 364,
+       "win_rate": 0.508,
+       "avg_r": 0.076,
+       "total_r": 27.6,
+       "gross_win_r": 212.475,
+       "gross_loss_r": 184.878,
+       "profit_factor": 1.149,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 14,
+       "win_rate": 0.714,
+       "avg_r": 0.402,
+       "total_r": 5.62,
+       "gross_win_r": 9.855,
+       "gross_loss_r": 4.234,
+       "profit_factor": 2.328,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 2,
+       "win_rate": 1.0,
+       "avg_r": 1.304,
+       "total_r": 2.61,
+       "gross_win_r": 2.609,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "50-70": {
+     "overall": {
+      "n": 179,
+      "win_rate": 0.453,
+      "avg_r": -0.049,
+      "total_r": -8.69,
+      "gross_win_r": 92.615,
+      "gross_loss_r": 101.306,
+      "profit_factor": 0.914,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 156,
+       "win_rate": 0.455,
+       "avg_r": -0.053,
+       "total_r": -8.25,
+       "gross_win_r": 80.059,
+       "gross_loss_r": 88.307,
+       "profit_factor": 0.907,
+       "judgeable": true
+      },
+      "short": {
+       "n": 23,
+       "win_rate": 0.435,
+       "avg_r": -0.019,
+       "total_r": -0.44,
+       "gross_win_r": 12.556,
+       "gross_loss_r": 12.999,
+       "profit_factor": 0.966,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 13,
+       "win_rate": 0.308,
+       "avg_r": -0.351,
+       "total_r": -4.56,
+       "gross_win_r": 5.023,
+       "gross_loss_r": 9.588,
+       "profit_factor": 0.524,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 164,
+       "win_rate": 0.457,
+       "avg_r": -0.033,
+       "total_r": -5.43,
+       "gross_win_r": 86.288,
+       "gross_loss_r": 91.718,
+       "profit_factor": 0.941,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 0.834,
+       "total_r": 0.83,
+       "gross_win_r": 0.834,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 0.47,
+       "total_r": 0.47,
+       "gross_win_r": 0.47,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "<30": {
+     "overall": {
+      "n": 192,
+      "win_rate": 0.495,
+      "avg_r": 0.088,
+      "total_r": 16.9,
+      "gross_win_r": 117.508,
+      "gross_loss_r": 100.606,
+      "profit_factor": 1.168,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 8,
+       "win_rate": 0.5,
+       "avg_r": 0.073,
+       "total_r": 0.58,
+       "gross_win_r": 3.942,
+       "gross_loss_r": 3.361,
+       "profit_factor": 1.173,
+       "judgeable": false
+      },
+      "short": {
+       "n": 184,
+       "win_rate": 0.495,
+       "avg_r": 0.089,
+       "total_r": 16.32,
+       "gross_win_r": 113.566,
+       "gross_loss_r": 97.245,
+       "profit_factor": 1.168,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 55,
+       "win_rate": 0.491,
+       "avg_r": 0.125,
+       "total_r": 6.87,
+       "gross_win_r": 36.621,
+       "gross_loss_r": 29.755,
+       "profit_factor": 1.231,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 131,
+       "win_rate": 0.504,
+       "avg_r": 0.09,
+       "total_r": 11.73,
+       "gross_win_r": 78.337,
+       "gross_loss_r": 66.607,
+       "profit_factor": 1.176,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 6,
+       "win_rate": 0.333,
+       "avg_r": -0.282,
+       "total_r": -1.69,
+       "gross_win_r": 2.55,
+       "gross_loss_r": 4.244,
+       "profit_factor": 0.601,
+       "judgeable": false
+      }
+     }
+    },
+    ">=70": {
+     "overall": {
+      "n": 28,
+      "win_rate": 0.5,
+      "avg_r": -0.051,
+      "total_r": -1.42,
+      "gross_win_r": 13.232,
+      "gross_loss_r": 14.651,
+      "profit_factor": 0.903,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 28,
+       "win_rate": 0.5,
+       "avg_r": -0.051,
+       "total_r": -1.42,
+       "gross_win_r": 13.232,
+       "gross_loss_r": 14.651,
+       "profit_factor": 0.903,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 1,
+       "win_rate": 0.0,
+       "avg_r": -1.021,
+       "total_r": -1.02,
+       "gross_win_r": 0.0,
+       "gross_loss_r": 1.021,
+       "profit_factor": 0.0,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 26,
+       "win_rate": 0.538,
+       "avg_r": 0.027,
+       "total_r": 0.71,
+       "gross_win_r": 13.232,
+       "gross_loss_r": 12.522,
+       "profit_factor": 1.057,
+       "judgeable": false
+      },
+      "SPLIT": {
+       "n": 1,
+       "win_rate": 0.0,
+       "avg_r": -1.108,
+       "total_r": -1.11,
+       "gross_win_r": 0.0,
+       "gross_loss_r": 1.108,
+       "profit_factor": 0.0,
+       "judgeable": false
+      }
+     }
+    },
+    "unknown": {
+     "overall": {
+      "n": 9,
+      "win_rate": 0.444,
+      "avg_r": -0.099,
+      "total_r": -0.89,
+      "gross_win_r": 4.342,
+      "gross_loss_r": 5.233,
+      "profit_factor": 0.83,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 2,
+       "win_rate": 0.0,
+       "avg_r": -1.058,
+       "total_r": -2.12,
+       "gross_win_r": 0.0,
+       "gross_loss_r": 2.117,
+       "profit_factor": 0.0,
+       "judgeable": false
+      },
+      "short": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.175,
+       "total_r": 1.23,
+       "gross_win_r": 4.342,
+       "gross_loss_r": 3.116,
+       "profit_factor": 1.393,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.403,
+       "total_r": 1.21,
+       "gross_win_r": 2.283,
+       "gross_loss_r": 1.075,
+       "profit_factor": 2.124,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 6,
+       "win_rate": 0.333,
+       "avg_r": -0.35,
+       "total_r": -2.1,
+       "gross_win_r": 2.059,
+       "gross_loss_r": 4.158,
+       "profit_factor": 0.495,
+       "judgeable": false
+      }
+     }
+    }
+   },
+   "rsi50_cross": {
+    "unknown": {
+     "overall": {
+      "n": 10,
+      "win_rate": 0.4,
+      "avg_r": -0.194,
+      "total_r": -1.94,
+      "gross_win_r": 4.342,
+      "gross_loss_r": 6.278,
+      "profit_factor": 0.692,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 3,
+       "win_rate": 0.0,
+       "avg_r": -1.054,
+       "total_r": -3.16,
+       "gross_win_r": 0.0,
+       "gross_loss_r": 3.162,
+       "profit_factor": 0.0,
+       "judgeable": false
+      },
+      "short": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.175,
+       "total_r": 1.23,
+       "gross_win_r": 4.342,
+       "gross_loss_r": 3.116,
+       "profit_factor": 1.393,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.403,
+       "total_r": 1.21,
+       "gross_win_r": 2.283,
+       "gross_loss_r": 1.075,
+       "profit_factor": 2.124,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 7,
+       "win_rate": 0.286,
+       "avg_r": -0.449,
+       "total_r": -3.14,
+       "gross_win_r": 2.059,
+       "gross_loss_r": 5.203,
+       "profit_factor": 0.396,
+       "judgeable": false
+      }
+     }
+    },
+    "교차없음": {
+     "overall": {
+      "n": 827,
+      "win_rate": 0.498,
+      "avg_r": 0.06,
+      "total_r": 49.65,
+      "gross_win_r": 480.759,
+      "gross_loss_r": 431.104,
+      "profit_factor": 1.115,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 287,
+       "win_rate": 0.439,
+       "avg_r": -0.114,
+       "total_r": -32.67,
+       "gross_win_r": 135.405,
+       "gross_loss_r": 168.072,
+       "profit_factor": 0.806,
+       "judgeable": true
+      },
+      "short": {
+       "n": 540,
+       "win_rate": 0.53,
+       "avg_r": 0.152,
+       "total_r": 82.32,
+       "gross_win_r": 345.354,
+       "gross_loss_r": 263.032,
+       "profit_factor": 1.313,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 172,
+       "win_rate": 0.453,
+       "avg_r": -0.008,
+       "total_r": -1.31,
+       "gross_win_r": 98.431,
+       "gross_loss_r": 99.74,
+       "profit_factor": 0.987,
+       "judgeable": true
+      },
+      "NONE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.261,
+       "total_r": 0.78,
+       "gross_win_r": 1.905,
+       "gross_loss_r": 1.123,
+       "profit_factor": 1.696,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 628,
+       "win_rate": 0.505,
+       "avg_r": 0.071,
+       "total_r": 44.28,
+       "gross_win_r": 364.939,
+       "gross_loss_r": 320.655,
+       "profit_factor": 1.138,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 21,
+       "win_rate": 0.571,
+       "avg_r": 0.134,
+       "total_r": 2.82,
+       "gross_win_r": 12.405,
+       "gross_loss_r": 9.586,
+       "profit_factor": 1.294,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 3,
+       "win_rate": 1.0,
+       "avg_r": 1.026,
+       "total_r": 3.08,
+       "gross_win_r": 3.079,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "상향교차": {
+     "overall": {
+      "n": 52,
+      "win_rate": 0.404,
+      "avg_r": -0.136,
+      "total_r": -7.08,
+      "gross_win_r": 24.893,
+      "gross_loss_r": 31.975,
+      "profit_factor": 0.779,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 51,
+       "win_rate": 0.412,
+       "avg_r": -0.119,
+       "total_r": -6.05,
+       "gross_win_r": 24.893,
+       "gross_loss_r": 30.948,
+       "profit_factor": 0.804,
+       "judgeable": false
+      },
+      "short": {
+       "n": 1,
+       "win_rate": 0.0,
+       "avg_r": -1.027,
+       "total_r": -1.03,
+       "gross_win_r": 0.0,
+       "gross_loss_r": 1.027,
+       "profit_factor": 0.0,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 5,
+       "win_rate": 0.4,
+       "avg_r": -0.078,
+       "total_r": -0.39,
+       "gross_win_r": 2.836,
+       "gross_loss_r": 3.226,
+       "profit_factor": 0.879,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 46,
+       "win_rate": 0.391,
+       "avg_r": -0.164,
+       "total_r": -7.53,
+       "gross_win_r": 21.223,
+       "gross_loss_r": 28.749,
+       "profit_factor": 0.738,
+       "judgeable": false
+      },
+      "SPLIT": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 0.834,
+       "total_r": 0.83,
+       "gross_win_r": 0.834,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "하향교차": {
+     "overall": {
+      "n": 15,
+      "win_rate": 0.533,
+      "avg_r": 0.001,
+      "total_r": 0.01,
+      "gross_win_r": 7.396,
+      "gross_loss_r": 7.383,
+      "profit_factor": 1.002,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 0.633,
+       "total_r": 0.63,
+       "gross_win_r": 0.633,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "short": {
+       "n": 14,
+       "win_rate": 0.5,
+       "avg_r": -0.044,
+       "total_r": -0.62,
+       "gross_win_r": 6.763,
+       "gross_loss_r": 7.383,
+       "profit_factor": 0.916,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 4,
+       "win_rate": 0.5,
+       "avg_r": 0.087,
+       "total_r": 0.35,
+       "gross_win_r": 2.454,
+       "gross_loss_r": 2.107,
+       "profit_factor": 1.165,
+       "judgeable": false
+      },
+      "NONE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 0.772,
+       "total_r": 0.77,
+       "gross_win_r": 0.772,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 10,
+       "win_rate": 0.5,
+       "avg_r": -0.111,
+       "total_r": -1.11,
+       "gross_win_r": 4.17,
+       "gross_loss_r": 5.276,
+       "profit_factor": 0.79,
+       "judgeable": false
+      }
+     }
+    }
+   },
+   "volume_ratio_band": {
+    "0.8-1.5": {
+     "overall": {
+      "n": 330,
+      "win_rate": 0.515,
+      "avg_r": 0.113,
+      "total_r": 37.32,
+      "gross_win_r": 200.655,
+      "gross_loss_r": 163.338,
+      "profit_factor": 1.228,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 116,
+       "win_rate": 0.483,
+       "avg_r": -0.013,
+       "total_r": -1.48,
+       "gross_win_r": 60.164,
+       "gross_loss_r": 61.639,
+       "profit_factor": 0.976,
+       "judgeable": true
+      },
+      "short": {
+       "n": 214,
+       "win_rate": 0.533,
+       "avg_r": 0.181,
+       "total_r": 38.79,
+       "gross_win_r": 140.491,
+       "gross_loss_r": 101.699,
+       "profit_factor": 1.381,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 79,
+       "win_rate": 0.506,
+       "avg_r": 0.132,
+       "total_r": 10.46,
+       "gross_win_r": 51.3,
+       "gross_loss_r": 40.838,
+       "profit_factor": 1.256,
+       "judgeable": false
+      },
+      "NONE": {
+       "n": 4,
+       "win_rate": 0.75,
+       "avg_r": 0.388,
+       "total_r": 1.55,
+       "gross_win_r": 2.677,
+       "gross_loss_r": 1.123,
+       "profit_factor": 2.384,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 239,
+       "win_rate": 0.506,
+       "avg_r": 0.087,
+       "total_r": 20.76,
+       "gross_win_r": 140.028,
+       "gross_loss_r": 119.272,
+       "profit_factor": 1.174,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 5,
+       "win_rate": 0.6,
+       "avg_r": 0.293,
+       "total_r": 1.47,
+       "gross_win_r": 3.571,
+       "gross_loss_r": 2.105,
+       "profit_factor": 1.696,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 3,
+       "win_rate": 1.0,
+       "avg_r": 1.026,
+       "total_r": 3.08,
+       "gross_win_r": 3.079,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "<0.8": {
+     "overall": {
+      "n": 307,
+      "win_rate": 0.476,
+      "avg_r": -0.016,
+      "total_r": -4.93,
+      "gross_win_r": 166.021,
+      "gross_loss_r": 170.954,
+      "profit_factor": 0.971,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 127,
+       "win_rate": 0.417,
+       "avg_r": -0.136,
+       "total_r": -17.31,
+       "gross_win_r": 61.202,
+       "gross_loss_r": 78.514,
+       "profit_factor": 0.78,
+       "judgeable": true
+      },
+      "short": {
+       "n": 180,
+       "win_rate": 0.517,
+       "avg_r": 0.069,
+       "total_r": 12.38,
+       "gross_win_r": 104.819,
+       "gross_loss_r": 92.44,
+       "profit_factor": 1.134,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 59,
+       "win_rate": 0.407,
+       "avg_r": -0.082,
+       "total_r": -4.85,
+       "gross_win_r": 32.908,
+       "gross_loss_r": 37.756,
+       "profit_factor": 0.872,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 235,
+       "win_rate": 0.485,
+       "avg_r": -0.011,
+       "total_r": -2.49,
+       "gross_win_r": 125.311,
+       "gross_loss_r": 127.805,
+       "profit_factor": 0.98,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 13,
+       "win_rate": 0.615,
+       "avg_r": 0.185,
+       "total_r": 2.41,
+       "gross_win_r": 7.802,
+       "gross_loss_r": 5.393,
+       "profit_factor": 1.447,
+       "judgeable": false
+      }
+     }
+    },
+    ">=1.5": {
+     "overall": {
+      "n": 256,
+      "win_rate": 0.484,
+      "avg_r": 0.035,
+      "total_r": 8.98,
+      "gross_win_r": 145.15,
+      "gross_loss_r": 136.17,
+      "profit_factor": 1.066,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 95,
+       "win_rate": 0.4,
+       "avg_r": -0.216,
+       "total_r": -20.52,
+       "gross_win_r": 38.343,
+       "gross_loss_r": 58.867,
+       "profit_factor": 0.651,
+       "judgeable": false
+      },
+      "short": {
+       "n": 161,
+       "win_rate": 0.534,
+       "avg_r": 0.183,
+       "total_r": 29.5,
+       "gross_win_r": 106.807,
+       "gross_loss_r": 77.303,
+       "profit_factor": 1.382,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 43,
+       "win_rate": 0.419,
+       "avg_r": -0.162,
+       "total_r": -6.97,
+       "gross_win_r": 19.513,
+       "gross_loss_r": 26.479,
+       "profit_factor": 0.737,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 209,
+       "win_rate": 0.498,
+       "avg_r": 0.077,
+       "total_r": 16.17,
+       "gross_win_r": 123.771,
+       "gross_loss_r": 107.603,
+       "profit_factor": 1.15,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 4,
+       "win_rate": 0.5,
+       "avg_r": -0.056,
+       "total_r": -0.22,
+       "gross_win_r": 1.866,
+       "gross_loss_r": 2.088,
+       "profit_factor": 0.894,
+       "judgeable": false
+      }
+     }
+    },
+    "unknown": {
+     "overall": {
+      "n": 11,
+      "win_rate": 0.455,
+      "avg_r": -0.065,
+      "total_r": -0.71,
+      "gross_win_r": 5.564,
+      "gross_loss_r": 6.278,
+      "profit_factor": 0.886,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 4,
+       "win_rate": 0.25,
+       "avg_r": -0.485,
+       "total_r": -1.94,
+       "gross_win_r": 1.222,
+       "gross_loss_r": 3.162,
+       "profit_factor": 0.386,
+       "judgeable": false
+      },
+      "short": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.175,
+       "total_r": 1.23,
+       "gross_win_r": 4.342,
+       "gross_loss_r": 3.116,
+       "profit_factor": 1.393,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.403,
+       "total_r": 1.21,
+       "gross_win_r": 2.283,
+       "gross_loss_r": 1.075,
+       "profit_factor": 2.124,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 8,
+       "win_rate": 0.375,
+       "avg_r": -0.24,
+       "total_r": -1.92,
+       "gross_win_r": 3.281,
+       "gross_loss_r": 5.203,
+       "profit_factor": 0.631,
+       "judgeable": false
+      }
+     }
+    }
+   },
+   "vwap20_breakout": {
+    "unknown": {
+     "overall": {
+      "n": 11,
+      "win_rate": 0.455,
+      "avg_r": -0.065,
+      "total_r": -0.71,
+      "gross_win_r": 5.564,
+      "gross_loss_r": 6.278,
+      "profit_factor": 0.886,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 4,
+       "win_rate": 0.25,
+       "avg_r": -0.485,
+       "total_r": -1.94,
+       "gross_win_r": 1.222,
+       "gross_loss_r": 3.162,
+       "profit_factor": 0.386,
+       "judgeable": false
+      },
+      "short": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.175,
+       "total_r": 1.23,
+       "gross_win_r": 4.342,
+       "gross_loss_r": 3.116,
+       "profit_factor": 1.393,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.403,
+       "total_r": 1.21,
+       "gross_win_r": 2.283,
+       "gross_loss_r": 1.075,
+       "profit_factor": 2.124,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 8,
+       "win_rate": 0.375,
+       "avg_r": -0.24,
+       "total_r": -1.92,
+       "gross_win_r": 3.281,
+       "gross_loss_r": 5.203,
+       "profit_factor": 0.631,
+       "judgeable": false
+      }
+     }
+    },
+    "돌파없음": {
+     "overall": {
+      "n": 881,
+      "win_rate": 0.493,
+      "avg_r": 0.045,
+      "total_r": 39.79,
+      "gross_win_r": 504.09,
+      "gross_loss_r": 464.299,
+      "profit_factor": 1.086,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 331,
+       "win_rate": 0.432,
+       "avg_r": -0.126,
+       "total_r": -41.69,
+       "gross_win_r": 154.201,
+       "gross_loss_r": 195.894,
+       "profit_factor": 0.787,
+       "judgeable": true
+      },
+      "short": {
+       "n": 550,
+       "win_rate": 0.529,
+       "avg_r": 0.148,
+       "total_r": 81.48,
+       "gross_win_r": 349.889,
+       "gross_loss_r": 268.405,
+       "profit_factor": 1.304,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 180,
+       "win_rate": 0.45,
+       "avg_r": -0.014,
+       "total_r": -2.61,
+       "gross_win_r": 102.464,
+       "gross_loss_r": 105.073,
+       "profit_factor": 0.975,
+       "judgeable": true
+      },
+      "NONE": {
+       "n": 4,
+       "win_rate": 0.75,
+       "avg_r": 0.388,
+       "total_r": 1.55,
+       "gross_win_r": 2.677,
+       "gross_loss_r": 1.123,
+       "profit_factor": 2.384,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 672,
+       "win_rate": 0.497,
+       "avg_r": 0.051,
+       "total_r": 34.11,
+       "gross_win_r": 382.631,
+       "gross_loss_r": 348.517,
+       "profit_factor": 1.098,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 22,
+       "win_rate": 0.591,
+       "avg_r": 0.166,
+       "total_r": 3.65,
+       "gross_win_r": 13.239,
+       "gross_loss_r": 9.586,
+       "profit_factor": 1.381,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 3,
+       "win_rate": 1.0,
+       "avg_r": 1.026,
+       "total_r": 3.08,
+       "gross_win_r": 3.079,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "상향돌파": {
+     "overall": {
+      "n": 7,
+      "win_rate": 0.571,
+      "avg_r": 0.34,
+      "total_r": 2.38,
+      "gross_win_r": 5.508,
+      "gross_loss_r": 3.126,
+      "profit_factor": 1.762,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.34,
+       "total_r": 2.38,
+       "gross_win_r": 5.508,
+       "gross_loss_r": 3.126,
+       "profit_factor": 1.762,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "REJECT": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.34,
+       "total_r": 2.38,
+       "gross_win_r": 5.508,
+       "gross_loss_r": 3.126,
+       "profit_factor": 1.762,
+       "judgeable": false
+      }
+     }
+    },
+    "하향돌파": {
+     "overall": {
+      "n": 5,
+      "win_rate": 0.4,
+      "avg_r": -0.162,
+      "total_r": -0.81,
+      "gross_win_r": 2.228,
+      "gross_loss_r": 3.037,
+      "profit_factor": 0.734,
+      "judgeable": false
+     },
+     "by_direction": {
+      "short": {
+       "n": 5,
+       "win_rate": 0.4,
+       "avg_r": -0.162,
+       "total_r": -0.81,
+       "gross_win_r": 2.228,
+       "gross_loss_r": 3.037,
+       "profit_factor": 0.734,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 1.257,
+       "total_r": 1.26,
+       "gross_win_r": 1.257,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 4,
+       "win_rate": 0.25,
+       "avg_r": -0.517,
+       "total_r": -2.07,
+       "gross_win_r": 0.971,
+       "gross_loss_r": 3.037,
+       "profit_factor": 0.32,
+       "judgeable": false
+      }
+     }
+    }
+   },
+   "vwap20_position": {
+    "unknown": {
+     "overall": {
+      "n": 11,
+      "win_rate": 0.455,
+      "avg_r": -0.065,
+      "total_r": -0.71,
+      "gross_win_r": 5.564,
+      "gross_loss_r": 6.278,
+      "profit_factor": 0.886,
+      "judgeable": false
+     },
+     "by_direction": {
+      "long": {
+       "n": 4,
+       "win_rate": 0.25,
+       "avg_r": -0.485,
+       "total_r": -1.94,
+       "gross_win_r": 1.222,
+       "gross_loss_r": 3.162,
+       "profit_factor": 0.386,
+       "judgeable": false
+      },
+      "short": {
+       "n": 7,
+       "win_rate": 0.571,
+       "avg_r": 0.175,
+       "total_r": 1.23,
+       "gross_win_r": 4.342,
+       "gross_loss_r": 3.116,
+       "profit_factor": 1.393,
+       "judgeable": false
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.403,
+       "total_r": 1.21,
+       "gross_win_r": 2.283,
+       "gross_loss_r": 1.075,
+       "profit_factor": 2.124,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 8,
+       "win_rate": 0.375,
+       "avg_r": -0.24,
+       "total_r": -1.92,
+       "gross_win_r": 3.281,
+       "gross_loss_r": 5.203,
+       "profit_factor": 0.631,
+       "judgeable": false
+      }
+     }
+    },
+    "아래": {
+     "overall": {
+      "n": 338,
+      "win_rate": 0.467,
+      "avg_r": -0.028,
+      "total_r": -9.36,
+      "gross_win_r": 177.664,
+      "gross_loss_r": 187.027,
+      "profit_factor": 0.95,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 114,
+       "win_rate": 0.395,
+       "avg_r": -0.231,
+       "total_r": -26.37,
+       "gross_win_r": 45.111,
+       "gross_loss_r": 71.484,
+       "profit_factor": 0.631,
+       "judgeable": true
+      },
+      "short": {
+       "n": 224,
+       "win_rate": 0.504,
+       "avg_r": 0.076,
+       "total_r": 17.01,
+       "gross_win_r": 132.553,
+       "gross_loss_r": 115.543,
+       "profit_factor": 1.147,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 60,
+       "win_rate": 0.517,
+       "avg_r": 0.088,
+       "total_r": 5.28,
+       "gross_win_r": 34.851,
+       "gross_loss_r": 29.567,
+       "profit_factor": 1.179,
+       "judgeable": false
+      },
+      "NONE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 1.079,
+       "total_r": 1.08,
+       "gross_win_r": 1.079,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 271,
+       "win_rate": 0.45,
+       "avg_r": -0.067,
+       "total_r": -18.05,
+       "gross_win_r": 137.335,
+       "gross_loss_r": 155.382,
+       "profit_factor": 0.884,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 5,
+       "win_rate": 0.6,
+       "avg_r": 0.25,
+       "total_r": 1.25,
+       "gross_win_r": 3.327,
+       "gross_loss_r": 2.078,
+       "profit_factor": 1.601,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 1,
+       "win_rate": 1.0,
+       "avg_r": 1.072,
+       "total_r": 1.07,
+       "gross_win_r": 1.072,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    },
+    "위": {
+     "overall": {
+      "n": 555,
+      "win_rate": 0.508,
+      "avg_r": 0.091,
+      "total_r": 50.73,
+      "gross_win_r": 334.162,
+      "gross_loss_r": 283.435,
+      "profit_factor": 1.179,
+      "judgeable": true
+     },
+     "by_direction": {
+      "long": {
+       "n": 224,
+       "win_rate": 0.455,
+       "avg_r": -0.058,
+       "total_r": -12.94,
+       "gross_win_r": 114.598,
+       "gross_loss_r": 127.536,
+       "profit_factor": 0.899,
+       "judgeable": true
+      },
+      "short": {
+       "n": 331,
+       "win_rate": 0.544,
+       "avg_r": 0.192,
+       "total_r": 63.66,
+       "gross_win_r": 219.564,
+       "gross_loss_r": 155.899,
+       "profit_factor": 1.408,
+       "judgeable": true
+      }
+     },
+     "by_verdict": {
+      "APPROVE": {
+       "n": 121,
+       "win_rate": 0.421,
+       "avg_r": -0.055,
+       "total_r": -6.64,
+       "gross_win_r": 68.87,
+       "gross_loss_r": 75.506,
+       "profit_factor": 0.912,
+       "judgeable": true
+      },
+      "NONE": {
+       "n": 3,
+       "win_rate": 0.667,
+       "avg_r": 0.158,
+       "total_r": 0.47,
+       "gross_win_r": 1.598,
+       "gross_loss_r": 1.123,
+       "profit_factor": 1.423,
+       "judgeable": false
+      },
+      "REJECT": {
+       "n": 412,
+       "win_rate": 0.527,
+       "avg_r": 0.127,
+       "total_r": 52.48,
+       "gross_win_r": 251.775,
+       "gross_loss_r": 199.298,
+       "profit_factor": 1.263,
+       "judgeable": true
+      },
+      "SPLIT": {
+       "n": 17,
+       "win_rate": 0.588,
+       "avg_r": 0.141,
+       "total_r": 2.4,
+       "gross_win_r": 9.912,
+       "gross_loss_r": 7.508,
+       "profit_factor": 1.32,
+       "judgeable": false
+      },
+      "UNAVAILABLE": {
+       "n": 2,
+       "win_rate": 1.0,
+       "avg_r": 1.003,
+       "total_r": 2.01,
+       "gross_win_r": 2.007,
+       "gross_loss_r": 0.0,
+       "profit_factor": null,
+       "judgeable": false
+      }
+     }
+    }
+   }
+  },
+  "indicator_overlap_note": "진입 직전 완료 일봉(봉 시작+1일<=진입 시각)만으로 계산한 지표 구간별 기록 전용 집계. 미래 정보 없음. VWAP20 위치·돌파, RSI14 구간·50선 교차, EMA60 위치, MACD 히스토그램 부호, ADX14 구간, ATR% 구간, 거래량 배수(직전 20일 평균 대비), 펀딩비 부호(진입 이전 마지막 값). 각 칸 n·승률·평균 R·PF, judgeable=false(100건 미만)는 판정 보류. 조회 실패·자료 부족은 unknown. 과거 데이터에서 찾은 조건은 새 표본에서 다시 검증해야 한다.",
   "matched_pairs": {
    "pairs": 100,
    "same_symbol_pairs": 88,
