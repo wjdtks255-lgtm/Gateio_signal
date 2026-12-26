@@ -371,17 +371,25 @@ def _matched_pairs(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def scorecard(ai_csv: Path) -> Dict[str, Any]:
+def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = None) -> Dict[str, Any]:
     """판정별(찬성/반대) 성과와 위원별 '맞힌 비율'.
 
     위원이 맞혔다 = ENTER 했는데 이겼거나, SKIP 했는데 졌다.
-    선택 편향 확인용으로 판정×방향·종목·종료 월 교차표도 함께 낸다.
+    선택 편향 확인용으로 판정×방향·종목·종료 월·국면 교차표와
+    등급×판정 교차표, 위원 투표 조합별 집계를 함께 낸다.
+    등급은 grade_log(진입 때 매긴 등급)를 symbol+entry_time으로 연결하며,
+    연결되지 않거나 '-'인 건은 '등급없음'으로 묶는다.
     기록 전용 집계이며 거래 규칙·주문에는 영향을 주지 않는다.
+    거래 단위 데이터는 내보내지 않고 집계만 낸다.
     """
+    grade_log = grade_log or {}
     by_verdict: Dict[str, Dict[str, Any]] = {}
     by_verdict_direction: Dict[str, Dict[str, Dict[str, Any]]] = {}
     by_verdict_symbol: Dict[str, Dict[str, Dict[str, Any]]] = {}
     by_verdict_month: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    by_grade_verdict: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    vote_patterns: Dict[str, Dict[str, Any]] = {}
+    vote_enter_counts: Dict[str, Dict[str, Any]] = {}
     symbol_counts: Dict[str, int] = {}
     rows = []
     members: Dict[str, Dict[str, int]] = {}
@@ -404,14 +412,35 @@ def scorecard(ai_csv: Path) -> Dict[str, Any]:
                              "direction": direction, "symbol": symbol, "month": month,
                              "when": _parse_time(row.get("entry_time") or closed_at)})
                 symbol_counts[symbol] = symbol_counts.get(symbol, 0) + 1
+                # 등급×판정: 진입 때 매긴 등급(grade_log)을 symbol+entry_time으로 연결.
+                # 등급 기록이 시작되기 전 거래와 '-'는 '등급없음'으로 묶는다(소급 채점 없음).
+                entry_time = (row.get("entry_time") or "").strip()
+                raw_symbol = (row.get("symbol") or "").strip()
+                log_row = (grade_log.get(f"crypto-{raw_symbol}-{entry_time}")
+                           or grade_log.get(f"crypto-{symbol}-{entry_time}") or {})
+                grade = (log_row.get("grade") or "").strip().upper()
+                grade = grade if grade in ("A", "B", "C") else "등급없음"
+                _add(by_grade_verdict.setdefault(grade, {}).setdefault(verdict, _bucket()), r, win)
+                # 위원 투표 조합: MEMBER_COLUMNS 순서대로 ENTER/SKIP/무효(-) 패턴.
+                pattern_parts = []
+                enter_votes = 0
+                valid_votes = 0
                 for col, label in MEMBER_COLUMNS.items():
                     decision = (row.get(f"{col}_decision") or "").strip().upper()
                     if decision not in ("ENTER", "SKIP"):
+                        pattern_parts.append(f"{label}:-")
                         continue
+                    pattern_parts.append(f"{label}:{'ENTER' if decision == 'ENTER' else 'SKIP'}")
+                    valid_votes += 1
+                    enter_votes += int(decision == "ENTER")
                     m = members.setdefault(label, {"n": 0, "correct": 0, "enter": 0})
                     m["n"] += 1
                     m["enter"] += int(decision == "ENTER")
                     m["correct"] += int((decision == "ENTER") == win)
+                if valid_votes:
+                    _add(vote_patterns.setdefault("|".join(pattern_parts), _bucket()), r, win)
+                    _add(vote_enter_counts.setdefault(f"{enter_votes}/{valid_votes}", _bucket()),
+                         r, win)
     # 종목 교차표는 표본 많은 상위 10개 종목만 따로 두고 나머지는 OTHER로 묶는다.
     top_symbols = {sym for sym, _ in sorted(symbol_counts.items(),
                                             key=lambda kv: (-kv[1], kv[0]))[:10]}
@@ -437,10 +466,23 @@ def scorecard(ai_csv: Path) -> Dict[str, Any]:
             "by_verdict_symbol": _nested_finish(by_verdict_symbol),
             "by_verdict_month": _nested_finish(by_verdict_month),
             "by_verdict_regime": _nested_finish(by_verdict_regime),
+            "by_grade_verdict": _nested_finish(by_grade_verdict),
             "note": "선택 편향 확인용 기록 전용 교차표. 각 칸 n·승률·평균 R·Profit Factor, "
                     "judgeable=false(표본 100건 미만)는 판정 보류. 종목은 상위 10개 외 OTHER. "
                     "국면은 진입일 BTC 일봉 라벨(신호일 이전 봉만으로 판정: 고변동/추세/횡보/전환, "
-                    "조회 실패·라벨 없음은 unknown).",
+                    "조회 실패·라벨 없음은 unknown). "
+                    "등급×판정은 진입 때 매긴 등급(grade_log, symbol+entry_time 연결) 기준이며, "
+                    "등급 기록 시작 전 거래와 '-'는 등급없음으로 묶는다(소급 채점 없음).",
+        },
+        "vote_combinations": {
+            "member_order": list(MEMBER_COLUMNS.values()),
+            "patterns": {k: _finish_cross(v) for k, v in sorted(
+                vote_patterns.items(), key=lambda kv: (-kv[1]["n"], kv[0]))},
+            "by_enter_count": {k: _finish_cross(v) for k, v in sorted(vote_enter_counts.items())},
+            "note": "위원 투표 조합별 기록 전용 집계. 패턴은 member_order 순서로 "
+                    "위원:ENTER/SKIP/-(무효·미참여). by_enter_count는 ENTER수/유효투표수. "
+                    "각 칸 n·승률·평균 R·Profit Factor, judgeable=false(100건 미만)는 판정 보류. "
+                    "과거 데이터에서 찾은 조합은 새 표본에서 다시 검증해야 한다.",
         },
         "matched_pairs": _matched_pairs(rows),
         "members": {
@@ -504,7 +546,7 @@ def main() -> None:
     changed |= write_if_changed(TEAM_DIR / "scorecard.json", {
         "team_version": TEAM_VERSION,
         "generated_at": now,
-        "crypto": scorecard(ROOT / "ai_trades.csv"),
+        "crypto": scorecard(ROOT / "ai_trades.csv", grader.read_log(log_path)),
         "kr_stock": {"source": "kr_stock/signals.json closed (무효·미진입 제외, 왕복 비용 0.23% 반영)",
                      "by_type": kr_grade.live_record(kr.get("closed") or [])},
         "by_grade": by_grade,
