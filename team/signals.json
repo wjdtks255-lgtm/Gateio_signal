@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-26T12:01:54+09:00",
+ "generated_at": "2026-12-26T12:17:14+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,70 +8,70 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 6,
+  "crypto": 5,
   "kr_stock": 6
  },
  "signals": [
   {
-   "id": "crypto-FRAX_USDT-2026-12-26T01:15:42.204016+00:00",
+   "id": "crypto-WET_USDT-2026-12-26T03:15:56.297753+00:00",
    "market": "crypto",
-   "symbol": "FRAX_USDT",
-   "name": "FRAX",
+   "symbol": "WET_USDT",
+   "name": "WET",
    "direction": "long",
    "grade": "C",
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 128,
-    "win_rate": 0.406,
-    "avg_r": -0.18,
+    "n": 130,
+    "win_rate": 0.408,
+    "avg_r": -0.183,
     "basis": "v6"
    },
    "rule_score": 4,
    "rule_score_max": 6,
-   "entry": 0.37,
-   "stop": 0.3597,
+   "entry": 0.041,
+   "stop": 0.0395,
    "targets": [
-    0.3829,
-    0.3958,
-    0.413
+    0.0429,
+    0.0448,
+    0.0473
    ],
    "reasons": [
     "[필수] 1H EMA20/50/200 추세 정렬",
     "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (LONG)",
-    "1H ADX 36.9 강한 추세 (+2)",
-    "1H EMA20 기울기 +0.47% (+1)",
-    "15M 캔들 몸통 0.67 (+1)"
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 32.5 강한 추세 (+2)",
+    "1H EMA20 기울기 +3.05% (+1)",
+    "15M 캔들 몸통 0.71 (+1)"
    ],
    "votes": {
     "for": 0,
     "against": 4,
     "valid": 4,
     "verdict": "REJECT",
-    "avg_confidence": 64
+    "avg_confidence": 75
    },
-   "dissent": "과거 동일 방향 승률이 43%로 저조하고 수익성이 매우 낮아 손실 위험이 크다.",
+   "dissent": "최근 롱 포지션 승률이 42.9%로 낮고 수익성 지표가 부진하여 손실 위험이 큽니다.",
    "members": {
     "Gemini": {
      "decision": "SKIP",
-     "confidence": 40,
-     "reason": "동방향 전략 승률이 43%로 부진하고 PF가 1 미만이라 진입 가치가 낮습니다."
+     "confidence": 85,
+     "reason": "최근 동일 방향 전략의 승률과 수익팩터(PF)가 저조하여 진입 가치가 낮음."
     },
     "Qwen": {
      "decision": "SKIP",
-     "confidence": 90,
-     "reason": "동일 방향 전략의 평균 R이 음수이고 승률이 43%로 기대수익이 부진함."
+     "confidence": 85,
+     "reason": "24h 13% 급등 후 추격 진입이며, 동일 방향 전략의 평균 손실과 낮은 승률로 리스크가 큼."
     },
     "반론위원": {
      "decision": "SKIP",
      "confidence": 85,
-     "reason": "과거 동일 방향 승률이 43%로 저조하고 수익성이 매우 낮아 손실 위험이 크다."
+     "reason": "최근 롱 포지션 승률이 42.9%로 낮고 수익성 지표가 부진하여 손실 위험이 큽니다."
     },
     "퀀트": {
      "decision": "SKIP",
-     "confidence": 41,
-     "reason": "과거 901건 학습: 이길 확률 41% (평균 49%)"
+     "confidence": 44,
+     "reason": "과거 904건 학습: 이길 확률 44% (평균 49%)"
     }
    },
    "status": "active",
@@ -81,7 +81,7 @@
    },
    "source": "bot.py",
    "strategy_version": 6,
-   "created_at": "2026-12-26T01:15:42.204016+00:00"
+   "created_at": "2026-12-26T03:15:56.297753+00:00"
   },
   {
    "id": "crypto-SOXL_USDT-2026-12-26T01:15:42.204016+00:00",
@@ -163,9 +163,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 128,
-    "win_rate": 0.406,
-    "avg_r": -0.18,
+    "n": 130,
+    "win_rate": 0.408,
+    "avg_r": -0.183,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -366,77 +366,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-25T17:15:42.775486+00:00"
-  },
-  {
-   "id": "crypto-GPRO_USDT-2026-12-25T09:15:39.899506+00:00",
-   "market": "crypto",
-   "symbol": "GPRO_USDT",
-   "name": "GPRO",
-   "direction": "long",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 128,
-    "win_rate": 0.406,
-    "avg_r": -0.18,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 0.7108,
-   "stop": 0.6872,
-   "targets": [
-    0.7403,
-    0.7698,
-    0.8092
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (LONG)",
-    "1H ADX 35.0 강한 추세 (+2)",
-    "1H EMA20 기울기 +0.72% (+1)",
-    "15M 캔들 몸통 0.76 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 64
-   },
-   "dissent": "승률 43.4%와 0.83의 낮은 수익팩터로 인해 손실 누적 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 40,
-     "reason": "최근 동일 방향 전략의 승률과 수익팩터가 저조하여 진입하기에 리스크가 큽니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "동일 방향 전략의 평균 수익률과 수익률이 마이너스인 부진한 성과가 진입을 저지한다."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "승률 43.4%와 0.83의 낮은 수익팩터로 인해 손실 누적 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 45,
-     "reason": "과거 889건 학습: 이길 확률 45% (평균 49%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-25T09:15:39.899506+00:00"
   },
   {
    "id": "kr_stock-083650-2026-12-22",
