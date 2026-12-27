@@ -13,6 +13,13 @@
   - 주식: 기준봉 후 눌림 진입(stock_base_pullback) (매수만, 2026-12-23
     개미 털기 vs 세력 이탈 백테스트 후 사용자 승인으로 추가. 거래량 급감·
     중심선 지지 조건은 성적을 깎아 넣지 않고, base 청산만 기록한다)
+  - 주식: 느린 MACD(stock_slow_macd, MACD 48/104를 종가 대비 %로 환산해
+    +0.5% 상향 돌파, -2% 아래에서 신호 청산)와 OBV 신고치
+    (stock_obv_new_high, OBV 10일 평균이 직전 100일 최고를 넘고 종가가
+    200일선 위, OBV 10일 평균이 직전 100일 최저 아래에서 신호 청산)
+    (매수만, 2026-12-28 백테스팅연구소 설정 백테스트 후 사용자 승인으로
+    추가. 채널 방식(손절 없음·장기 보유)이 아니라 우리 표준 청산
+    base(보유 20봉·손절 2ATR, 신호 청산 병행)만 기록한다)
 백테스트와 같은 규칙: 일봉 종가 신호 → 다음 봉 시가 가상 체결, 미래 정보 없음,
 전략·종목·변형당 동시 1포지션. 청산 변형 3개를 나란히 기록한다.
   - base: 보유 20봉 · 손절 2ATR (백테스트 기본)
@@ -67,7 +74,9 @@ VARIANTS = {"base": {"hold": 20, "stop_atr": 2.0},
 # 기본형 대 국면 필터형 비교가 목적이라 백테스트 기본 청산(base)만 쓴다.
 STRATEGY_VARIANTS = {"stock_rsi_oversold": ("base",),
                      "stock_rsi_oversold_regime": ("base",),
-                     "stock_base_pullback": ("base",)}
+                     "stock_base_pullback": ("base",),
+                     "stock_slow_macd": ("base",),
+                     "stock_obv_new_high": ("base",)}
 COIN_COST_SIDE = 0.0010          # 수수료+슬리피지 편도
 STOCK_COST_ROUNDTRIP = 0.0031    # 수수료·슬리피지·매도세금 왕복
 MIN_SAMPLE = 100                 # 판정 기준
@@ -158,6 +167,25 @@ def regime_at(bars: List[Dict[str, float]], idx: int,
     return "전환/불명확"
 
 
+def slow_macd_pct(closes: Sequence[float]) -> List[float]:
+    """느린 MACD 48/104를 종가 대비 %로 환산 (2026-12-28 백테스트와 동일)."""
+    fast, slow = ema(closes, 48), ema(closes, 104)
+    return [(a - b) / c * 100 if c > 0 else 0.0
+            for a, b, c in zip(fast, slow, closes)]
+
+
+def obv_ma10(bars: List[Dict[str, float]]) -> List[float]:
+    """OBV(종가 방향×거래량 누적)의 10봉 평균 (백테스트와 동일)."""
+    obv, cur = [], 0.0
+    for i, b in enumerate(bars):
+        if i > 0:
+            d = b["close"] - bars[i - 1]["close"]
+            cur += (1.0 if d > 0 else -1.0 if d < 0 else 0.0) * b["volume"]
+        obv.append(cur)
+    return [sum(obv[max(0, i - 9):i + 1]) / len(obv[max(0, i - 9):i + 1])
+            for i in range(len(obv))]
+
+
 # ---------- 신호 (백테스트 규칙 그대로) ----------
 
 def signals(market: str, bars: List[Dict[str, float]],
@@ -222,6 +250,19 @@ def signals(market: str, bars: List[Dict[str, float]],
         out["stock_rsi_oversold"] = rsi_os
         out["stock_rsi_oversold_regime"] = rsi_os_regime
         out["stock_base_pullback"] = base_pullback_signals(bars)
+        # 느린 MACD·OBV 신고치 (2026-12-28 백테스트와 동일, 매수만).
+        # 백테스트가 210봉부터 신호를 봤으므로 같은 워밍업을 적용한다.
+        macdp = slow_macd_pct(closes)
+        out["stock_slow_macd"] = [
+            (i, 1) for i in range(210, len(bars))
+            if macdp[i - 1] <= 0.5 < macdp[i]]
+        obv10 = obv_ma10(bars)
+        obv_sig = []
+        for i in range(210, len(bars)):
+            ma200 = sum(closes[i - 199:i + 1]) / 200
+            if obv10[i] > max(obv10[i - 100:i]) and closes[i] > ma200:
+                obv_sig.append((i, 1))
+        out["stock_obv_new_high"] = obv_sig
     return out
 
 
@@ -336,6 +377,14 @@ def exit_signal(market: str, strategy: str, bars: List[Dict[str, float]],
         macd, sig, r = _EXIT_CACHE[cache_key]
         cross_dn = idx > 0 and macd[idx - 1] >= sig[idx - 1] and macd[idx] < sig[idx]
         return cross_dn or (r[idx] is not None and r[idx] < 50)
+    if strategy == "stock_slow_macd":
+        macdp = _EXIT_CACHE.setdefault(cache_key, slow_macd_pct(closes))
+        return macdp[idx] < -2
+    if strategy == "stock_obv_new_high":
+        if idx < 100:
+            return False
+        obv10 = _EXIT_CACHE.setdefault(cache_key, obv_ma10(bars))
+        return obv10[idx] < min(obv10[idx - 100:idx])
     return False
 
 
