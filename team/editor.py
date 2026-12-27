@@ -462,10 +462,21 @@ def _symbol_indicators(symbol: str) -> Optional[Dict[str, Any]]:
             vol_ratio[i] = bars[i]["vol"] / prev_avg
     # 펀딩비 부호 (진입 이전 마지막 값만 사용)
     funding: List[Any] = []
+    # Gate funding_rate는 from/to 없이 조회하면 최근 약 30일(90건)만 돌려줘
+    # 그보다 오래된 진입이 전부 unknown이 된다. 조회 가능 한계(약 180일)까지
+    # 90일 구간으로 나눠 가져온다. 180일보다 오래된 진입은 unknown으로 남는다.
     try:
-        raw_f = _fetch_gate_json("/futures/usdt/funding_rate",
-                                 {"contract": contract, "limit": 1000})
-        funding = sorted((int(d["t"]), float(d["r"])) for d in raw_f or [])
+        now_ts = int(datetime.now(timezone.utc).timestamp())
+        collected: Dict[int, float] = {}
+        for back in (90, 180):
+            raw_f = _fetch_gate_json(
+                "/futures/usdt/funding_rate",
+                {"contract": contract, "limit": 1000,
+                 "from": now_ts - back * 86400,
+                 "to": now_ts - (back - 90) * 86400})
+            for d in raw_f or []:
+                collected[int(d["t"])] = float(d["r"])
+        funding = sorted(collected.items())
     except Exception:
         funding = []
     return {"bars": bars, "closes": closes, "vwap20": vwap20, "rsi": rsi,
