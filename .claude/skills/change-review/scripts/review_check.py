@@ -15,7 +15,8 @@ import yaml
 # 사용자 승인 없이 바꾸면 안 되는 파일 (매매 로직·운영 규칙·상태)
 GUARDED = re.compile(
     r"^(auto_trader\.py|bot\.py|ict_strategy\.py|ict_shadow\.py|signal_pro\.py|quant_voter\.py|"
-    r"account_bot\.py|ai_desk\.py|ai_committee\.py|features\.py|.*_state\.json|research_board\.json)$")
+    r"account_bot\.py|ai_desk\.py|ai_committee\.py|features\.py|.*_state\.json|research_board\.json|"
+    r"kr_stock/(risk_gate|ai_team)\.py|kr_stock/quant/.*\.py)$")
 STATE_FILES = re.compile(r"\.(csv|jsonl)$|_state\.json$")
 KST = 9
 
@@ -26,7 +27,7 @@ def sh(*a):
 
 def changed(base):
     out = sh("git", "diff", "--name-only", f"{base}...HEAD") + sh("git", "diff", "--name-only", "HEAD") + sh("git", "ls-files", "--others", "--exclude-standard")
-    return sorted({f for f in out.split() if f})
+    return sorted({f.strip() for f in out.splitlines() if f.strip()})
 
 
 def cron_kst(expr):

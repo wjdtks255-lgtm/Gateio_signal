@@ -19,6 +19,7 @@ description: "Gateio_signal 에서 클로드 담당(코드 수정·워크플로 
 ```
 python3 .claude/skills/change-review/scripts/review_check.py          # origin/main 대비
 python3 .claude/skills/change-review/scripts/review_check.py --all    # 워크플로 전부
+# PyYAML 필요: 없으면 pip install pyyaml
 ```
 - 🔒 승인 필요 파일, ❌ 고칠 것, · 참고(cron 의 한국 시간 포함). 종료 코드 1 이면 고치거나 승인 받기.
 - 잡는 것: YAML 오류, 없는 이름을 기다리는 `workflow_run`(조용히 안 돎), job 의 `timeout-minutes` 누락,
