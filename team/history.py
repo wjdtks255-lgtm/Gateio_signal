@@ -98,7 +98,7 @@ GRADE_LABEL = {"A": "🅰️ A 우세", "B": "🅱️ B 보통", "C": "🅲 C �
 def telegram_block(stats: Dict[str, Any]) -> str:
     """시그널 카드에 붙일 팀 등급 줄 (HTML)."""
     g = grade(stats)
-    head = f"\n\n🧑‍🤝‍🧑 <b>AI팀 등급</b> {GRADE_LABEL[g]}"
+    head = f"\n\n🧑‍🤝‍🧑 <b>AI팀 등급</b> {GRADE_LABEL[g]}" + (" <i>(판정 보류)</i>" if g is None else "")
     n = stats.get("n", 0) if stats else 0
     if not n:
         return head + "\n<i>같은 조건 과거 기록 없음</i>"
