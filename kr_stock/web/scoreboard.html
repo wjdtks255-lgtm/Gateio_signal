@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Gateio_signal 코인·주식 시그널 성적표. 공개 저장소의 집계 기록을 보여주는 페이지입니다.">
+<title>시그널 성적표 · Gateio_signal</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;background:#0f1115;color:#e8eaed}
+main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:19px;margin:28px 0 10px}
+.sub{color:#9aa0a6;font-size:14px}
+.card{background:#1a1d24;border:1px solid #2a2e38;border-radius:14px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.metric{background:#12141a;border-radius:10px;padding:12px}
+.metric .k{color:#9aa0a6;font-size:13px}.metric .v{font-size:22px;font-weight:700;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid #2a2e38;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#3a2f14;color:#fbbf24;font-size:12px;font-weight:600}
+.note{color:#9aa0a6;font-size:13px;line-height:1.6}
+.err{color:#f87171}
+a{color:#93c5fd}
+</style>
+</head>
+<body>
+<main>
+  <h1>시그널 성적표</h1>
+  <p class="sub">코인·주식 시그널 추적표 · 공개 집계 기록</p>
+  <p class="note" id="updated"></p>
+  <div id="content"><p class="note">기록을 불러오는 중…</p></div>
+  <div class="card">
+    <h2 style="margin-top:0">측정 기준</h2>
+    <p class="note">
+      1순위: 순기대수익(수수료·슬리피지·펀딩비 차감 후) · Profit Factor · 승률은 기대값과 함께 본다.<br>
+      표본 100건 미만은 판정 보류. 장세(상승·하락·횡보)별로 나눠 본다.<br>
+      계좌 잔고·포지션·체결 내역은 이 추적표에 넣지 않는다. 시그널 기록만으로 평가한다.
+    </p>
+    <p class="note">프로젝트 기록: <a href="https://github.com/wjdtks255-lgtm/Gateio_signal">github.com/wjdtks255-lgtm/Gateio_signal</a></p>
+  </div>
+</main>
+<script>
+const SCORE_URL='https://raw.githubusercontent.com/wjdtks255-lgtm/Gateio_signal/main/team/scorecard.json';
+const $=id=>document.getElementById(id);
+const pct=v=>v==null?'—':(v*100).toFixed(1)+'%';
+const num=(v,d=3)=>v==null?'—':Number(v).toFixed(d);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function metric(k,v){return `<div class="metric"><div class="k">${k}</div><div class="v">${v}</div></div>`}
+function render(d){
+  $('updated').textContent='기록 갱신: '+(d.generated_at||'—')+' · 출처: GitHub team/scorecard.json';
+  const c=d.crypto||{}, o=c.overall||{};
+  let h='<h2>코인</h2><div class="card"><div class="grid">';
+  h+=metric('표본 수', o.n??'—');
+  h+=metric('승률', pct(o.win_rate));
+  h+=metric('평균 R', num(o.avg_r));
+  h+=metric('누적 R', num(o.total_r,2));
+  h+=metric('순기대수익','측정 중');
+  h+=metric('Profit Factor', o.profit_factor==null?'측정 중':num(o.profit_factor));
+  h+='</div>';
+  if((o.n??0)<100) h+='<p><span class="badge">표본 부족 · 판정 보류</span></p>';
+  h+='<p class="note">평균 R과 Profit Factor는 왕복 수수료를 뺀 기록 기준이다. 슬리피지와 펀딩비는 아직 빠져 있지 않아, 그것까지 뺀 순기대수익은 측정 중으로 표시한다.</p>';
+  if(c.members){
+    h+='<table><tr><th>위원</th><th>표본</th><th>정확도</th><th>진입 비율</th></tr>';
+    for(const [name,m] of Object.entries(c.members))
+      h+=`<tr><td>${esc(name)}</td><td>${m.n??'—'}</td><td>${pct(m.accuracy)}</td><td>${pct(m.enter_rate)}</td></tr>`;
+    h+='</table><p class="note">정확도 = ENTER 후 승리 또는 SKIP 후 패배 비율.</p>';
+  }
+  if(c.by_ai_verdict){
+    h+='<table><tr><th>AI 판정</th><th>표본</th><th>승률</th><th>평균 R</th><th>Profit Factor</th></tr>';
+    for(const [name,m] of Object.entries(c.by_ai_verdict))
+      h+=`<tr><td>${esc(name)}</td><td>${m.n??'—'}</td><td>${pct(m.win_rate)}</td><td>${num(m.avg_r)}</td><td>${num(m.profit_factor)}</td></tr>`;
+    h+='</table>';
+  }
+  h+='</div>';
+  const ks=d.kr_stock||{}, by=ks.by_type||{};
+  const totalN=Object.values(by).reduce((a,m)=>a+(m.n||0),0);
+  h+='<h2>주식</h2><div class="card"><div class="grid">';
+  const grossWin=Object.values(by).reduce((a,m)=>a+(m.gross_win_pct||0),0);
+  const grossLoss=Object.values(by).reduce((a,m)=>a+(m.gross_loss_pct||0),0);
+  h+=metric('종료 표본 수', totalN);
+  h+=metric('순기대수익','측정 중');
+  h+=metric('Profit Factor', grossLoss>0?num(grossWin/grossLoss):'측정 중');
+  h+='</div>';
+  if(totalN<100) h+='<p><span class="badge">표본 부족 · 판정 보류</span></p>';
+  h+='<table><tr><th>유형</th><th>표본</th><th>승률</th><th>평균 수익률</th><th>시장 대비</th><th>Profit Factor</th></tr>';
+  for(const m of Object.values(by))
+    h+=`<tr><td>${esc(m.label||'')}</td><td>${m.n??'—'}</td><td>${pct(m.win_rate)}</td><td>${m.avg_pct==null?'—':num(m.avg_pct,2)+'%'}</td><td>${m.avg_excess_pct==null?'—':num(m.avg_excess_pct,2)+'%'}</td><td>${num(m.profit_factor)}</td></tr>`;
+  h+='</table><p class="note">왕복 비용 0.23% 반영, 무효·미진입 제외. 표본이 적어 아직 좋다 나쁘다를 판정하지 않는다.</p></div>';
+  const g=d.by_grade||{};
+  if(g.crypto||g.kr_stock){
+    h+='<h2>등급별</h2><div class="card">';
+    for(const [market,label,unit] of [['crypto','코인','R'],['kr_stock','주식','%']]){
+      const gm=g[market]; if(!gm) continue;
+      h+=`<p class="note">${label} (단위 ${unit})</p><table><tr><th>등급</th><th>표본</th><th>승률</th><th>평균</th></tr>`;
+      for(const grade of ['A','B','C','-']){
+        const m=gm[grade]; if(!m) continue;
+        h+=`<tr><td>${grade}</td><td>${m.n??'—'}</td><td>${pct(m.win_rate)}</td><td>${num(m.avg)}</td></tr>`;
+      }
+      h+='</table>';
+    }
+    h+='</div>';
+  }
+  $('content').innerHTML=h;
+}
+(async()=>{
+  try{
+    const r=await fetch(SCORE_URL+'?t='+Date.now());
+    if(!r.ok) throw new Error(r.status);
+    render(await r.json());
+  }catch(e){
+    $('content').innerHTML='<p class="err">기록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>';
+  }
+})();
+</script>
+</body>
+</html>
