@@ -13,6 +13,12 @@
   - 주식: 기준봉 후 눌림 진입(stock_base_pullback) (매수만, 2026-12-23
     개미 털기 vs 세력 이탈 백테스트 후 사용자 승인으로 추가. 거래량 급감·
     중심선 지지 조건은 성적을 깎아 넣지 않고, base 청산만 기록한다)
+  - 코인 코호트 B: VWAP 돌파 확인, RSI 50선·과매도 (롱·숏, 2026-12-28
+    사용자 승인으로 추가. 기존 12심볼 제외, Gate.io USDT 무기한 선물 중
+    코인 계약만·상장 180일 이상·스테이블/레버리지 제외, 직전 30일 일별
+    거래대금 중앙값 상위 12심볼을 회의방 #145에 먼저 기록하고 고정했다.
+    코호트 A(기존 12, 2026-12-20부터)와 따로 세며 섞어 100건을 채우지
+    않는다. 소급 기록 없음)
   - 주식: 느린 MACD(stock_slow_macd, MACD 48/104를 종가 대비 %로 환산해
     +0.5% 상향 돌파, -2% 아래에서 신호 청산)와 OBV 신고치
     (stock_obv_new_high, OBV 10일 평균이 직전 100일 최고를 넘고 종가가
@@ -56,8 +62,15 @@ TRADES_FILE = TEAM_DIR / "shadow_trades.csv"
 SCORECARD_FILE = TEAM_DIR / "shadow_scorecard.json"
 UA = {"User-Agent": "Mozilla/5.0"}
 
-COINS = ["BTC_USDT", "ETH_USDT", "SOL_USDT", "XRP_USDT", "DOGE_USDT", "ADA_USDT",
-         "LINK_USDT", "AVAX_USDT", "LTC_USDT", "BCH_USDT", "DOT_USDT", "NEAR_USDT"]
+COINS_A = ["BTC_USDT", "ETH_USDT", "SOL_USDT", "XRP_USDT", "DOGE_USDT", "ADA_USDT",
+           "LINK_USDT", "AVAX_USDT", "LTC_USDT", "BCH_USDT", "DOT_USDT", "NEAR_USDT"]
+# 코호트 B: 2026-12-28 선정 고정(교체 금지). 선정 근거는 회의방 #145 순위표.
+COINS_B = ["ZEC_USDT", "HYPE_USDT", "SUI_USDT", "BNB_USDT", "PEPE_USDT", "UNI_USDT",
+           "WLD_USDT", "AAVE_USDT", "PUMP_USDT", "BTW_USDT", "XLM_USDT",
+           "PIEVERSE_USDT"]
+COINS = COINS_A + COINS_B
+COIN_COHORT = {c: "A" for c in COINS_A}
+COIN_COHORT.update({c: "B" for c in COINS_B})
 STOCKS = {  # 재검증 24종목과 동일
     "005930": "삼성전자", "000660": "SK하이닉스", "035420": "네이버", "005380": "현대차",
     "373220": "LG에너지솔루션", "207940": "삼성바이오로직스", "005490": "POSCO홀딩스",
@@ -84,7 +97,7 @@ WARMUP = 60                      # 지표 워밍업 봉 수
 FIELDS = ["closed_at", "market", "symbol", "strategy", "variant", "direction",
           "signal_date", "entry_date", "entry", "stop", "exit_date", "exit",
           "exit_reason", "hold_bars", "gross_pct", "net_pct", "net_r",
-          "funding_pct", "regime"]
+          "funding_pct", "regime", "cohort"]
 
 
 # ---------- 지표 (백테스트와 같은 계산, 표준 라이브러리만) ----------
@@ -481,13 +494,16 @@ def close_trade(pos: Dict[str, Any], exit_t: int, exit_price: float, reason: str
         "gross_pct": round(gross * 100, 4), "net_pct": round(net * 100, 4),
         "net_r": round(net / risk_pct, 4) if risk_pct > 0 else 0.0,
         "funding_pct": round(funding_pct * 100, 4), "regime": pos["regime"],
+        # 코호트 도입 전 열린 코인 포지션은 전부 코호트 A다.
+        "cohort": pos.get("cohort", "A" if pos["market"] == "crypto" else ""),
     }
 
 
 def process_symbol(market: str, symbol: str, bars: List[Dict[str, float]],
                    state: Dict[str, Any],
                    funding: Optional[List[Tuple[int, float]]] = None,
-                   kospi_below_ma60: Optional[Dict[str, bool]] = None
+                   kospi_below_ma60: Optional[Dict[str, bool]] = None,
+                   cohort: str = ""
                    ) -> List[Dict[str, Any]]:
     """새로 마감된 봉까지 신호 기록·가상 체결·청산을 진행한다. 종료 거래 목록 반환."""
     if len(bars) <= WARMUP + 1:
@@ -552,6 +568,7 @@ def process_symbol(market: str, symbol: str, bars: List[Dict[str, float]],
                         "entry": nxt["open"],
                         "stop": nxt["open"] - direction * risk,
                         "hold_bars": 0, "regime": regime_at(bars, i, atrs, adxs),
+                        "cohort": cohort,
                     }
                     state["open"][key] = pos
                     state["last_signal_t"][key] = bar["t"]
@@ -571,6 +588,19 @@ def _funding_cost(pos: Dict[str, Any], exit_t: int,
 def append_trades(rows: List[Dict[str, Any]]) -> None:
     if not rows:
         return
+    if TRADES_FILE.exists():
+        with TRADES_FILE.open(encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            old = list(reader)
+            old_fields = reader.fieldnames or []
+        if "cohort" not in old_fields:
+            # 코호트 열 도입 전 기록은 코인=코호트 A로 채워 다시 쓴다.
+            for row in old:
+                row["cohort"] = "A" if row.get("market") == "crypto" else ""
+            with TRADES_FILE.open("w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=FIELDS)
+                w.writeheader()
+                w.writerows(old)
     new = not TRADES_FILE.exists()
     with TRADES_FILE.open("a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
@@ -584,7 +614,11 @@ def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
     if TRADES_FILE.exists():
         with TRADES_FILE.open(encoding="utf-8") as f:
             for row in csv.DictReader(f):
-                key = f"{row['market']}|{row['strategy']}|{row['variant']}"
+                # 코인은 코호트별로 따로 센다. 섞어 100건을 채우지 않는다.
+                cohort = row.get("cohort") or ("A" if row["market"] == "crypto" else "")
+                key = (f"{row['market']}|{cohort}|{row['strategy']}|{row['variant']}"
+                       if cohort else
+                       f"{row['market']}|{row['strategy']}|{row['variant']}")
                 groups.setdefault(key, []).append(float(row["net_r"]))
     summary = {}
     for key, rs in sorted(groups.items()):
@@ -616,7 +650,8 @@ def run(dry_run: bool = False) -> Dict[str, Any]:
             since = min((p["entry_t"] for p in state["open"].values()
                          if p["symbol"] == contract), default=int(time.time()) - 86400 * 60)
             funding = fetch_funding(contract, since)
-            all_closed += process_symbol("crypto", contract, bars, state, funding)
+            all_closed += process_symbol("crypto", contract, bars, state, funding,
+                                         cohort=COIN_COHORT[contract])
         except Exception as exc:  # 한 종목 실패가 전체를 막지 않게
             errors.append(f"{contract}: {exc}")
     try:
