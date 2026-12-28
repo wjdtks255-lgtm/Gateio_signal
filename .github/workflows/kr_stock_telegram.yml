@@ -70,8 +70,8 @@ jobs:
           import os, re, subprocess
           from pathlib import Path
           before = os.environ.get("BEFORE", "")
-          # 무시하는 숫자: 가격(…원), 등락률(…%), 시각(HH:MM), 지수처럼 소수점 있는 값. 억원·조원·거래일 같은 다른 숫자는 그대로 비교
-          num = re.compile(r"[+\-]?\d[\d,]*원|[+\-]?\d[\d,]*(?:\.\d+)?%|\b\d{1,2}:\d{2}\b|[+\-]?\d[\d,]*\.\d+(?![\d.]|\s*[조억만천])")
+          # 무시하는 숫자: 가격(…원), 등락률(괄호 안 …% 와 '…까지 약 …%'), 시각(HH:MM), 지수처럼 소수점 있는 값. 억원·조원·거래일·매출 대비 비율 같은 다른 숫자는 그대로 비교
+          num = re.compile(r"[+\-]?\d[\d,]*원|(?<=\()[+\-]?\d[\d.]*%|(?<=까지 약 )\d[\d.]*%|\b\d{1,2}:\d{2}\b|[+\-]?\d[\d,]*\.\d+(?![\d.%]|\s*[조억만천])")
           def known_before(f):
               if not before or set(before) == {"0"}:
                   return False
