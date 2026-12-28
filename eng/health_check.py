@@ -232,23 +232,24 @@ def notify(text: str) -> None:
 TG_LIMIT = 3800  # 텔레그램 한 메시지 4096자 제한, 여유분
 
 
-def notify_batch(head: str, items: List[str], tail: str = "") -> None:
+def notify_batch(head: str, items: List[Tuple[str, str]], tail: str = "") -> None:
     """같은 점검 회차에서 생긴(또는 풀린) 여러 건을 한 메시지로 묶어 보낸다. 1건이면 지금까지와 같은 한 건 형식.
-    길면 메시지 제한 안에서 자르고 남은 건수만 적는다 (전체 내용은 각 이슈에 있음)."""
+    items = (본문, 짧은 한 줄: 제목·링크). 길면 앞 건은 본문으로, 나머지는 짧은 한 줄로 적는다."""
     if not items:
         return
     if len(items) == 1:
-        notify(f"{head} {items[0]}{tail}")
+        notify(f"{head} {items[0][0]}{tail}")
         return
-    sep = "\n\n" if any("\n" in it for it in items) else "\n"
+    sep = "\n\n" if any("\n" in full for full, _ in items) else "\n"
     text = f"{head} {len(items)}건"
-    for n, it in enumerate(items):
-        block = f"{sep}{n + 1}. {it}"
-        if len(text) + len(block) + len(tail) + 40 > TG_LIMIT:
-            text += f"{sep}…외 {len(items) - n}건 (각 이슈 참고)"
+    for n, (full, short) in enumerate(items):
+        rest = "".join(f"\n{m + 1}. {sh}" for m, (_, sh) in enumerate(items[n:], start=n))
+        block = f"{sep}{n + 1}. {full}"
+        if len(text) + len(block) + len(rest) + len(tail) > TG_LIMIT:
+            text += f"{sep}(이하 제목·링크만){rest}"
             break
         text += block
-    notify(text + tail)
+    notify(text[:TG_LIMIT] + tail)
 
 
 def ai_note(p: Dict[str, str]) -> str:
@@ -279,7 +280,7 @@ def sync_issues(problems: List[Dict[str, str]], errors: List[str]) -> None:
             by_key[body.split("<!-- health-key: ", 1)[1].split(" -->", 1)[0]] = i
     now_kst = NOW.astimezone(KST).strftime("%Y-%m-%d %H:%M")
     current = {p["key"] for p in problems}
-    opened: List[str] = []
+    opened: List[Tuple[str, str]] = []
     try:
         for p in problems:
             if p["key"] in by_key:
@@ -294,21 +295,23 @@ def sync_issues(problems: List[Dict[str, str]], errors: List[str]) -> None:
                     "수리 담당이 원인을 찾아 PR을 올립니다. 문제가 풀리면 이 이슈는 자동으로 닫힙니다.\n\n"
                     + marker(p["key"]))
             issue = gh("/issues", "POST", {"title": f"[감시] {p['title']}", "body": body, "labels": [LABEL]})
-            opened.append(f"{p['title']}\n{p['detail']}\n" + (f"🤖 {note}\n" if note else "") + f"{issue.get('html_url', '')}")
+            url = issue.get("html_url", "")
+            opened.append((f"{p['title']}\n{p['detail']}\n" + (f"🤖 {note}\n" if note else "") + url,
+                           f"{p['title']} {url}"))
     finally:
         # 알림은 회차마다 묶어서 한 번 (12/28: 여러 건이 동시에 생기면 건마다 따로 와서 알림이 몰렸음)
         notify_batch("🚨 [운영]", opened, f"\n기준 {now_kst} KST")
     # 점검이 아예 실패한 항목(API 오류 등)은 '풀림'으로 판단하지 않는다
     if errors:
         return
-    resolved: List[str] = []
+    resolved: List[Tuple[str, str]] = []
     try:
         for key, issue in by_key.items():
             if key not in current:
                 gh(f"/issues/{issue['number']}/comments", "POST",
                    {"body": f"{now_kst} 점검에서 정상으로 확인되어 닫습니다."})
                 gh(f"/issues/{issue['number']}", "PATCH", {"state": "closed", "state_reason": "completed"})
-                resolved.append(issue["title"])
+                resolved.append((issue["title"], f"{issue['title']} {issue.get('html_url', '')}"))
     finally:
         notify_batch("✅ [운영] 해결됨:", resolved, f"\n기준 {now_kst} KST")
 
