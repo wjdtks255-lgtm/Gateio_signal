@@ -24,7 +24,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10   # 사이트·데이터 파일 재확인(최대 20초+40초 대기) 여유
+    timeout-minutes: 12   # 점검 최악 약 8분 + AI 원인 추정은 시작 5분 안에만(1건 최악 약 3분) — eng/health_check.py AI_NOTE_BUDGET_SEC
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -20,6 +20,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -51,6 +52,10 @@ WORKFLOWS: Dict[str, Optional[int]] = {
 KR_MAX_AGE_MIN = 120  # 평일 장중 주식 현재가 갱신 허용 간격
 # 사이트·데이터 파일은 한 번 실패로 이슈를 만들지 않는다 (raw.githubusercontent 503 등 일시 오류가 잦음).
 # 실패한 것만 이 간격(초)으로 다시 확인해서, 모든 시도가 실패해야 문제로 본다 (= 3회 연속 실패)
+# AI 원인 추정은 참고용: 시작 후 이 시간(초)이 지나면 새 이슈에 추정을 붙이지 않는다.
+# 추정 1건이 최악 약 3분(제공자 3곳 × 40초 + 증거 수집)이라, 늦게 시작해도 job 제한(12분) 안에 이슈·알림이 다 나가게 함
+AI_NOTE_BUDGET_SEC = int(os.getenv("AI_NOTE_BUDGET_SEC") or "300")
+START = time.monotonic()
 RETRY_WAITS = [int(x) for x in (os.getenv("HEALTH_RETRY_WAITS") or "20,40").split(",") if x.strip()]
 
 
@@ -124,15 +129,19 @@ def check_workflows() -> List[Dict[str, str]]:
 def confirm_failures(items: Dict[str, Any], probe, waits: Optional[List[int]] = None) -> Dict[str, Tuple[Any, str]]:
     """items 를 probe(값) → (결과, 오류문구) 로 확인. 오류문구가 빈 문자열이면 정상.
     실패한 것만 waits 간격으로 다시 확인해서, 끝까지 실패한 것만 오류로 남긴다 (단발 일시 오류는 무시)."""
-    res = {k: probe(v) for k, v in items.items()}
+    # 한 회차의 확인은 동시에 돌린다: 전부 장애일 때도 (시간 초과 20초 × 3회 + 대기 60초) 안에 끝나야
+    # job 시간 제한에 걸려 이슈를 못 만드는 일이 없다
+    def run(keys: List[str]) -> Dict[str, Tuple[Any, str]]:
+        with ThreadPoolExecutor(max_workers=max(1, len(keys))) as ex:
+            return dict(zip(keys, ex.map(lambda k: probe(items[k]), keys)))
+    res = run(list(items))
     for w in (RETRY_WAITS if waits is None else waits):
         bad = [k for k, (_, err) in res.items() if err]
         if not bad:
             break
         print(f"retry in {w}s: {', '.join(bad)}")
         time.sleep(w)
-        for k in bad:
-            res[k] = probe(items[k])
+        res.update(run(bad))
     return res
 
 
@@ -251,7 +260,11 @@ def sync_issues(problems: List[Dict[str, str]], errors: List[str]) -> None:
     for p in problems:
         if p["key"] in by_key:
             continue
-        note = ai_note(p)
+        if time.monotonic() - START < AI_NOTE_BUDGET_SEC:
+            note = ai_note(p)
+        else:
+            print(f"ai_note skipped (시간 예산 {AI_NOTE_BUDGET_SEC}초 넘음): {p['key']}")
+            note = ""
         ai_block = f"### 🤖 AI 원인 추정 (참고용)\n{note}\n\n" if note else ""
         body = (f"{p['detail']}\n\n발견: {now_kst} (감시 담당 자동 점검)\n\n" + ai_block +
                 "수리 담당이 원인을 찾아 PR을 올립니다. 문제가 풀리면 이 이슈는 자동으로 닫힙니다.\n\n"
