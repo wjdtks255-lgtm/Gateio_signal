@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-28T17:31:16+09:00",
+ "generated_at": "2026-12-28T17:44:33+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 6,
   "kr_stock": 5
  },
  "signals": [
@@ -74,7 +74,7 @@
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 1.39,
-   "stop": 1.3825,
+   "stop": 1.3799,
    "targets": [
     1.3665,
     1.3429,
@@ -144,7 +144,7 @@
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 0.5571,
-   "stop": 0.5536,
+   "stop": 0.5527,
    "targets": [
     0.5482,
     0.5393,
@@ -197,76 +197,6 @@
    "created_at": "2026-12-28T05:20:39.046809+00:00"
   },
   {
-   "id": "crypto-SOXL_USDT-2026-12-28T04:15:45.336624+00:00",
-   "market": "crypto",
-   "symbol": "SOXL_USDT",
-   "name": "SOXL",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 67,
-   "similar_cases": {
-    "n": 133,
-    "win_rate": 0.481,
-    "avg_r": 0.012,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 36.91,
-   "stop": 36.1198,
-   "targets": [
-    36.1198,
-    35.3295,
-    34.2759
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 25.2 강한 추세 (+2)",
-    "1H EMA20 기울기 -1.21% (+1)",
-    "15M 캔들 몸통 0.94 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 78
-   },
-   "dissent": "이미 3퍼센트 이상 하락한 상태라 추격 매도가 될 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "이미 24시간 하락 중이며 RSI가 과매도권에 인접해 숏 추격 진입이 위험합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "22배 레버리지에 거래량 미증가 및 낮은 승률로 리스크가 큼"
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "이미 3퍼센트 이상 하락한 상태라 추격 매도가 될 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 58,
-     "reason": "과거 944건 학습: 이길 확률 58% (평균 49%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": true
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-28T04:15:45.336624+00:00"
-  },
-  {
    "id": "crypto-DOT_USDT-2026-12-28T04:15:45.336624+00:00",
    "market": "crypto",
    "symbol": "DOT_USDT",
@@ -276,9 +206,9 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 133,
-    "win_rate": 0.481,
-    "avg_r": 0.012,
+    "n": 134,
+    "win_rate": 0.485,
+    "avg_r": 0.021,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -347,9 +277,9 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 133,
-    "win_rate": 0.481,
-    "avg_r": 0.012,
+    "n": 134,
+    "win_rate": 0.485,
+    "avg_r": 0.021,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -418,15 +348,15 @@
    "grade_at_entry": "B",
    "score": 67,
    "similar_cases": {
-    "n": 133,
-    "win_rate": 0.481,
-    "avg_r": 0.012,
+    "n": 134,
+    "win_rate": 0.485,
+    "avg_r": 0.021,
     "basis": "v6"
    },
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.3363,
-   "stop": 0.3292,
+   "stop": 0.3284,
    "targets": [
     0.3305,
     0.3246,
@@ -497,7 +427,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.0115,
-   "stop": 0.0117,
+   "stop": 0.0118,
    "targets": [
     0.0123,
     0.0131,
