@@ -98,13 +98,30 @@ def send(text: str) -> None:
         time.sleep(1)
 
 
+KIND_LABEL = {"briefing": "모닝 브리핑", "signal": "장 전 시그널", "intraday": "장중 점검",
+              "alert": "조건 깨짐 알림", "closing": "종가 베팅", "long": "중장기", "weekly": "주간"}
+
+
+def header_for(path: str) -> str:
+    """reports/YYYY-MM-DD/HHMM_종류.md 경로에서 [주식] 제목과 기준 시각을 만든다."""
+    parts = path.replace("\\", "/").split("/")
+    name = parts[-1].rsplit(".", 1)[0]
+    date = parts[-2] if len(parts) >= 2 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", parts[-2]) else ""
+    m = re.match(r"(\d{2})(\d{2})_(\w+)", name)
+    if m:
+        label = KIND_LABEL.get(m.group(3), m.group(3))
+        when = f"{date} {m.group(1)}:{m.group(2)}" if date else f"{m.group(1)}:{m.group(2)}"
+        return f"<b>[주식] {label}</b> <i>기준 {when} KST</i>\n\n"
+    return "<b>[주식] 리포트</b>\n\n"
+
+
 def main(paths):
     if not TOKEN or not CHAT_ID:
         print("KR_STOCK_TELEGRAM_TOKEN / KR_STOCK_TELEGRAM_CHAT_ID 가 없어 발송하지 않습니다.")
         return
     for p in paths:
         with open(p, encoding="utf-8") as f:
-            send(to_html(f.read()))
+            send(header_for(p) + to_html(f.read()))
         print(f"sent: {p}")
 
 

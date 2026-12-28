@@ -192,7 +192,7 @@ def ask_reviewers(summary: str) -> List[Tuple[str, str]]:
 
 def main() -> None:
     summary, total = build_summary()
-    bot.send_telegram_message(f"🗓️ <b>주간 리뷰 · 집계</b>\n<pre>{html.escape(summary[:3500])}</pre>")
+    bot.send_telegram_message(f"🗓️ <b>[코인·주간] 리뷰 · 집계</b>\n<pre>{html.escape(summary[:3500])}</pre>")
     try:
         # AI 분석팀 채점관: 진입 때 매긴 팀 등급별 실제 성적 (team/scorecard.json)
         import json
@@ -202,17 +202,17 @@ def main() -> None:
         import grader
         card = json.loads((Path(__file__).resolve().parent / "team" / "scorecard.json").read_text(encoding="utf-8"))
         bot.send_telegram_message(
-            f"🗓️ <b>주간 리뷰 · AI팀 등급 채점</b>\n<pre>{html.escape(grader.weekly_text(card.get('by_grade'))[:3500])}</pre>")
+            f"🗓️ <b>[코인·주간] 리뷰 · AI팀 등급 채점</b>\n<pre>{html.escape(grader.weekly_text(card.get('by_grade'))[:3500])}</pre>")
     except Exception:
         logging.exception("team grade review failed")
     if total < MIN_TRADES_FOR_AI:
         bot.send_telegram_message(
-            f"🗓️ <b>주간 리뷰 · AI 제안 생략</b>\n종료된 v{bot.STRATEGY_VERSION} 거래가 {total}건이라 "
+            f"🗓️ <b>[코인·주간] 리뷰 · AI 제안 생략</b>\n종료된 v{bot.STRATEGY_VERSION} 거래가 {total}건이라 "
             f"{MIN_TRADES_FOR_AI}건 이상 쌓이면 AI 제안을 붙입니다. 표본이 적을 때의 패턴은 우연일 가능성이 커요."
         )
         return
     for name, text in ask_reviewers(summary):
-        bot.send_telegram_message(f"🗓️ <b>주간 리뷰 · {html.escape(name)} 의견</b>\n{html.escape(text[:3500])}")
+        bot.send_telegram_message(f"🗓️ <b>[코인·주간] 리뷰 · {html.escape(name)} 의견</b>\n{html.escape(text[:3500])}")
     bot.send_telegram_message("ℹ️ 제안은 참고용입니다. 파라미터는 한 번에 하나씩, 충분히 지켜본 뒤 바꾸세요.")
 
 

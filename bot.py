@@ -520,9 +520,9 @@ def build_stats_line(stats: Dict[str, Any]) -> str:
     first_closed = str(stats.get("first_closed_at", ""))[:10]
     last_closed = str(stats.get("last_closed_at", ""))[:10]
     period = f"{first_closed}~{last_closed} UTC" if first_closed else f"신규 v{STRATEGY_VERSION} 거래 대기"
+    judge = " · 판정 보류(100건 미만)" if total < 100 else ""
     return "\n".join([
-        f"📈 <b>[전략 v{int(stats.get('strategy_version', STRATEGY_VERSION))}]</b>",
-        f"<code>집계 {period} | CSV {int(stats.get('csv_rows', total))}건 중 이전버전 {int(stats.get('excluded_other_versions', 0))}건 제외</code>",
+        f"📈 <b>[코인] 전략 v{int(stats.get('strategy_version', STRATEGY_VERSION))} 성적</b> <i>{period}{judge}</i>",
         f"<code>{total}전 {wins}승 {draws}무 {losses}패</code>",
         f"<code>승률 {win_rate:.1f}% (무 제외)</code>",
         f"<code>순플러스 종료 {positive_rate:.1f}% | 평균 R {avg_r:+.2f} | PF {pf:.2f}</code>",
@@ -1203,10 +1203,10 @@ def build_event_message(symbol: str, info: Dict[str, Any], event: str) -> str:
     pct = pct_move(direction, entry, target)
     stop = safe_float(info["stop_loss"])
     if event == "TP1":
-        title = "🎯 <b>TP1 도달 (50% 분할 익절 반영)</b>"
+        title = "🎯 <b>[코인·선물] TP1 도달 (50% 분할 익절 반영)</b>"
         detail = f"본절 보정 스탑: <code>{fmt_price(stop)}</code> + 15M EMA21 트레일링 가동"
     else:
-        title = "🎯🎯 <b>TP2 도달</b>"
+        title = "🎯🎯 <b>[코인·선물] TP2 도달</b>"
         detail = f"수익 보호 스탑: <code>{fmt_price(stop)}</code>"
     return (
         f"{title} | {dir_tag(direction)}\n"
@@ -1225,16 +1225,16 @@ def build_close_message(symbol: str, info: Dict[str, Any], trade: Dict[str, Any]
     leverage = safe_float(info.get("leverage"), 1.0)
     price_pct = pct_move(direction, entry, exit_price)
     labels = {
-        "SL": "🛑 <b>손절 종료</b>",
-        "TRAILING_STOP": "💰 <b>트레일링 스탑 수익 청산</b>",
-        "TP2_PROTECT": "✅ <b>TP2 이후 수익 보호 종료</b>",
-        "TP3": "🏆 <b>TP3 최종 목표 도달</b>",
-        "ROTATE": "🔄 <b>회전 종료</b>",
-        "TIME_STOP": "⏳ <b>타임스탑 종료</b>",
+        "SL": "🛑 <b>[코인·선물] 손절 종료</b>",
+        "TRAILING_STOP": "💰 <b>[코인·선물] 트레일링 스탑 수익 청산</b>",
+        "TP2_PROTECT": "✅ <b>[코인·선물] TP2 이후 수익 보호 종료</b>",
+        "TP3": "🏆 <b>[코인·선물] TP3 최종 목표 도달</b>",
+        "ROTATE": "🔄 <b>[코인·선물] 회전 종료</b>",
+        "TIME_STOP": "⏳ <b>[코인·선물] 타임스탑 종료</b>",
     }
     result_label = {"win": "승", "draw": "무", "loss": "패"}[trade["outcome"]]
     return (
-        f"{labels.get(trade['reason'], '📌 <b>포지션 종료</b>')} | {dir_tag(direction)}\n"
+        f"{labels.get(trade['reason'], '📌 <b>[코인·선물] 포지션 종료</b>')} | {dir_tag(direction)}\n"
         f"<a href='{chart_link(symbol)}'>[{get_asset_category(symbol)}] {symbol}</a>\n\n"
         f"진입 <code>{fmt_price(entry)}</code> → 종료 <code>{fmt_price(exit_price)}</code>\n"
         f"가격 변동 <code>{price_pct:+.2f}%</code> ({leverage:g}배 참고값: <code>{price_pct * leverage:+.1f}%</code>)\n"
@@ -1596,7 +1596,7 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
                 logging.exception("signal card failed for %s; using plain card", symbol)
                 signal_pro = None
                 message = (
-                    f"🛡️ <b>신규 시그널 (v{STRATEGY_VERSION}) | 점수 {analysis['score']}/{MAX_SCORE}</b> | {dir_tag(direction)}\n"
+                    f"🛡️ <b>[코인·선물] 신규 시그널 (v{STRATEGY_VERSION}) | 점수 {analysis['score']}/{MAX_SCORE}</b> | {dir_tag(direction)}\n"
                     f"<a href='{chart_link(symbol)}'>[{category}] {symbol}</a>\n\n"
                     f"{exp_block}\n\n"
                     f"진입가 <code>{fmt_price(price)}</code> | 권장 레버리지 <code>{leverage}배</code>\n"
@@ -1624,7 +1624,8 @@ def build_slot_status_message(state: Dict[str, Any], tickers: Dict[str, float],
     symbols = list(active.keys())
     longs = sum(1 for symbol in symbols if active[symbol].get("direction") == "LONG")
     shorts = len(symbols) - longs
-    lines = [f"📊 <b>슬롯 현황 ({len(symbols)} / {MAX_SLOTS}) | 🟢 롱 {longs} / 🔴 숏 {shorts}</b>\n"]
+    kst = (utcnow() + timedelta(hours=9)).strftime("%m-%d %H:%M")
+    lines = [f"📊 <b>[코인] 슬롯 현황 ({len(symbols)} / {MAX_SLOTS}) | 🟢 롱 {longs} / 🔴 숏 {shorts}</b>", f"<i>기준 {kst} KST</i>\n"]
 
     for index in range(MAX_SLOTS):
         icon = NUM_EMOJI[index] if index < len(NUM_EMOJI) else f"{index + 1}."
@@ -1675,7 +1676,7 @@ def maybe_send_daily_report(state: Dict[str, Any], tickers: Dict[str, float],
     try:
         import signal_pro
         scanner = signal_pro.scanner_block(state)
-        report = (f"🌅 <b>일일 리포트</b>\n{signal_pro.period_summary_line()}\n\n{report}"
+        report = (f"🌅 <b>[코인] 일일 리포트</b> <i>{(now + timedelta(hours=9)).strftime("%m-%d")} KST</i>\n{signal_pro.period_summary_line()}\n\n{report}"
                   + (f"\n\n{scanner}" if scanner else ""))
         state["scan_agg"] = {"since": now.isoformat(), "runs": 0, "analyzed": 0,
                              "qualified": 0, "funnel": {}, "btc": {}}
@@ -1716,7 +1717,7 @@ def run_bot() -> None:
             failures > FAIL_ALERT_THRESHOLD and (failures - FAIL_ALERT_THRESHOLD) % 12 == 0
         ):
             send_telegram_message(
-                f"⚠️ <b>봇 오류 경고</b>\nGate.io 시세 조회가 {failures}회 연속 실패했습니다."
+                f"⚠️ <b>[운영·코인] 봇 오류 경고</b>\nGate.io 시세 조회가 {failures}회 연속 실패했습니다."
             )
         sync_stats_from_csv(state)
         save_state(state)
@@ -1743,8 +1744,7 @@ def run_bot() -> None:
     changed_new = identify_new_signals(state, raw_tickers, now, start_time, btc_bias)
 
     stats = sync_stats_from_csv(state)
-    if changed_positions or changed_new:
-        send_telegram_message(build_slot_status_message(state, tickers, stats))
+    # 슬롯 현황은 신규·종료 카드와 중복이라 변경 때마다 보내지 않는다 (일일 리포트에만 포함)
     maybe_send_daily_report(state, tickers, now, stats)
     save_state(state)
 

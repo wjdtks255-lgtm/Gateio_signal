@@ -270,7 +270,7 @@ def sync_issues(problems: List[Dict[str, str]], errors: List[str]) -> None:
                 "수리 담당이 원인을 찾아 PR을 올립니다. 문제가 풀리면 이 이슈는 자동으로 닫힙니다.\n\n"
                 + marker(p["key"]))
         issue = gh("/issues", "POST", {"title": f"[감시] {p['title']}", "body": body, "labels": [LABEL]})
-        notify(f"🚨 {p['title']}\n{p['detail']}\n" + (f"\n🤖 {note}\n" if note else "") + f"{issue.get('html_url', '')}")
+        notify(f"🚨 [운영] {p['title']}\n기준 {now_kst} KST\n{p['detail']}\n" + (f"\n🤖 {note}\n" if note else "") + f"{issue.get('html_url', '')}")
     # 점검이 아예 실패한 항목(API 오류 등)은 '풀림'으로 판단하지 않는다
     if errors:
         return
@@ -279,7 +279,7 @@ def sync_issues(problems: List[Dict[str, str]], errors: List[str]) -> None:
             gh(f"/issues/{issue['number']}/comments", "POST",
                {"body": f"{now_kst} 점검에서 정상으로 확인되어 닫습니다."})
             gh(f"/issues/{issue['number']}", "PATCH", {"state": "closed", "state_reason": "completed"})
-            notify(f"✅ 해결됨: {issue['title']}")
+            notify(f"✅ [운영] 해결됨: {issue['title']}\n기준 {now_kst} KST")
 
 
 def main() -> int:
