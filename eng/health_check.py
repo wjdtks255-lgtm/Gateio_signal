@@ -20,6 +20,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -124,15 +125,19 @@ def check_workflows() -> List[Dict[str, str]]:
 def confirm_failures(items: Dict[str, Any], probe, waits: Optional[List[int]] = None) -> Dict[str, Tuple[Any, str]]:
     """items 를 probe(값) → (결과, 오류문구) 로 확인. 오류문구가 빈 문자열이면 정상.
     실패한 것만 waits 간격으로 다시 확인해서, 끝까지 실패한 것만 오류로 남긴다 (단발 일시 오류는 무시)."""
-    res = {k: probe(v) for k, v in items.items()}
+    # 한 회차의 확인은 동시에 돌린다: 전부 장애일 때도 (시간 초과 20초 × 3회 + 대기 60초) 안에 끝나야
+    # job 시간 제한에 걸려 이슈를 못 만드는 일이 없다
+    def run(keys: List[str]) -> Dict[str, Tuple[Any, str]]:
+        with ThreadPoolExecutor(max_workers=max(1, len(keys))) as ex:
+            return dict(zip(keys, ex.map(lambda k: probe(items[k]), keys)))
+    res = run(list(items))
     for w in (RETRY_WAITS if waits is None else waits):
         bad = [k for k, (_, err) in res.items() if err]
         if not bad:
             break
         print(f"retry in {w}s: {', '.join(bad)}")
         time.sleep(w)
-        for k in bad:
-            res[k] = probe(items[k])
+        res.update(run(bad))
     return res
 
 
