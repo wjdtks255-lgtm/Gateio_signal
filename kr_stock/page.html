@@ -2445,9 +2445,13 @@ async function loadScoreSummary(){
       const sd = await fetch(`https://raw.githubusercontent.com/${REPO}/main/team/shadow_scorecard.json?t=` + Date.now(), {cache: "no-store"}).then(r => r.json());
       const NAMES = {macd_rsi:"MACD×RSI", prev_high_breakout:"전고점 돌파", prev_high_retest:"돌파 재시험", stock_rsi_oversold:"RSI 과매도", stock_rsi_oversold_regime:"RSI 과매도(국면)", stock_base_pullback:"기준봉 눌림", stock_slow_macd:"느린 MACD", stock_obv_new_high:"OBV 신고치"};
       const rows = Object.entries(sd.by_strategy_variant || {}).filter(([k]) => k.startsWith("kr_stock|") && k.endsWith("|base"));
-      if (rows.length) $("shadowprogress").innerHTML = `<div style="margin-top:10px"><b>섀도 판정까지</b> <small>${String(sd.generated_at || "").slice(0, 16).replace("T", " ")} 기준 · 전략별 종료 100건부터 판정</small>` +
+      if (rows.length) {
+        const closedTotal = rows.reduce((t, [, v]) => t + (v.n || 0), 0);
+        const openTotal = rows.reduce((t, [, v]) => t + (v.open || 0), 0);
+        $("shadowprogress").innerHTML = `<details style="margin-top:8px"><summary style="cursor:pointer"><b>섀도 전략 ${rows.length}개</b> · 종료 ${closedTotal}건 · 진행 중 ${openTotal}건 · 판정 보류 <small>(눌러서 전략별 보기)</small></summary><div style="margin-top:8px"><small>${String(sd.generated_at || "").slice(0, 16).replace("T", " ")} 기준 · 전략별 종료 100건부터 판정</small>` +
         rows.map(([k, v]) => { const name = NAMES[k.split("|")[1]] || k.split("|")[1];
-          return `<div style="margin:6px 0"><span>${name} 종료 <b>${v.n || 0}/100</b>${v.avg_net_r != null ? ` · 평균 ${v.avg_net_r > 0 ? "+" : ""}${v.avg_net_r}R` : ""} · 진행 중 ${v.open || 0}건 ${(v.n || 0) < 100 ? "· 판정 보류" : "· 판정 가능"}</span><div style="height:6px;background:#e5e7eb;border-radius:99px"><div style="height:6px;width:${Math.min(100, v.n || 0)}%;background:#3b82f6;border-radius:99px"></div></div></div>`; }).join("") + "</div>";
+          return `<div style="margin:6px 0"><span>${name} 종료 <b>${v.n || 0}/100</b>${v.avg_net_r != null ? ` · 평균 ${v.avg_net_r > 0 ? "+" : ""}${v.avg_net_r}R` : ""} · 진행 중 ${v.open || 0}건 ${(v.n || 0) < 100 ? "· 판정 보류" : "· 판정 가능"}</span><div style="height:6px;background:#e5e7eb;border-radius:99px"><div style="height:6px;width:${Math.min(100, v.n || 0)}%;background:#3b82f6;border-radius:99px"></div></div></div>`; }).join("") + "</div></details>";
+      }
     } catch (e) {}
   } catch (e) {}
 }
