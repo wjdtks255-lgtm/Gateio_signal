@@ -1676,7 +1676,7 @@ def maybe_send_daily_report(state: Dict[str, Any], tickers: Dict[str, float],
     try:
         import signal_pro
         scanner = signal_pro.scanner_block(state)
-        report = (f"🌅 <b>[코인] 일일 리포트</b> <i>{(now + timedelta(hours=9)).strftime("%m-%d")} KST</i>\n{signal_pro.period_summary_line()}\n\n{report}"
+        report = (f"🌅 <b>[코인] 일일 리포트</b> <i>{(now + timedelta(hours=9)).strftime('%m-%d')} KST</i>\n{signal_pro.period_summary_line()}\n\n{report}"
                   + (f"\n\n{scanner}" if scanner else ""))
         state["scan_agg"] = {"since": now.isoformat(), "runs": 0, "analyzed": 0,
                              "qualified": 0, "funnel": {}, "btc": {}}
