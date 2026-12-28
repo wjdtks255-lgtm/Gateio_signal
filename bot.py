@@ -1744,7 +1744,9 @@ def run_bot() -> None:
     changed_new = identify_new_signals(state, raw_tickers, now, start_time, btc_bias)
 
     stats = sync_stats_from_csv(state)
-    # 슬롯 현황은 신규·종료 카드와 중복이라 변경 때마다 보내지 않는다 (일일 리포트에만 포함)
+    # 슬롯 현황은 포지션 변경(신규·종료·이벤트) 때마다 매번 보낸다 (2026-12-28 강정산 지시로 복원)
+    if changed_positions or changed_new:
+        send_telegram_message(build_slot_status_message(state, tickers, stats))
     maybe_send_daily_report(state, tickers, now, stats)
     save_state(state)
 
