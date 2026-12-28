@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -48,6 +49,9 @@ WORKFLOWS: Dict[str, Optional[int]] = {
     "KR Stock Report to Telegram": None,
 }
 KR_MAX_AGE_MIN = 120  # 평일 장중 주식 현재가 갱신 허용 간격
+# 사이트·데이터 파일은 한 번 실패로 이슈를 만들지 않는다 (raw.githubusercontent 503 등 일시 오류가 잦음).
+# 실패한 것만 이 간격(초)으로 다시 확인해서, 모든 시도가 실패해야 문제로 본다 (= 3회 연속 실패)
+RETRY_WAITS = [int(x) for x in (os.getenv("HEALTH_RETRY_WAITS") or "20,40").split(",") if x.strip()]
 
 
 def http(url: str, method: str = "GET", body: Optional[dict] = None, auth: bool = False,
@@ -93,7 +97,7 @@ def check_workflows() -> List[Dict[str, str]]:
         wid = flows.get(name)
         if wid is None:
             continue
-        runs = gh(f"/actions/workflows/{wid}/runs?per_page=15")["workflow_runs"]
+        runs = gh(f"/actions/workflows/{wid}/runs?per_page=30")["workflow_runs"]
         done = [r for r in runs if r["status"] == "completed" and r["conclusion"] not in ("cancelled", "skipped")]
         if done and done[0]["conclusion"] != "success":
             r = done[0]
@@ -104,7 +108,10 @@ def check_workflows() -> List[Dict[str, str]]:
                                  "detail": f"최근 실행 {r['html_url']} 결과: {r['conclusion']} ({r['created_at']})"})
         if max_age is None:
             continue
-        ok = [r for r in done if r["conclusion"] == "success"]
+        # 마지막 성공은 성공 실행만 따로 조회한다. 최근 실행 목록에서 찾으면, 취소가 많은 워크플로
+        # (AI Team Editor: 실행 16번 중 15번이 다음 실행에 밀려 취소)는 목록이 전부 취소로 차서
+        # 성공을 놓치고 '기록 없음'으로 오판했음 (#323)
+        ok = gh(f"/actions/workflows/{wid}/runs?status=success&per_page=1")["workflow_runs"]
         last = ts(ok[0]["updated_at"]) if ok else None
         if last is None or NOW - last > timedelta(minutes=max_age):
             age = "기록 없음" if last is None else f"{int((NOW - last).total_seconds() // 60)}분 전"
@@ -114,18 +121,40 @@ def check_workflows() -> List[Dict[str, str]]:
     return problems
 
 
+def confirm_failures(items: Dict[str, Any], probe, waits: Optional[List[int]] = None) -> Dict[str, Tuple[Any, str]]:
+    """items 를 probe(값) → (결과, 오류문구) 로 확인. 오류문구가 빈 문자열이면 정상.
+    실패한 것만 waits 간격으로 다시 확인해서, 끝까지 실패한 것만 오류로 남긴다 (단발 일시 오류는 무시)."""
+    res = {k: probe(v) for k, v in items.items()}
+    for w in (RETRY_WAITS if waits is None else waits):
+        bad = [k for k, (_, err) in res.items() if err]
+        if not bad:
+            break
+        print(f"retry in {w}s: {', '.join(bad)}")
+        time.sleep(w)
+        for k in bad:
+            res[k] = probe(items[k])
+    return res
+
+
+def _site(url: str) -> Tuple[Optional[bytes], str]:
+    code, raw = http(url)
+    if code != 200 or b"<html" not in raw[:3000].lower():
+        return None, f"HTTP {code}"
+    return raw, ""
+
+
 def check_sites() -> List[Dict[str, str]]:
     problems = []
-    for name, url in SITES.items():
-        code, raw = http(url)
-        if code != 200 or b"<html" not in raw[:3000].lower():
+    tries = 1 + len(RETRY_WAITS)
+    for name, (_, err) in confirm_failures(SITES, _site).items():
+        if err:
             problems.append({"key": f"site:{name}", "title": f"사이트 '{name}' 접속 오류",
-                             "detail": f"{url} → HTTP {code}"})
+                             "detail": f"{SITES[name]} → {err} ({tries}회 연속 실패)"})
     return problems
 
 
 def _json(url: str) -> Tuple[Optional[Any], str]:
-    code, raw = http(f"{url}?t={int(NOW.timestamp())}")
+    code, raw = http(f"{url}?t={int(time.time())}")
     if code != 200:
         return None, f"HTTP {code}"
     try:
@@ -142,13 +171,14 @@ def check_data() -> List[Dict[str, str]]:
         "주식 signals.json": f"{RAW}/{urllib.parse.quote(KR_BRANCH, safe='')}/kr_stock/signals.json",
     }
     data = {}
-    for name, url in files.items():
-        d, err = _json(url)
+    tries = 1 + len(RETRY_WAITS)
+    for name, (d, err) in confirm_failures(files, _json).items():
         data[name] = d
-        if d is None:
-            problems.append({"key": f"data:{name}", "title": f"데이터 파일 오류: {name}", "detail": f"{url} → {err}"})
+        if err:
+            problems.append({"key": f"data:{name}", "title": f"데이터 파일 오류: {name}",
+                             "detail": f"{files[name]} → {err} ({tries}회 연속 실패)"})
     kr = data.get("주식 signals.json")
-    if isinstance(kr, dict) and kr.get("active") and in_market_hours():
+    if isinstance(kr, dict) and kr.get("active") and in_market_hours() and not kr_holiday():
         checks = []
         for s in kr["active"]:
             try:
@@ -166,6 +196,18 @@ def check_data() -> List[Dict[str, str]]:
             problems.append({"key": "data-stale:team", "title": "AI팀 데이터가 12시간 넘게 그대로",
                              "detail": f"generated_at {team['generated_at']}"})
     return problems
+
+
+def kr_holiday() -> bool:
+    """오늘(KST)이 KRX 휴장일인지 (주식 브랜치의 kr_stock/holidays.json). 12/25 성탄절에 '갱신 멈춤' 오탐 4건.
+    목록을 못 읽으면 False (평일이면 점검을 계속한다)."""
+    url = f"{RAW}/{urllib.parse.quote(KR_BRANCH, safe='')}/kr_stock/holidays.json"
+    d, err = _json(url)
+    if err or not isinstance(d, dict):
+        print(f"holidays.json 읽기 실패: {err}")
+        return False
+    hol = d.get("holidays", d)
+    return isinstance(hol, dict) and NOW.astimezone(KST).strftime("%Y-%m-%d") in hol
 
 
 # ───────────────────────── 보고 ─────────────────────────
