@@ -56,6 +56,57 @@ jobs:
           sort -o files.txt files.txt
           cat files.txt
 
+      # 같은 내용 반복 발송 줄이기 (12/28, 회의방 #145). 종류별 발송 시점은 그대로 두고 아래만 거른다.
+      # (1) 이전 커밋에 이미 있던 리포트 — 강제 푸시·되돌리기로 diff 에 다시 잡혀도 재발송 안 함
+      # (2) 장중 점검(_intraday·_alert) 중 같은 날 앞선 장중 점검과 숫자(가격·등락률·시각)만 다르고 새 줄이 없는 것
+      #     조건 깨짐 알림이 있으면 항상 보냄. 브리핑·시그널·종가·중장기·주간은 거르지 않음. 직접 다시 보내기도 거르지 않음.
+      - name: Skip repeated reports
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          from pathlib import Path
+          before = os.environ.get("BEFORE", "")
+          num = re.compile(r"[+\-]?\d[\d,.]*")
+          def known_before(f):
+              if not before or set(before) == {"0"}:
+                  return False
+              return subprocess.run(["git", "cat-file", "-e", f"{before}:{f}"], capture_output=True).returncode == 0
+          def lines(p):
+              out = set()
+              for s in p.read_text(encoding="utf-8").splitlines():
+                  s = s.strip()
+                  if not s or (s.startswith("#") and "장중 점검" in s):
+                      continue
+                  s = re.sub(r"\s+", " ", num.sub("#", s))
+                  if s.strip("#-*•()%원 :.,"):
+                      out.add(s)
+              return out
+          def repeated(p):
+              if not p.name.endswith(("_intraday.md", "_alert.md")) or "조건 깨짐" in p.read_text(encoding="utf-8"):
+                  return False
+              seen = set()
+              for q in sorted(p.parent.glob("*.md")):
+                  if q.name >= p.name:
+                      break
+                  if q.name.endswith(("_intraday.md", "_alert.md")):
+                      seen |= lines(q)
+              return bool(seen) and not (lines(p) - seen)
+          keep = []
+          for f in [l.strip() for l in open("files.txt", encoding="utf-8") if l.strip()]:
+              p = Path(f)
+              if known_before(f):
+                  print(f"skip (이미 보낸 리포트): {f}")
+              elif p.exists() and repeated(p):
+                  print(f"skip (같은 날 앞선 장중 점검과 숫자만 다름): {f}")
+              else:
+                  keep.append(f)
+          Path("files.txt").write_text("".join(k + "\n" for k in keep), encoding="utf-8")
+          print("보낼 리포트:", keep)
+          PY
+
       - name: Send to Telegram
         env:
           KR_STOCK_TELEGRAM_TOKEN: ${{ secrets.KR_STOCK_TELEGRAM_TOKEN }}
