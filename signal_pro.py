@@ -304,7 +304,7 @@ def weekly_report() -> str:
     if not rows:
         return ""
     s = _summ(rows)
-    lines = [f"🗓️ <b>[코인] 주간 시그널 리포트</b> <i>최근 7일 · {(now + timedelta(hours=9)).strftime("%m-%d")} KST 기준</i>", LINE,
+    lines = [f"🗓️ <b>[코인] 주간 시그널 리포트</b> <i>최근 7일 · {(now + timedelta(hours=9)).strftime('%m-%d')} KST 기준</i>", LINE,
              f"종료 <b>{s['n']:.0f}건</b> · 합계 <code>{s['sum']:+.1f}R</code> · 평균 <code>{s['avg']:+.2f}R</code>",
              f"승률 {s['wr']:.0f}% · PF {s['pf']:.2f}"]
     for label, cond in (("🟢 롱", lambda r: r.get("direction") == "LONG"),
