@@ -596,6 +596,9 @@ html.locked .nickbox .brand{display:block}
 .lg-h .card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;font-size:14px}
 .lg-h .card span{color:var(--muted);font-size:12.5px}
 .lg-h .card button{font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.lg-h .card{flex-wrap:wrap}.lg-stop{display:flex;gap:6px;align-items:center;width:100%;margin-top:8px}
+.lg-stop input{flex:1;min-width:90px;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.lg-stop .on{color:#e5263b;font-weight:800;font-size:12.5px;white-space:nowrap}
 .lg-rk{padding:4px 0}
 .lg-rk div{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:10px 16px;font-size:14px;border-top:1px solid var(--border)}
 .lg-rk div:first-child{border-top:0}
@@ -1852,7 +1855,7 @@ const league = (() => {
   }
   const REASON = {closed: "지금은 정규장 시간이 아니라 주문할 수 없습니다. 평일 09:00~15:30에 주문해 주세요.", no_cash: "현금이 부족합니다.",
     no_stock: "가진 수량보다 많이 팔 수 없습니다.", no_price: "가격을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.", bad_order: "수량을 다시 확인해 주세요.",
-    expired: "로그인이 만료되었습니다. 다시 로그인해 주세요."};
+    expired: "로그인이 만료되었습니다. 다시 로그인해 주세요.", bad_stop: "손절가를 다시 확인해 주세요."};
   const api = b => window.KR ? KR.league(b) : Promise.reject(new Error("no"));
   function picks(){
     const m = new Map();
@@ -1886,10 +1889,10 @@ const league = (() => {
         <div class="lg-msg${msg && msg.startsWith("!") ? " err" : ""}" id="lgmsg">${esc(msg.replace(/^!/, ""))}</div>
       </section>
       <h2>내 보유 종목 <small>${S.hold.length}개</small></h2>
-      <div class="lg-h">${S.hold.length ? S.hold.map(x => { const r = (x.price / x.avg - 1) * 100; return `<div class="card"><div><b>${esc(x.name)}</b> <span>${x.qty}주 · 평균 ${won(x.avg)}원</span><br><span>현재 ${won(x.price)}원 · 평가 ${won(x.price * x.qty)}원 <b class="${tone(r)}">${pct(r)}</b></span></div><button data-sell="${esc(x.code)}" data-q="${x.qty}">팔기</button></div>`; }).join("") : `<div class="card empty" style="padding:16px">아직 가진 종목이 없습니다.</div>`}</div>
+      <div class="lg-h">${S.hold.length ? S.hold.map(x => { const r = (x.price / x.avg - 1) * 100; return `<div class="card"><div><b>${esc(x.name)}</b> <span>${x.qty}주 · 평균 ${won(x.avg)}원</span><br><span>현재 ${won(x.price)}원 · 평가 ${won(x.price * x.qty)}원 <b class="${tone(r)}">${pct(r)}</b></span></div><button data-sell="${esc(x.code)}" data-q="${x.qty}">팔기</button><div class="lg-stop">${x.stop ? `<span class="on">손절가 ${won(x.stop)}원</span>` : `<span>손절가 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="손절가(원)" value="${x.stop || ""}" data-stop-in="${esc(x.code)}"><button data-stop-set="${esc(x.code)}">${x.stop ? "수정" : "설정"}</button>${x.stop ? `<button data-stop-clear="${esc(x.code)}">해제</button>` : ""}</div></div>`; }).join("") : `<div class="card empty" style="padding:16px">아직 가진 종목이 없습니다.</div>`}</div>
       <h2>${mo}월 순위 <small>${S.players}명 참가</small></h2>
       <section class="card lg-rk">${S.rank.length ? S.rank.map((r, n) => `<div class="${r.me ? "me" : ""}"><b>${n < 3 ? ["🥇", "🥈", "🥉"][n] : n + 1}</b><span>${esc(r.nick)}${S.champ && S.champ.nick === r.nick ? CHAMP : ""}${r.me ? " (나)" : ""}</span><span class="rv ${tone(r.ret)}">${pct(r.ret)}<small>${won(r.value)}원</small></span></div>`).join("") : `<div>아직 참가자가 없습니다. 첫 주문을 넣으면 순위에 오릅니다.</div>`}</section>
-      <div class="lg-rule">· 매달 1일 모두 가상 자금 1천만원으로 새로 시작하고, 월말 총자산 수익률로 순위를 매깁니다.<br>· 주문은 평일 정규장(09:00~15:30)에만 되고, 그 순간 현재가로 바로 체결됩니다. 수수료 매수 0.015%, 매도 0.195%(세금 포함)를 뺍니다.<br>· 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙습니다.<br>· 실제 돈이 오가지 않는 모의 투자이며 투자 권유가 아닙니다.</div>`;
+      <div class="lg-rule">· 매달 1일 모두 가상 자금 1천만원으로 새로 시작하고, 월말 총자산 수익률로 순위를 매깁니다.<br>· 주문은 평일 정규장(09:00~15:30)에만 되고, 그 순간 현재가로 바로 체결됩니다. 수수료 매수 0.015%, 매도 0.195%(세금 포함)를 뺍니다.<br>· 보유 종목에 손절가를 설정하면 정규장 중 현재가가 손절가 이하로 내려갈 때 전량 자동 매도됩니다. 확인은 리그·실시간 가격을 확인할 때 이뤄지므로 체결가는 그때 현재가이며, 아무도 페이지를 보지 않으면 매도가 늦어질 수 있습니다.<br>· 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙습니다.<br>· 실제 돈이 오가지 않는 모의 투자이며 투자 권유가 아닙니다.</div>`;
     if (maxQ) $("lgmax").onclick = () => { $("lgqty").value = maxQ; calc(); };
     if ($("lgqty")){ $("lgqty").oninput = calc; if (keepQ && sel && !busy) $("lgqty").value = keepQ; calc(); }
     const fi = $("lgfind");
@@ -1921,8 +1924,11 @@ const league = (() => {
     }
     box.innerHTML = html;
   }
+  function stopMsg(r){
+    if (r && r.stopped && r.stopped.length) msg = r.stopped.map(d => `${d.name} ${d.qty}주가 손절가 ${won(d.stop)}원에 닿아 ${won(d.price)}원에 자동 매도됐습니다.`).join(" ");
+  }
   async function refresh(code){
-    try { const r = await api({op: "state", code: code || sel || undefined}); if (r && r.ok && r.month){ S = r; bad = false; } else if (r && r.reason === "expired"){ msg = "!" + REASON.expired; } else bad = true; }
+    try { const r = await api({op: "state", code: code || sel || undefined}); if (r && r.ok && r.month){ S = r; bad = false; stopMsg(r); } else if (r && r.reason === "expired"){ msg = "!" + REASON.expired; } else bad = true; }
     catch (e) { bad = true; }
     if (TYPE === "league") render();
   }
@@ -1932,15 +1938,29 @@ const league = (() => {
     busy = true; msg = "주문 중…"; render();
     try {
       const r = await api({op, code: sel, qty: q});
-      if (r && r.ok && r.month){ S = r; msg = `${S.quote ? S.quote.n : ""} ${q}주를 ${S.quote ? won(S.quote.p) + "원에 " : ""}${op === "buy" ? "샀습니다" : "팔았습니다"}.`; const i = $("lgqty"); if (i) i.value = ""; }
+      if (r && r.ok && r.month){ S = r; msg = `${S.quote ? S.quote.n : ""} ${q}주를 ${S.quote ? won(S.quote.p) + "원에 " : ""}${op === "buy" ? "샀습니다" : "팔았습니다"}.`; stopMsg(r); const i = $("lgqty"); if (i) i.value = ""; }
       else msg = "!" + (REASON[r && r.reason] || "주문하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
     } catch (e) { msg = "!주문하지 못했습니다. 잠시 뒤 다시 시도해 주세요."; }
+    busy = false; render();
+  }
+  async function setStop(code, price){
+    if (busy) return;
+    busy = true; msg = price ? "손절가 설정 중…" : "손절가 해제 중…"; render();
+    try {
+      const r = await api({op: "stop", code, price});
+      if (r && r.ok && r.month){ S = r; const h = held(code); msg = price ? `${h ? h.name : ""} 손절가를 ${won(price)}원으로 설정했습니다. 정규장 중 현재가가 이 가격 이하가 되면 전량 자동 매도됩니다.` : "손절가를 해제했습니다."; stopMsg(r); }
+      else msg = "!" + (REASON[r && r.reason] || "손절가를 바꾸지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+    } catch (e) { msg = "!손절가를 바꾸지 못했습니다. 잠시 뒤 다시 시도해 주세요."; }
     busy = false; render();
   }
   document.addEventListener("click", e => { if (!e.target.closest(".lg-find")){ const b = $("lgsr"); if (b) b.innerHTML = ""; } });
   $("lgbody").addEventListener("click", e => {
     const pk = e.target.closest("[data-pick]");
     if (pk){ pick(pk.dataset.pick, pk.dataset.n); return; }
+    const ss = e.target.closest("[data-stop-set]"), sc = e.target.closest("[data-stop-clear]");
+    if (ss){ const i = document.querySelector(`[data-stop-in="${ss.dataset.stopSet}"]`), v = Math.floor(Number(i && i.value));
+      if (!(v > 0)){ msg = "!손절가를 입력해 주세요."; render(); return; } setStop(ss.dataset.stopSet, v); return; }
+    if (sc){ setStop(sc.dataset.stopClear, 0); return; }
     const c = e.target.closest("[data-code]"), s = e.target.closest("[data-sell]");
     if (c){ sel = c.dataset.code; msg = ""; if (S) S.quote = null; render(); refresh(sel); }
     if (s){ sel = s.dataset.sell; msg = ""; if (S) S.quote = null; render(); $("lgqty").value = s.dataset.q; refresh(sel).then(() => { const i = $("lgqty"); if (i){ i.value = s.dataset.q; calc(); } }); }

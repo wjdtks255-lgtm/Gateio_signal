@@ -28,7 +28,8 @@
  *  - 메시지 지우기: chat 시트에서 그 줄을 지운다(5분 안에 모든 화면에서 사라진다).
  *  - 접속: 웹·앱을 열어 둔 사람은 '접속 중'으로 표시된다(닫으면 약 1분 뒤 미접속).
  * 가상 투자 리그(league 시트): 매달 1천만원으로 시작해 장중(정규장)에만 사고판다. 가격은 네이버 시세를 서버가 직접 읽는다.
- *  - league: 시각, 계정 ID, 닉네임, 월, 종목코드, 종목명, 구분(매수/매도), 수량, 가격, 금액(매수 수수료 0.015%, 매도 수수료+세금 0.195% 반영)
+ *  - league: 시각, 계정 ID, 닉네임, 월, 종목코드, 종목명, 구분(매수/매도/손절), 수량, 가격, 금액(매수 수수료 0.015%, 매도 수수료+세금 0.195% 반영)
+ *  - league_stop: 계정 ID, 월, 종목코드, 손절가, 설정 시각 (보유 종목 손절가. 정규장 중 현재가가 손절가 이하가 되면 전량 손절 매도)
  *  - 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙는다. 이 기능 때문에 새 버전 배포 때 '외부 서비스 연결' 권한을 허용해야 한다.
  * 응원 AI: 회원이 응원하는 AI 분석가(chart·flow·news·value·risk)를 accounts '응원 AI' 칸에 둔다.
  * 회원 탈퇴: 본인이 비밀번호를 확인하면 계정·로그인 기록·보낸 채팅과 1:1 대화가 지워지고, 접속 기록의 닉네임은 '탈퇴 회원'으로 바뀐다.
@@ -339,6 +340,7 @@ function index_() {
 }
 // 공개 시세: 페이지가 장중에 시그널 종목 현재가와 지수를 30초마다 받아 간다 (로그인 불필요, 최대 30종목)
 function px_(req) {
+  try { runStops_(); } catch (err) {}   // 장중 실시간 가격 확인 때마다 손절도 함께 확인한다(25초에 한 번만 실제로 돈다)
   const codes = (Array.isArray(req.codes) ? req.codes : []).map(String).filter(c => /^[0-9A-Z]{6}$/.test(c)).slice(0, 30);
   return { ok: true, at: Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"), s: codes.length ? prices_(codes) : {}, i: index_() };
 }
@@ -383,11 +385,74 @@ function champ_(rows, month) {
   return c;
 }
 function champId_() { const c = champ_(null, month_()); return c ? c.id : ""; }
+// ───────── 가상 리그 손절가 ─────────
+const stopSheet_ = () => sheet_("league_stop", ["계정 ID", "월", "종목코드", "손절가", "설정 시각"]);
+// 이번 달 손절 설정 목록 [{id, code, price}]
+function stops_(month) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("league_stop");
+  if (!sh) return [];
+  return sh.getDataRange().getValues().slice(1)
+    .filter(r => r[0] && txt_(r[1]) === month && Number(r[3]) > 0)
+    .map(r => ({ id: String(r[0]), code: txt_(r[2]), price: Number(r[3]) }));
+}
+// 손절 설정 저장(price 가 0 이면 해제). 잠근 상태에서 부른다.
+function setStop_(id, month, code, price) {
+  const sh = stopSheet_(), rows = sh.getDataRange().getValues();
+  const k = rows.findIndex((r, i) => i > 0 && String(r[0]) === id && txt_(r[1]) === month && txt_(r[2]) === code);
+  if (!(price > 0)) { if (k > 0) sh.deleteRow(k + 1); return; }
+  if (k > 0) sh.getRange(k + 1, 4, 1, 2).setValues([[price, new Date()]]);
+  else sh.appendRow([id, "'" + month, "'" + code, price, new Date()]);
+}
+// 손절 확인·실행: 정규장 중 현재가가 손절가 이하인 보유 종목을 전량 가상 매도한다.
+// 서버 타이머가 없어 리그 조회와 실시간 가격 확인(px) 때 돈다. 25초에 한 번만 실제로 확인한다.
+// 반환: 이번에 실행된 손절 [{id, name, qty, price, stop}]
+function runStops_(force) {
+  const cache = CacheService.getScriptCache();
+  if (!force && cache.get("stop_chk")) return [];
+  cache.put("stop_chk", "1", 25);
+  const month = month_(), list = stops_(month);
+  if (!list.length) return [];
+  const px = prices_([...new Set(list.map(x => x.code))]);
+  const hit = list.filter(x => px[x.code] && px[x.code].o && px[x.code].p <= x.price);
+  if (!hit.length) return [];
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = leagueSheet_(), rows = sh.getDataRange().getValues().slice(1), book = book_(rows, month), done = [];
+    hit.forEach(x => {
+      const u = book[x.id], pos = u && u.pos[x.code];
+      setStop_(x.id, month, x.code, 0);   // 실행했거나 보유가 없으면 설정은 지운다
+      if (!pos || !(pos.q > 0)) return;
+      const p = px[x.code].p, amt = Math.round(pos.q * p * (1 - SELL_FEE));
+      sh.appendRow([new Date(), x.id, u.nick, "'" + month, "'" + x.code, px[x.code].n, "손절", pos.q, p, amt]);
+      done.push({ id: x.id, name: px[x.code].n, qty: pos.q, price: p, stop: x.price });
+      cache.put("stop_msg_" + x.id, JSON.stringify(done.filter(d => d.id === x.id)), 86400);
+    });
+    return done;
+  } finally {
+    lock.releaseLock();
+  }
+}
 function league_(req) {
   const cache = CacheService.getScriptCache();
   const me = who_(cache, req.token);
   if (!me) return { ok: false, reason: "expired" };
   const sh = leagueSheet_(), month = month_();
+  let stopped = [];
+  try { stopped = runStops_(true).filter(d => d.id === me.id); } catch (err) {}
+  if (req.op === "stop") {
+    const code = String(req.code || ""), price = Math.floor(Number(req.price || 0));
+    if (!/^[0-9A-Z]{6}$/.test(code) || price < 0 || price > 1e9) return { ok: false, reason: "bad_stop" };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const u = book_(sh.getDataRange().getValues().slice(1), month)[me.id];
+      if (price > 0 && (!u || !u.pos[code])) return { ok: false, reason: "no_stock" };
+      setStop_(me.id, month, code, price);
+    } finally {
+      lock.releaseLock();
+    }
+  }
   if (req.op === "buy" || req.op === "sell") {
     const code = String(req.code || ""), q = Math.floor(Number(req.qty || 0));
     if (!/^[0-9A-Z]{6}$/.test(code) || !(q > 0) || q > 1e7) return { ok: false, reason: "bad_order" };
@@ -405,6 +470,7 @@ function league_(req) {
       } else {
         if (!u.pos[code] || u.pos[code].q < q) return { ok: false, reason: "no_stock" };
         sh.appendRow([new Date(), me.id, me.nick, "'" + month, "'" + code, px.n, "매도", q, px.p, Math.round(q * px.p * (1 - SELL_FEE))]);
+        if (q >= u.pos[code].q) setStop_(me.id, month, code, 0);   // 전량 팔면 손절 설정도 해제
       }
     } finally {
       lock.releaseLock();
@@ -414,11 +480,18 @@ function league_(req) {
   const rank = ranking_(book_(rows, month));
   const k = rank.findIndex(r => r.id === me.id);
   const mine = k >= 0 ? rank[k] : { cash: LEAGUE_CASH, value: LEAGUE_CASH, ret: 0, hold: [], trades: 0 };
+  const myStops = {};
+  stops_(month).forEach(x => { if (x.id === me.id) myStops[x.code] = x.price; });
+  mine.hold.forEach(h => { h.stop = myStops[h.code] || 0; });
+  if (!stopped.length) {   // 다른 화면의 가격 확인으로 실행된 손절 안내를 한 번 보여 준다
+    const notice = cache.get("stop_msg_" + me.id);
+    if (notice) { stopped = JSON.parse(notice); cache.remove("stop_msg_" + me.id); }
+  }
   let quote = null;
   if (req.code && /^[0-9A-Z]{6}$/.test(String(req.code))) quote = prices_([String(req.code)])[String(req.code)] || null;
   return {
     ok: true, month: month, start: LEAGUE_CASH, cash: mine.cash, value: mine.value, ret: mine.ret, hold: mine.hold, trades: mine.trades,
-    myRank: k + 1, players: rank.length, quote: quote, champ: champ_(rows, month),
+    myRank: k + 1, players: rank.length, quote: quote, champ: champ_(rows, month), stopped: stopped,
     rank: rank.slice(0, 50).map(r => ({ nick: r.nick, ret: r.ret, value: r.value, trades: r.trades, me: r.id === me.id })),
   };
 }
@@ -617,6 +690,8 @@ function doPost(e) {
       // 접속 기록의 닉네임
       const lg = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("league");
       if (lg) { const lv = lg.getDataRange().getValues(); for (let k = lv.length - 1; k >= 1; k--) if (String(lv[k][1]) === id) lg.deleteRow(k + 1); }
+      const ls = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("league_stop");
+      if (ls) { const sv = ls.getDataRange().getValues(); for (let k = sv.length - 1; k >= 1; k--) if (String(sv[k][0]) === id) ls.deleteRow(k + 1); }
       const vs = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("visits");
       if (vs) {
         const vv = vs.getDataRange().getValues();
