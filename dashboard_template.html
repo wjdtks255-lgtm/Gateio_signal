@@ -511,6 +511,8 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
     <div class="seg" id="period"><button data-v="1">24시간</button><button data-v="7">7일</button><button data-v="30" class="on">30일</button><button data-v="0">전체</button></div>
     <span class="muted" style="font-size:12px" id="updated"></span>
   </div>
+  <div class="warnbox" id="approveWarn" hidden></div>
+  <div class="card" id="shadowCard" hidden><h2>섀도 판정까지 <span class="sub" id="shadowSub"></span></h2><div id="shadowBody"></div><div class="note">기록 전용 섀도 · 전략·변형별 종료 100건부터 판정해요. 100건 미만 평균은 판정 보류예요.</div></div>
 
   <!-- 자동매매 -->
   <section class="view on" id="v-auto">
@@ -1579,7 +1581,10 @@ function renderLab() {
 
 // ── 전체 렌더 ──
 function render() {
-  $("updated").textContent = "기록 " + kTime(DATA.generated) + " 기준";
+  const _m = Math.max(0, Math.round((Date.now() - new Date(DATA.generated).getTime()) / 60000));
+  $("updated").textContent = "데이터 기준 " + kTime(DATA.generated) + " · " + (_m < 1 ? "방금" : _m + "분 전");
+  $("updated").style.color = _m > 10 ? "var(--warn)" : "";
+  $("updated").style.fontWeight = _m > 10 ? "700" : "";
   if (tab === "auto") renderAuto(); else if (tab === "signal") renderSignal(); else renderLab();
   setLive();
 }
@@ -1638,6 +1643,38 @@ async function pollData(force) {
     if (d && d.generated && (force || d.generated > DATA.generated)) { DATA = d; render(); }
   } catch (_) {}
 }
+
+
+// ── 성적표·섀도 진행률 (표시만) ──
+const SHADOW_NAMES = {vwap_breakout:"코인 VWAP 돌파 확인", rsi50:"코인 RSI 50선·과매도", macd_rsi:"주식 MACD×RSI", prev_high_breakout:"주식 전고점 돌파", prev_high_retest:"주식 돌파 재시험", stock_rsi_oversold:"주식 RSI 과매도", stock_rsi_oversold_regime:"주식 RSI 과매도(국면)", stock_base_pullback:"주식 기준봉 눌림", stock_slow_macd:"주식 느린 MACD", stock_obv_new_high:"주식 OBV 신고치"};
+async function loadScoreShadow() {
+  try {
+    const d = await fetch(REPO_RAW + "team/scorecard.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+    const ap = ((d.crypto || {}).by_ai_verdict || {}).APPROVE, mt = (d.crypto || {}).matched_pairs || {};
+    if (ap && ap.n) {
+      const ci = mt.ci95_r || mt.ci95;
+      $("approveWarn").hidden = false;
+      $("approveWarn").innerHTML = `⚠️ AI 승인 <b>${ap.n}건</b> 평균 <b>${fR(ap.avg_r)}</b>${ap.avg_r < 0 ? " (본전 아래)" : ""} · 확정 판정은 아니에요${ci ? ` (매칭 차이 신뢰구간 ${fR(ci[0])}~${fR(ci[1])}, 0 포함)` : ""}. 운영 규칙은 바꾸지 않고 새 표본으로 검증 중이에요.`;
+    }
+  } catch (_) {}
+  try {
+    const d = await fetch(REPO_RAW + "team/shadow_scorecard.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+    const rows = Object.entries(d.by_strategy_variant || {});
+    if (!rows.length) return;
+    const agg = {};
+    for (const [k, v] of rows) {
+      const p = k.split("|"), strat = p[p.length - 2], cohort = p[0] === "crypto" ? " 코호트 " + p[1] : "";
+      const name = (SHADOW_NAMES[strat] || strat) + cohort;
+      const a = agg[name] || (agg[name] = { n: 0, open: 0, sum: 0 });
+      if (p[p.length - 1] === "base") { a.n = v.n || 0; a.open = v.open || 0; a.avg = v.avg_net_r; }
+    }
+    $("shadowSub").textContent = "기준 청산(base) · 열린 포지션 " + (d.open_positions || 0) + "건 · " + String(d.generated_at || "").slice(0, 16).replace("T", " ");
+    $("shadowBody").innerHTML = Object.entries(agg).sort((x, y) => y[1].n - x[1].n).map(([name, a]) =>
+      `<div class="exp"><div class="h">${esc(name)}<span class="sp"></span>${a.n >= 100 ? '<span class="pill pos">판정 가능</span>' : '<span class="pill">판정 보류</span>'}</div><div class="bar"><i style="width:${Math.min(100, a.n)}%"></i></div><div class="m"><span>종료 <b>${a.n}/100</b>${a.avg != null ? ` · 평균 ${fR(a.avg)}` : ""} · 진행 중 ${a.open}건</span></div></div>`).join("");
+    $("shadowCard").hidden = false;
+  } catch (_) {}
+}
+loadScoreShadow();
 
 // ── 조작 ──
 function seg(id, cb, key) {
