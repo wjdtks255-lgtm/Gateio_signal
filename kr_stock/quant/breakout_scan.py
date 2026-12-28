@@ -145,6 +145,13 @@ def main():
             sys.exit(f"캐시에 {day} 없음")
         today = day
     else:
+        # 전날 시세는 KRX가 다음 날 아침에 공개한다: 캐시에 없으면 build.py 로 먼저 덧붙인다
+        import subprocess
+        try:
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build.py")],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+        except Exception:
+            pass
         days, hist = load()
         import datetime, zoneinfo
         today = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Seoul")).strftime("%Y%m%d")
