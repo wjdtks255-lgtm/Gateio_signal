@@ -639,7 +639,7 @@ html.locked .nickbox .brand{display:block}
 
   <section class="card" id="scoresummary" hidden aria-label="시그널 성적표 요약">
     <div class="mk-h"><b>시그널 성적표 요약</b><small id="scoresummaryat"></small></div>
-    <p id="scoresummarybody" style="margin:6px 0 0"></p>
+    <p id="scoresummarybody" style="margin:6px 0 0"></p><div id="scoreprogress"></div><div id="shadowprogress"></div>
     <div class="links"><a href="https://signal-scoreboard-wjdtks255-lgtm.vercel.app" target="_blank" rel="noopener">자세한 성적표 보기 ›</a></div>
   </section>
 
@@ -1890,7 +1890,7 @@ const league = (() => {
         <div class="lg-msg${msg && msg.startsWith("!") ? " err" : ""}" id="lgmsg">${esc(msg.replace(/^!/, ""))}</div>
       </section>
       <h2>내 보유 종목 <small>${S.hold.length}개</small></h2>
-      <div class="lg-h">${S.hold.length ? S.hold.map(x => { const r = (x.price / x.avg - 1) * 100; return `<div class="card"><div><b>${esc(x.name)}</b> <span>${x.qty}주 · 평균 ${won(x.avg)}원</span><br><span>현재 ${won(x.price)}원 · 평가 ${won(x.price * x.qty)}원 <b class="${tone(r)}">${pct(r)}</b></span></div><button data-sell="${esc(x.code)}" data-q="${x.qty}">팔기</button><div class="lg-stop">${x.stop ? `<span class="on">손절가 ${won(x.stop)}원</span>` : `<span>손절가 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="손절가(원)" value="${x.stop || ""}" data-stop-in="${esc(x.code)}"><button data-stop-set="${esc(x.code)}">${x.stop ? "수정" : "설정"}</button>${x.stop ? `<button data-stop-clear="${esc(x.code)}">해제</button>` : ""}</div><div class="lg-stop">${x.target ? `<span class="on-t">예약 매도가 ${won(x.target)}원</span>` : `<span>예약 매도 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="예약 매도가(원)" value="${x.target || ""}" data-target-in="${esc(x.code)}"><button data-target-set="${esc(x.code)}">${x.target ? "수정" : "설정"}</button>${x.target ? `<button data-target-clear="${esc(x.code)}">해제</button>` : ""}</div></div>`; }).join("") : `<div class="card empty" style="padding:16px">아직 가진 종목이 없습니다.</div>`}</div>
+      <div class="lg-rule" style="margin:0 0 8px">⚠️ 손절·예약매도는 이 페이지를 볼 때(리그·실시간 가격 확인 때)만 확인돼요. 아무도 페이지를 보지 않으면 매도가 늦어질 수 있어요.</div><div class="lg-h">${S.hold.length ? S.hold.map(x => { const r = (x.price / x.avg - 1) * 100; return `<div class="card"><div><b>${esc(x.name)}</b> <span>${x.qty}주 · 평균 ${won(x.avg)}원</span><br><span>현재 ${won(x.price)}원 · 평가 ${won(x.price * x.qty)}원 <b class="${tone(r)}">${pct(r)}</b></span></div><button data-sell="${esc(x.code)}" data-q="${x.qty}">팔기</button><div class="lg-stop">${x.stop ? `<span class="on">손절가 ${won(x.stop)}원</span>` : `<span>손절가 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="손절가(원)" value="${x.stop || ""}" data-stop-in="${esc(x.code)}"><button data-stop-set="${esc(x.code)}">${x.stop ? "수정" : "설정"}</button>${x.stop ? `<button data-stop-clear="${esc(x.code)}">해제</button>` : ""}</div><div class="lg-stop">${x.target ? `<span class="on-t">예약 매도가 ${won(x.target)}원</span>` : `<span>예약 매도 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="예약 매도가(원)" value="${x.target || ""}" data-target-in="${esc(x.code)}"><button data-target-set="${esc(x.code)}">${x.target ? "수정" : "설정"}</button>${x.target ? `<button data-target-clear="${esc(x.code)}">해제</button>` : ""}</div></div>`; }).join("") : `<div class="card empty" style="padding:16px">아직 가진 종목이 없습니다.</div>`}</div>
       <h2>${mo}월 순위 <small>${S.players}명 참가</small></h2>
       <section class="card lg-rk">${S.rank.length ? S.rank.map((r, n) => `<div class="${r.me ? "me" : ""}"><b>${n < 3 ? ["🥇", "🥈", "🥉"][n] : n + 1}</b><span>${esc(r.nick)}${S.champ && S.champ.nick === r.nick ? CHAMP : ""}${r.me ? " (나)" : ""}</span><span class="rv ${tone(r.ret)}">${pct(r.ret)}<small>${won(r.value)}원</small></span></div>`).join("") : `<div>아직 참가자가 없습니다. 첫 주문을 넣으면 순위에 오릅니다.</div>`}</section>
       <div class="lg-rule">· 매달 1일 모두 가상 자금 1천만원으로 새로 시작하고, 월말 총자산 수익률로 순위를 매깁니다.<br>· 주문은 평일 정규장(09:00~15:30)에만 되고, 그 순간 현재가로 바로 체결됩니다. 수수료 매수 0.015%, 매도 0.195%(세금 포함)를 뺍니다.<br>· 보유 종목에 손절가를 설정하면 정규장 중 현재가가 손절가 이하로 내려갈 때, 예약 매도가를 설정하면 현재가가 그 가격 이상으로 오를 때 전량 자동 매도됩니다. 둘 다 설정하면 먼저 닿는 쪽이 실행되고 두 설정 모두 해제됩니다. 확인은 리그·실시간 가격을 확인할 때 이뤄지므로 체결가는 그때 현재가이며, 아무도 페이지를 보지 않으면 매도가 늦어질 수 있습니다.<br>· 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙습니다.<br>· 실제 돈이 오가지 않는 모의 투자이며 투자 권유가 아닙니다.</div>`;
@@ -1953,10 +1953,10 @@ const league = (() => {
     try {
       const r = await api({op: kind, code, price});
       if (r && r.ok && r.month){ S = r; const h = held(code);
-        msg = price ? `${h ? h.name : ""} ${label}를 ${won(price)}원으로 설정했습니다. 정규장 중 현재가가 이 가격 ${kind === "target" ? "이상이" : "이하가"} 되면 전량 자동 매도됩니다.` : label + "를 해제했습니다.";
+        msg = price ? `${h ? h.name : ""} ${label}를 ${won(price)}원으로 설정했습니다 (${new Date().toLocaleTimeString("ko-KR", {hour: "2-digit", minute: "2-digit"})} 저장). 정규장 중 현재가가 이 가격 ${kind === "target" ? "이상이" : "이하가"} 되면 전량 자동 매도됩니다.` : label + "를 해제했습니다.";
         stopMsg(r); }
-      else msg = "!" + (REASON[r && r.reason] || label + "를 바꾸지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
-    } catch (e) { msg = "!" + label + "를 바꾸지 못했습니다. 잠시 뒤 다시 시도해 주세요."; }
+      else msg = "!" + (REASON[r && r.reason] || label + "를 바꾸지 못했습니다. 서버 업데이트(Apps Script 재배포)가 안 됐으면 저장이 안 돼요. 배포 후 다시 시도해 주세요.");
+    } catch (e) { msg = "!" + label + "를 바꾸지 못했습니다. 서버 업데이트(Apps Script 재배포)가 안 됐으면 저장이 안 돼요. 배포 후 다시 시도해 주세요."; }
     busy = false; render();
   }
   document.addEventListener("click", e => { if (!e.target.closest(".lg-find")){ const b = $("lgsr"); if (b) b.innerHTML = ""; } });
@@ -2437,16 +2437,28 @@ async function loadScoreSummary(){
     const d = await r.json();
     const by = (d.kr_stock || {}).by_type || {};
     const n = Object.values(by).reduce((t, v) => t + (v.n || 0), 0);
-    $("scoresummarybody").textContent = `종료 표본 ${n}건 · ${n < 100 ? "표본 100건 미만이라 판정 보류" : "판정 가능 표본"}`;
+    $("scoresummarybody").innerHTML = `종료 표본 <b>${n}/100건</b> ${n < 100 ? '<span class="pill warn">판정 보류</span>' : '<span class="pill">판정 가능</span>'}`;
+    $("scoreprogress").innerHTML = `<div style="height:8px;background:#e5e7eb;border-radius:99px;margin:8px 0"><div style="height:8px;width:${Math.min(100, n)}%;background:#f59e0b;border-radius:99px"></div></div>`;
     $("scoresummaryat").textContent = (d.generated_at || "").slice(0, 16).replace("T", " ");
     $("scoresummary").hidden = false;
+    try {
+      const sd = await fetch(`https://raw.githubusercontent.com/${REPO}/main/team/shadow_scorecard.json?t=` + Date.now(), {cache: "no-store"}).then(r => r.json());
+      const NAMES = {macd_rsi:"MACD×RSI", prev_high_breakout:"전고점 돌파", prev_high_retest:"돌파 재시험", stock_rsi_oversold:"RSI 과매도", stock_rsi_oversold_regime:"RSI 과매도(국면)", stock_base_pullback:"기준봉 눌림", stock_slow_macd:"느린 MACD", stock_obv_new_high:"OBV 신고치"};
+      const rows = Object.entries(sd.by_strategy_variant || {}).filter(([k]) => k.startsWith("kr_stock|") && k.endsWith("|base"));
+      if (rows.length) $("shadowprogress").innerHTML = `<div style="margin-top:10px"><b>섀도 판정까지</b> <small>${String(sd.generated_at || "").slice(0, 16).replace("T", " ")} 기준 · 전략별 종료 100건부터 판정</small>` +
+        rows.map(([k, v]) => { const name = NAMES[k.split("|")[1]] || k.split("|")[1];
+          return `<div style="margin:6px 0"><span>${name} 종료 <b>${v.n || 0}/100</b>${v.avg_net_r != null ? ` · 평균 ${v.avg_net_r > 0 ? "+" : ""}${v.avg_net_r}R` : ""} · 진행 중 ${v.open || 0}건 ${(v.n || 0) < 100 ? "· 판정 보류" : "· 판정 가능"}</span><div style="height:6px;background:#e5e7eb;border-radius:99px"><div style="height:6px;width:${Math.min(100, v.n || 0)}%;background:#3b82f6;border-radius:99px"></div></div></div>`; }).join("") + "</div>";
+    } catch (e) {}
   } catch (e) {}
 }
 loadScoreSummary();
 load().then(d => {
   ROWS = [...(d.active || []).map(s => normalize(s, false)), ...(d.closed || []).map(s => normalize(s, true))];
   const lc = (d.active || []).map(s => (s.last_check || "").slice(0, 16)).sort().pop();
-  $("updated").textContent = lc ? `가격 기준 ${lc.slice(5).replace("-", "/")}` : `기록 ${ROWS.length}건`;
+  if (lc){ const _m = Math.max(0, Math.round((Date.now() - new Date(lc.replace(" ", "T") + ":00+09:00")) / 60000));
+    $("updated").textContent = `데이터 기준 ${lc.slice(5).replace("-", "/")} · ${_m < 1 ? "방금" : _m + "분 전"}`;
+    $("updated").style.color = _m > 10 ? "#b45309" : ""; $("updated").style.fontWeight = _m > 10 ? "700" : "";
+  } else $("updated").textContent = `기록 ${ROWS.length}건`;
   renderTypes(); renderAll();
   live.start();
   (async () => {

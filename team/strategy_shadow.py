@@ -620,12 +620,31 @@ def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
                        if cohort else
                        f"{row['market']}|{row['strategy']}|{row['variant']}")
                 groups.setdefault(key, []).append(float(row["net_r"]))
+    # 종료가 0건인 전략·변형도 진행률이 보이게 전부 씨앗으로 넣는다.
+    for cohort in ("A", "B"):
+        for strategy in ("vwap_breakout", "rsi50"):
+            for variant in VARIANTS:
+                groups.setdefault(f"crypto|{cohort}|{strategy}|{variant}", [])
+    for strategy in ("macd_rsi", "prev_high_breakout", "prev_high_retest",
+                     "stock_rsi_oversold", "stock_rsi_oversold_regime",
+                     "stock_base_pullback", "stock_slow_macd",
+                     "stock_obv_new_high"):
+        for variant in STRATEGY_VARIANTS.get(strategy, tuple(VARIANTS)):
+            groups.setdefault(f"kr_stock|{strategy}|{variant}", [])
+    open_counts: Dict[str, int] = {}
+    for pos in state.get("open", {}).values():
+        cohort = pos.get("cohort") or ("A" if pos.get("market") == "crypto" else "")
+        key = (f"{pos['market']}|{cohort}|{pos['strategy']}|{pos['variant']}"
+               if cohort else
+               f"{pos['market']}|{pos['strategy']}|{pos['variant']}")
+        open_counts[key] = open_counts.get(key, 0) + 1
     summary = {}
     for key, rs in sorted(groups.items()):
         wins = [r for r in rs if r > 0]
         losses = [r for r in rs if r <= 0]
         summary[key] = {
             "n": len(rs),
+            "open": open_counts.get(key, 0),
             "judgeable": len(rs) >= MIN_SAMPLE,
             "win_rate": round(len(wins) / len(rs), 4) if rs else None,
             "avg_net_r": round(sum(rs) / len(rs), 4) if rs else None,
