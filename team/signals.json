@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-29T23:40:12+09:00",
+ "generated_at": "2026-12-30T00:22:55+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,152 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 5,
+  "crypto": 7,
   "kr_stock": 8
  },
  "signals": [
+  {
+   "id": "crypto-HOOD_USDT-2026-12-29T15:15:41.298576+00:00",
+   "market": "crypto",
+   "symbol": "HOOD_USDT",
+   "name": "HOOD",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 83,
+   "similar_cases": {
+    "n": 51,
+    "win_rate": 0.392,
+    "avg_r": -0.142,
+    "basis": "v6"
+   },
+   "rule_score": 5,
+   "rule_score_max": 6,
+   "entry": 73.71,
+   "stop": 74.2541,
+   "targets": [
+    73.0298,
+    72.3497,
+    71.4428
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 23.2 (+1)",
+    "거래량 급증 3.49배 (+2)",
+    "1H EMA20 기울기 -0.29% (+1)",
+    "15M 캔들 몸통 0.55 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 76
+   },
+   "dissent": "최근 숏 전략의 승률이 45.9%로 저조하고 수익성 지표도 열세입니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "최근 숏 전략의 승률과 수익팩터(PF)가 부진하여 진입을 보류합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 23으로 추세 약하고, 동일 방향 전략 수익률(PF 0.97)이 부진하여 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "최근 숏 전략의 승률이 45.9%로 저조하고 수익성 지표도 열세입니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 59,
+     "reason": "과거 981건 학습: 이길 확률 59% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-29T15:15:41.298576+00:00"
+  },
+  {
+   "id": "crypto-CC_USDT-2026-12-29T15:15:41.298576+00:00",
+   "market": "crypto",
+   "symbol": "CC_USDT",
+   "name": "CC",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 50,
+   "similar_cases": {
+    "n": 63,
+    "win_rate": 0.365,
+    "avg_r": -0.271,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 0.0945,
+   "stop": 0.092,
+   "targets": [
+    0.0977,
+    0.1009,
+    0.1051
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 24.4 (+1)",
+    "1H EMA20 기울기 +2.45% (+1)",
+    "15M 캔들 몸통 0.74 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 78
+   },
+   "dissent": "과거 동일 방향 승률이 42%로 낮고 PF가 0.8 미만으로 손실 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동방향 전략의 승률이 낮고 수익 창출력이 부족하여 진입을 보류합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "최근 롱 전략 성과가 부진하고 거래량 증가가 미미하여 추격매매 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 90,
+     "reason": "과거 동일 방향 승률이 42%로 낮고 PF가 0.8 미만으로 손실 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 43,
+     "reason": "과거 981건 학습: 이길 확률 43% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-29T15:15:41.298576+00:00"
+  },
   {
    "id": "kr_stock-009830-2026-12-29",
    "market": "kr_stock",
@@ -301,7 +443,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.1568,
-   "stop": 0.1521,
+   "stop": 0.1517,
    "targets": [
     0.1498,
     0.1427,
@@ -372,7 +514,7 @@
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 817.24,
-   "stop": 819.8051,
+   "stop": 824.0919,
    "targets": [
     835.5097,
     853.7793,
@@ -442,7 +584,7 @@
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 6.98,
-   "stop": 7.0121,
+   "stop": 7.3009,
    "targets": [
     7.3009,
     7.6219,
@@ -489,7 +631,7 @@
    "status": "active",
    "progress": {
     "tp1": true,
-    "tp2": false
+    "tp2": true
    },
    "source": "bot.py",
    "strategy_version": 6,
