@@ -118,6 +118,15 @@ def signal_charts(old_charts):
         for s in sig.get(k, []):
             if s.get("code"):
                 codes[s["code"]] = s.get("market") or ""
+    # 리그 보유종목 차트용: 시가총액 순 stocks.json 상위 100종목도 함께 수집한다.
+    # (삼성바이오로직스처럼 시그널에 없는 보유종목이 market.json에 없어 차트가 안 떴다)
+    try:
+        stocks = json.load(open(os.path.join(HERE, "stocks.json"), encoding="utf-8"))
+        for x in (stocks.get("list") or [])[:100]:
+            if x and x[0] and x[0] not in codes:
+                codes[x[0]] = "KOSDAQ" if len(x) > 2 and x[2] == "Q" else "KOSPI"
+    except Exception as e:
+        print("stocks.json read failed:", e, file=sys.stderr)
     charts = {}
     for code, market in sorted(codes.items()):
         rows = stock_chart(code, market)
