@@ -80,11 +80,61 @@ def naver_index():
     return out
 
 
+def stock_chart(code, market):
+    """시그널 종목 일봉 OHLCV. 브라우저는 네이버·야후 직접 호출이 CORS·403으로 막혀
+    페이지 차트는 이 서버 수집본(market.json charts)을 읽는다."""
+    sfxs = [".KQ", ".KS"] if market == "KOSDAQ" else [".KS", ".KQ"]
+    for sfx in sfxs:
+        try:
+            d = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{code}{sfx}?range=1y&interval=1d")
+            res = d["chart"]["result"][0]
+            q = res["indicators"]["quote"][0]
+            off = timedelta(seconds=(res.get("meta") or {}).get("gmtoffset") or 32400)
+            rows = []
+            for i, t in enumerate(res.get("timestamp") or []):
+                o, h, l, c = q["open"][i], q["high"][i], q["low"][i], q["close"][i]
+                if None in (o, h, l, c):
+                    continue
+                day = (datetime.fromtimestamp(t, timezone.utc) + off).strftime("%Y-%m-%d")
+                row = [day, round(o), round(h), round(l), round(c), int(q["volume"][i] or 0)]
+                if rows and rows[-1][0] == day:
+                    rows[-1] = row
+                else:
+                    rows.append(row)
+            if len(rows) > 5:
+                return rows[-160:]
+        except Exception as e:
+            print(f"chart {code}{sfx} failed:", e, file=sys.stderr)
+    return None
+
+
+def signal_charts(old_charts):
+    try:
+        sig = json.load(open(os.path.join(HERE, "signals.json"), encoding="utf-8"))
+    except Exception:
+        return old_charts
+    codes = {}
+    for k in ("active", "closed"):
+        for s in sig.get(k, []):
+            if s.get("code"):
+                codes[s["code"]] = s.get("market") or ""
+    charts = {}
+    for code, market in sorted(codes.items()):
+        rows = stock_chart(code, market)
+        if rows:
+            charts[code] = rows
+        elif code in old_charts:
+            charts[code] = old_charts[code]
+    return charts
+
+
 def main():
     try:
-        old = {i["k"]: i for i in json.load(open(OUT, encoding="utf-8")).get("items", [])}
+        old_data = json.load(open(OUT, encoding="utf-8"))
+        old = {i["k"]: i for i in old_data.get("items", [])}
+        old_charts = old_data.get("charts") or {}
     except Exception:
-        old = {}
+        old, old_charts = {}, {}
     now = datetime.now(KST)
     try:
         nv = naver_index()
@@ -115,7 +165,8 @@ def main():
     if not items:
         print("no data", file=sys.stderr)
         return 1
-    data = {"updated": now.strftime("%Y-%m-%d %H:%M"), "items": items}
+    data = {"updated": now.strftime("%Y-%m-%d %H:%M"), "items": items,
+            "charts": signal_charts(old_charts)}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
