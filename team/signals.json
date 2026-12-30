@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-31T04:57:20+09:00",
+ "generated_at": "2026-12-31T06:24:14+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,151 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 8,
   "kr_stock": 13
  },
  "signals": [
+  {
+   "id": "crypto-XAG_USDT-2026-12-30T21:10:39.684033+00:00",
+   "market": "crypto",
+   "symbol": "XAG_USDT",
+   "name": "XAG",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 157,
+    "win_rate": 0.446,
+    "avg_r": -0.073,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 40.56,
+   "stop": 40.9321,
+   "targets": [
+    40.0949,
+    39.6297,
+    39.0096
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 28.6 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.78% (+1)",
+    "15M 캔들 몸통 0.88 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 2,
+    "valid": 3,
+    "verdict": "APPROVE",
+    "avg_confidence": 59
+   },
+   "dissent": "1시간봉 RSI가 이미 35.6으로 과매도권에 근접하여 추가 하락 여력이 부족하다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 40,
+     "reason": "동일 방향 전략의 승률과 수익팩터가 낮아 진입 실익이 부족하다."
+    },
+    "Qwen": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1시간봉 RSI가 이미 35.6으로 과매도권에 근접하여 추가 하락 여력이 부족하다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 51,
+     "reason": "과거 1021건 학습: 이길 확률 51% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-30T21:10:39.684033+00:00"
+  },
+  {
+   "id": "crypto-CXMT_USDT-2026-12-30T20:45:51.080698+00:00",
+   "market": "crypto",
+   "symbol": "CXMT_USDT",
+   "name": "CXMT",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 50,
+   "similar_cases": {
+    "n": 101,
+    "win_rate": 0.535,
+    "avg_r": 0.152,
+    "basis": "v6"
+   },
+   "rule_score": 3,
+   "rule_score_max": 6,
+   "entry": 5.322,
+   "stop": 5.3702,
+   "targets": [
+    5.2618,
+    5.2015,
+    5.1212
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 20.1 (+1)",
+    "1H EMA20 기울기 -0.80% (+1)",
+    "15M 캔들 몸통 0.75 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "SPLIT",
+    "avg_confidence": 65
+   },
+   "dissent": "1시간 RSI가 35.9로 과매도 구간에 인접해 있어 숏 추격 진입 시 반등 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 40,
+     "reason": "ADX가 낮고 승률과 팩터 수익비가 부진하여 진입 근거가 부족합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 20으로 추세 약하고, 동일 방향 전략 수익률(평균 R -0.026)이 부진하여 진입 가치 부족."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1시간 RSI가 35.9로 과매도 구간에 인접해 있어 숏 추격 진입 시 반등 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 51,
+     "reason": "과거 1020건 학습: 이길 확률 51% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-30T20:45:51.080698+00:00"
+  },
   {
    "id": "crypto-NEAR_USDT-2026-12-30T19:15:43.482936+00:00",
    "market": "crypto",
@@ -30,7 +171,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 2.4503,
-   "stop": 2.4578,
+   "stop": 2.4763,
    "targets": [
     2.5257,
     2.6012,
@@ -223,75 +364,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-30T18:15:43.992526+00:00"
-  },
-  {
-   "id": "crypto-NG_USDT-2026-12-30T16:30:53.814907+00:00",
-   "market": "crypto",
-   "symbol": "NG_USDT",
-   "name": "NG",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 50,
-   "similar_cases": {
-    "n": 100,
-    "win_rate": 0.54,
-    "avg_r": 0.164,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 2.741,
-   "stop": 2.7754,
-   "targets": [
-    2.698,
-    2.655,
-    2.5977
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 28.8 강한 추세 (+2)",
-    "15M 캔들 몸통 0.68 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 1,
-    "valid": 2,
-    "verdict": "APPROVE",
-    "avg_confidence": 68
-   },
-   "dissent": null,
-   "members": {
-    "Gemini": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "BTC 롱 바이어스 충돌 및 동일 방향 전략의 기대수익 음수, 거래량 부재로 리스크 큼."
-    },
-    "반론위원": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 51,
-     "reason": "과거 1015건 학습: 이길 확률 51% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-30T16:30:53.814907+00:00"
   },
   {
    "id": "crypto-FRAX_USDT-2026-12-30T15:40:39.492967+00:00",
@@ -580,9 +652,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 100,
-    "win_rate": 0.54,
-    "avg_r": 0.164,
+    "n": 101,
+    "win_rate": 0.535,
+    "avg_r": 0.152,
     "basis": "v6"
    },
    "rule_score": 3,
