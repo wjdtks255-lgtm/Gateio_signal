@@ -610,6 +610,26 @@ html.locked .nickbox .brand{display:block}
 .lg-rule{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:14px}
 @media (max-width:600px){.sg-banner{top:30%}.sg-scene{min-height:320px}.sg-live{right:80px}}
 @media (prefers-reduced-motion: reduce){.sg-ch{transition:none}.sg-ch *{animation:none!important}.sg-clock i.m{animation:none}}
+
+/* 종목 캔들 차트 (2026-12-30) */
+.namebtn{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.namebtn:hover{text-decoration:underline}
+.namebtn .ch-ic{color:var(--muted);font-size:12px;font-weight:600;margin-left:5px;white-space:nowrap}
+.lg-h .namebtn{font-size:14px}
+.chbg{position:fixed;inset:0;z-index:45;display:none;align-items:flex-end;justify-content:center;background:rgba(10,12,16,.45)}
+.chbg.on{display:flex}
+.chsheet{width:100%;max-width:760px;max-height:92dvh;overflow:auto;background:var(--surface);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+@media (min-width:761px){.chbg{align-items:center}.chsheet{border-radius:18px}}
+.chhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.chhead b{font-size:18px}
+.chhead .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.chclose{font:inherit;font-size:15px;font-weight:700;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;width:34px;height:34px;cursor:pointer;flex:none}
+.chper{display:flex;gap:6px;margin:12px 0 4px}
+.chper button{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.chper button[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
+.chbody svg{display:block;width:100%;height:auto}
+.chmsg{padding:36px 8px;text-align:center;color:var(--muted);font-size:14px}
+.chfoot{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
 </style>
 <script>try{if(!localStorage.getItem("kr_token"))document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
 </head>
@@ -897,6 +917,18 @@ html.locked .nickbox .brand{display:block}
       <button class="go" id="wdgo">탈퇴하기</button><div class="werr" id="wderr"></div></div>
   </div>
 </div>
+<div class="chbg" id="chbg">
+  <div class="chsheet" role="dialog" aria-modal="true" aria-label="종목 차트">
+    <div class="chhead"><div><b id="chtitle">차트</b><div class="meta num" id="chmeta"></div></div><button class="chclose" id="chclose" aria-label="닫기">✕</button></div>
+    <div class="chper" id="chper">
+      <button data-per="22" aria-pressed="false">1개월</button>
+      <button data-per="66" aria-pressed="true">3개월</button>
+      <button data-per="132" aria-pressed="false">6개월</button>
+    </div>
+    <div class="chbody" id="chbody"><div class="chmsg">불러오는 중…</div></div>
+    <div class="chfoot" id="chfoot"></div>
+  </div>
+</div>
 <div class="chatbg" id="chatbg">
   <div class="chat" role="dialog" aria-modal="true" aria-label="채팅">
     <div class="chead"><button class="cicon" id="cback" aria-label="뒤로" style="display:none">‹</button><b id="ctitle">채팅</b><button class="cicon" id="cclose" aria-label="닫기">✕</button></div>
@@ -1150,7 +1182,7 @@ function renderList(keep){
     return `<article class="card item${r.voided ? " void" : ""}">
       <div class="row">
         <div>
-          <div class="name"><span class="tbadge ${r.type}">${TYPES[r.type]}</span>${esc(r.name)}</div>
+          <div class="name"><span class="tbadge ${r.type}">${TYPES[r.type]}</span><button class="namebtn" data-chart data-code="${esc(r.code)}" data-name="${esc(r.name)}" data-market="${esc(r.market || "")}" data-entry="${r.entryMid || ""}" data-stop="${r.stop || ""}" data-t1="${r.t1 || ""}" data-t2="${r.t2 || ""}" aria-label="${esc(r.name)} 차트 보기">${esc(r.name)}<span class="ch-ic">📈 차트</span></button></div>
           <div class="meta num">${r.code} · ${esc(r.market || "")} · 시그널 ${r.key.slice(5).replace("-", "/")}${r.closed_at ? " → 청산 " + r.closed_at.slice(5, 16).replace("-", "/") : ""}</div>
         </div>
         <div class="ret">
@@ -1817,6 +1849,121 @@ $("sgbody").addEventListener("click", async e => {
   } catch (err) { CHEER = prev; b.disabled = false; b.textContent = "잠시 뒤 다시"; }
 });
 // ───────── 가상 투자 리그 ─────────
+
+// ───────── 종목 캔들 차트: 시그널·리그 보유종목 이름 클릭 (2026-12-30) ─────────
+// 가격 출처는 기존과 같은 네이버 금융을 먼저 쓰고, 막히면 야후·stooq 순으로 대체한다. 표시 전용, 매매 규칙과 무관.
+const chartModal = (() => {
+  const cache = new Map();
+  let cur = null, per = 66;
+  const num = v => { const n = Number(String(v ?? "").replace(/,/g, "")); return isFinite(n) && n > 0 ? n : null; };
+  function clean(rows){
+    rows.forEach(r => { if (/^\d{8}$/.test(r.d)) r.d = r.d.slice(0,4)+"-"+r.d.slice(4,6)+"-"+r.d.slice(6); });
+    return rows.filter(r => r.d && r.o && r.h && r.l && r.c).sort((a, b) => a.d < b.d ? -1 : 1).slice(-200);
+  }
+  async function fromNaver(code){
+    const r = await fetch(`https://api.stock.naver.com/chart/domestic/item/${code}?periodType=day`, {cache: "no-cache"});
+    if (!r.ok) throw new Error("naver");
+    const j = await r.json(), a = Array.isArray(j) ? j : (j.data || j.items || []);
+    return clean(a.map(x => ({d: String(x.localDate || x.date || x.localDateTime || "").slice(0, 10),
+      o: num(x.openPrice ?? x.open), h: num(x.highPrice ?? x.high), l: num(x.lowPrice ?? x.low),
+      c: num(x.closePrice ?? x.close), v: num(x.accumulatedTradingVolume ?? x.volume) || 0})));
+  }
+  async function fromYahoo(code, market){
+    const sfxs = /코스닥|KOSDAQ/i.test(market || "") ? [".KQ", ".KS"] : [".KS", ".KQ"];
+    for (const sfx of sfxs){
+      try {
+        const r = await fetch(`https://query2.finance.yahoo.com/v8/finance/chart/${code}${sfx}?range=1y&interval=1d`, {cache: "no-cache"});
+        if (!r.ok) continue;
+        const res = (await r.json())?.chart?.result?.[0], q = res?.indicators?.quote?.[0];
+        if (!res?.timestamp || !q) continue;
+        const rows = clean(res.timestamp.map((t, i) => ({d: new Date(t * 1000).toISOString().slice(0, 10),
+          o: num(q.open?.[i]), h: num(q.high?.[i]), l: num(q.low?.[i]), c: num(q.close?.[i]), v: num(q.volume?.[i]) || 0})));
+        if (rows.length > 5) return rows;
+      } catch (e) {}
+    }
+    throw new Error("yahoo");
+  }
+  async function fromStooq(code){
+    const r = await fetch(`https://stooq.com/q/d/l/?s=${code}.kr&i=d`, {cache: "no-cache"});
+    if (!r.ok) throw new Error("stooq");
+    const lines = (await r.text()).trim().split(/\r?\n/).slice(1);
+    return clean(lines.map(l => { const f = l.split(","); return {d: f[0], o: num(f[1]), h: num(f[2]), l: num(f[3]), c: num(f[4]), v: num(f[5]) || 0}; }));
+  }
+  async function load(code, market){
+    if (cache.has(code)) return cache.get(code);
+    const tries = [["네이버 금융", () => fromNaver(code)], ["야후 파이낸스", () => fromYahoo(code, market)], ["stooq", () => fromStooq(code)]];
+    for (const [src, fn] of tries){
+      try { const rows = await fn(); if (rows.length > 5){ const out = {rows, src}; cache.set(code, out); return out; } } catch (e) {}
+    }
+    throw new Error("all");
+  }
+  function draw(){
+    const box = $("chbody"); if (!cur) return;
+    const all = cur.rows, rows = all.slice(-per);
+    const last = rows[rows.length - 1], prev = rows[rows.length - 2];
+    const chg = prev ? (last.c / prev.c - 1) * 100 : null;
+    $("chmeta").innerHTML = `${esc(cur.code)}${cur.market ? " · " + esc(cur.market) : ""} · 최근 종가 <b class="${tone(chg)}">${won(last.c)}원 ${pct(chg)}</b> · ${last.d}`;
+    const marks = [["진입·평균", cur.entry, "var(--text)"], ["손절", cur.stop, "var(--down)"], ["1차 목표·예약매도", cur.t1, "var(--up)"], ["2차 목표", cur.t2, "var(--up)"]]
+      .filter(m => m[1] > 0);
+    let lo = Math.min(...rows.map(r => r.l)), hi = Math.max(...rows.map(r => r.h));
+    marks.forEach(m => { lo = Math.min(lo, m[1]); hi = Math.max(hi, m[1]); });
+    const pad = (hi - lo) * 0.06 || hi * 0.01; lo -= pad; hi += pad;
+    const W = 720, H = 400, L = 8, R = 74, T = 12, PB = 318, VB = 368, B = 392;
+    const iw = W - L - R, step = iw / rows.length, bw = Math.max(2, Math.min(14, step * 0.62));
+    const x = i => L + step * (i + 0.5), y = v => T + (hi - v) / (hi - lo) * (PB - T);
+    const vmax = Math.max(...rows.map(r => r.v), 1);
+    const ticks = [0, .25, .5, .75, 1].map(f => lo + (hi - lo) * f);
+    const ma = rows.map((r, i) => {
+      const a = all.slice(Math.max(0, all.length - per + i - 19), all.length - per + i + 1);
+      return a.length >= 5 ? a.reduce((s2, z) => s2 + z.c, 0) / a.length : null;
+    });
+    const maPath = ma.map((v, i) => v == null ? "" : `${i && ma[i - 1] != null ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cur.name)} 일봉 캔들 차트">
+      ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--border)" stroke-dasharray="2 4"/><text x="${W - R + 6}" y="${y(t) + 4}" font-size="11.5" fill="var(--muted)">${won(t)}</text>`).join("")}
+      ${rows.map((r, i) => { const up = r.c >= r.o, col = up ? "var(--up)" : "var(--down)";
+        return `<g><title>${r.d} 시 ${won(r.o)} 고 ${won(r.h)} 저 ${won(r.l)} 종 ${won(r.c)}</title>
+        <line x1="${x(i)}" x2="${x(i)}" y1="${y(r.h)}" y2="${y(r.l)}" stroke="${col}" stroke-width="1.2"/>
+        <rect x="${(x(i) - bw / 2).toFixed(1)}" y="${y(Math.max(r.o, r.c)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5, Math.abs(y(r.o) - y(r.c))).toFixed(1)}" fill="${col}"/>
+        <rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(VB - r.v / vmax * 42).toFixed(1)}" width="${bw.toFixed(1)}" height="${(r.v / vmax * 42).toFixed(1)}" fill="${col}" opacity=".35"/></g>`; }).join("")}
+      ${maPath ? `<path d="${maPath}" fill="none" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="5 3" opacity=".85"/>` : ""}
+      ${marks.map(m => `<line x1="${L}" x2="${W - R}" y1="${y(m[1])}" y2="${y(m[1])}" stroke="${m[2]}" stroke-width="1.2" stroke-dasharray="6 4" opacity=".8"/><text x="${L + 2}" y="${y(m[1]) - 4}" font-size="11.5" font-weight="700" fill="${m[2]}">${m[0]} ${won(m[1])}</text>`).join("")}
+      <text x="${L}" y="${B}" font-size="11.5" fill="var(--muted)">${rows[0].d}</text>
+      <text x="${W - R}" y="${B}" font-size="11.5" fill="var(--muted)" text-anchor="end">${last.d} · 거래량 아래 막대 · 점선 주황 20일 평균</text>
+    </svg>`;
+    $("chfoot").textContent = `일봉 ${rows.length}개 · 출처 ${cur.src} · 빨강 상승, 파랑 하락 캔들입니다. 차트는 확인용이며 매수·매도 권유가 아닙니다.`;
+  }
+  async function open(d){
+    cur = {code: d.code, name: d.name, market: d.market || "", entry: num(d.entry), stop: num(d.stop), t1: num(d.t1), t2: num(d.t2), rows: [], src: ""};
+    $("chtitle").textContent = `${d.name} 차트`;
+    $("chmeta").textContent = d.code;
+    $("chbody").innerHTML = `<div class="chmsg">차트 불러오는 중…</div>`;
+    $("chfoot").textContent = "";
+    $("chbg").classList.add("on");
+    try {
+      const out = await load(d.code, d.market);
+      if (!cur || cur.code !== d.code) return;
+      cur.rows = out.rows; cur.src = out.src; draw();
+    } catch (e) {
+      if (cur && cur.code === d.code) $("chbody").innerHTML = `<div class="chmsg">차트 데이터를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.</div>`;
+    }
+  }
+  function close(){ $("chbg").classList.remove("on"); cur = null; }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-chart]");
+    if (b){ open(b.dataset); return; }
+    if (e.target === $("chbg")) close();
+  });
+  $("chclose").onclick = close;
+  $("chper").addEventListener("click", e => {
+    const b = e.target.closest("button[data-per]"); if (!b) return;
+    per = +b.dataset.per;
+    [...$("chper").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    if (cur && cur.rows.length) draw();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  return {open, close};
+})();
+
 const league = (() => {
   let S = null, sel = "", busy = false, msg = "", bad = false, loaded = false, STOCKS = null, hit = 0;
   const extra = new Map();   // 검색으로 고른 종목
@@ -1890,7 +2037,7 @@ const league = (() => {
         <div class="lg-msg${msg && msg.startsWith("!") ? " err" : ""}" id="lgmsg">${esc(msg.replace(/^!/, ""))}</div>
       </section>
       <h2>내 보유 종목 <small>${S.hold.length}개</small></h2>
-      <div class="lg-rule" style="margin:0 0 8px">⚠️ 손절·예약매도는 이 페이지를 볼 때(리그·실시간 가격 확인 때)만 확인돼요. 아무도 페이지를 보지 않으면 매도가 늦어질 수 있어요.</div><div class="lg-h">${S.hold.length ? S.hold.map(x => { const r = (x.price / x.avg - 1) * 100; return `<div class="card"><div><b>${esc(x.name)}</b> <span>${x.qty}주 · 평균 ${won(x.avg)}원</span><br><span>현재 ${won(x.price)}원 · 평가 ${won(x.price * x.qty)}원 <b class="${tone(r)}">${pct(r)}</b></span></div><button data-sell="${esc(x.code)}" data-q="${x.qty}">팔기</button><div class="lg-stop">${x.stop ? `<span class="on">손절가 ${won(x.stop)}원</span>` : `<span>손절가 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="손절가(원)" value="${x.stop || ""}" data-stop-in="${esc(x.code)}"><button data-stop-set="${esc(x.code)}">${x.stop ? "수정" : "설정"}</button>${x.stop ? `<button data-stop-clear="${esc(x.code)}">해제</button>` : ""}</div><div class="lg-stop">${x.target ? `<span class="on-t">예약 매도가 ${won(x.target)}원</span>` : `<span>예약 매도 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="예약 매도가(원)" value="${x.target || ""}" data-target-in="${esc(x.code)}"><button data-target-set="${esc(x.code)}">${x.target ? "수정" : "설정"}</button>${x.target ? `<button data-target-clear="${esc(x.code)}">해제</button>` : ""}</div></div>`; }).join("") : `<div class="card empty" style="padding:16px">아직 가진 종목이 없습니다.</div>`}</div>
+      <div class="lg-rule" style="margin:0 0 8px">⚠️ 손절·예약매도는 이 페이지를 볼 때(리그·실시간 가격 확인 때)만 확인돼요. 아무도 페이지를 보지 않으면 매도가 늦어질 수 있어요.</div><div class="lg-h">${S.hold.length ? S.hold.map(x => { const r = (x.price / x.avg - 1) * 100; return `<div class="card"><div><button class="namebtn" data-chart data-code="${esc(x.code)}" data-name="${esc(x.name)}" data-entry="${x.avg || ""}" data-stop="${x.stop || ""}" data-t1="${x.target || ""}" aria-label="${esc(x.name)} 차트 보기"><b>${esc(x.name)}</b><span class="ch-ic">📈 차트</span></button> <span>${x.qty}주 · 평균 ${won(x.avg)}원</span><br><span>현재 ${won(x.price)}원 · 평가 ${won(x.price * x.qty)}원 <b class="${tone(r)}">${pct(r)}</b></span></div><button data-sell="${esc(x.code)}" data-q="${x.qty}">팔기</button><div class="lg-stop">${x.stop ? `<span class="on">손절가 ${won(x.stop)}원</span>` : `<span>손절가 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="손절가(원)" value="${x.stop || ""}" data-stop-in="${esc(x.code)}"><button data-stop-set="${esc(x.code)}">${x.stop ? "수정" : "설정"}</button>${x.stop ? `<button data-stop-clear="${esc(x.code)}">해제</button>` : ""}</div><div class="lg-stop">${x.target ? `<span class="on-t">예약 매도가 ${won(x.target)}원</span>` : `<span>예약 매도 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="예약 매도가(원)" value="${x.target || ""}" data-target-in="${esc(x.code)}"><button data-target-set="${esc(x.code)}">${x.target ? "수정" : "설정"}</button>${x.target ? `<button data-target-clear="${esc(x.code)}">해제</button>` : ""}</div></div>`; }).join("") : `<div class="card empty" style="padding:16px">아직 가진 종목이 없습니다.</div>`}</div>
       <h2>${mo}월 순위 <small>${S.players}명 참가</small></h2>
       <section class="card lg-rk">${S.rank.length ? S.rank.map((r, n) => `<div class="${r.me ? "me" : ""}"><b>${n < 3 ? ["🥇", "🥈", "🥉"][n] : n + 1}</b><span>${esc(r.nick)}${S.champ && S.champ.nick === r.nick ? CHAMP : ""}${r.me ? " (나)" : ""}</span><span class="rv ${tone(r.ret)}">${pct(r.ret)}<small>${won(r.value)}원</small></span></div>`).join("") : `<div>아직 참가자가 없습니다. 첫 주문을 넣으면 순위에 오릅니다.</div>`}</section>
       <div class="lg-rule">· 매달 1일 모두 가상 자금 1천만원으로 새로 시작하고, 월말 총자산 수익률로 순위를 매깁니다.<br>· 주문은 평일 정규장(09:00~15:30)에만 되고, 그 순간 현재가로 바로 체결됩니다. 수수료 매수 0.015%, 매도 0.195%(세금 포함)를 뺍니다.<br>· 보유 종목에 손절가를 설정하면 정규장 중 현재가가 손절가 이하로 내려갈 때, 예약 매도가를 설정하면 현재가가 그 가격 이상으로 오를 때 전량 자동 매도됩니다. 둘 다 설정하면 먼저 닿는 쪽이 실행되고 두 설정 모두 해제됩니다. 확인은 리그·실시간 가격을 확인할 때 이뤄지므로 체결가는 그때 현재가이며, 아무도 페이지를 보지 않으면 매도가 늦어질 수 있습니다.<br>· 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙습니다.<br>· 실제 돈이 오가지 않는 모의 투자이며 투자 권유가 아닙니다.</div>`;
