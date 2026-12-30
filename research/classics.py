@@ -388,6 +388,84 @@ def s_vcp(d, tf, n=10):
         return Trade(i, s, c[i], stop, tps=[(c[i] + s * 2 * rk, 1.0, None)], timeout=40)
     return simulate(d, sig, make)
 
+def leg_count(d, n=20):
+    """알 브룩스식 되돌림 재시도 횟수 (12/30, 가격행동): 직전 n봉 신고가 뒤, 고점이 낮아졌다가(되돌림) 다시 앞 봉 고점을 넘을 때마다 +1.
+    1 = 첫 번째 진입(H1), 2 = 두 번째 진입(H2). 새 n봉 고점이 나오면 0 으로 초기화. 숏은 거울(L1/L2). 현재 봉까지의 정보만 사용.
+    반환: 롱 횟수, 숏 횟수, 롱 되돌림 저점, 숏 되돌림 고점."""
+    h, l = d["h"], d["l"]
+    hh, ll = highest(h, n), lowest(l, n)
+    m = len(h)
+    cl, cs = np.zeros(m), np.zeros(m)
+    pl, ph = np.array(l, dtype=float), np.array(h, dtype=float)
+    seen_l = seen_s = False
+    for i in range(1, m):
+        if np.isnan(hh[i]):
+            continue
+        if h[i] >= hh[i]:
+            cl[i], seen_l, pl[i] = 0, False, l[i]
+        else:
+            cl[i], pl[i] = cl[i - 1], min(pl[i - 1], l[i])
+            if h[i] < h[i - 1]:
+                seen_l = True
+            elif h[i] > h[i - 1] and seen_l:
+                cl[i] += 1; seen_l = False
+        if l[i] <= ll[i]:
+            cs[i], seen_s, ph[i] = 0, False, h[i]
+        else:
+            cs[i], ph[i] = cs[i - 1], max(ph[i - 1], h[i])
+            if l[i] > l[i - 1]:
+                seen_s = True
+            elif l[i] < l[i - 1] and seen_s:
+                cs[i] += 1; seen_s = False
+    return cl, cs, pl, ph
+
+
+def s_second_entry(d, tf):
+    """가격행동 2차 진입 H2/L2 (12/30, 알 브룩스): EMA20>EMA50 이고 종가가 EMA20 위인 상승 추세에서 되돌림의 두 번째 고점 돌파 봉 마감 → 롱
+    (하락 추세 거울은 숏). 손절 = 되돌림 끝 -0.1ATR, 익절 2R 전량, 40봉 타임아웃."""
+    c = d["c"]; a = atr(d, 14); e20, e50 = ema(c, 20), ema(c, 50)
+    cl, cs, pl, ph = leg_count(d)
+    sig = np.zeros(len(c), dtype=int)
+    sig[(cl == 2) & (np.roll(cl, 1) == 1) & (e20 > e50) & (c > e20)] = 1
+    sig[(cs == 2) & (np.roll(cs, 1) == 1) & (e20 < e50) & (c < e20)] = -1
+    sig[np.isnan(e50) | np.isnan(a)] = 0; sig[:60] = 0
+
+    def make(i, s):
+        stop = (pl[i] - 0.1 * a[i]) if s > 0 else (ph[i] + 0.1 * a[i])
+        rk = (c[i] - stop) * s
+        if not rk > 0:
+            return None
+        return Trade(i, s, c[i], stop, tps=[(c[i] + s * 2 * rk, 1.0, None)], timeout=40)
+    return simulate(d, sig, make)
+
+
+def ichimoku(d):
+    """일목균형표 9/26/52. 구름은 26봉 전에 계산된 선행스팬(지금 봉 자리의 구름) → 미래 데이터 없음."""
+    h, l = d["h"], d["l"]
+    ten = (highest(h, 9) + lowest(l, 9)) / 2
+    kij = (highest(h, 26) + lowest(l, 26)) / 2
+    a_, b_ = (ten + kij) / 2, (highest(h, 52) + lowest(l, 52)) / 2
+    A_, B_ = np.full(len(h), np.nan), np.full(len(h), np.nan)
+    A_[26:], B_[26:] = a_[:-26], b_[:-26]
+    return ten, kij, np.fmax(A_, B_) + 0 * A_ * B_, np.fmin(A_, B_) + 0 * A_ * B_
+
+
+def s_ichimoku(d, tf):
+    """일목균형표 (12/30): 전환선이 기준선을 돌파 + 종가가 구름 위 + 후행스팬(종가 > 26봉 전 종가) → 롱, 거울은 숏.
+    손절 = 구름 반대편 끝(최소 1ATR), 종가가 기준선 반대로 넘어가면 청산."""
+    c = d["c"]; a = atr(d, 14); ten, kij, top, bot_ = ichimoku(d)
+    c26 = np.roll(c, 26); pt, pk = np.roll(ten, 1), np.roll(kij, 1)
+    sig = np.zeros(len(c), dtype=int)
+    sig[(ten > kij) & (pt <= pk) & (c > top) & (c > c26)] = 1
+    sig[(ten < kij) & (pt >= pk) & (c < bot_) & (c < c26)] = -1
+    sig[np.isnan(top) | np.isnan(a)] = 0; sig[:80] = 0
+
+    def make(i, s):
+        stop = min(bot_[i], c[i] - a[i]) if s > 0 else max(top[i], c[i] + a[i])
+        return Trade(i, s, c[i], stop, exit_sig=lambda j, s: (c[j] - kij[j]) * s < 0)
+    return simulate(d, sig, make)
+
+
 CLASSICS = {
     "EMA_CROSS": s_ema_cross,
     "TURTLE20": s_turtle,
@@ -405,6 +483,8 @@ CLASSICS = {
     "BOX_BREAK": s_box_break,
     "WYCKOFF_SPRING": s_wyckoff_spring,
     "VCP": s_vcp,
+    "SECOND_ENTRY": s_second_entry,
+    "ICHIMOKU": s_ichimoku,
 }
 
 

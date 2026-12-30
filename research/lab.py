@@ -78,6 +78,8 @@ def ind(d, tf):
     o["vsma"] = A.sma(d["v"], 20); o["v"] = d["v"]
     o["h"], o["l"] = h, l
     o["cci"] = K.cci(d)
+    o["legL"], o["legS"], _, _ = K.leg_count(d)
+    o["ten"], o["kij"], o["ktop"], o["kbot"] = K.ichimoku(d)
     return o
 
 
@@ -226,6 +228,21 @@ def conds(s, I, t_entry):
         dry = sum(vs_[:10]) / 10 < sum(vs_[10:30]) / 20
         out[f"{p}_vcp"] = bool(contracting and dry and (c_ - e50_) * s > 0)
         out[f"{p}_range_contract"] = bool(contracting)
+    # 가격행동 2차 진입 (12/30, 알 브룩스 H1/H2): 되돌림 뒤 재시도 횟수. 2 = 두 번째 진입, 3 이상 = 여러 번 실패
+    for tf, p in (("15m", "m15"), ("1h", "h1")):
+        lg = g(tf, "legL" if s > 0 else "legS")
+        if not math.isnan(lg):
+            out[f"{p}_leg_first"] = bool(lg == 1)
+            out[f"{p}_leg_second"] = bool(lg == 2)
+            out[f"{p}_leg_3plus"] = bool(lg >= 3)
+    # 일목균형표 (12/30): 구름 진입 방향 쪽 / 구름 안 / 전환선-기준선 정렬
+    for tf, p in (("15m", "m15"), ("1h", "h1"), ("4h", "h4")):
+        c_, kt, kb, tn, kj = g(tf, "c"), g(tf, "ktop"), g(tf, "kbot"), g(tf, "ten"), g(tf, "kij")
+        if any(math.isnan(v) for v in (c_, kt, kb, tn, kj)):
+            continue
+        out[f"{p}_kumo_side"] = bool(c_ > kt if s > 0 else c_ < kb)
+        out[f"{p}_kumo_in"] = bool(kb <= c_ <= kt)
+        out[f"{p}_tk_side"] = bool((tn - kj) * s > 0)
     # 1H 전용
     c = g("1h", "c")
     e20, e50, e200 = g("1h", "e20"), g("1h", "e50"), g("1h", "e200")
