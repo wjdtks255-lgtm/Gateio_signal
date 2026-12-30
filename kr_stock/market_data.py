@@ -8,8 +8,11 @@
 """
 import json
 import os
+import subprocess
 import sys
+import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
@@ -137,6 +140,94 @@ def signal_charts(old_charts):
     return charts
 
 
+CHARTS_DIR = os.path.join(HERE, "charts")
+
+
+def all_chart_shards():
+    """전 종목(코스피·코스닥) 일봉을 코드 앞 2자리 샤드 파일로 하루 1번 수집한다.
+    리그 검색 종목 차트용. market.json에 다 넣으면 파일이 너무 커서 샤드로 나눈다.
+    워크플로 시간 제한(5분) 안에 끝나도록 병렬 수집하고 시간 상한을 둔다."""
+    now = datetime.now(KST)
+    today = now.strftime("%Y-%m-%d")
+    idx_path = os.path.join(CHARTS_DIR, "index.json")
+    try:
+        idx = json.load(open(idx_path, encoding="utf-8"))
+        # 오늘 이미 수집했으면 건너뛴다. 단 장 마감(15:30) 뒤에는 종가 반영을 위해 한 번 더 수집한다.
+        if idx.get("date") == today and not (now.hour >= 16 and str(idx.get("updated", ""))[11:13] < "16"):
+            return
+    except Exception:
+        pass
+    try:
+        stocks = json.load(open(os.path.join(HERE, "stocks.json"), encoding="utf-8"))
+        lst = [x for x in (stocks.get("list") or []) if x and x[0]]
+    except Exception as e:
+        print("stocks.json read failed:", e, file=sys.stderr)
+        return
+    os.makedirs(CHARTS_DIR, exist_ok=True)
+    shards = {}
+    for x in lst:
+        shards.setdefault(x[0][:2], {})
+    for pre in shards:
+        try:
+            shards[pre] = json.load(open(os.path.join(CHARTS_DIR, pre + ".json"), encoding="utf-8"))
+        except Exception:
+            shards[pre] = {}
+    deadline = time.time() + 210
+    done = 0
+
+    def job(x):
+        if time.time() > deadline:
+            return x[0], None
+        return x[0], stock_chart(x[0], "KOSDAQ" if len(x) > 2 and x[2] == "Q" else "KOSPI")
+
+    with ThreadPoolExecutor(max_workers=24) as ex:
+        for code, rows in ex.map(job, lst):
+            if rows:
+                shards[code[:2]][code] = rows
+                done += 1
+    for pre, data in shards.items():
+        if data:
+            with open(os.path.join(CHARTS_DIR, pre + ".json"), "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+                f.write("\n")
+    with open(idx_path, "w", encoding="utf-8") as f:
+        json.dump({"date": today, "updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
+                   "collected": done, "total": len(lst)}, f, ensure_ascii=False)
+        f.write("\n")
+    print(f"chart shards: {done}/{len(lst)}")
+    commit_shards()
+
+
+def commit_shards():
+    """워크플로 커밋 단계는 market.json만 담으므로, 샤드는 여기서 직접 커밋·푸시한다.
+    market.json도 함께 담아 워크플로 단계가 중복 커밋하지 않게 한다."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    root = os.path.dirname(HERE)
+    def git(*a):
+        return subprocess.run(["git", "-C", root, *a], capture_output=True, text=True)
+    git("config", "user.name", "github-actions[bot]")
+    git("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
+    git("add", "kr_stock/charts", "kr_stock/market.json")
+    if git("diff", "--cached", "--quiet").returncode == 0:
+        return
+    if git("commit", "-q", "-m", "Update KR chart shards [skip ci]").returncode != 0:
+        print("chart shards commit failed", file=sys.stderr)
+        return
+    branch = os.environ.get("GITHUB_REF_NAME") or "HEAD"
+    for attempt in range(4):
+        if git("push", "origin", f"HEAD:{branch}").returncode == 0:
+            print("chart shards pushed")
+            return
+        git("fetch", "origin", branch)
+        if git("rebase", f"origin/{branch}").returncode != 0:
+            git("rebase", "--abort")
+            break
+        time.sleep(5 * (attempt + 1))
+    print("chart shards push failed", file=sys.stderr)
+
+
+
 def main():
     try:
         old_data = json.load(open(OUT, encoding="utf-8"))
@@ -179,6 +270,10 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
+    try:
+        all_chart_shards()
+    except Exception as e:
+        print("chart shards failed:", e, file=sys.stderr)
     print("market.json:", ", ".join(f"{i['k']} {i['v']} ({i['pct']:+.2f}%)" for i in items if i.get("pct") is not None),
           ("| failed: " + ",".join(fails)) if fails else "")
     return 0
