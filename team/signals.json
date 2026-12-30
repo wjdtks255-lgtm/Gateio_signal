@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-30T14:09:29+09:00",
+ "generated_at": "2026-12-30T14:22:46+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,81 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 5,
   "kr_stock": 8
  },
  "signals": [
+  {
+   "id": "crypto-EVAA_USDT-2026-12-30T05:10:52.614055+00:00",
+   "market": "crypto",
+   "symbol": "EVAA_USDT",
+   "name": "EVAA",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 153,
+    "win_rate": 0.458,
+    "avg_r": -0.046,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.4154,
+   "stop": 0.4231,
+   "targets": [
+    0.4058,
+    0.3962,
+    0.3834
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 44.1 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.52% (+1)",
+    "15M 캔들 몸통 0.90 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 3,
+    "valid": 3,
+    "verdict": "REJECT",
+    "avg_confidence": 57
+   },
+   "dissent": "이미 24시간 동안 5% 이상 하락하여 추가 하락 여력이 부족하고 과매도 구간 진입 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 40,
+     "reason": "최근 숏 전략의 승률과 수익팩터가 저조하여 진입 매력이 부족합니다."
+    },
+    "Qwen": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 24시간 동안 5% 이상 하락하여 추가 하락 여력이 부족하고 과매도 구간 진입 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 47,
+     "reason": "과거 995건 학습: 이길 확률 47% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-30T05:10:52.614055+00:00"
+  },
   {
    "id": "crypto-WIF_USDT-2026-12-30T03:15:40.888730+00:00",
    "market": "crypto",
@@ -30,7 +101,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.1171,
-   "stop": 0.1144,
+   "stop": 0.1174,
    "targets": [
     0.1204,
     0.1238,
@@ -76,155 +147,12 @@
    },
    "status": "active",
    "progress": {
-    "tp1": false,
+    "tp1": true,
     "tp2": false
    },
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-30T03:15:40.888730+00:00"
-  },
-  {
-   "id": "crypto-KORU_USDT-2026-12-30T02:15:45.454976+00:00",
-   "market": "crypto",
-   "symbol": "KORU_USDT",
-   "name": "KORU",
-   "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 100,
-   "similar_cases": {
-    "n": 26,
-    "win_rate": 0.308,
-    "avg_r": -0.271,
-    "basis": "v6"
-   },
-   "rule_score": 6,
-   "rule_score_max": 6,
-   "entry": 5.978,
-   "stop": 6.0765,
-   "targets": [
-    5.8548,
-    5.7317,
-    5.5675
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 26.2 강한 추세 (+2)",
-    "거래량 급증 1.81배 (+2)",
-    "1H EMA20 기울기 -0.81% (+1)",
-    "15M 캔들 몸통 0.57 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 2,
-    "valid": 3,
-    "verdict": "APPROVE",
-    "avg_confidence": 60
-   },
-   "dissent": "최근 숏 전략 승률이 46.4%로 낮고 손익비가 불리하여 손실 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 35,
-     "reason": "최근 동일 방향 전략의 승률과 수익비가 부진하여 진입을 보류합니다."
-    },
-    "Qwen": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "최근 숏 전략 승률이 46.4%로 낮고 손익비가 불리하여 손실 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 60,
-     "reason": "과거 993건 학습: 이길 확률 60% (평균 49%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-30T02:15:45.454976+00:00"
-  },
-  {
-   "id": "crypto-APT_USDT-2026-12-30T02:10:43.630323+00:00",
-   "market": "crypto",
-   "symbol": "APT_USDT",
-   "name": "APT",
-   "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 150,
-    "win_rate": 0.467,
-    "avg_r": -0.025,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 0.3238,
-   "stop": 0.3281,
-   "targets": [
-    0.3184,
-    0.313,
-    0.3058
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 22.1 (+1)",
-    "거래량 증가 1.35배 (+1)",
-    "1H EMA20 기울기 -0.12% (+1)",
-    "15M 캔들 몸통 1.00 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "SPLIT",
-    "avg_confidence": 66
-   },
-   "dissent": "최근 숏 포지션 승률이 46%로 저조하고 수익성 지표가 미달합니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 40,
-     "reason": "최근 숏 전략의 승률과 수익팩터(PF)가 저조하여 진입 실익이 부족합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "ADX 22로 추세 약하고, 동일 방향 전략 수익률(PF 0.98)이 부진하여 리스크 대비 기대수익이 낮음."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "최근 숏 포지션 승률이 46%로 저조하고 수익성 지표가 미달합니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 55,
-     "reason": "과거 993건 학습: 이길 확률 55% (평균 49%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-30T02:10:43.630323+00:00"
   },
   {
    "id": "crypto-SKHYNIX_USDT-2026-12-30T01:15:49.148313+00:00",
@@ -298,77 +226,6 @@
    "created_at": "2026-12-30T01:15:49.148313+00:00"
   },
   {
-   "id": "crypto-AVAX_USDT-2026-12-29T22:50:54.787077+00:00",
-   "market": "crypto",
-   "symbol": "AVAX_USDT",
-   "name": "AVAX",
-   "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 150,
-    "win_rate": 0.467,
-    "avg_r": -0.025,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 5.505,
-   "stop": 5.5549,
-   "targets": [
-    5.4426,
-    5.3803,
-    5.2971
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 32.0 강한 추세 (+2)",
-    "1H EMA20 기울기 -0.53% (+1)",
-    "15M 캔들 몸통 0.77 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 3,
-    "valid": 3,
-    "verdict": "REJECT",
-    "avg_confidence": 69
-   },
-   "dissent": "과거 동방향 전략 승률이 45.9%로 낮고 PF가 0.97로 기대를 밑돕니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "최근 숏 전략의 승률과 수익비가 부진하고 롱 편향 저조로 진입을 유보함."
-    },
-    "Qwen": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "과거 동방향 전략 승률이 45.9%로 낮고 PF가 0.97로 기대를 밑돕니다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 47,
-     "reason": "과거 989건 학습: 이길 확률 47% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-29T22:50:54.787077+00:00"
-  },
-  {
    "id": "crypto-ZRO_USDT-2026-12-29T20:30:49.722073+00:00",
    "market": "crypto",
    "symbol": "ZRO_USDT",
@@ -378,9 +235,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 150,
-    "win_rate": 0.467,
-    "avg_r": -0.025,
+    "n": 153,
+    "win_rate": 0.458,
+    "avg_r": -0.046,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -438,77 +295,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-29T20:30:49.722073+00:00"
-  },
-  {
-   "id": "crypto-XRP_USDT-2026-12-29T17:45:51.747785+00:00",
-   "market": "crypto",
-   "symbol": "XRP_USDT",
-   "name": "XRP",
-   "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 150,
-    "win_rate": 0.467,
-    "avg_r": -0.025,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 0.7479,
-   "stop": 0.755,
-   "targets": [
-    0.739,
-    0.7301,
-    0.7182
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 40.0 강한 추세 (+2)",
-    "1H EMA20 기울기 -0.66% (+1)",
-    "15M 캔들 몸통 0.93 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 63
-   },
-   "dissent": "1시간 RSI가 31.8로 과매도 근접하여 추가 하락 여력이 부족하다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 35,
-     "reason": "1시간 RSI가 과매도권에 근접하여 숏 추격 진입의 리스크가 높습니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "최근 숏 전략 수익률 부진과 거래량 부족으로 리스크 대비 기대수익이 낮음."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "1시간 RSI가 31.8로 과매도 근접하여 추가 하락 여력이 부족하다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 47,
-     "reason": "과거 985건 학습: 이길 확률 47% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-29T17:45:51.747785+00:00"
   },
   {
    "id": "crypto-TRUMP_USDT-2026-12-29T16:30:53.461462+00:00",
@@ -620,7 +406,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 27400,
+   "last_price": 27250,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -663,7 +449,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 21000,
+   "last_price": 20900,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -706,7 +492,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 236000,
+   "last_price": 235000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -750,7 +536,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 36250,
+   "last_price": 36200,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bd628dd4cc54b7021c09b33922c05f9c95ee3d46/kr_stock/reports/2026-12-28/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-28T08:23:00+09:00"
@@ -793,7 +579,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 47150,
+   "last_price": 47000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/dc53af2f532b88f2b124bd471f5943d7e4b98541/kr_stock/reports/2026-12-22/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-22T15:07:00+09:00"
@@ -880,7 +666,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 65200,
+   "last_price": 65400,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
