@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-30T09:13:22+09:00",
+ "generated_at": "2026-12-30T09:48:52+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 7,
   "kr_stock": 8
  },
  "signals": [
@@ -101,7 +101,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 286.15,
-   "stop": 285.8263,
+   "stop": 285.496,
    "targets": [
     284.4656,
     282.7812,
@@ -455,7 +455,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.0953,
-   "stop": 0.0981,
+   "stop": 0.0999,
    "targets": [
     0.0999,
     0.1045,
@@ -502,82 +502,11 @@
    "status": "active",
    "progress": {
     "tp1": true,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-29T15:35:36.396568+00:00"
-  },
-  {
-   "id": "crypto-HOOD_USDT-2026-12-29T15:15:41.298576+00:00",
-   "market": "crypto",
-   "symbol": "HOOD_USDT",
-   "name": "HOOD",
-   "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 83,
-   "similar_cases": {
-    "n": 51,
-    "win_rate": 0.392,
-    "avg_r": -0.142,
-    "basis": "v6"
-   },
-   "rule_score": 5,
-   "rule_score_max": 6,
-   "entry": 73.71,
-   "stop": 72.3028,
-   "targets": [
-    73.0298,
-    72.3497,
-    71.4428
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 23.2 (+1)",
-    "거래량 급증 3.49배 (+2)",
-    "1H EMA20 기울기 -0.29% (+1)",
-    "15M 캔들 몸통 0.55 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 76
-   },
-   "dissent": "최근 숏 전략의 승률이 45.9%로 저조하고 수익성 지표도 열세입니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "최근 숏 전략의 승률과 수익팩터(PF)가 부진하여 진입을 보류합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "ADX 23으로 추세 약하고, 동일 방향 전략 수익률(PF 0.97)이 부진하여 리스크가 큼."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "최근 숏 전략의 승률이 45.9%로 저조하고 수익성 지표도 열세입니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 59,
-     "reason": "과거 981건 학습: 이길 확률 59% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
     "tp2": true
    },
    "source": "bot.py",
    "strategy_version": 6,
-   "created_at": "2026-12-29T15:15:41.298576+00:00"
+   "created_at": "2026-12-29T15:35:36.396568+00:00"
   },
   {
    "id": "kr_stock-009830-2026-12-29",
@@ -617,7 +546,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 26800,
+   "last_price": 27300,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -660,7 +589,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 20800,
+   "last_price": 20550,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -703,7 +632,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 232500,
+   "last_price": 237000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -747,7 +676,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 36600,
+   "last_price": 36650,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bd628dd4cc54b7021c09b33922c05f9c95ee3d46/kr_stock/reports/2026-12-28/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-28T08:23:00+09:00"
@@ -790,7 +719,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 46300,
+   "last_price": 46150,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/dc53af2f532b88f2b124bd471f5943d7e4b98541/kr_stock/reports/2026-12-22/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-22T15:07:00+09:00"
@@ -833,7 +762,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 464500,
+   "last_price": 461000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c6770f3e557675b263fa3092b6d7c4619a380413/kr_stock/reports/2026-12-21/0849_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:47:00+09:00"
@@ -877,7 +806,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 66000,
+   "last_price": 65800,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
@@ -921,7 +850,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 27600,
+   "last_price": 27500,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
