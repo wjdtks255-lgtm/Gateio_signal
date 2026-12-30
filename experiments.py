@@ -606,4 +606,5 @@ def _no_m15_fvg(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
     return not fvg, "15M 최근 FVG 있음(급등락 직후)" if fvg else "15M 최근 FVG 없음"
 
 
-EXPERIMENTS.append(Experiment(key="no_m15_fvg", name="15M 최근 FVG 없음(추격 피하기)", since="2026-12-26", check=_no_m15_fvg))
+# 2026-12-30 치움: 1차 통과 30건 -0.18R vs 미달 -0.15R (차이 -0.03R), 그 뒤 통과 94건 -0.44R vs 미달 46건 -0.01R → 과거 피할점이 새 데이터에선 반대
+# EXPERIMENTS.append(Experiment(key="no_m15_fvg", name="15M 최근 FVG 없음(추격 피하기)", since="2026-12-26", check=_no_m15_fvg))

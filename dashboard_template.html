@@ -1192,7 +1192,7 @@ function renderScan() {
 // ── 실험 현황 ──
 function renderExp() {
   const E = DATA.exp;
-  if (!E || !E.list.length) { $("expBoard").innerHTML = '<div class="empty">실험 기록이 아직 없어요</div>'; $("expSub").textContent = ""; return; }
+  if (!E || !E.list.length) { $("expBoard").innerHTML = '<div class="empty">진행 중인 실험이 없어요</div>'; $("expSub").textContent = ""; return; }
   const SH = DATA.shadow || { n: 0 };
   $("expSub").textContent = `기록 ${E.rows}건 · 종료 ${E.closed}건` + (SH.n ? ` · 그림자 +${SH.n}건` : "");
   // 단계: wip(1차 수집) → recheck(유망 → 새 데이터로 재확인) → adopt(채택 후보) / drop(치움). 끝난 것은 아래 접힘으로

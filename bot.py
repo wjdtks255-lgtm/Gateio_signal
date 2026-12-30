@@ -847,6 +847,30 @@ SCAN_FUNNEL: "collections.Counter[str]" = collections.Counter()
 LAST_REJECT: Dict[str, Any] = {}
 
 
+# 이번 스캔에서 'BTC 방향 충돌'로 탈락한 후보 (symbol, direction, price) — record_btc_only 가 스캔 뒤에 씀
+BTC_CONFLICTS: List[Tuple[str, str, float]] = []
+BTC_ONLY_MAX_PER_RUN = 5
+BTC_ONLY_STAGE = "BTC 충돌만 걸림(나머지 통과)"
+
+
+def record_btc_only(state: Dict[str, Any], now: datetime, now_ts: int, start_time: float) -> int:
+    """BTC 방향 충돌 말고는 모든 필터를 통과한 신호를 따로 기록 (2026-12-30 연구, 기록 전용 — 진입·알림 영향 없음).
+    기존 'BTC 방향 충돌' 기록은 뒤쪽 15M 조건을 보기 전 단계라 필터 완화 효과를 그대로 말해주지 않는다."""
+    import shadow as shadow_mod
+    n = 0
+    k = (now_ts // 300) * BTC_ONLY_MAX_PER_RUN % max(1, len(BTC_CONFLICTS))   # 많을 때 앞쪽 종목만 보지 않게 시작 위치를 돌림
+    for symbol, direction, price in (BTC_CONFLICTS[k:] + BTC_CONFLICTS[:k])[:BTC_ONLY_MAX_PER_RUN]:
+        if time.time() - start_time > SCAN_BUDGET_SEC:
+            break
+        try:
+            if analyze_signal(symbol, direction, now_ts, price, "FLAT"):
+                info = {"stage": BTC_ONLY_STAGE, "h1": LAST_REJECT.get("h1")}
+                n += shadow_mod.record_reject(state, now, symbol, direction, price, info, dedupe_key=f"{symbol}|btc_only")
+        except Exception:
+            logging.exception("btc-only shadow failed for %s", symbol)
+    return n
+
+
 def _reject(stage: str) -> None:
     """탈락 단계를 세기만 한다 (판단 로직에는 영향 없음 — 시장 스캐너 표시용)."""
     SCAN_FUNNEL[stage] += 1
@@ -1414,6 +1438,7 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
     candidates.sort(key=lambda item: item[0], reverse=True)
     qualified: List[Dict[str, Any]] = []
     SCAN_FUNNEL.clear()
+    BTC_CONFLICTS.clear()
     analyzed = 0
     reject_n = 0
     for volume, symbol, price, change, direction in candidates[:MAX_CANDIDATES]:
@@ -1428,6 +1453,8 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
             analyzed += 1
             analysis = analyze_signal(symbol, direction, now_ts, price, btc_bias)
             if not analysis:
+                if LAST_REJECT.get("stage") == "BTC 방향 충돌":
+                    BTC_CONFLICTS.append((symbol, direction, price))
                 # 필터 탈락 신호도 결과를 기록 → 필터가 나쁜 거래를 거르는지, 좋은 거래를 막는지 검증 (기록만)
                 if reject_n < REJECT_SHADOW_MAX_PER_RUN:
                     try:
@@ -1749,6 +1776,11 @@ def run_bot() -> None:
         send_telegram_message(build_slot_status_message(state, tickers, stats))
     maybe_send_daily_report(state, tickers, now, stats)
     save_state(state)
+    try:   # 알림·진입·상태 저장이 모두 끝난 뒤 기록만 (여기서 멈춰도 신호 상태는 이미 저장됨)
+        if record_btc_only(state, now, int(now.timestamp()), start_time):
+            save_state(state)   # 중복 기록 방지 시각 저장
+    except Exception:
+        logging.exception("btc-only shadow failed")
 
 
 if __name__ == "__main__":

@@ -69,8 +69,9 @@ REJECT_SKIP = {"15M 데이터 부족"}
 
 
 def record_reject(state: Dict[str, Any], now: datetime, symbol: str, direction: str, price: float,
-                  info: Dict[str, Any]) -> bool:
+                  info: Dict[str, Any], dedupe_key: str = "") -> bool:
     import bot
+    key = dedupe_key or symbol
     stage, h1 = info.get("stage"), info.get("h1")
     if not stage or stage in REJECT_SKIP or not h1 or price <= 0:
         return False
@@ -78,7 +79,7 @@ def record_reject(state: Dict[str, Any], now: datetime, symbol: str, direction: 
     cutoff = now - timedelta(hours=DEDUPE_HOURS)
     for sym in [s for s, t in recent.items() if datetime.fromisoformat(t) < cutoff]:
         recent.pop(sym, None)
-    if symbol in recent:
+    if key in recent:
         return False
     atr = bot.atr_value(h1, 14)
     if not atr or atr <= 0:
@@ -100,5 +101,5 @@ def record_reject(state: Dict[str, Any], now: datetime, symbol: str, direction: 
     except OSError:
         logging.exception("reject_signals.csv write failed")
         return False
-    recent[symbol] = now.isoformat()
+    recent[key] = now.isoformat()
     return True

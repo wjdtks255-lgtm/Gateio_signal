@@ -112,9 +112,9 @@ def resolve(now: Optional[datetime] = None, src: Path = SRC, out: Path = OUT, fi
     done_keys = set()
     if OUT.exists():
         with OUT.open(encoding="utf-8") as f:
-            done_keys = {(r["entry_time"], r["symbol"]) for r in csv.DictReader(f)}
+            done_keys = {(r["entry_time"], r["symbol"], r.get("stage")) for r in csv.DictReader(f)}
     with SRC.open(encoding="utf-8") as f:
-        pending = [r for r in csv.DictReader(f) if (r["entry_time"], r["symbol"]) not in done_keys]
+        pending = [r for r in csv.DictReader(f) if (r["entry_time"], r["symbol"], r.get("stage")) not in done_keys]   # stage: 같은 신호가 두 단계로 기록될 수 있음 (BTC 충돌만 걸림)
     added, checked = [], 0
     if pending:  # 대기 건이 많아도 골고루 확인되게 실행마다 시작 위치를 돌림
         k = (now_ts // 300) * MAX_PER_RUN % len(pending)
