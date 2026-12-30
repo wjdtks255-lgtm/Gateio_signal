@@ -2031,7 +2031,13 @@ const league = (() => {
       : `<div class="none">'${esc(q)}' 종목을 찾지 못했습니다.</div>`;
   }
   function pick(code, name){
-    if (!picks().some(x => x.code === code)) extra.set(code, {code, name, tag: "검색"});
+    // 최근 검색은 5개만, 최신순으로 유지한다 (시그널·보유 칩은 picks()에서 따로 유지)
+    const base = new Set([SURGE && SURGE.pick && SURGE.pick.code,
+      ...ROWS.filter(r => !r.closed && !r.voided).map(r => r.code),
+      ...((S && S.hold) || []).map(h => h.code)]);
+    extra.delete(code);
+    if (!base.has(code)) extra.set(code, {code, name, tag: "검색"});
+    while (extra.size > 5) extra.delete(extra.keys().next().value);
     sel = code; msg = ""; if (S) S.quote = null;
     const i = $("lgfind"); if (i) i.value = "";
     render(); refresh(sel);
@@ -2045,7 +2051,7 @@ const league = (() => {
     if (SURGE && SURGE.pick) m.set(SURGE.pick.code, {code: SURGE.pick.code, name: SURGE.pick.name, tag: "🚀 급등"});
     ROWS.filter(r => !r.closed && !r.voided).forEach(r => { if (!m.has(r.code)) m.set(r.code, {code: r.code, name: r.name, tag: TYPES[r.type]}); });
     ((S && S.hold) || []).forEach(h => { if (!m.has(h.code)) m.set(h.code, {code: h.code, name: h.name, tag: "보유"}); });
-    extra.forEach((v, k) => { if (!m.has(k)) m.set(k, v); });
+    [...extra.values()].reverse().forEach(v => { if (!m.has(v.code)) m.set(v.code, v); });
     return [...m.values()];
   }
   const held = c => ((S && S.hold) || []).find(h => h.code === c);
