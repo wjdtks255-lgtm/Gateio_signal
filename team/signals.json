@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-30T14:42:23+09:00",
+ "generated_at": "2026-12-30T15:25:25+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,501 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 5,
-  "kr_stock": 8
+  "crypto": 7,
+  "kr_stock": 13
  },
  "signals": [
+  {
+   "id": "kr_stock-178320-2026-12-30",
+   "market": "kr_stock",
+   "symbol": "178320",
+   "name": "서진시스템",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": "A",
+   "score": null,
+   "grade_basis": "backtest",
+   "similar_cases": {
+    "n": 281,
+    "win": 52.3,
+    "avg": 0.85,
+    "basis": "상승률·거래량 배수·고가 근처 여부가 같은 경우 · 같은 시장",
+    "result": "PASS"
+   },
+   "type": "close",
+   "entry": [
+    37350,
+    38100
+   ],
+   "stop": 36600,
+   "targets": [
+    38850,
+    39950
+   ],
+   "reasons": [
+    "반도체 장비·ESS·연료전지 수주",
+    "거래량 평균 4.2배",
+    "고가 근처 마감"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 37850,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1507_closing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-30T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-035900-2026-12-30",
+   "market": "kr_stock",
+   "symbol": "035900",
+   "name": "JYP Ent.",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": "B",
+   "score": null,
+   "grade_basis": "backtest",
+   "similar_cases": {
+    "n": 310,
+    "win": 41.9,
+    "avg": 0.44,
+    "basis": "상승률·거래량 배수·고가 근처 여부가 같은 경우 · 같은 시장",
+    "result": "PASS"
+   },
+   "type": "close",
+   "entry": [
+    52600,
+    53600
+   ],
+   "stop": 51500,
+   "targets": [
+    54700,
+    56300
+   ],
+   "reasons": [
+    "한중 문화교류 확대 기대 엔터 업종 강세",
+    "거래량 평균 3.4배",
+    "고가 근처 마감"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 53100,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1507_closing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-30T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-0126Z0-2026-12-30",
+   "market": "kr_stock",
+   "symbol": "0126Z0",
+   "name": "삼성에피스홀딩스",
+   "exchange": "KOSPI",
+   "direction": "long",
+   "grade": "B",
+   "score": null,
+   "grade_basis": "backtest",
+   "similar_cases": {
+    "n": 263,
+    "win": 41.8,
+    "avg": 0.21,
+    "basis": "상승률·거래량 배수·고가 근처 여부가 같은 경우 · 같은 시장",
+    "result": "PASS"
+   },
+   "type": "close",
+   "entry": [
+    485000,
+    494500
+   ],
+   "stop": 475000,
+   "targets": [
+    504000,
+    519000
+   ],
+   "reasons": [
+    "미국 바이오시밀러 규제 완화",
+    "거래량 평균 3.1배",
+    "고가 근처 마감"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 489500,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1507_closing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-30T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-263860-2026-12-30",
+   "market": "kr_stock",
+   "symbol": "263860",
+   "name": "지니언스",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "단기",
+    "n": 14,
+    "win_rate": 0.214,
+    "avg_pct": -3.09,
+    "avg_excess_pct": -3.09,
+    "gross_win_pct": 15.823,
+    "gross_loss_pct": 59.057,
+    "profit_factor": 0.268
+   },
+   "type": "swing",
+   "entry": [
+    89500,
+    91300
+   ],
+   "stop": 75300,
+   "targets": [
+    120800,
+    135900
+   ],
+   "reasons": [
+    "전고점 77,700원 16.4% 돌파",
+    "거래대금 평소 2.5배",
+    "보안주 강세"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 91800,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1508_swing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-30T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-086520-2026-12-30",
+   "market": "kr_stock",
+   "symbol": "086520",
+   "name": "에코프로",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "단기",
+    "n": 14,
+    "win_rate": 0.214,
+    "avg_pct": -3.09,
+    "avg_excess_pct": -3.09,
+    "gross_win_pct": 15.823,
+    "gross_loss_pct": 59.057,
+    "profit_factor": 0.268
+   },
+   "type": "swing",
+   "entry": [
+    78000,
+    79500
+   ],
+   "stop": 72300,
+   "targets": [
+    91800,
+    98300
+   ],
+   "reasons": [
+    "전고점 74,600원 5.6% 돌파",
+    "거래대금 평소 2.5배",
+    "중국 배터리 공급과잉 완화 기대"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 78800,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1508_swing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-30T15:07:00+09:00"
+  },
+  {
+   "id": "crypto-CL_USDT-2026-12-30T06:15:59.370060+00:00",
+   "market": "crypto",
+   "symbol": "CL_USDT",
+   "name": "CL",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 83,
+   "similar_cases": {
+    "n": 53,
+    "win_rate": 0.396,
+    "avg_r": -0.123,
+    "basis": "v6"
+   },
+   "rule_score": 5,
+   "rule_score_max": 6,
+   "entry": 78.16,
+   "stop": 78.6383,
+   "targets": [
+    77.5622,
+    76.9644,
+    76.1673
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 35.1 강한 추세 (+2)",
+    "거래량 증가 1.06배 (+1)",
+    "1H EMA20 기울기 -0.58% (+1)",
+    "15M 캔들 몸통 0.86 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 2,
+    "valid": 3,
+    "verdict": "REJECT",
+    "avg_confidence": 74
+   },
+   "dissent": "1시간 RSI가 30.1로 과매도 구간에 임박하여 추가 하락 여력이 제한적입니다.",
+   "members": {
+    "Gemini": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "최근 숏 전략 성과가 부진하고 24시간 급락 후 RSI 과매도 구간이라 추격 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1시간 RSI가 30.1로 과매도 구간에 임박하여 추가 하락 여력이 제한적입니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 52,
+     "reason": "과거 1000건 학습: 이길 확률 52% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-30T06:15:59.370060+00:00"
+  },
+  {
+   "id": "crypto-BASED_USDT-2026-12-30T06:15:59.370060+00:00",
+   "market": "crypto",
+   "symbol": "BASED_USDT",
+   "name": "BASED",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 147,
+    "win_rate": 0.401,
+    "avg_r": -0.183,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.062,
+   "stop": 0.0595,
+   "targets": [
+    0.0651,
+    0.0682,
+    0.0724
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 39.1 강한 추세 (+2)",
+    "1H EMA20 기울기 +1.33% (+1)",
+    "15M 캔들 몸통 0.68 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 74
+   },
+   "dissent": "동일 방향 과거 승률이 42.6%로 낮고 수익성 지수(PF)가 1 미만입니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "동일 방향 전략의 승률과 수익성(PF 0.81)이 저조하여 진입을 보류합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 90,
+     "reason": "동일 방향 전략의 평균 수익률과 승률이 부진하여 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 과거 승률이 42.6%로 낮고 수익성 지수(PF)가 1 미만입니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 44,
+     "reason": "과거 1000건 학습: 이길 확률 44% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-30T06:15:59.370060+00:00"
+  },
+  {
+   "id": "crypto-MEME_USDT-2026-12-30T06:15:59.370060+00:00",
+   "market": "crypto",
+   "symbol": "MEME_USDT",
+   "name": "MEME",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 147,
+    "win_rate": 0.401,
+    "avg_r": -0.183,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.0004,
+   "stop": 0.0004,
+   "targets": [
+    0.0004,
+    0.0004,
+    0.0005
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 25.9 강한 추세 (+2)",
+    "1H EMA20 기울기 +0.41% (+1)",
+    "15M 캔들 몸통 0.90 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 74
+   },
+   "dissent": "최근 승률 42.6%와 1 미만의 수익팩터로 인해 손실 가능성이 높습니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략의 승률과 수익팩터(PF)가 부진하여 진입 가치가 낮습니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "최근 롱 전략 수익률 부진과 거래량 증가 부재로 리스크 대비 기대수익이 낮음."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "최근 승률 42.6%와 1 미만의 수익팩터로 인해 손실 가능성이 높습니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 43,
+     "reason": "과거 1000건 학습: 이길 확률 43% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-30T06:15:59.370060+00:00"
+  },
+  {
+   "id": "crypto-RIVER_USDT-2026-12-30T05:45:53.457990+00:00",
+   "market": "crypto",
+   "symbol": "RIVER_USDT",
+   "name": "RIVER",
+   "direction": "long",
+   "grade": "A",
+   "grade_at_entry": "A",
+   "score": 100,
+   "similar_cases": {
+    "n": 33,
+    "win_rate": 0.606,
+    "avg_r": 0.312,
+    "basis": "v6"
+   },
+   "rule_score": 6,
+   "rule_score_max": 6,
+   "entry": 1.646,
+   "stop": 1.5781,
+   "targets": [
+    1.7309,
+    1.8157,
+    1.9288
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 34.4 강한 추세 (+2)",
+    "거래량 급증 1.50배 (+2)",
+    "1H EMA20 기울기 +2.14% (+1)",
+    "15M 캔들 몸통 0.64 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 63
+   },
+   "dissent": "동일 방향 전략 승률이 42%로 낮고 손익비가 불리하여 손실 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 35,
+     "reason": "낮은 승률과 손익비의 과거 전략 성과로 인해 진입 가치가 부족합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "24시간 14% 급등 후 추격 진입이므로 리스크 대비 수익성이 낮음."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략 승률이 42%로 낮고 손익비가 불리하여 손실 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 47,
+     "reason": "과거 998건 학습: 이길 확률 47% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-30T05:45:53.457990+00:00"
+  },
   {
    "id": "crypto-EVAA_USDT-2026-12-30T05:10:52.614055+00:00",
    "market": "crypto",
@@ -22,9 +513,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 153,
-    "win_rate": 0.458,
-    "avg_r": -0.046,
+    "n": 154,
+    "win_rate": 0.455,
+    "avg_r": -0.052,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -101,7 +592,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.1171,
-   "stop": 0.1178,
+   "stop": 0.1189,
    "targets": [
     0.1204,
     0.1238,
@@ -153,148 +644,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-30T03:15:40.888730+00:00"
-  },
-  {
-   "id": "crypto-SKHYNIX_USDT-2026-12-30T01:15:49.148313+00:00",
-   "market": "crypto",
-   "symbol": "SKHYNIX_USDT",
-   "name": "SKHYNIX",
-   "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 83,
-   "similar_cases": {
-    "n": 52,
-    "win_rate": 0.404,
-    "avg_r": -0.104,
-    "basis": "v6"
-   },
-   "rule_score": 5,
-   "rule_score_max": 6,
-   "entry": 837.47,
-   "stop": 845.4376,
-   "targets": [
-    827.5105,
-    817.5511,
-    804.2718
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 22.6 (+1)",
-    "거래량 급증 2.37배 (+2)",
-    "1H EMA20 기울기 -0.66% (+1)",
-    "15M 캔들 몸통 0.82 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 1,
-    "valid": 2,
-    "verdict": "APPROVE",
-    "avg_confidence": 71
-   },
-   "dissent": null,
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "최근 숏 전략의 승률과 수익팩터가 저조하여 진입하기에 부적합합니다."
-    },
-    "Qwen": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "반론위원": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 57,
-     "reason": "과거 991건 학습: 이길 확률 57% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-30T01:15:49.148313+00:00"
-  },
-  {
-   "id": "crypto-ZRO_USDT-2026-12-29T20:30:49.722073+00:00",
-   "market": "crypto",
-   "symbol": "ZRO_USDT",
-   "name": "ZRO",
-   "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 153,
-    "win_rate": 0.458,
-    "avg_r": -0.046,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 0.52,
-   "stop": 0.5362,
-   "targets": [
-    0.4998,
-    0.4795,
-    0.4526
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 32.7 강한 추세 (+2)",
-    "1H EMA20 기울기 -1.28% (+1)",
-    "15M 캔들 몸통 0.75 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "SPLIT",
-    "avg_confidence": 66
-   },
-   "dissent": "이미 24시간 동안 7퍼센트 가까이 하락하여 추가 숏 진입은 과매도에 걸릴 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 45,
-     "reason": "이미 7퍼센트 하락한 종목으로 추격 숏 위험이 있고 최근 승률과 손익비가 부진합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "동일 방향 전략의 평균 수익률과 수익률 배율이 마이너스라 기대수익이 낮음."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "이미 24시간 동안 7퍼센트 가까이 하락하여 추가 숏 진입은 과매도에 걸릴 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 49,
-     "reason": "과거 988건 학습: 이길 확률 49% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-29T20:30:49.722073+00:00"
   },
   {
    "id": "crypto-TRUMP_USDT-2026-12-29T16:30:53.461462+00:00",
@@ -406,7 +755,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 27200,
+   "last_price": 27250,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -449,7 +798,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 20850,
+   "last_price": 20950,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -492,7 +841,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 234000,
+   "last_price": 232500,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -536,7 +885,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 36050,
+   "last_price": 36200,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bd628dd4cc54b7021c09b33922c05f9c95ee3d46/kr_stock/reports/2026-12-28/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-28T08:23:00+09:00"
@@ -579,7 +928,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 46950,
+   "last_price": 47100,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/dc53af2f532b88f2b124bd471f5943d7e4b98541/kr_stock/reports/2026-12-22/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-22T15:07:00+09:00"
@@ -666,7 +1015,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 65200,
+   "last_price": 65400,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
@@ -710,7 +1059,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 27650,
+   "last_price": 27700,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
