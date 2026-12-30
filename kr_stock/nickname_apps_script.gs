@@ -338,6 +338,35 @@ function index_() {
   } catch (err) {}
   return out;
 }
+// 종목 일봉 차트: 브라우저는 네이버·야후 직접 호출이 CORS·403으로 막혀 서버 경유로 받는다 (로그인 불필요)
+function chart_(req) {
+  const code = String(req.code || "");
+  if (!/^[0-9A-Z]{6}$/.test(code)) return { ok: false, reason: "bad_code" };
+  const cache = CacheService.getScriptCache(), hit = cache.get("ch_" + code);
+  if (hit) return { ok: true, rows: JSON.parse(hit) };
+  const sfxs = /코스닥|KOSDAQ/i.test(String(req.market || "")) ? [".KQ", ".KS"] : [".KS", ".KQ"];
+  for (let i = 0; i < sfxs.length; i++) {
+    try {
+      const r = UrlFetchApp.fetch("https://query1.finance.yahoo.com/v8/finance/chart/" + code + sfxs[i] + "?range=1y&interval=1d", { muteHttpExceptions: true, headers: { "User-Agent": "Mozilla/5.0" } });
+      const res = (JSON.parse(r.getContentText()).chart.result || [])[0];
+      if (!res || !res.timestamp) continue;
+      const q = res.indicators.quote[0], rows = [];
+      res.timestamp.forEach(function (t, j) {
+        const o = q.open[j], h = q.high[j], l = q.low[j], c = q.close[j];
+        if (o == null || h == null || l == null || c == null) return;
+        const day = Utilities.formatDate(new Date(t * 1000), "Asia/Seoul", "yyyy-MM-dd");
+        const row = [day, Math.round(o), Math.round(h), Math.round(l), Math.round(c), Math.round(q.volume[j] || 0)];
+        if (rows.length && rows[rows.length - 1][0] === day) rows[rows.length - 1] = row; else rows.push(row);
+      });
+      if (rows.length > 5) {
+        const out = rows.slice(-160);
+        cache.put("ch_" + code, JSON.stringify(out), 1800);
+        return { ok: true, rows: out };
+      }
+    } catch (err) {}
+  }
+  return { ok: false, reason: "no_data" };
+}
 // 공개 시세: 페이지가 장중에 시그널 종목 현재가와 지수를 30초마다 받아 간다 (로그인 불필요, 최대 30종목)
 function px_(req) {
   try { runStops_(); } catch (err) {}   // 장중 실시간 가격 확인 때마다 손절·예약매도도 함께 확인한다(25초에 한 번만 실제로 돈다)
@@ -556,6 +585,7 @@ function doPost(e) {
       if (q.action === "admin") return out_(admin_(q));
       if (q.action === "league") return out_(league_(q));
       if (q.action === "px") return out_(px_(q));
+      if (q.action === "chart") return out_(chart_(q));
       if (q.action === "cheer") return out_(cheer_(q));
     } catch (err) {
       return out_({ ok: false, reason: "error" });

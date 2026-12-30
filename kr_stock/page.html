@@ -1889,9 +1889,31 @@ const chartModal = (() => {
     const lines = (await r.text()).trim().split(/\r?\n/).slice(1);
     return clean(lines.map(l => { const f = l.split(","); return {d: f[0], o: num(f[1]), h: num(f[2]), l: num(f[3]), c: num(f[4]), v: num(f[5]) || 0}; }));
   }
+  async function fromMarket(code){
+    // 네이버·야후는 브라우저 직접 호출을 CORS·403으로 막는다. 서버(Actions)가 market.json에
+    // 넣어 둔 일봉을 먼저 쓴다. 데이터 브랜치와 main 양쪽을 확인한다.
+    for (const url of SOURCES.map(u => u.replace("signals.json", "market.json"))){
+      try {
+        const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"});
+        if (!r.ok) continue;
+        const a = (await r.json())?.charts?.[code];
+        if (Array.isArray(a) && a.length > 5)
+          return clean(a.map(x => ({d: x[0], o: num(x[1]), h: num(x[2]), l: num(x[3]), c: num(x[4]), v: num(x[5]) || 0})));
+      } catch (e) {}
+    }
+    throw new Error("market");
+  }
+  async function fromAppsScript(code, market){
+    // 리그 보유종목처럼 market.json에 없는 종목은 리그 서버(Apps Script) 경유로 받는다.
+    const r = await fetch(NICK_API, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({action: "chart", code, market: market || ""})});
+    if (!r.ok) throw new Error("apps");
+    const j = await r.json(), a = j?.rows || [];
+    return clean(a.map(x => ({d: x[0], o: num(x[1]), h: num(x[2]), l: num(x[3]), c: num(x[4]), v: num(x[5]) || 0})));
+  }
   async function load(code, market){
     if (cache.has(code)) return cache.get(code);
-    const tries = [["네이버 금융", () => fromNaver(code)], ["야후 파이낸스", () => fromYahoo(code, market)], ["stooq", () => fromStooq(code)]];
+    const tries = [["야후 파이낸스(서버 수집)", () => fromMarket(code)], ["네이버 금융(리그 서버 경유)", () => fromAppsScript(code, market)], ["네이버 금융", () => fromNaver(code)], ["야후 파이낸스", () => fromYahoo(code, market)], ["stooq", () => fromStooq(code)]];
     for (const [src, fn] of tries){
       try { const rows = await fn(); if (rows.length > 5){ const out = {rows, src}; cache.set(code, out); return out; } } catch (e) {}
     }
