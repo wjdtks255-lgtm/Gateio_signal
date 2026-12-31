@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 134.93,
       "max_adv": 136.88,
-      "last_candle_ts": 1798729500,
+      "last_candle_ts": 1798729800,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 37.17833427494633,
@@ -90,6 +90,98 @@
         "C등급 과거 성적 음수 구간"
       ],
       "msg_id": 8044
+    },
+    "QQQ_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 666.99,
+      "entry_time": "2026-12-31T15:15:38.284677+00:00",
+      "leverage": 50,
+      "risk": 2.3586082692646513,
+      "atr": 1.965506891053876,
+      "tp1": 664.0417396634192,
+      "tp2": 661.0934793268384,
+      "tp3": 657.1624655447306,
+      "stop_loss": 669.3486082692647,
+      "initial_stop": 669.3486082692647,
+      "tp1_lock_price": 666.6951739663419,
+      "tp2_lock_price": 664.0417396634192,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 666.99,
+      "max_adv": 666.99,
+      "last_candle_ts": 1798730100,
+      "score": 6,
+      "required_score": 2,
+      "rsi_1h": 39.254689528168655,
+      "rsi_15m": 44.67994842357255,
+      "adx_1h": 27.343529518979143,
+      "volume_surge": 1.705125042335852,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 27.3 강한 추세 (+2)",
+        "거래량 급증 1.71배 (+2)",
+        "1H EMA20 기울기 -0.19% (+1)",
+        "15M 캔들 몸통 0.97 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "SPLIT",
+        "enter": 1,
+        "valid": 3,
+        "total": 4,
+        "avg_confidence": 75,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "비트코인 1시간 방향이 롱이며 해당 전략의 승률과 수익률이 부진합니다.",
+            "model": "gemini-flash-lite-latest",
+            "weight": 1.0,
+            "status": "평가 중",
+            "shadow": false
+          },
+          "Qwen": {
+            "error": "429 한도 초과",
+            "weight": 1.0,
+            "status": "평가 중",
+            "shadow": false
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "BTC 1시간 방향성이 숏과 반대인 롱이며 승률과 팩터가 부진합니다.",
+            "model": "gemini-flash-lite-latest",
+            "weight": 1.0,
+            "status": "평가 중",
+            "shadow": false
+          },
+          "퀀트": {
+            "decision": "ENTER",
+            "confidence": 56,
+            "reason": "과거 1041건 학습: 이길 확률 56% (평균 48%)",
+            "model": "logistic-1041",
+            "weight": 2.0,
+            "status": "신뢰",
+            "shadow": false
+          }
+        },
+        "weighted_yes": 2.0,
+        "weighted_no": 2.0
+      },
+      "team": {
+        "grade": "C",
+        "n": 27,
+        "win_rate": 0.296,
+        "avg_r": -0.301,
+        "basis": "v6"
+      },
+      "risk_flags": [
+        "C등급 과거 성적 음수 구간"
+      ],
+      "msg_id": 8081
     }
   },
   "stats": {
@@ -241,40 +333,40 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2026-12-31T15:11:00.072896+00:00",
+    "time": "2026-12-31T15:15:38.284677+00:00",
     "btc": "LONG",
-    "movers": 178,
+    "movers": 175,
     "analyzed": 53,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 33,
-      "EMA21에서 너무 멂(추격)": 7,
+      "1H 추세 불일치": 32,
+      "EMA21에서 너무 멂(추격)": 6,
       "BTC 방향 충돌": 5,
-      "15M EMA 정렬 안 됨": 4,
-      "15M 캔들 몸통 약함": 2,
+      "15M 캔들 몸통 약함": 4,
+      "15M EMA 정렬 안 됨": 3,
       "1H RSI 범위 밖": 2
     }
   },
   "scan_agg": {
     "since": "2026-12-31T00:00:56.926065+00:00",
-    "runs": 181,
-    "analyzed": 9979,
-    "qualified": 24,
+    "runs": 182,
+    "analyzed": 10032,
+    "qualified": 25,
     "funnel": {
-      "1H 추세 불일치": 5576,
-      "1H RSI 범위 밖": 2338,
-      "BTC 방향 충돌": 786,
-      "EMA21에서 너무 멂(추격)": 288,
-      "15M 캔들 몸통 약함": 284,
+      "1H 추세 불일치": 5608,
+      "1H RSI 범위 밖": 2340,
+      "BTC 방향 충돌": 791,
+      "EMA21에서 너무 멂(추격)": 294,
+      "15M 캔들 몸통 약함": 288,
       "15M 마감 약함": 28,
-      "15M EMA 정렬 안 됨": 638,
+      "15M EMA 정렬 안 됨": 641,
       "눌림 없음": 4,
       "15M RSI 범위 밖": 5,
       "현재가 EMA9 반대편": 2,
       "점수 미달": 3
     },
     "btc": {
-      "LONG": 181
+      "LONG": 182
     }
   },
   "shadow_recent": {
