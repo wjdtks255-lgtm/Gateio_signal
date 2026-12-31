@@ -1594,6 +1594,16 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
                 ai_block = (ai_block or "") + team_history.telegram_block(team_stats)
             except Exception:
                 logging.exception("team grade failed for %s", symbol)
+            # 손실 구간 경고 (2026-12-31 성적표: 롱 390건 -0.133R, C등급 229건 -0.207R).
+            # 표시 전용 위험 축소: 신호·슬롯·기록은 그대로 두고 카드에 경고를 붙인다.
+            risk_flags = []
+            if direction == "LONG":
+                risk_flags.append("롱 과거 성적 음수 구간")
+            if (active[symbol].get("team") or {}).get("grade") == "C":
+                risk_flags.append("C등급 과거 성적 음수 구간")
+            active[symbol]["risk_flags"] = risk_flags
+            if risk_flags:
+                ai_block = (ai_block or "") + "\n⚠️ <b>손실 구간 경고:</b> " + " · ".join(risk_flags) + " — 비중 축소·신중 진입 구간입니다."
 
             exp_block = ""
             exp_result = None
