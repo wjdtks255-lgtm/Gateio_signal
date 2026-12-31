@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-31T13:27:19+09:00",
+ "generated_at": "2026-12-31T13:33:15+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 6,
+  "crypto": 5,
   "kr_stock": 13
  },
  "signals": [
@@ -163,15 +163,15 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 155,
-    "win_rate": 0.394,
-    "avg_r": -0.203,
+    "n": 156,
+    "win_rate": 0.397,
+    "avg_r": -0.189,
     "basis": "v6"
    },
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 2.4503,
-   "stop": 2.6126,
+   "stop": 2.6146,
    "targets": [
     2.5257,
     2.6012,
@@ -225,77 +225,6 @@
    "created_at": "2026-12-30T19:15:43.482936+00:00"
   },
   {
-   "id": "crypto-UNI_USDT-2026-12-30T18:45:39.695189+00:00",
-   "market": "crypto",
-   "symbol": "UNI_USDT",
-   "name": "UNI",
-   "direction": "long",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 155,
-    "win_rate": 0.394,
-    "avg_r": -0.203,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 4.751,
-   "stop": 4.9705,
-   "targets": [
-    4.8551,
-    4.9592,
-    5.098
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 31.1 강한 추세 (+2)",
-    "1H EMA20 기울기 +1.35% (+1)",
-    "15M 캔들 몸통 0.61 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 64
-   },
-   "dissent": "과거 동일 방향 승률이 42% 미만이고 손익비가 저조해 손실 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 30,
-     "reason": "동일 방향 전략의 승률과 수익팩터(PF)가 낮아 진입 실익이 없습니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 95,
-     "reason": "같은 방향 전략의 평균 손실과 낮은 승률로 기대수익이 음수입니다."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "과거 동일 방향 승률이 42% 미만이고 손익비가 저조해 손실 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 44,
-     "reason": "과거 1018건 학습: 이길 확률 44% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": true
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-30T18:45:39.695189+00:00"
-  },
-  {
    "id": "crypto-FRAX_USDT-2026-12-30T15:40:39.492967+00:00",
    "market": "crypto",
    "symbol": "FRAX_USDT",
@@ -313,7 +242,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.2657,
-   "stop": 0.2463,
+   "stop": 0.2461,
    "targets": [
     0.2425,
     0.2193,
