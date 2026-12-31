@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-31T10:08:13+09:00",
+ "generated_at": "2026-12-31T10:44:00+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 7,
   "kr_stock": 13
  },
  "signals": [
@@ -153,77 +153,6 @@
    "created_at": "2026-12-30T21:10:39.684033+00:00"
   },
   {
-   "id": "crypto-CXMT_USDT-2026-12-30T20:45:51.080698+00:00",
-   "market": "crypto",
-   "symbol": "CXMT_USDT",
-   "name": "CXMT",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 50,
-   "similar_cases": {
-    "n": 101,
-    "win_rate": 0.535,
-    "avg_r": 0.152,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 5.322,
-   "stop": 5.3702,
-   "targets": [
-    5.2618,
-    5.2015,
-    5.1212
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 20.1 (+1)",
-    "1H EMA20 기울기 -0.80% (+1)",
-    "15M 캔들 몸통 0.75 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "SPLIT",
-    "avg_confidence": 65
-   },
-   "dissent": "1시간 RSI가 35.9로 과매도 구간에 인접해 있어 숏 추격 진입 시 반등 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 40,
-     "reason": "ADX가 낮고 승률과 팩터 수익비가 부진하여 진입 근거가 부족합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "ADX 20으로 추세 약하고, 동일 방향 전략 수익률(평균 R -0.026)이 부진하여 진입 가치 부족."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "1시간 RSI가 35.9로 과매도 구간에 인접해 있어 숏 추격 진입 시 반등 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 51,
-     "reason": "과거 1020건 학습: 이길 확률 51% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-30T20:45:51.080698+00:00"
-  },
-  {
    "id": "crypto-NEAR_USDT-2026-12-30T19:15:43.482936+00:00",
    "market": "crypto",
    "symbol": "NEAR_USDT",
@@ -241,7 +170,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 2.4503,
-   "stop": 2.5395,
+   "stop": 2.5546,
    "targets": [
     2.5257,
     2.6012,
@@ -288,7 +217,7 @@
    "status": "active",
    "progress": {
     "tp1": true,
-    "tp2": false
+    "tp2": true
    },
    "source": "bot.py",
    "strategy_version": 6,
@@ -312,7 +241,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 4.751,
-   "stop": 4.8789,
+   "stop": 4.9079,
    "targets": [
     4.8551,
     4.9592,
@@ -383,7 +312,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 0.2657,
-   "stop": 0.2843,
+   "stop": 0.2539,
    "targets": [
     0.2425,
     0.2193,
@@ -429,7 +358,7 @@
    },
    "status": "active",
    "progress": {
-    "tp1": false,
+    "tp1": true,
     "tp2": false
    },
    "source": "bot.py",
@@ -572,6 +501,7 @@
     "win_rate": 0.214,
     "avg_pct": -3.09,
     "avg_excess_pct": -3.09,
+    "excess_n": 14,
     "gross_win_pct": 15.823,
     "gross_loss_pct": 59.057,
     "profit_factor": 0.268
@@ -615,6 +545,7 @@
     "win_rate": 0.214,
     "avg_pct": -3.09,
     "avg_excess_pct": -3.09,
+    "excess_n": 14,
     "gross_win_pct": 15.823,
     "gross_loss_pct": 59.057,
     "profit_factor": 0.268
@@ -652,9 +583,9 @@
    "grade_at_entry": "B",
    "score": 50,
    "similar_cases": {
-    "n": 101,
-    "win_rate": 0.535,
-    "avg_r": 0.152,
+    "n": 102,
+    "win_rate": 0.529,
+    "avg_r": 0.14,
     "basis": "v6"
    },
    "rule_score": 3,
@@ -731,7 +662,7 @@
    "rule_score": 5,
    "rule_score_max": 6,
    "entry": 45.65,
-   "stop": 46.844,
+   "stop": 45.5008,
    "targets": [
     44.1575,
     42.665,
@@ -778,7 +709,7 @@
    },
    "status": "active",
    "progress": {
-    "tp1": false,
+    "tp1": true,
     "tp2": false
    },
    "source": "bot.py",
@@ -801,6 +732,7 @@
     "win_rate": 0.214,
     "avg_pct": -3.09,
     "avg_excess_pct": -3.09,
+    "excess_n": 14,
     "gross_win_pct": 15.823,
     "gross_loss_pct": 59.057,
     "profit_factor": 0.268
@@ -844,6 +776,7 @@
     "win_rate": 0.214,
     "avg_pct": -3.09,
     "avg_excess_pct": -3.09,
+    "excess_n": 14,
     "gross_win_pct": 15.823,
     "gross_loss_pct": 59.057,
     "profit_factor": 0.268
@@ -887,6 +820,7 @@
     "win_rate": 0.214,
     "avg_pct": -3.09,
     "avg_excess_pct": -3.09,
+    "excess_n": 14,
     "gross_win_pct": 15.823,
     "gross_loss_pct": 59.057,
     "profit_factor": 0.268
@@ -930,6 +864,7 @@
     "win_rate": 0.0,
     "avg_pct": -10.2,
     "avg_excess_pct": -12.14,
+    "excess_n": 1,
     "gross_win_pct": 0,
     "gross_loss_pct": 10.204,
     "profit_factor": 0.0
@@ -974,6 +909,7 @@
     "win_rate": 0.214,
     "avg_pct": -3.09,
     "avg_excess_pct": -3.09,
+    "excess_n": 14,
     "gross_win_pct": 15.823,
     "gross_loss_pct": 59.057,
     "profit_factor": 0.268
@@ -1017,6 +953,7 @@
     "win_rate": 0.214,
     "avg_pct": -3.09,
     "avg_excess_pct": -3.09,
+    "excess_n": 14,
     "gross_win_pct": 15.823,
     "gross_loss_pct": 59.057,
     "profit_factor": 0.268
@@ -1060,6 +997,7 @@
     "win_rate": 0.0,
     "avg_pct": -10.2,
     "avg_excess_pct": -12.14,
+    "excess_n": 1,
     "gross_win_pct": 0,
     "gross_loss_pct": 10.204,
     "profit_factor": 0.0
@@ -1104,6 +1042,7 @@
     "win_rate": 0.0,
     "avg_pct": -10.2,
     "avg_excess_pct": -12.14,
+    "excess_n": 1,
     "gross_win_pct": 0,
     "gross_loss_pct": 10.204,
     "profit_factor": 0.0
