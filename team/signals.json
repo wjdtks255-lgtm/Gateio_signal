@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-31T18:04:42+09:00",
+ "generated_at": "2026-12-31T18:24:50+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 5,
+  "crypto": 4,
   "kr_stock": 13
  },
  "signals": [
@@ -171,7 +171,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 35.37,
-   "stop": 34.8242,
+   "stop": 34.7842,
    "targets": [
     34.4369,
     33.5039,
@@ -222,77 +222,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2026-12-31T05:30:48.776107+00:00"
-  },
-  {
-   "id": "crypto-SOL_USDT-2026-12-31T05:00:54.379874+00:00",
-   "market": "crypto",
-   "symbol": "SOL_USDT",
-   "name": "SOL",
-   "direction": "long",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 157,
-    "win_rate": 0.401,
-    "avg_r": -0.175,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 61.3,
-   "stop": 60.514,
-   "targets": [
-    62.2825,
-    63.265,
-    64.5751
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (LONG)",
-    "1H ADX 29.2 강한 추세 (+2)",
-    "1H EMA20 기울기 +1.11% (+1)",
-    "15M 캔들 몸통 0.63 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 75
-   },
-   "dissent": "낮은 승률과 1 미만의 수익팩터로 인해 손실 누적 위험이 큽니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "최근 롱 전략의 승률과 수익팩터(PF)가 낮아 진입 실익이 없습니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 90,
-     "reason": "동일 방향 전략의 평균 손실과 낮은 승률로 기대수익이 음수입니다."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "낮은 승률과 1 미만의 수익팩터로 인해 손실 누적 위험이 큽니다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 39,
-     "reason": "과거 1026건 학습: 이길 확률 39% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-31T05:00:54.379874+00:00"
   },
   {
    "id": "crypto-ORCL_USDT-2026-12-30T22:45:40.569927+00:00",
