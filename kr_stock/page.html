@@ -651,6 +651,10 @@ input,select,textarea{font-size:16px!important}
 .concl div{background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--sub)}
 .concl b{display:block;font-size:17px;color:var(--text);margin-top:2px}
 .costnote{font-size:12.5px;color:var(--sub);text-align:right;margin:0 2px 8px}
+.themebrief summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.themebrief .tb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+.themebrief .tb-grid>div{background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--sub);line-height:1.55}
+.themebrief .tb-grid b{color:var(--text)}
 </style>
 <script>try{if(!localStorage.getItem("kr_token"))document.documentElement.classList.add("locked")}catch(e){document.documentElement.classList.add("locked")}</script>
 </head>
@@ -682,6 +686,11 @@ input,select,textarea{font-size:16px!important}
     <div class="concl" id="conclusionbody"></div><div id="breadthline" style="margin-top:10px"></div><div id="datawarn" style="margin-top:8px"></div><p id="scoresummarybody" style="margin:10px 0 0"></p><div id="scoreprogress"></div><div id="shadowprogress"></div>
     <div class="links"><a href="https://wjdtks255-lgtm.github.io/Gateio_signal/kr/scoreboard.html" target="_blank" rel="noopener">자세한 성적표 보기 ›</a></div>
   </section>
+
+  <details class="card themebrief" id="themebrief" aria-label="아침 테마 브리핑 사실 카드">
+    <summary><b>🌅 아침 테마 브리핑</b><small>사실 카드 · 기록 전용 · 눌러서 펼치기</small></summary>
+    <div id="themebody"><small>수집 중…</small></div>
+  </details>
 
   <section class="mk" id="mk" hidden aria-label="시장 한눈에">
     <div class="mk-h"><b>시장 한눈에</b><small id="mkat"></small></div>
@@ -2758,6 +2767,42 @@ async function loadScoreSummary(){
     }
   } catch (e) { warn("섀도 성적표 조회 실패 — 진행률을 확인할 수 없습니다."); }
 }
+
+async function loadThemeBriefing(){
+  const body = $("themebody"); if (!body) return;
+  let M = null, B = null;
+  for (const url of SOURCES.map(u => u.replace("signals.json", "market.json"))){
+    try { const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"}); if (r.ok){ M = await r.json(); break; } } catch (e) {}
+  }
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/kr_stock/quant/breadth_log.json?t=` + Date.now(), {cache: "no-store"});
+    if (r.ok) B = await r.json();
+  } catch (e) {}
+  const items = {}; (M && M.items || []).forEach(i => items[i.k] = i);
+  const line = (k, label) => { const i = items[k]; return i ? `${label} <b class="num ${tone(k === "us10y" ? i.chg : i.pct)}">${k === "us10y" ? (i.chg > 0 ? "+" : "") + Number(i.chg).toFixed(3) + "%p" : pct(i.pct)}</b> <small>${esc(String(i.asof || i.date || "").slice(0, 10))} 기준</small>` : `${label} 수집 중`; };
+  let breadth = "시장 폭 수집 중", breadthOk = null;
+  if (B){ const days = Object.keys(B).sort(), day = days[days.length - 1], v = B[day] || {};
+    const part = x => x && x.pct != null ? `${esc(x.name || "")} 오른 종목 ${x.pct}%` : "";
+    const txt = [part(v.K), part(v.Q)].filter(Boolean).join(" · ");
+    if (txt){ breadth = `${txt} <small>${day.slice(0,4)}-${day.slice(4,6)}-${day.slice(6,8)} 기준</small>`;
+      breadthOk = [v.K, v.Q].filter(x => x && x.pct != null).every(x => x.pct >= 40); }
+  }
+  const dir = k => items[k] ? (items[k].pct > 0 ? "상승" : items[k].pct < 0 ? "하락" : "보합") : "수집 중";
+  const checks = [
+    breadthOk == null ? "시장 폭 40% 기준: 수집 중" : `시장 폭 40% 기준: ${breadthOk ? "두 시장 모두 이상" : "한 시장 이상 미만"}`,
+    items.usdkrw ? `원/달러 방향: ${dir("usdkrw")} (오르면 국내 부담 요인으로 기록)` : "원/달러 방향: 수집 중",
+    items.us10y ? `미국 10년 금리 방향: ${items.us10y.chg > 0 ? "상승" : items.us10y.chg < 0 ? "하락" : "보합"} (오르면 성장주 부담 요인으로 기록)` : "미국 10년 금리 방향: 수집 중",
+    (items.nasdaq && items.sox) ? `나스닥·반도체지수 방향: ${Math.sign(items.nasdaq.pct) === Math.sign(items.sox.pct) ? "같은 방향" : "엇갈림"}` : "나스닥·반도체지수 방향: 수집 중",
+  ];
+  body.innerHTML = `<div class="tb-grid">
+    <div><b>미국 섹터 돈 흐름 (사실)</b><br>${line("nasdaq", "나스닥")}<br>${line("sox", "반도체지수(SOX)")}<br><small>전날 미국장 지수 움직임만 표시합니다.</small></div>
+    <div><b>국내 부담 (사실)</b><br>${line("usdkrw", "원/달러")}<br>${line("us10y", "미국 10년 금리")}<br>${line("kospi", "코스피")} · ${line("kosdaq", "코스닥")}<br>${breadth}</div>
+    <div><b>확인 조건</b><br>${checks.map(esc).join("<br>")}</div>
+  </div>
+  <p style="margin:10px 0 0"><small>대장·수혜·순위·추천을 표시하지 않습니다. 시그널 규칙과 연결되지 않은 기록 전용 카드이며, 60거래일 기록이 쌓인 뒤 평가합니다. 그 전에는 판단 보류입니다.</small></p>`;
+}
+loadThemeBriefing();
+
 loadScoreSummary();
 load().then(d => {
   ROWS = [...(d.active || []).map(s => normalize(s, false)), ...(d.closed || []).map(s => normalize(s, true))];
