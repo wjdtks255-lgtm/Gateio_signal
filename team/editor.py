@@ -594,6 +594,98 @@ def _matched_pairs(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
+
+# C등급·저거래량 차단 가상 섀도 (2027-01-01 사용자 확인으로 시작, 기록 전용)
+# 실제 신호·슬롯·주문은 바꾸지 않는다. 시작 이후 진입해 종료된 새 표본만 세며,
+# "차단했을 때"(통과분만)와 "안 했을 때"(차단 대상+통과분)를 비교한다.
+VIRTUAL_BLOCK_START = datetime(2027, 1, 1, 9, 13, tzinfo=KST)
+VIRTUAL_BLOCK_TARGET_N = 100  # 차단 대상 종료 표본 판정 기준
+
+
+def _vbucket() -> Dict[str, Any]:
+    b = _bucket()
+    b["sum_r2"] = 0.0
+    return b
+
+
+def _vadd(b: Dict[str, Any], r: float, win: bool) -> None:
+    _add(b, r, win)
+    b["sum_r2"] += r * r
+
+
+def _vfinish(b: Dict[str, Any]) -> Dict[str, Any]:
+    out = _finish_cross(b)
+    n = b["n"]
+    if n > 1:
+        var = max(b["sum_r2"] / n - (b["sum_r"] / n) ** 2, 0.0)
+        out["sd_r"] = round(math.sqrt(var * n / (n - 1)), 3)
+    else:
+        out["sd_r"] = None
+    return out
+
+
+def _virtual_block_shadow(classified: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """classified: 시작 이후 종료 건의 {r, win, grade, volume_ratio_band} 목록."""
+    buckets = {k: _vbucket() for k in (
+        "all_new", "would_block", "would_pass", "unknown",
+        "block_c_only", "block_volume_only", "block_both")}
+    for row in classified:
+        r, win = row["r"], row["win"]
+        _vadd(buckets["all_new"], r, win)
+        is_c = row.get("grade") == "C"
+        grade_known = row.get("grade") in ("A", "B", "C")
+        is_low_vol = row.get("volume_ratio_band") == "<0.8"
+        vol_known = row.get("volume_ratio_band") in ("<0.8", "0.8-1.5", ">=1.5")
+        if is_c or is_low_vol:
+            _vadd(buckets["would_block"], r, win)
+            key = ("block_both" if is_c and is_low_vol
+                   else "block_c_only" if is_c else "block_volume_only")
+            _vadd(buckets[key], r, win)
+        elif grade_known and vol_known:
+            _vadd(buckets["would_pass"], r, win)
+        else:
+            # 차단 조건이 확인되지 않았고 등급·거래량 중 하나라도 모르면
+            # 통과로 단정하지 않고 unknown으로 분리한다.
+            _vadd(buckets["unknown"], r, win)
+    block, pas = buckets["would_block"], buckets["would_pass"]
+    no_block = _vbucket()
+    for b in (block, pas):
+        for k in ("n", "wins", "sum_r", "gross_win_r", "gross_loss_r", "sum_r2"):
+            no_block[k] += b[k]
+    diff = ci = None
+    if block["n"] and pas["n"]:
+        diff = round(pas["sum_r"] / pas["n"] - block["sum_r"] / block["n"], 3)
+        if block["n"] > 1 and pas["n"] > 1:
+            def _var(b):
+                return max(b["sum_r2"] / b["n"] - (b["sum_r"] / b["n"]) ** 2, 0.0) * b["n"] / (b["n"] - 1)
+            half = 1.96 * math.sqrt(_var(pas) / pas["n"] + _var(block) / block["n"])
+            ci = [round(diff - half, 3), round(diff + half, 3)]
+    return {
+        "started_at": VIRTUAL_BLOCK_START.isoformat(),
+        "rule": "진입 등급 C 또는 거래량 배수(직전 20일 평균 대비, 진입 직전 완료 일봉) 0.8배 미만이면 가상 차단",
+        "target_blocked_n": VIRTUAL_BLOCK_TARGET_N,
+        "progress_blocked": f"{block['n']}/{VIRTUAL_BLOCK_TARGET_N}",
+        "judgeable": block["n"] >= VIRTUAL_BLOCK_TARGET_N,
+        "all_new_closed": _vfinish(buckets["all_new"]),
+        "would_block": _vfinish(block),
+        "would_pass": _vfinish(pas),
+        "unknown": _vfinish(buckets["unknown"]),
+        "block_breakdown": {k: _vfinish(buckets[k]) for k in
+                            ("block_c_only", "block_volume_only", "block_both")},
+        "comparison": {
+            "no_block_classified": _vfinish(no_block),
+            "with_block_pass_only": _vfinish(pas),
+            "pass_minus_block_avg_r": diff,
+            "pass_minus_block_ci95_r": ci,
+            "note": "차단 안 했을 때(차단 대상+통과분) 대 차단했을 때(통과분만) 비교. "
+                    "unknown은 양쪽 모두에서 제외. 평균 R은 수수료 차감 후, 슬리피지·펀딩비 미차감.",
+        },
+        "note": "기록 전용 가상 섀도. 실제 신호 차단·슬롯·주문·운영 규칙 변경 없음. "
+                "시작 시각 이후 진입해 종료된 새 표본만 집계하며, 차단 대상 종료 "
+                f"{VIRTUAL_BLOCK_TARGET_N}건부터 판정한다(그 전 judgeable=false, 판정 보류). "
+                "판정 후에도 운영 반영은 별도 승인.",
+    }
+
 def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = None) -> Dict[str, Any]:
     """판정별(찬성/반대) 성과와 위원별 '맞힌 비율'.
 
@@ -644,6 +736,7 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
                            or grade_log.get(f"crypto-{symbol}-{entry_time}") or {})
                 grade = (log_row.get("grade") or "").strip().upper()
                 grade = grade if grade in ("A", "B", "C") else "등급없음"
+                rows[-1]["grade"] = grade
                 _add(by_grade_verdict.setdefault(grade, {}).setdefault(verdict, _bucket()), r, win)
                 # 위원 투표 조합: MEMBER_COLUMNS 순서대로 ENTER/SKIP/무효(-) 패턴.
                 pattern_parts = []
@@ -684,11 +777,17 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
     # 종목별 공개 일봉·펀딩비를 한 번씩만 조회하고, 실패한 종목은 unknown 칸으로만 센다.
     indicator_overlap: Dict[str, Dict[str, Dict[str, Any]]] = {}
     symbol_cache: Dict[str, Optional[Dict[str, Any]]] = {}
+    virtual_classified: List[Dict[str, Any]] = []
     for row in rows:
         symbol = row["symbol"]
         if symbol not in symbol_cache:
             symbol_cache[symbol] = _symbol_indicators(symbol)
         labels = _indicator_buckets(symbol_cache[symbol], row.get("entry_when"))
+        entry_when = row.get("entry_when")
+        if entry_when is not None and entry_when >= VIRTUAL_BLOCK_START:
+            virtual_classified.append({
+                "r": row["r"], "win": row["win"], "grade": row.get("grade"),
+                "volume_ratio_band": labels.get("volume_ratio_band")})
         for ind, label in labels.items():
             cell = indicator_overlap.setdefault(ind, {}).setdefault(
                 label, {"overall": _bucket(), "by_direction": {}, "by_verdict": {}})
@@ -742,6 +841,7 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
                                   "judgeable=false(100건 미만)는 판정 보류. 조회 실패·자료 부족은 "
                                   "unknown. 과거 데이터에서 찾은 조건은 새 표본에서 다시 검증해야 한다.",
         "matched_pairs": _matched_pairs(rows),
+        "virtual_block_shadow": _virtual_block_shadow(virtual_classified),
         "members": {
             k: {"n": v["n"], "accuracy": round(v["correct"] / v["n"], 3) if v["n"] else None,
                 "enter_rate": round(v["enter"] / v["n"], 3) if v["n"] else None}
