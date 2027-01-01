@@ -142,7 +142,7 @@ def coin_signals(state: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 # ───────────────────────── 주식 ─────────────────────────
 
-def kr_signals(data: Dict[str, Any], quant_dir: Path) -> List[Dict[str, Any]]:
+def kr_signals(data: Dict[str, Any], quant_dir: Path, sector_map: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
     out = []
     live = kr_grade.live_record(data.get("closed") or [])
     for item in data.get("active") or []:
@@ -166,6 +166,8 @@ def kr_signals(data: Dict[str, Any], quant_dir: Path) -> List[Dict[str, Any]]:
             "grade_basis": g["basis"],
             "similar_cases": g["similar_cases"],
             "type": item.get("type"),
+            "sector": item.get("sector") or (sector_map or {}).get(code) or "미분류",
+            "sector_active_count": item.get("sector_active_count"),
             "entry": entry if isinstance(entry, list) else [entry],
             "stop": item.get("stop"),
             "targets": [t for t in (item.get("t1"), item.get("t2")) if t is not None],
@@ -686,6 +688,57 @@ def _virtual_block_shadow(classified: List[Dict[str, Any]]) -> Dict[str, Any]:
                 "판정 후에도 운영 반영은 별도 승인.",
     }
 
+def _ict_record(root: Path) -> Dict[str, Any]:
+    """ICT 스윕 기록 전용 집계. 거래 단위 데이터는 내보내지 않고 집계만 낸다."""
+    buckets = {k: _bucket() for k in (
+        "overall", "grade_a", "long", "short", "grade_a_long", "grade_a_short")}
+    trades = root / "ict_trades.csv"
+    if trades.exists():
+        with trades.open(encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                r = to_float(row.get("net_r"))
+                if r is None:
+                    continue
+                win = r > 0
+                direction = (row.get("direction") or "").strip().upper()
+                is_a = (row.get("grade") or "").strip().upper() == "A"
+                _add(buckets["overall"], r, win)
+                if direction == "LONG":
+                    _add(buckets["long"], r, win)
+                elif direction == "SHORT":
+                    _add(buckets["short"], r, win)
+                if is_a:
+                    _add(buckets["grade_a"], r, win)
+                    if direction == "LONG":
+                        _add(buckets["grade_a_long"], r, win)
+                    elif direction == "SHORT":
+                        _add(buckets["grade_a_short"], r, win)
+    state = load_json(root / "ict_state.json") or {}
+    open_positions = len(state.get("open") or {}) if isinstance(state, dict) else 0
+    overall = _finish_cross(buckets["overall"])
+    return {
+        "source": "ict_trades.csv (기록 전용, 주문·알림 없음)",
+        "target_n": 100,
+        "progress": f"{overall['n']}/100",
+        "judgeable": overall["n"] >= 100,
+        "open_positions": open_positions,
+        "overall": overall,
+        "grade_a": _finish_cross(buckets["grade_a"]),
+        "by_direction": {
+            "long": _finish_cross(buckets["long"]),
+            "short": _finish_cross(buckets["short"]),
+        },
+        "grade_a_by_direction": {
+            "long": _finish_cross(buckets["grade_a_long"]),
+            "short": _finish_cross(buckets["grade_a_short"]),
+        },
+        "note": "ICT 스윕 1H 기록 전용 집계. 전체·A급(4H 오더블록 자리)·롱/숏 분리, "
+                "각 칸 종료 건수·승률·합계·평균 R·Profit Factor. 종료 100건 미만은 "
+                "judgeable=false로 임시 판정만 하며, 전략 섀도·차단 가상 검증과 섞지 않는다. "
+                "평균 R은 수수료 차감 후, 슬리피지·펀딩비 미차감. 운영 반영은 별도 승인.",
+    }
+
+
 def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = None) -> Dict[str, Any]:
     """판정별(찬성/반대) 성과와 위원별 '맞힌 비율'.
 
@@ -842,6 +895,7 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
                                   "unknown. 과거 데이터에서 찾은 조건은 새 표본에서 다시 검증해야 한다.",
         "matched_pairs": _matched_pairs(rows),
         "virtual_block_shadow": _virtual_block_shadow(virtual_classified),
+        "ict_record": _ict_record(ai_csv.parent),
         "members": {
             k: {"n": v["n"], "accuracy": round(v["correct"] / v["n"], 3) if v["n"] else None,
                 "enter_rate": round(v["enter"] / v["n"], 3) if v["n"] else None}
@@ -876,7 +930,8 @@ def main() -> None:
     state = load_json(ROOT / "gate_state.json") or {}
     kr = load_json(kr_root / "kr_stock" / "signals.json") or {}
 
-    signals = coin_signals(state) + kr_signals(kr, kr_root / "kr_stock" / "quant")
+    sector_map = (load_json(kr_root / "kr_stock" / "sector_map.json") or {}).get("sectors", {})
+    signals = coin_signals(state) + kr_signals(kr, kr_root / "kr_stock" / "quant", sector_map)
     signals.sort(key=lambda s: str(s.get("created_at") or ""), reverse=True)
 
     TEAM_DIR.mkdir(exist_ok=True)
@@ -905,7 +960,9 @@ def main() -> None:
         "generated_at": now,
         "crypto": scorecard(ROOT / "ai_trades.csv", grader.read_log(log_path)),
         "kr_stock": {"source": "kr_stock/signals.json closed (무효·미진입 제외, 왕복 비용 0.23% 반영)",
-                     "by_type": kr_grade.live_record(kr.get("closed") or [])},
+                     "by_type": kr_grade.live_record(kr.get("closed") or []),
+                     "sector": kr_grade.sector_record(kr.get("active") or [], kr.get("closed") or [], sector_map),
+                     "chase_shadow": kr_grade.chase_record(kr.get("active") or [], kr.get("closed") or [])},
         "by_grade": by_grade,
     })
     print(f"signals: {len(signals)} (changed={changed})")

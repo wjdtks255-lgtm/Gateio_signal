@@ -129,3 +129,120 @@ def grade_signal(s: Dict[str, Any], live: Dict[str, Dict[str, Any]], quant_dir: 
         return {"grade": _close_grade(sim), "basis": "backtest" if sim else "backtest_pending", "similar_cases": sim}
     rec = live.get(kind) or {}
     return {"grade": _live_grade(rec), "basis": "live_record", "similar_cases": rec}
+
+
+def sector_record(active: List[Dict[str, Any]], closed: List[Dict[str, Any]],
+                  sector_map: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """업종 태그 기록 전용 집계. 실제 상한·차단에는 쓰지 않는다.
+
+    태그는 시그널 기록의 sector 를 먼저 쓰고, 없으면 sector_map 으로 보완한다.
+    둘 다 없으면 미분류로 센다(추측하지 않음).
+    """
+    sector_map = sector_map or {}
+
+    def tag(s: Dict[str, Any]) -> str:
+        return str(s.get("sector") or sector_map.get(str(s.get("code") or "")) or "미분류")
+
+    by: Dict[str, Dict[str, Any]] = {}
+    for s in active or []:
+        by.setdefault(tag(s), {"sector": tag(s), "active": 0, "closed": 0})["active"] += 1
+    for s in closed or []:
+        if s.get("status") in VOID:
+            continue
+        by.setdefault(tag(s), {"sector": tag(s), "active": 0, "closed": 0})["closed"] += 1
+    total_active = sum(v["active"] for v in by.values())
+    total_closed = sum(v["closed"] for v in by.values())
+    rows = sorted(by.values(), key=lambda v: (-v["active"], -v["closed"], v["sector"]))
+    for v in rows:
+        v["active_share"] = round(v["active"] / total_active, 3) if total_active else None
+        v["closed_share"] = round(v["closed"] / total_closed, 3) if total_closed else None
+    top = rows[0] if rows and total_active else None
+    return {
+        "record_only": True,
+        "note": "업종 집중도 기록 전용. 실제 상한·차단은 검증과 승인 전 적용하지 않는다.",
+        "active_total": total_active,
+        "closed_total": total_closed,
+        "unknown_active": by.get("미분류", {}).get("active", 0),
+        "unknown_closed": by.get("미분류", {}).get("closed", 0),
+        "top_active_sector": top["sector"] if top else None,
+        "top_active_count": top["active"] if top else 0,
+        "top_active_share": top["active_share"] if top else None,
+        "by_sector": rows,
+    }
+
+
+def chase_record(active: List[Dict[str, Any]], closed: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """추격·갭 진입 vs 비추격 진입 기록 전용 비교.
+
+    추격 종료 성적은 chase_shadow 가상 진입·청산가로, 비추격은 실제 종료 기록으로 계산한다.
+    분류를 확인할 수 없는 기록은 unknown 으로 분리하고 추측하지 않는다.
+    판정은 추격·비추격 종료가 각각 100건 이상일 때만 가능하다.
+    """
+    import math
+
+    def group_of(s: Dict[str, Any]) -> str:
+        if s.get("chase_entry") is True or s.get("chase_shadow_entry_price"):
+            return "chase"
+        if s.get("chase_entry") is False:
+            return "non_chase"
+        return "unknown"
+
+    def ret_of(s: Dict[str, Any], group: str) -> Optional[float]:
+        if group == "chase":
+            en, ex = s.get("chase_shadow_entry_price"), s.get("chase_shadow_exit_price")
+            if s.get("chase_shadow_status") != "closed" or not en or ex is None:
+                return None
+            return (float(ex) / float(en) - 1) * 100 - COST_PCT
+        if group == "non_chase":
+            en, ex = _entry(s), _exit(s)
+            if not en or ex is None:
+                return None
+            return (ex / en - 1) * 100 - COST_PCT
+        return None
+
+    out: Dict[str, Any] = {}
+    rets_by: Dict[str, List[float]] = {}
+    for group in ("chase", "non_chase", "unknown"):
+        act = [s for s in active or [] if group_of(s) == group]
+        # 추격 섀도가 종료됐으면 실제 시그널이 보유 중이어도 섀도 종료로 센다.
+        shadow_closed = [s for s in (active or []) + (closed or [])
+                         if group == "chase" and s.get("chase_shadow_status") == "closed"]
+        closed_rows = shadow_closed if group == "chase" else [s for s in closed or [] if group_of(s) == group and s.get("status") not in VOID]
+        rets = [r for r in (ret_of(s, group) for s in closed_rows) if r is not None]
+        rets_by[group] = rets
+        n = len(rets)
+        gross_win = sum(r for r in rets if r > 0)
+        gross_loss = sum(-r for r in rets if r < 0)
+        out[group] = {
+            "active": (sum(s.get("chase_shadow_status") == "open" for s in (active or []) + (closed or []))
+                       if group == "chase" else len(act)),
+            "closed": len(closed_rows) if group == "unknown" else n,
+            "win_rate": round(sum(r > 0 for r in rets) / n, 3) if n else None,
+            "avg_pct": round(sum(rets) / n, 2) if n else None,
+            "total_pct": round(sum(rets), 2) if n else None,
+            "profit_factor": round(gross_win / gross_loss, 3) if gross_loss > 0 else None,
+            "progress": f"{n}/100",
+        }
+    chase, non = rets_by["chase"], rets_by["non_chase"]
+    diff = ci = None
+    if chase and non:
+        diff = round(sum(chase) / len(chase) - sum(non) / len(non), 2)
+        if len(chase) >= 2 and len(non) >= 2:
+            def var(v: List[float]) -> float:
+                m = sum(v) / len(v)
+                return sum((x - m) ** 2 for x in v) / (len(v) - 1)
+            se = math.sqrt(var(chase) / len(chase) + var(non) / len(non))
+            ci = [round(diff - 1.96 * se, 2), round(diff + 1.96 * se, 2)]
+    judgeable = len(chase) >= 100 and len(non) >= 100
+    return {
+        "record_only": True,
+        "note": "추격·갭 진입 기록 전용 섀도. 실제 차단·운영 규칙 변경은 검증과 승인 전 적용하지 않는다.",
+        "definition": "진입구간 상단 위에서 처음 확인된 가격을 가상 진입가로 기록하고 같은 손절·1차 목표·보유 기한으로 청산",
+        "judgeable": judgeable,
+        "judgment": "판정 가능" if judgeable else "판정 보류 (추격·비추격 종료 각 100건부터)",
+        "progress_chase": f"{len(chase)}/100",
+        "progress_non_chase": f"{len(non)}/100",
+        "avg_diff_pct": diff,
+        "avg_diff_ci95_pct": ci,
+        **out,
+    }
