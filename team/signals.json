@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2027-01-01T12:40:36+09:00",
+ "generated_at": "2027-01-01T16:40:13+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -12,6 +12,77 @@
   "kr_stock": 13
  },
  "signals": [
+  {
+   "id": "crypto-TURBO_USDT-2027-01-01T07:30:42.291388+00:00",
+   "market": "crypto",
+   "symbol": "TURBO_USDT",
+   "name": "TURBO",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 162,
+    "win_rate": 0.395,
+    "avg_r": -0.19,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.0005,
+   "stop": 0.0005,
+   "targets": [
+    0.0006,
+    0.0006,
+    0.0007
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 47.1 강한 추세 (+2)",
+    "1H EMA20 기울기 +1.08% (+1)",
+    "15M 캔들 몸통 0.48 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 77
+   },
+   "dissent": "과거 동일 방향 승률이 41.7%로 너무 낮고 PF도 0.77로 손실 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략 성과가 부진하고(승률 41.7%, PF 0.77) 거래량 증가가 없어 진입 가치가 낮습니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "동일 방향 전략의 평균 손실과 낮은 승률, 거래량 부재로 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 90,
+     "reason": "과거 동일 방향 승률이 41.7%로 너무 낮고 PF도 0.77로 손실 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 37,
+     "reason": "과거 1047건 학습: 이길 확률 37% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2027-01-01T07:30:42.291388+00:00"
+  },
   {
    "id": "crypto-NG_USDT-2027-01-01T00:55:34.544003+00:00",
    "market": "crypto",
@@ -236,9 +307,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 165,
-    "win_rate": 0.448,
-    "avg_r": -0.071,
+    "n": 166,
+    "win_rate": 0.446,
+    "avg_r": -0.077,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -297,77 +368,6 @@
    "created_at": "2026-12-31T20:45:36.660216+00:00"
   },
   {
-   "id": "crypto-FARTCOIN_USDT-2026-12-31T19:00:58.620049+00:00",
-   "market": "crypto",
-   "symbol": "FARTCOIN_USDT",
-   "name": "FARTCOIN",
-   "direction": "short",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 67,
-   "similar_cases": {
-    "n": 165,
-    "win_rate": 0.448,
-    "avg_r": -0.071,
-    "basis": "v6"
-   },
-   "rule_score": 4,
-   "rule_score_max": 6,
-   "entry": 0.0595,
-   "stop": 0.0615,
-   "targets": [
-    0.057,
-    0.0545,
-    0.0512
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 27.3 강한 추세 (+2)",
-    "1H EMA20 기울기 -3.76% (+1)",
-    "15M 캔들 몸통 0.69 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 77
-   },
-   "dissent": "1시간 RSI가 30.9로 과매도 구간이라 추가 하락 여력이 제한적이다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "RSI가 과매도권에 인접해 있고 과거 쇼트 전략의 승률과 PF가 저조하여 진입을 배제합니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "숏 전략 수익률 부진과 거래량 부재로 리스크 대비 기대수익이 낮음."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "1시간 RSI가 30.9로 과매도 구간이라 추가 하락 여력이 제한적이다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 54,
-     "reason": "과거 1041건 학습: 이길 확률 54% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2026-12-31T19:00:58.620049+00:00"
-  },
-  {
    "id": "crypto-SHIB_USDT-2026-12-31T19:00:58.620049+00:00",
    "market": "crypto",
    "symbol": "SHIB_USDT",
@@ -377,9 +377,9 @@
    "grade_at_entry": "C",
    "score": 67,
    "similar_cases": {
-    "n": 165,
-    "win_rate": 0.448,
-    "avg_r": -0.071,
+    "n": 166,
+    "win_rate": 0.446,
+    "avg_r": -0.077,
     "basis": "v6"
    },
    "rule_score": 4,
@@ -616,7 +616,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 38000,
+   "last_price": 37950,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1507_closing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-30T15:07:00+09:00"
@@ -658,7 +658,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 52800,
+   "last_price": 53300,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1507_closing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-30T15:07:00+09:00"
@@ -746,7 +746,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 94300,
+   "last_price": 91400,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-30T15:07:00+09:00"
@@ -792,7 +792,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 78700,
+   "last_price": 79000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-30T15:07:00+09:00"
@@ -838,7 +838,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 27200,
+   "last_price": 27300,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -884,7 +884,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 21150,
+   "last_price": 20950,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -930,7 +930,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 234000,
+   "last_price": 233500,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-29T15:07:00+09:00"
@@ -977,7 +977,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 36150,
+   "last_price": 36000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bd628dd4cc54b7021c09b33922c05f9c95ee3d46/kr_stock/reports/2026-12-28/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-28T08:23:00+09:00"
@@ -1023,7 +1023,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 46900,
+   "last_price": 47000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/dc53af2f532b88f2b124bd471f5943d7e4b98541/kr_stock/reports/2026-12-22/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-22T15:07:00+09:00"
@@ -1069,7 +1069,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 464000,
+   "last_price": 462500,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c6770f3e557675b263fa3092b6d7c4619a380413/kr_stock/reports/2026-12-21/0849_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:47:00+09:00"
@@ -1116,7 +1116,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 65300,
+   "last_price": 65600,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
@@ -1163,7 +1163,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 27500,
+   "last_price": 27700,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
