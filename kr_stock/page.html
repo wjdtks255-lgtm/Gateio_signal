@@ -49,7 +49,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Noto Sans KR",sans-serif;font-size:14px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
-.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.num,.kpi .v,.month,.month b,.lg-bd b,.lg-calc b,.mk-t .v,.mk-t .c{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:-.02em}
 main{max-width:960px;margin:0 auto;padding:20px 16px calc(48px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}
@@ -91,8 +91,12 @@ h2[id]{scroll-margin-top:12px}
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:transform .15s}
 .switch[aria-checked="true"]{background:var(--text)} .switch[aria-checked="true"]::after{transform:translateX(16px)}
 
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
-@media (max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpis{display:block}
+.kpis-core{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+@media (max-width:720px){.kpis-core{grid-template-columns:repeat(2,1fr)}}
+.kpis-more{margin-top:8px}
+.kpis-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--sub);padding:0 4px}
+.kpis-more .kpis-core{margin-top:4px}
 .kpi{background:var(--surface);padding:14px 16px}
 .kpi .v{font-size:20px;font-weight:700;margin-top:3px}
 .kpi .d{font-size:11px;color:var(--muted);margin-top:2px}
@@ -162,7 +166,8 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .link{font-size:12px;color:var(--sub);text-decoration:none;font-weight:600}
 .link:hover{color:var(--text)}
 
-.month{display:grid;grid-template-columns:1fr auto auto auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--border);font-size:13px}
+.month{display:grid;grid-template-columns:1fr auto auto auto auto;gap:8px 14px;align-items:center;padding:12px 16px;border-top:1px solid var(--border);font-size:13px}
+@media (max-width:720px){.month{grid-template-columns:1fr auto}.month span{grid-column:1}.month>b:last-child{grid-column:2;grid-row:1}}
 .month:first-child{border-top:0}
 .month b{font-weight:700}
 .month span{color:var(--sub)}
@@ -224,7 +229,9 @@ select.sort{border:1px solid var(--border);background:var(--surface);color:var(-
 .upd .pager button.on{background:var(--surface2);color:var(--text);font-weight:700}
 .upd .pager button:disabled{opacity:.35;cursor:default}
 .upd .more{display:block;width:100%;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;padding:10px 0 8px;cursor:pointer;border-top:1px solid var(--border)}
-.intro{padding:16px 18px;margin-bottom:14px}
+.intro{padding:10px 14px;margin-bottom:10px}
+.intro .links{margin-top:4px}
+@media (max-width:720px){.intromore{display:none}}
 .intro p{margin:0;font-size:14px;line-height:1.7;color:var(--sub)}
 .intro p b{color:var(--text)}
 .intro .links{display:flex;gap:14px;margin-top:8px;font-size:13px;font-weight:600}
@@ -666,8 +673,7 @@ input,select,textarea{font-size:16px!important}
   <div class="hint" id="ioshint">📱 앱으로 쓰려면 Safari 아래쪽 <b>공유 버튼</b>을 누른 뒤 <b>홈 화면에 추가</b>를 선택하세요.</div>
 
   <section class="card intro">
-    <p><b>국내 주식 매수 시그널을 텔레그램으로 무료 발송하고, 그 결과를 하나도 빼지 않고 공개하는 곳입니다.</b>
-    평일 아침 브리핑과 단기·종가 베팅·중장기 매수 후보, 장중 알림을 보내 드리며, 이 페이지에서 모든 시그널의 성적을 유형별로 확인하실 수 있습니다.</p>
+    <p><b>국내 주식 매수 시그널과 그 성적을 빠짐없이 공개합니다.</b> <span class="intromore">평일 브리핑·단기·종가 베팅·중장기 후보와 장중 알림을 텔레그램으로 보냅니다.</span></p>
     <div class="links"><a href="#howto" data-open="howto">채널 이용 방법 ›</a><a href="#appguide" data-open="appguide">앱 사용법 ›</a></div>
   </section>
 
@@ -686,7 +692,7 @@ input,select,textarea{font-size:16px!important}
   <div class="maintabs" id="maintabs" role="group" aria-label="주요 화면">
     <button data-m="home" aria-pressed="true">현황</button>
     <button data-m="signal" aria-pressed="false">시그널</button>
-    <button data-m="league" aria-pressed="false">🏆 리그</button>
+    <button data-m="league" aria-pressed="false">🏆 가상리그</button>
     <button data-m="research" aria-pressed="false">연구</button>
   </div>
   <div class="tseg" id="tseg" role="group" aria-label="시그널 유형">
@@ -695,7 +701,7 @@ input,select,textarea{font-size:16px!important}
     <button data-t="close" aria-pressed="false">종가 베팅</button>
     <button data-t="long" aria-pressed="false">중장기</button>
     <button data-t="surge" aria-pressed="false">🤖 AI 사무실</button>
-    <button data-t="league" aria-pressed="false">🏆 리그</button>
+    <button data-t="league" aria-pressed="false">🏆 가상리그</button>
   </div>
   <div class="tdesc" id="tdesc"></div>
 
@@ -983,7 +989,7 @@ const pct = (r, d = 2) => r == null || isNaN(r) ? "–" : (r > 0 ? "+" : "") + r
 const tone = r => r == null || Math.abs(r) < 0.005 ? "flat" : r > 0 ? "up" : "down";
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const days = (a, b) => Math.max(0, Math.round((new Date(b.slice(0, 10)) - new Date(a.slice(0, 10))) / 864e5));
-const CHAMP = `<span class="champ" title="지난달 가상 투자 리그 1위">🏆</span>`;
+const CHAMP = `<span class="champ" title="지난달 가상리그 1위">🏆</span>`;
 const ADM = `<span class="adm" title="운영자"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 18h18l-1.6-9.2-4.9 4.1L12 5.5 9.5 12.9 4.6 8.8z"/><rect x="3" y="19.2" width="18" height="2.3" rx="1"/></svg>운영자</span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 let useCost = true;
@@ -1064,7 +1070,7 @@ const TYPES = {swing: "단기", close: "종가 베팅", long: "중장기"};
 const TDESC = {all: "모든 유형의 시그널 성적입니다.", swing: "단기: 시그널 다음 거래일부터 10거래일 안에 목표가를 노립니다.",
   close: "종가 베팅: 당일 종가에 사서 다음 거래일 시가에 정리합니다.", long: "중장기: 실적 개선 종목을 60거래일 동안 보유합니다.",
   surge: "AI 사무실: 급등 토론에서는 AI 분석가 다섯 명이 오늘 급등할 만한 종목 하나를 고르고 장 마감 뒤 판단을 돌아봅니다. 퀀트 연구실에서는 AI 연구원 네 명이 과거 데이터로 시그널 규칙을 검증합니다.",
-  league: "리그: 가상 자금 1천만원으로 시그널 종목은 물론 코스피·코스닥 모든 종목을 사고팔아 이번 달 수익률을 겨룹니다. 지난달 1위는 닉네임 옆에 🏆 가 붙습니다."};
+  league: "가상리그: 가상 자금 1천만원으로 시그널 종목은 물론 코스피·코스닥 모든 종목을 사고팔아 이번 달 수익률을 겨룹니다. 지난달 1위는 닉네임 옆에 🏆 가 붙습니다."};
 const view = () => TYPE === "all" ? ROWS : ROWS.filter(r => r.type === TYPE);
 
 
@@ -1132,8 +1138,10 @@ function renderSummary(){
     ["1차 목표 도달률", closed.length ? Math.round(closed.filter(r => r.t1hit).length / closed.length * 100) + "%" : "–", `분모 종료 ${closed.length}건 · 손절률 ${closed.length ? Math.round(stops / closed.length * 100) : 0}%`],
     ["평균 보유 기간", hold == null ? "–" : hold < 0.5 ? "당일" : hold.toFixed(1) + "일", "청산 종목 기준"],
   ];
-  $("kpis").innerHTML = k.map(([l, v, d, t]) =>
-    `<div class="kpi"><div class="label">${l}<a class="q" href="#glossary" aria-label="용어 풀이">?</a></div><div class="v num ${t || ""}">${v}</div><div class="d">${d}</div></div>`).join("");
+  const kpiHtml = ([l, v, d, t]) =>
+    `<div class="kpi"><div class="label">${l}<a class="q" href="#glossary" aria-label="용어 풀이">?</a></div><div class="v num ${t || ""}">${v}</div><div class="d">${d}</div></div>`;
+  $("kpis").innerHTML = `<div class="kpis-core">${k.slice(0, 4).map(kpiHtml).join("")}</div>`
+    + (k.length > 4 ? `<details class="kpis-more"><summary>지표 더 보기 (${k.length - 4}개)</summary><div class="kpis-core">${k.slice(4).map(kpiHtml).join("")}</div></details>` : "");
   drawChart(seq);
   renderMonths(rows);
   renderConclusion();
@@ -1248,7 +1256,7 @@ function renderList(keep){
       ${(r.reasons || []).length ? `<ul class="why">${r.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       <div class="foot">
         <span class="meta num">목표 ${won(r.t1)} / ${won(r.t2)}</span>
-        <span><button type="button" class="link" data-goto="league" data-code="${esc(r.code)}" data-name="${esc(r.name)}" style="background:none;border:0;cursor:pointer;font:inherit;min-height:44px">🏆 리그에서 보기</button> <a class="link" href="${r.report_url || `https://github.com/${REPO}/tree/${BRANCH}/kr_stock/reports/${r.signal_date}`}" target="_blank" rel="noopener">${r.report_url ? "발송 원문 보기 →" : "당일 리포트 →"}</a></span>
+        <span><button type="button" class="link" data-goto="league" data-code="${esc(r.code)}" data-name="${esc(r.name)}" style="background:none;border:0;cursor:pointer;font:inherit;min-height:44px">🏆 가상리그에서 보기</button> <a class="link" href="${r.report_url || `https://github.com/${REPO}/tree/${BRANCH}/kr_stock/reports/${r.signal_date}`}" target="_blank" rel="noopener">${r.report_url ? "발송 원문 보기 →" : "당일 리포트 →"}</a></span>
       </div>
     </article>`;
   }).join("");
@@ -1261,7 +1269,7 @@ function renderMonths(rows){
     const a = g[m], cl = a.filter(r => r.closed), w = cl.filter(r => net(r) > 0).length;
     const av = avg(a.map(net).filter(v => v != null));
     const [yy, mm] = m.split("-");
-    return `<div class="month num"><b>${yy}년 ${+mm}월</b><span>${a.length}건</span><span>승률 ${cl.length ? Math.round(w / cl.length * 100) + "%" : "–"}</span><b class="${tone(av)}">${pct(av)}</b></div>`;
+    return `<div class="month num"><b>${yy}년 ${+mm}월</b><span>전체 ${a.length}건 (종료 ${cl.length} · 보유 ${a.length - cl.length})</span><span>승률 ${cl.length ? Math.round(w / cl.length * 100) + "%" : "–"} (종료 ${cl.length}건 중 ${w}건)</span><span>평균 (종료+보유)</span><b class="${tone(av)}">${pct(av)}</b></div>`;
   }).join("") || '<div class="empty">기록이 없습니다.</div>';
 }
 
@@ -1965,7 +1973,7 @@ const chartModal = (() => {
     throw new Error("shard");
   }
   async function fromAppsScript(code, market){
-    // 리그 보유종목처럼 market.json에 없는 종목은 리그 서버(Apps Script) 경유로 받는다.
+    // 리그 보유종목처럼 market.json에 없는 종목은 가상리그 서버(Apps Script) 경유로 받는다.
     const r = await fetch(NICK_API, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
       body: JSON.stringify({action: "chart", code, market: market || ""})});
     if (!r.ok) throw new Error("apps");
@@ -1974,7 +1982,7 @@ const chartModal = (() => {
   }
   async function load(code, market){
     if (cache.has(code)) return cache.get(code);
-    const tries = [["야후 파이낸스(서버 수집)", () => fromMarket(code)], ["야후 파이낸스(전 종목 수집)", () => fromShard(code)], ["네이버 금융(리그 서버 경유)", () => fromAppsScript(code, market)], ["네이버 금융", () => fromNaver(code)], ["야후 파이낸스", () => fromYahoo(code, market)], ["stooq", () => fromStooq(code)]];
+    const tries = [["야후 파이낸스(서버 수집)", () => fromMarket(code)], ["야후 파이낸스(전 종목 수집)", () => fromShard(code)], ["네이버 금융(가상리그 서버 경유)", () => fromAppsScript(code, market)], ["네이버 금융", () => fromNaver(code)], ["야후 파이낸스", () => fromYahoo(code, market)], ["stooq", () => fromStooq(code)]];
     for (const [src, fn] of tries){
       try { const rows = await fn(); if (rows.length > 5){ const out = {rows, src}; cache.set(code, out); return out; } } catch (e) {}
     }
@@ -2105,11 +2113,11 @@ const league = (() => {
   const held = c => ((S && S.hold) || []).find(h => h.code === c);
   function render(){
     const b = $("lgbody");
-    if (!S){ b.innerHTML = `<div class="card empty" style="padding:20px">${bad ? "리그 서버를 준비하고 있습니다. 잠시 뒤 다시 열어 주세요." : "불러오는 중입니다…"}</div>`; return; }
+    if (!S){ b.innerHTML = `<div class="card empty" style="padding:20px">${bad ? "가상리그 서버를 준비하고 있습니다. 잠시 뒤 다시 열어 주세요." : "불러오는 중입니다…"}</div>`; return; }
     const mo = Number(S.month.slice(4)), list = picks(), q = S.quote, h = held(sel);
     const maxQ = q ? Math.floor(S.cash / (q.p * 1.00015)) : 0, keepQ = $("lgqty") ? $("lgqty").value : "";
     b.innerHTML = `
-      <section class="card lg-me"><div class="l">${mo}월 리그 · 내 총자산</div>
+      <section class="card lg-me"><div class="l">${mo}월 가상리그 · 내 총자산</div>
         <div class="v num">${won(S.value)}원</div><div class="r ${tone(S.ret)}">${pct(S.ret)}</div>
         <div class="lg-bd"><div class="c"><span>주문 가능 현금</span><b>${won(S.cash)}원</b></div><div><span>보유 주식 평가</span><b>${won(S.value - S.cash)}원</b></div></div>
         <div class="m">${S.myRank ? `${S.players}명 중 ${S.myRank}위` : "아직 거래 전"} · 거래 ${S.trades}회</div>
@@ -2126,10 +2134,10 @@ const league = (() => {
         <div class="lg-msg${msg && msg.startsWith("!") ? " err" : ""}" id="lgmsg">${esc(msg.replace(/^!/, ""))}</div>
       </section>
       <h2>내 보유 종목 <small>${S.hold.length}개</small></h2>
-      <div class="lg-rule" style="margin:0 0 8px"><span class="pill warn">손절·예약매도 준비 중</span> 서버 반환값이 설정값과 일치할 때만 성공으로 표시합니다. Apps Script 재배포 전에는 저장되지 않을 수 있어요.<br>⚠️ 손절·예약매도는 이 페이지를 볼 때(리그·실시간 가격 확인 때)만 확인돼요. 아무도 페이지를 보지 않으면 매도가 늦어질 수 있어요.</div><div class="lg-h">${S.hold.length ? S.hold.map(x => { const r = (x.price / x.avg - 1) * 100; return `<div class="card"><div><button class="namebtn" data-chart data-code="${esc(x.code)}" data-name="${esc(x.name)}" data-entry="${x.avg || ""}" data-stop="${x.stop || ""}" data-t1="${x.target || ""}" aria-label="${esc(x.name)} 차트 보기"><b>${esc(x.name)}</b><span class="ch-ic">📈 차트</span></button> <span>${x.qty}주 · 평균 ${won(x.avg)}원</span><br><span>현재 ${won(x.price)}원 · 평가 ${won(x.price * x.qty)}원 <b class="${tone(r)}">${pct(r)}</b></span></div><span><button type="button" data-goto="signal" data-name="${esc(x.name)}">시그널에서 보기</button> <button data-sell="${esc(x.code)}" data-q="${x.qty}">팔기</button></span><div class="lg-stop">${x.stop ? `<span class="on">손절가 ${won(x.stop)}원</span>` : `<span>손절가 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="손절가(원)" value="${x.stop || ""}" data-stop-in="${esc(x.code)}"><button data-stop-set="${esc(x.code)}">${x.stop ? "수정" : "설정"}</button>${x.stop ? `<button data-stop-clear="${esc(x.code)}">해제</button>` : ""}</div><div class="lg-stop">${x.target ? `<span class="on-t">예약 매도가 ${won(x.target)}원</span>` : `<span>예약 매도 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="예약 매도가(원)" value="${x.target || ""}" data-target-in="${esc(x.code)}"><button data-target-set="${esc(x.code)}">${x.target ? "수정" : "설정"}</button>${x.target ? `<button data-target-clear="${esc(x.code)}">해제</button>` : ""}</div></div>`; }).join("") : `<div class="card empty" style="padding:16px">아직 가진 종목이 없습니다.</div>`}</div>
+      <div class="lg-rule" style="margin:0 0 8px"><span class="pill warn">손절·예약매도 준비 중</span> 서버 반환값이 설정값과 일치할 때만 성공으로 표시합니다. Apps Script 재배포 전에는 저장되지 않을 수 있어요.<br>⚠️ 손절·예약매도는 이 페이지를 볼 때(가상리그·실시간 가격 확인 때)만 확인돼요. 아무도 페이지를 보지 않으면 매도가 늦어질 수 있어요.</div><div class="lg-h">${S.hold.length ? S.hold.map(x => { const r = (x.price / x.avg - 1) * 100; return `<div class="card"><div><button class="namebtn" data-chart data-code="${esc(x.code)}" data-name="${esc(x.name)}" data-entry="${x.avg || ""}" data-stop="${x.stop || ""}" data-t1="${x.target || ""}" aria-label="${esc(x.name)} 차트 보기"><b>${esc(x.name)}</b><span class="ch-ic">📈 차트</span></button> <span>${x.qty}주 · 평균 ${won(x.avg)}원</span><br><span>현재 ${won(x.price)}원 · 평가 ${won(x.price * x.qty)}원 <b class="${tone(r)}">${pct(r)}</b></span></div><span><button type="button" data-goto="signal" data-name="${esc(x.name)}">시그널에서 보기</button> <button data-sell="${esc(x.code)}" data-q="${x.qty}">팔기</button></span><div class="lg-stop">${x.stop ? `<span class="on">손절가 ${won(x.stop)}원</span>` : `<span>손절가 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="손절가(원)" value="${x.stop || ""}" data-stop-in="${esc(x.code)}"><button data-stop-set="${esc(x.code)}">${x.stop ? "수정" : "설정"}</button>${x.stop ? `<button data-stop-clear="${esc(x.code)}">해제</button>` : ""}</div><div class="lg-stop">${x.target ? `<span class="on-t">예약 매도가 ${won(x.target)}원</span>` : `<span>예약 매도 없음</span>`}<input type="number" inputmode="numeric" min="1" step="1" placeholder="예약 매도가(원)" value="${x.target || ""}" data-target-in="${esc(x.code)}"><button data-target-set="${esc(x.code)}">${x.target ? "수정" : "설정"}</button>${x.target ? `<button data-target-clear="${esc(x.code)}">해제</button>` : ""}</div></div>`; }).join("") : `<div class="card empty" style="padding:16px">아직 가진 종목이 없습니다.</div>`}</div>
       <h2>${mo}월 순위 <small>${S.players}명 참가</small></h2>
       <section class="card lg-rk">${S.rank.length ? S.rank.map((r, n) => `<div class="${r.me ? "me" : ""}"><b>${n < 3 ? ["🥇", "🥈", "🥉"][n] : n + 1}</b><span>${esc(r.nick)}${S.champ && S.champ.nick === r.nick ? CHAMP : ""}${r.me ? " (나)" : ""}</span><span class="rv ${tone(r.ret)}">${pct(r.ret)}<small>${won(r.value)}원</small></span></div>`).join("") : `<div>아직 참가자가 없습니다. 첫 주문을 넣으면 순위에 오릅니다.</div>`}</section>
-      <div class="lg-rule">· 매달 1일 모두 가상 자금 1천만원으로 새로 시작하고, 월말 총자산 수익률로 순위를 매깁니다.<br>· 주문은 평일 정규장(09:00~15:30)에만 되고, 그 순간 현재가로 바로 체결됩니다. 수수료 매수 0.015%, 매도 0.195%(세금 포함)를 뺍니다.<br>· 보유 종목에 손절가를 설정하면 정규장 중 현재가가 손절가 이하로 내려갈 때, 예약 매도가를 설정하면 현재가가 그 가격 이상으로 오를 때 전량 자동 매도됩니다. 둘 다 설정하면 먼저 닿는 쪽이 실행되고 두 설정 모두 해제됩니다. 확인은 리그·실시간 가격을 확인할 때 이뤄지므로 체결가는 그때 현재가이며, 아무도 페이지를 보지 않으면 매도가 늦어질 수 있습니다.<br>· 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙습니다.<br>· 실제 돈이 오가지 않는 모의 투자이며 투자 권유가 아닙니다.</div>`;
+      <div class="lg-rule">· 매달 1일 모두 가상 자금 1천만원으로 새로 시작하고, 월말 총자산 수익률로 순위를 매깁니다.<br>· 주문은 평일 정규장(09:00~15:30)에만 되고, 그 순간 현재가로 바로 체결됩니다. 수수료 매수 0.015%, 매도 0.195%(세금 포함)를 뺍니다.<br>· 보유 종목에 손절가를 설정하면 정규장 중 현재가가 손절가 이하로 내려갈 때, 예약 매도가를 설정하면 현재가가 그 가격 이상으로 오를 때 전량 자동 매도됩니다. 둘 다 설정하면 먼저 닿는 쪽이 실행되고 두 설정 모두 해제됩니다. 확인은 가상리그·실시간 가격을 확인할 때 이뤄지므로 체결가는 그때 현재가이며, 아무도 페이지를 보지 않으면 매도가 늦어질 수 있습니다.<br>· 지난달 1위는 이번 달 내내 닉네임 옆에 🏆 가 붙습니다.<br>· 실제 돈이 오가지 않는 모의 투자이며 투자 권유가 아닙니다.</div>`;
     if (maxQ) $("lgmax").onclick = () => { $("lgqty").value = maxQ; calc(); };
     if ($("lgqty")){ $("lgqty").oninput = calc; if (keepQ && sel && !busy) $("lgqty").value = keepQ; calc(); }
     const fi = $("lgfind");
@@ -2224,7 +2232,7 @@ function applyMode(){
 function renderTypes(){
   document.querySelectorAll("#tseg button").forEach(b => {
     const t = b.dataset.t, n = t === "all" ? ROWS.length : ROWS.filter(r => r.type === t).length;
-    b.innerHTML = t === "surge" ? "🤖 AI 사무실" : t === "league" ? "🏆 리그" : (t === "all" ? "전체" : TYPES[t]) + `<small>${n}</small>`;
+    b.innerHTML = t === "surge" ? "🤖 AI 사무실" : t === "league" ? "🏆 가상리그" : (t === "all" ? "전체" : TYPES[t]) + `<small>${n}</small>`;
     b.setAttribute("aria-pressed", t === TYPE);
   });
   $("tdesc").textContent = TDESC[TYPE];
