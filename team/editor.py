@@ -739,7 +739,126 @@ def _ict_record(root: Path) -> Dict[str, Any]:
     }
 
 
-def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = None) -> Dict[str, Any]:
+# BTC·골드 기록 전용 섀도 (2027-01-01 사용자 승인으로 시작, 기록 전용)
+# 실제 신호 생성·차단·진입·청산·주문·운영 규칙은 바꾸지 않는다. 기존 신호 기록에서
+# BTC와 골드만 분리 집계하되, 판정은 사전 등록 시각 이후 진입·종료한 새 표본만으로 한다.
+BTC_GOLD_START = datetime(2027, 1, 1, 19, 22, tzinfo=KST)
+BTC_GOLD_TARGET_N = 100  # 종목별 새 표본 종료 건수 판정 기준
+# bot.py의 금 자산 묶음과 같은 기준. 실제 기록 표기는 주로 XAU_USDT이며,
+# 금 연동 토큰(XAUT·PAXG)과 GC·GOLD 표기도 골드로 함께 센다.
+BTC_GOLD_BASES = {
+    "btc": {"BTC"},
+    "gold": {"XAU", "GOLD", "GC", "XAUT", "PAXG"},
+}
+
+
+def _symbol_base(symbol: Any) -> str:
+    """BTC_USDT·BTCUSDT·XAU-USDT 같은 표기에서 기초자산만 뽑는다."""
+    text = str(symbol or "").strip().upper().replace("-", "_").replace("/", "_")
+    base = text.split("_")[0] if text else ""
+    for suffix in ("USDT", "USD"):
+        if base.endswith(suffix) and len(base) > len(suffix):
+            base = base[: -len(suffix)]
+            break
+    return base
+
+
+def _btc_gold_asset(symbol: Any) -> Optional[str]:
+    base = _symbol_base(symbol)
+    for asset, bases in BTC_GOLD_BASES.items():
+        if base in bases:
+            return asset
+    return None
+
+
+def _btc_gold_scope(rows: List[Dict[str, Any]], open_n: Optional[int]) -> Dict[str, Any]:
+    buckets = {k: _bucket() for k in ("overall", "long", "short")}
+    for row in rows:
+        _add(buckets["overall"], row["r"], row["win"])
+        if row.get("direction") in ("long", "short"):
+            _add(buckets[row["direction"]], row["r"], row["win"])
+    overall = _finish_cross(buckets["overall"])
+    return {
+        "overall": overall,
+        "by_direction": {
+            "long": _finish_cross(buckets["long"]),
+            "short": _finish_cross(buckets["short"]),
+        },
+        "open_positions": open_n,
+        "progress": f"{overall['n']}/{BTC_GOLD_TARGET_N}",
+        "judgeable": overall["n"] >= BTC_GOLD_TARGET_N,
+    }
+
+
+def _btc_gold_shadow(rows: List[Dict[str, Any]],
+                     open_signals: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """BTC·골드 분리 집계. 거래 단위 데이터는 내보내지 않고 집계만 낸다.
+
+    all_history는 과거 기록까지 포함한 분리 집계(참고용)이고,
+    new_since_start는 사전 등록 시각 이후 진입·종료한 새 표본만으로,
+    판정은 이쪽 종료 100건부터 평균 R·PF 중심으로 한다.
+    """
+    closed = {"btc": [], "gold": []}
+    closed_new = {"btc": [], "gold": []}
+    for row in rows:
+        asset = _btc_gold_asset(row.get("symbol"))
+        if asset is None:
+            continue
+        closed[asset].append(row)
+        entry_when, closed_when = row.get("entry_when"), row.get("closed_when")
+        if (entry_when is not None and closed_when is not None
+                and entry_when >= BTC_GOLD_START and closed_when >= BTC_GOLD_START):
+            closed_new[asset].append(row)
+    open_all: Dict[str, Optional[int]] = {"btc": None, "gold": None}
+    open_new: Dict[str, Optional[int]] = {"btc": None, "gold": None}
+    if open_signals is not None:
+        open_all = {"btc": 0, "gold": 0}
+        open_new = {"btc": 0, "gold": 0}
+        for sig in open_signals:
+            asset = _btc_gold_asset(sig.get("symbol"))
+            if asset is None:
+                continue
+            open_all[asset] += 1
+            entry_when = _parse_time(str(sig.get("entry_time") or ""))
+            if entry_when is not None and entry_when >= BTC_GOLD_START:
+                open_new[asset] += 1
+
+    def asset_block(asset: str, label: str) -> Dict[str, Any]:
+        return {
+            "label": label,
+            "symbols": sorted(BTC_GOLD_BASES[asset]),
+            "all_history": _btc_gold_scope(closed[asset], open_all[asset]),
+            "new_since_start": _btc_gold_scope(closed_new[asset], open_new[asset]),
+        }
+
+    combined_all = _btc_gold_scope(
+        closed["btc"] + closed["gold"],
+        None if open_all["btc"] is None else open_all["btc"] + open_all["gold"])
+    combined_new = _btc_gold_scope(
+        closed_new["btc"] + closed_new["gold"],
+        None if open_new["btc"] is None else open_new["btc"] + open_new["gold"])
+    return {
+        "started_at": BTC_GOLD_START.isoformat(),
+        "target_n": BTC_GOLD_TARGET_N,
+        "source": "ai_trades.csv 기존 신호 기록 분리 집계 (기록 전용, 신호 생성·차단 없음)",
+        "btc": asset_block("btc", "BTC"),
+        "gold": asset_block("gold", "골드(XAU 계열)"),
+        "combined": {
+            "label": "BTC+골드 합산",
+            "symbols": sorted(BTC_GOLD_BASES["btc"] | BTC_GOLD_BASES["gold"]),
+            "all_history": combined_all,
+            "new_since_start": combined_new,
+        },
+        "note": "기록 전용 BTC·골드 섀도. 실제 신호 생성·차단·진입·청산·주문·운영 규칙 변경 없음. "
+                "all_history는 과거 기록까지 포함한 분리 집계(참고용)이고, 판정은 사전 등록 시각 "
+                "이후 진입·종료한 new_since_start 새 표본만으로 한다. 종목별 종료 100건 미만은 "
+                "judgeable=false, 판정 보류. 판정은 승률이 아니라 평균 R·Profit Factor 중심이며, "
+                "평균 R은 수수료 차감 후, 슬리피지·펀딩비 미차감. 판정 후에도 운영 반영은 별도 승인.",
+    }
+
+
+def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = None,
+              open_signals: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     """판정별(찬성/반대) 성과와 위원별 '맞힌 비율'.
 
     위원이 맞혔다 = ENTER 했는데 이겼거나, SKIP 했는데 졌다.
@@ -779,7 +898,8 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
                 rows.append({"r": r, "win": win, "verdict": verdict,
                              "direction": direction, "symbol": symbol, "month": month,
                              "when": _parse_time(row.get("entry_time") or closed_at),
-                             "entry_when": _parse_time(row.get("entry_time") or "")})
+                             "entry_when": _parse_time(row.get("entry_time") or ""),
+                             "closed_when": _parse_time(closed_at)})
                 symbol_counts[symbol] = symbol_counts.get(symbol, 0) + 1
                 # 등급×판정: 진입 때 매긴 등급(grade_log)을 symbol+entry_time으로 연결.
                 # 등급 기록이 시작되기 전 거래와 '-'는 '등급없음'으로 묶는다(소급 채점 없음).
@@ -896,6 +1016,7 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
         "matched_pairs": _matched_pairs(rows),
         "virtual_block_shadow": _virtual_block_shadow(virtual_classified),
         "ict_record": _ict_record(ai_csv.parent),
+        "btc_gold_shadow": _btc_gold_shadow(rows, open_signals),
         "members": {
             k: {"n": v["n"], "accuracy": round(v["correct"] / v["n"], 3) if v["n"] else None,
                 "enter_rate": round(v["enter"] / v["n"], 3) if v["n"] else None}
@@ -958,7 +1079,9 @@ def main() -> None:
     changed |= write_if_changed(TEAM_DIR / "scorecard.json", {
         "team_version": TEAM_VERSION,
         "generated_at": now,
-        "crypto": scorecard(ROOT / "ai_trades.csv", grader.read_log(log_path)),
+        "crypto": scorecard(ROOT / "ai_trades.csv", grader.read_log(log_path),
+                            [{"symbol": sym, "entry_time": (slot or {}).get("entry_time")}
+                             for sym, slot in (state.get("active_slots") or {}).items()]),
         "kr_stock": {"source": "kr_stock/signals.json closed (무효·미진입 제외, 왕복 비용 0.23% 반영)",
                      "by_type": kr_grade.live_record(kr.get("closed") or []),
                      "sector": kr_grade.sector_record(kr.get("active") or [], kr.get("closed") or [], sector_map),
