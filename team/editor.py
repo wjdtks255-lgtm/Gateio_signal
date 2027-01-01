@@ -961,7 +961,8 @@ def main() -> None:
         "crypto": scorecard(ROOT / "ai_trades.csv", grader.read_log(log_path)),
         "kr_stock": {"source": "kr_stock/signals.json closed (무효·미진입 제외, 왕복 비용 0.23% 반영)",
                      "by_type": kr_grade.live_record(kr.get("closed") or []),
-                     "sector": kr_grade.sector_record(kr.get("active") or [], kr.get("closed") or [], sector_map)},
+                     "sector": kr_grade.sector_record(kr.get("active") or [], kr.get("closed") or [], sector_map),
+                     "chase_shadow": kr_grade.chase_record(kr.get("active") or [], kr.get("closed") or [])},
         "by_grade": by_grade,
     })
     print(f"signals: {len(signals)} (changed={changed})")
