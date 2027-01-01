@@ -19,7 +19,7 @@
       "tp2_reached": false,
       "max_fav": 6.095,
       "max_adv": 6.0,
-      "last_candle_ts": 1798801500,
+      "last_candle_ts": 1798801800,
       "score": 4,
       "required_score": 3,
       "rsi_1h": 61.43871370049196,
@@ -112,7 +112,7 @@
       "tp2_reached": false,
       "max_fav": 676.5,
       "max_adv": 685.85,
-      "last_candle_ts": 1798801500,
+      "last_candle_ts": 1798801800,
       "score": 4,
       "required_score": 2,
       "rsi_1h": 32.19655731248507,
@@ -206,7 +206,7 @@
       "tp2_reached": false,
       "max_fav": 85.36,
       "max_adv": 86.5,
-      "last_candle_ts": 1798801500,
+      "last_candle_ts": 1798801800,
       "score": 5,
       "required_score": 2,
       "rsi_1h": 32.42465970253974,
@@ -298,7 +298,7 @@
       "tp2_reached": false,
       "max_fav": 2.675,
       "max_adv": 2.701,
-      "last_candle_ts": 1798801500,
+      "last_candle_ts": 1798801800,
       "score": 6,
       "required_score": 2,
       "rsi_1h": 43.746224984267606,
@@ -385,15 +385,15 @@
       "tp1": 71.60691592835188,
       "tp2": 72.61683185670375,
       "tp3": 73.96338642783961,
-      "stop_loss": 70.72235290421511,
+      "stop_loss": 70.8376544667453,
       "initial_stop": 69.7890672573185,
       "tp1_lock_price": 70.69799159283518,
       "tp2_lock_price": 71.60691592835188,
       "tp1_reached": true,
       "tp2_reached": false,
-      "max_fav": 72.077,
+      "max_fav": 72.216,
       "max_adv": 70.435,
-      "last_candle_ts": 1798801500,
+      "last_candle_ts": 1798801800,
       "score": 6,
       "required_score": 3,
       "rsi_1h": 57.04082294366764,
@@ -466,6 +466,100 @@
         "롱 과거 성적 음수 구간"
       ],
       "msg_id": 8140
+    },
+    "ARM_USDT": {
+      "strategy_version": 6,
+      "direction": "SHORT",
+      "entry_price": 171.41,
+      "entry_time": "2027-01-01T11:15:38.897977+00:00",
+      "leverage": 25,
+      "risk": 0.7929143042900557,
+      "atr": 0.6607619202417131,
+      "tp1": 170.41885711963744,
+      "tp2": 169.42771423927485,
+      "tp3": 168.10619039879143,
+      "stop_loss": 172.20291430429006,
+      "initial_stop": 172.20291430429006,
+      "tp1_lock_price": 171.31088571196375,
+      "tp2_lock_price": 170.41885711963744,
+      "tp1_reached": false,
+      "tp2_reached": false,
+      "max_fav": 171.41,
+      "max_adv": 171.41,
+      "last_candle_ts": 1798802100,
+      "score": 4,
+      "required_score": 2,
+      "rsi_1h": 37.256599804575174,
+      "rsi_15m": 41.638871160682086,
+      "adx_1h": 28.143636916490035,
+      "volume_surge": 0.5028227935502214,
+      "reasons": [
+        "[필수] 1H EMA20/50/200 추세 정렬",
+        "[필수] 15M EMA21 눌림 후 재돌파",
+        "1H ADX 28.1 강한 추세 (+2)",
+        "1H EMA20 기울기 -0.23% (+1)",
+        "15M 캔들 몸통 0.70 (+1)"
+      ],
+      "missing_ticker_count": 0,
+      "missing_ticker_alerted": false,
+      "ai": {
+        "verdict": "REJECT",
+        "enter": 1,
+        "valid": 4,
+        "total": 4,
+        "avg_confidence": 65,
+        "votes": {
+          "Gemini": {
+            "decision": "SKIP",
+            "confidence": 35,
+            "reason": "최근 숏 전략 승률이 저조하고 수익팩터가 1 미만으로 리스크 대비 기대수익이 낮음.",
+            "model": "gemini-flash-lite-latest",
+            "weight": 1.0,
+            "status": "평가 중",
+            "shadow": false
+          },
+          "Qwen": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "최근 숏 전략 성과가 부진하고 거래량 증가가 없어 리스크가 큼.",
+            "model": "qwen/qwen3.8-27b",
+            "weight": 1.0,
+            "status": "평가 중",
+            "shadow": false
+          },
+          "반론위원": {
+            "decision": "SKIP",
+            "confidence": 85,
+            "reason": "과거 동일 방향 승률이 45% 미만이고 수익팩터가 1 미만으로 손실 위험이 큽니다.",
+            "model": "gemini-flash-lite-latest",
+            "weight": 1.0,
+            "status": "평가 중",
+            "shadow": false
+          },
+          "퀀트": {
+            "decision": "ENTER",
+            "confidence": 55,
+            "reason": "과거 1051건 학습: 이길 확률 55% (평균 48%)",
+            "model": "logistic-1051",
+            "weight": 2.0,
+            "status": "신뢰",
+            "shadow": false
+          }
+        },
+        "weighted_yes": 2.0,
+        "weighted_no": 3.0
+      },
+      "team": {
+        "grade": "C",
+        "n": 167,
+        "win_rate": 0.443,
+        "avg_r": -0.083,
+        "basis": "v6"
+      },
+      "risk_flags": [
+        "C등급 과거 성적 음수 구간"
+      ],
+      "msg_id": 8153
     }
   },
   "stats": {
@@ -602,39 +696,38 @@
   "csv_stats_offset": 20,
   "strategy_version": 2,
   "last_scan": {
-    "time": "2027-01-01T11:10:36.456650+00:00",
+    "time": "2027-01-01T11:15:38.897977+00:00",
     "btc": "FLAT",
-    "movers": 132,
+    "movers": 138,
     "analyzed": 57,
-    "qualified": 0,
+    "qualified": 1,
     "funnel": {
-      "1H 추세 불일치": 43,
-      "1H RSI 범위 밖": 5,
-      "15M EMA 정렬 안 됨": 3,
+      "1H 추세 불일치": 44,
+      "1H RSI 범위 밖": 6,
       "15M 캔들 몸통 약함": 3,
       "EMA21에서 너무 멂(추격)": 2,
-      "15M 마감 약함": 1
+      "15M EMA 정렬 안 됨": 1
     }
   },
   "scan_agg": {
     "since": "2027-01-01T00:00:50.812776+00:00",
-    "runs": 151,
-    "analyzed": 8664,
-    "qualified": 202,
+    "runs": 152,
+    "analyzed": 8721,
+    "qualified": 203,
     "funnel": {
-      "1H 추세 불일치": 5695,
-      "15M 캔들 몸통 약함": 690,
+      "1H 추세 불일치": 5739,
+      "15M 캔들 몸통 약함": 693,
       "15M 마감 약함": 191,
-      "1H RSI 범위 밖": 418,
-      "EMA21에서 너무 멂(추격)": 472,
-      "15M EMA 정렬 안 됨": 905,
+      "1H RSI 범위 밖": 424,
+      "EMA21에서 너무 멂(추격)": 474,
+      "15M EMA 정렬 안 됨": 906,
       "현재가 EMA9 반대편": 32,
       "15M RSI 범위 밖": 22,
       "눌림 없음": 20,
       "직전봉 대비 후퇴": 3
     },
     "btc": {
-      "FLAT": 151
+      "FLAT": 152
     }
   },
   "shadow_recent": {
@@ -647,7 +740,6 @@
     "LTC_USDT": "2027-01-01T07:35:31.827044+00:00"
   },
   "reject_recent": {
-    "TSLA_USDT": "2027-01-01T05:15:37.022110+00:00",
     "XAG_USDT": "2027-01-01T05:31:00.478595+00:00",
     "DOGE_USDT": "2027-01-01T05:45:38.164595+00:00",
     "ENJ_USDT": "2027-01-01T06:00:50.692283+00:00",
@@ -723,6 +815,7 @@
     "FARTCOIN_USDT": "2027-01-01T10:35:37.761825+00:00",
     "US_USDT": "2027-01-01T11:00:52.781825+00:00",
     "ICP_USDT": "2027-01-01T11:10:36.456650+00:00",
-    "TURBO_USDT": "2027-01-01T11:10:36.456650+00:00"
+    "TURBO_USDT": "2027-01-01T11:10:36.456650+00:00",
+    "TSLA_USDT": "2027-01-01T11:15:38.897977+00:00"
   }
 }
