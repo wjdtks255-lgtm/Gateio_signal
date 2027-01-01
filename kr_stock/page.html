@@ -2750,7 +2750,11 @@ async function loadScoreSummary(){
     const NAMES = {macd_rsi:"MACD×RSI", prev_high_breakout:"전고점 돌파", prev_high_retest:"돌파 재시험", stock_rsi_oversold:"RSI 과매도", stock_rsi_oversold_regime:"RSI 과매도(국면)", stock_base_pullback:"기준봉 눌림", stock_slow_macd:"느린 MACD", stock_obv_new_high:"OBV 신고치"};
     const groups = {};
     Object.entries(sd.by_strategy_variant || {}).filter(([k]) => k.startsWith("kr_stock|")).forEach(([k, v]) => {
-      const [, strat, variant] = k.split("|"); (groups[strat] ||= {})[variant] = v;
+      const parts = k.split("|");
+      const cohort = parts.length >= 4 ? parts[1] : "A";
+      const strat = parts.length >= 4 ? parts[2] : parts[1];
+      const variant = parts.length >= 4 ? parts[3] : parts[2];
+      (groups[strat + " · 코호트 " + cohort] ||= {})[variant] = v;
     });
     const strats = Object.entries(groups);
     if (strats.length) {
@@ -2758,8 +2762,8 @@ async function loadScoreSummary(){
       const closedTotal = base.reduce((t, v) => t + (v.n || 0), 0), openTotal = base.reduce((t, v) => t + (v.open || 0), 0);
       SHADOW_SUMMARY = `전략 ${strats.length}개 · 종료 ${closedTotal}건 · 진행 중 ${openTotal}건`; renderConclusion();
       const stale = sd.generated_at && Date.now() - new Date(sd.generated_at) > 72 * 3600e3;
-      $("shadowprogress").innerHTML = `<details style="margin-top:8px"><summary style="cursor:pointer"><b>섀도 전략 ${strats.length}개</b> · 종료 ${closedTotal}건 · 진행 중 ${openTotal}건 · 판정 보류 <small>(눌러서 전략별 보기)</small></summary><div style="margin-top:8px"><small>${String(sd.generated_at || "").slice(0, 16).replace("T", " ")} 기준${stale ? " · ⚠️ 오래된 데이터" : ""} · 전략별 base 종료 100건부터 판정 · 변형 합계는 같은 신호의 청산 변형이라 중복 포함</small>` +
-      strats.map(([strat, g]) => { const v = g.base || {}, name = NAMES[strat] || strat;
+      $("shadowprogress").innerHTML = `<details style="margin-top:8px"><summary style="cursor:pointer"><b>섀도 전략 ${strats.length}개</b> · 종료 ${closedTotal}건 · 진행 중 ${openTotal}건 · 판정 보류 <small>(눌러서 전략별 보기)</small></summary><div style="margin-top:8px"><small>${String(sd.generated_at || "").slice(0, 16).replace("T", " ")} 기준${stale ? " · ⚠️ 오래된 데이터" : ""} · 전략·코호트별 base 종료 100건부터 판정 (A/B 섞지 않음) · 변형 합계는 같은 신호의 청산 변형이라 중복 포함</small>` +
+      strats.map(([strat, g]) => { const v = g.base || {}, name = (NAMES[strat.split(" · ")[0]] || strat.split(" · ")[0]) + (strat.includes("코호트") ? " · " + strat.split(" · ")[1] : "");
         const hasDates = Object.values(g).some(vv => "last_signal_date" in vv);
         const lastSig = Object.values(g).map(vv => vv.last_signal_date || "").sort().pop() || "";
         const lastEnt = Object.values(g).map(vv => vv.last_entry_date || "").sort().pop() || "";
