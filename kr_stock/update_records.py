@@ -44,6 +44,9 @@ CLOSE_BET_FIX = "16:30" # 종가 베팅: 이 시각 이후 실행에서 당일 �
 CLOSE_BET_EXIT = "10:00"  # 종가 베팅(옛 규칙): 다음 거래일 이 시각 이후 첫 실행 가격으로 정리
 CLOSE_OPEN_FROM = "2026-12-11"  # 이날 이후 시그널은 다음 거래일 정규장 시가로 정리 (백테스트 결과 반영)
 CLOSE_OPEN_AT = "09:01"   # 정규장 시가가 정해진 뒤
+REGULAR_END = "15:30"     # 이 시각 이후에는 네이버 closePrice 대신 KRX 정규장 종가(야후)를 쓴다
+                          # (15:40 이후 네이버 closePrice 는 NXT 애프터마켓 가격이 된다)
+YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/"
 
 
 def kind_of(s):
@@ -80,6 +83,28 @@ def num(s):
 def fetch(kind, codes):
     with urllib.request.urlopen(NAVER + f"{kind}/{','.join(codes)}", timeout=15) as r:
         return {x["itemCode"]: x for x in json.load(r)["datas"]}
+
+
+def krx_closes(stocks, now):
+    """KRX 정규장 종가 {code: 종가} (야후 일봉 중 오늘 KST 날짜 봉). 실패·미확정 종목은 빠진다."""
+    out = {}
+    end = now.replace(hour=15, minute=30, second=0, microsecond=0).timestamp()
+    for s in stocks:
+        code = s["code"]
+        sfx = ".KQ" if market_of(s) == "KOSDAQ" else ".KS"
+        try:
+            req = urllib.request.Request(YAHOO + f"{code}{sfx}?range=5d&interval=1d",
+                                         headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=6) as r:
+                res = json.load(r)["chart"]["result"][0]
+            if (res["meta"].get("regularMarketTime") or 0) < end:   # 정규장 종가가 아직 반영 안 됨
+                continue
+            for ts, c in zip(res.get("timestamp") or [], res["indicators"]["quote"][0].get("close") or []):
+                if c and datetime.fromtimestamp(ts, KST).date() == now.date():
+                    out[code] = round(c)
+        except Exception as e:  # noqa: BLE001
+            print("yahoo close failed:", code, e)
+    return out
 
 
 def sector_map():
@@ -252,6 +277,10 @@ def main():
     if act:
         try:
             px = fetch("stock", [s["code"] for s in act])
+            if now.strftime("%H:%M") >= REGULAR_END:
+                # 장 마감 뒤에는 NXT 가격 대신 KRX 정규장 종가로 평가·판정 (야후 실패 시 네이버 값 유지)
+                for code, c in krx_closes([s for s in act if s["code"] in px], now).items():
+                    px[code]["closePrice"] = str(c)
             for s in act:
                 x = px.get(s["code"])
                 if x:
