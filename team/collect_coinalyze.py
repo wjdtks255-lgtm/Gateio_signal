@@ -31,7 +31,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from strategy_shadow import COINS
+from strategy_shadow import COINS_A, COINS_B
+
+# 수집 범위는 기존 코호트 A/B로 고정한다(섀도 코호트 C 확대와 분리).
+COINS = COINS_A + COINS_B
 
 UTC = timezone.utc
 OUT_DIR = Path(__file__).resolve().parent / "coinalyze"
