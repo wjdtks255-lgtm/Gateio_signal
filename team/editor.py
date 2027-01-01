@@ -142,7 +142,7 @@ def coin_signals(state: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 # ───────────────────────── 주식 ─────────────────────────
 
-def kr_signals(data: Dict[str, Any], quant_dir: Path) -> List[Dict[str, Any]]:
+def kr_signals(data: Dict[str, Any], quant_dir: Path, sector_map: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
     out = []
     live = kr_grade.live_record(data.get("closed") or [])
     for item in data.get("active") or []:
@@ -166,6 +166,8 @@ def kr_signals(data: Dict[str, Any], quant_dir: Path) -> List[Dict[str, Any]]:
             "grade_basis": g["basis"],
             "similar_cases": g["similar_cases"],
             "type": item.get("type"),
+            "sector": item.get("sector") or (sector_map or {}).get(code) or "미분류",
+            "sector_active_count": item.get("sector_active_count"),
             "entry": entry if isinstance(entry, list) else [entry],
             "stop": item.get("stop"),
             "targets": [t for t in (item.get("t1"), item.get("t2")) if t is not None],
@@ -928,7 +930,8 @@ def main() -> None:
     state = load_json(ROOT / "gate_state.json") or {}
     kr = load_json(kr_root / "kr_stock" / "signals.json") or {}
 
-    signals = coin_signals(state) + kr_signals(kr, kr_root / "kr_stock" / "quant")
+    sector_map = (load_json(kr_root / "kr_stock" / "sector_map.json") or {}).get("sectors", {})
+    signals = coin_signals(state) + kr_signals(kr, kr_root / "kr_stock" / "quant", sector_map)
     signals.sort(key=lambda s: str(s.get("created_at") or ""), reverse=True)
 
     TEAM_DIR.mkdir(exist_ok=True)
@@ -957,7 +960,8 @@ def main() -> None:
         "generated_at": now,
         "crypto": scorecard(ROOT / "ai_trades.csv", grader.read_log(log_path)),
         "kr_stock": {"source": "kr_stock/signals.json closed (무효·미진입 제외, 왕복 비용 0.23% 반영)",
-                     "by_type": kr_grade.live_record(kr.get("closed") or [])},
+                     "by_type": kr_grade.live_record(kr.get("closed") or []),
+                     "sector": kr_grade.sector_record(kr.get("active") or [], kr.get("closed") or [], sector_map)},
         "by_grade": by_grade,
     })
     print(f"signals: {len(signals)} (changed={changed})")
