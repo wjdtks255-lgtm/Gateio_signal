@@ -437,7 +437,7 @@ body:has(.view.on) .card{box-shadow:inset 0 0 0 1px rgba(192,132,252,.06),0 0 24
 .cy-log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cy-log .t{color:var(--faint)} .cy-log .x{display:inline-block;padding:0 5px;margin:0 6px;border-radius:3px;background:var(--accentbg);color:var(--accent)}
 /* 탭별 개성: 시그널 = 레이더 관제실(시안), 연구 = 실험실(민트), 업데이트 = 릴리스 로그(앰버) */
-body:has(#v-signal.on){--accent:#22d3ee;--accentbg:rgba(34,211,238,.13);--border:#1c2c4a;--surface:#0a1020;--surface2:#0f1930;--grid:#12203a;--chip:#0f1a31;
+body:has(#v-signal.on),body:has(#v-score.on){--accent:#22d3ee;--accentbg:rgba(34,211,238,.13);--border:#1c2c4a;--surface:#0a1020;--surface2:#0f1930;--grid:#12203a;--chip:#0f1a31;
   background:radial-gradient(1100px 600px at 80% -10%,#062a3d 0,transparent 60%),radial-gradient(900px 500px at -10% 30%,#0c1440 0,transparent 55%),#050811}
 body:has(#v-lab.on){--accent:#2ee6b8;--accentbg:rgba(46,230,184,.12);--border:#1f2c3d;--surface:#0b1118;--surface2:#101b25;--grid:#142230;--chip:#0f1a24;
   background:radial-gradient(1100px 600px at 15% -10%,#05302a 0,transparent 60%),radial-gradient(900px 500px at 110% 20%,#1d0d3a 0,transparent 55%),#05080c}
@@ -445,8 +445,8 @@ body:has(#v-upd.on){--accent:#ffb020;--accentbg:rgba(255,176,32,.13);--border:#3
   background:radial-gradient(1100px 600px at 50% -15%,#3a2206 0,transparent 60%),#090604}
 body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 #theme{display:none}  /* 콕핏은 항상 다크 */
-#v-signal .card h2::before,#v-lab .card h2::before,#v-upd .card h2::before{content:"●";color:var(--accent);font-size:9px;text-shadow:0 0 8px var(--accent)}
-#v-signal .card,#v-lab .card,#v-upd .card{border-radius:12px}
+#v-signal .card h2::before,#v-score .card h2::before,#v-lab .card h2::before,#v-upd .card h2::before{content:"●";color:var(--accent);font-size:9px;text-shadow:0 0 8px var(--accent)}
+#v-signal .card,#v-score .card,#v-lab .card,#v-upd .card{border-radius:12px}
 .cy-tape[data-l]::before{content:attr(data-l);background:var(--accent);color:#06060c;box-shadow:0 0 14px var(--accent)}
 .cy-tape[data-l] .cy-tape-in{padding-left:calc(100% + 40px)}
 /* 시그널: 레이더 */
@@ -495,6 +495,31 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
 #updList .upd .tg{background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--tc)}
 @media (prefers-reduced-motion:reduce){.sg-sweep,.sg-blip,.lab-ring{animation:none}}
 @media (prefers-reduced-motion:reduce){.cy-tape-in,.cy-edge,.cy-core{animation:none}.cy-tape-in{padding-left:12px;white-space:normal}}
+
+/* P1: 글자·대비·터치 영역 */
+body{font-size:15px}
+body:has(.view.on){--muted:#c2b8e6;--faint:#a79bd0}
+.note{font-size:13px;line-height:1.6;color:var(--muted)}
+.card h2{font-size:15px}.card h2 .sub{font-size:12.5px}
+.cy-h{font-size:13px}.cy-h b{font-size:14px}
+.scan{font-size:13.5px;line-height:1.6}.scan .chips span{padding:6px 11px}
+.tabs button{min-height:52px;font-size:12px;padding:7px 0}
+.icon-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+.seg button{min-height:44px;padding:8px 13px;font-size:13.5px}
+.pager button{min-width:44px;min-height:44px}
+.more{min-height:44px;padding:11px}
+.qbox{min-height:44px;font-size:14px}
+.guide summary,.expwrap>summary,.bstage>summary,.why summary{min-height:44px;display:flex;align-items:center}
+.sheet .hd .x{width:44px;height:44px}
+.sg-ctrl button{width:44px;height:44px}
+.btn{min-height:44px;display:inline-flex;align-items:center}
+.kpis .k .t{font-size:12.5px}.kpis .k .s{font-size:12px;color:var(--muted)}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fetch-status{border:1px solid var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.55}
+.fetch-status[hidden]{display:none}
+.term-grid{display:grid;gap:6px;margin-top:10px;font-size:13px;line-height:1.55;color:var(--muted)}
+.term-grid b{color:var(--text)}
+@media (min-width:860px){.tabs button{min-height:44px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -502,8 +527,9 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
   <div class="in">
     <div class="brand"><img src="icon-192.png" alt="">게이트봇</div>
     <nav class="tabs" id="tabs" aria-label="화면">
-      <button data-v="auto" class="on"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>자동매매</button>
-      <button data-v="signal"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg>시그널 봇</button>
+      <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>현황</button>
+      <button data-v="signal"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg>시그널</button>
+      <button data-v="score"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>성적</button>
       <button data-v="lab"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>연구</button>
       <button data-v="upd"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 5v6h6"/></svg>업데이트</button>
     </nav>
@@ -520,12 +546,11 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
     <div class="seg" id="period"><button data-v="1">24시간</button><button data-v="7">7일</button><button data-v="30" class="on">30일</button><button data-v="0">전체</button></div>
     <span class="muted" style="font-size:12px" id="updated"></span>
   </div>
-  <div class="card concl" id="conclusionCard" hidden><h2>현황 결론 <span class="sub" id="conclusionSub"></span></h2><div id="conclusionBody"></div></div>
-  <div class="warnbox" id="approveWarn" hidden></div>
-  <div class="card" id="shadowCard" hidden><h2>섀도 판정까지 <span class="sub" id="shadowSub"></span></h2><div id="shadowBody"></div><div class="note">기록 전용 섀도 · 판정 진행률은 기준 청산(base) 종료 건수 기준이에요. hold40·stop15는 같은 신호의 청산 변형이라 합산하면 표본이 중복돼, 전 변형 합계는 참고로만 따로 보여줘요. 종료 100건부터 확정 판정해요.</div></div>
+  <div class="fetch-status" id="fetchStatus" hidden role="status"></div>
 
-  <!-- 자동매매 -->
-  <section class="view on" id="v-auto">
+  <!-- 현황: 결론 + 자동매매 상태 -->
+  <section class="view on" id="v-home">
+  <div class="card concl" id="conclusionCard"><h2>현황 결론 <span class="sub" id="conclusionSub"></span></h2><div id="conclusionBody"><div class="empty">현황을 불러오는 중이에요.</div></div></div>
     <div id="autoNone" class="card empty" hidden>자동매매 기록을 아직 불러오지 못했어요.</div>
     <div id="autoBody">
       <!-- 콕핏: 한 화면에 봇 상태 전체 -->
@@ -612,7 +637,7 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
       </div>
       <div class="cy-p">
         <div class="cy-h"><b id="sigT">시그널 봇</b><span><span class="seg" id="ver"><button data-v="cur" class="on">현재 버전</button><button data-v="all">v5~</button></span></span></div>
-        <div class="legend"><span><span class="dot" style="background:var(--s1)"></span> 전체 시그널</span><span><span class="dot" style="background:var(--s3)"></span> 자동봇 기준 통과분</span><span><span class="dot" style="background:var(--s2)"></span> ICT 스윕</span></div>
+        <div class="legend"><span><span class="dot" style="background:var(--s1)"></span> 전체 시그널</span><span><span class="dot" style="background:var(--s3)"></span> 자동봇 기준 통과분</span><span><span class="dot" style="background:var(--s2)"></span> ICT 기록 전용</span></div>
         <div class="chart"><canvas id="cum" aria-label="누적 손익 R"></canvas></div>
         <div class="note">누적 손익 (R) · 1R = 손절 1회 크기 · 수수료 포함 가상 기록</div>
       </div>
@@ -623,6 +648,22 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
         <div class="note">막대 하나 = 시그널 1건 (위 수익 · 아래 손실, 길이 = R) · 오른쪽이 최근</div>
       </div>
     </div>
+    <div class="card">
+      <h2>최근 종료 <span class="sub"><span class="seg" id="sflt"><button data-v="all" class="on">전체</button><button data-v="a">자동봇 기준</button></span></span></h2>
+      <input class="qbox" id="sigQ" type="search" placeholder="종목 검색 (예: BTC, ETH)" autocomplete="off">
+      <div class="tlist" id="sigList"></div>
+    </div>
+  </section>
+
+  <!-- 성적 -->
+  <section class="view" id="v-score">
+  <div class="warnbox" id="approveWarn" hidden></div>
+  <div class="card" id="shadowCard"><h2>전략 섀도 판정까지 <span class="sub" id="shadowSub">불러오는 중</span></h2><div id="shadowBody"><div class="empty">전략 섀도 기록을 불러오는 중이에요.</div></div><div class="term-grid">
+    <div><b>전략 섀도</b> — 새 전략을 실제 주문 없이 기록만 해 종료 100건부터 판정해요. 진행률은 기준 청산(base) 기준이고, hold40·stop15 합계는 같은 신호의 청산 변형이라 중복 포함 참고값이에요.</div>
+    <div><b>슬롯 초과 기록</b> — 가상 보유 슬롯이 가득 차 못 잡은 신호를 같은 청산 규칙으로 재생한 기록이에요. 전략 섀도와 섞지 않아요.</div>
+    <div><b>차단 가상 검증</b> — C등급·저거래량 신호를 실제로 막지 않고, 막았다면 어땠을지만 새 표본으로 검증해요.</div>
+    <div><b>ICT 기록 전용</b> — ICT 스윕은 주문·알림 없이 기록만 하며, 전략 섀도·차단 가상 검증과 따로 판정해요.</div>
+  </div></div>
     <div class="kpis six" id="sigKpi"></div>
     <div class="warnbox" id="sigWarn" hidden></div>
     <div class="grid g2">
@@ -632,15 +673,10 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
         <div class="cal" id="cal2"></div><div class="note">시그널 봇 일별 손익 (R, 한국 날짜)</div></div>
       <div class="card"><h2>성적 분석 <span class="sub">거래당 평균 R</span></h2><div class="bars" id="sigBars"></div></div>
     </div>
-    <div class="card" id="teamCard" hidden>
+    <div class="card" id="teamCard">
       <h2>AI 분석팀 등급 성적 <span class="sub" id="teamSub"></span></h2>
       <div id="teamBody"></div>
       <div class="note">등급은 진입 때 '같은 버전·방향·점수였던 과거 거래'의 실제 성적으로 매겨요 (A: 평균 +0.2R 이상, B: 0R 이상, C: 손실). 등급 기능을 켠 12/11 이후 신호만 채점해요.</div>
-    </div>
-    <div class="card">
-      <h2>최근 종료 <span class="sub"><span class="seg" id="sflt"><button data-v="all" class="on">전체</button><button data-v="a">자동봇 기준</button></span></span></h2>
-      <input class="qbox" id="sigQ" type="search" placeholder="종목 검색 (예: BTC, ETH)" autocomplete="off">
-      <div class="tlist" id="sigList"></div>
     </div>
     <div class="card"><h2>월별 성적 <span class="sub">시그널 봇 · 기간 선택과 무관</span></h2><div class="scroll" id="sigMon"></div></div>
   </section>
@@ -696,13 +732,13 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
         <div class="note" id="filterNote"></div>
       </div>
     </div>
-    <div class="card" id="rejCard" hidden>
+    <div class="card" id="rejCard">
       <h2>필터 검증 <span class="sub">탈락한 신호가 들어갔다면</span></h2>
       <div id="rejBody"></div>
       <div class="note" id="rejNote"></div>
     </div>
     <div class="card">
-      <h2><span class="dot" style="background:var(--s2)"></span>새 매매법 실험 · ICT 스윕 1H</h2>
+      <h2><span class="dot" style="background:var(--s2)"></span>ICT 기록 전용 · 스윕 1H</h2>
       <div class="kpis" id="ictKpi"></div>
       <div class="note" id="ictNote"></div>
     </div>
@@ -740,8 +776,9 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
         <ul><li><b>시그널 봇</b>: 조건에 맞는 자리를 찾아 텔레그램으로 알려 주고, 결과를 가상으로 기록해요. 새 매매법 실험장이기도 해요.</li>
         <li><b>자동매매</b>: 시그널 중 더 엄격한 기준을 통과한 것만 실제 계좌로 주문해요.</li></ul></div></details>
       <details><summary>화면 보는 법</summary><div class="gb"><ul>
-        <li><b>자동매매</b>: 실계좌 잔고, 보유 포지션(실시간 가격), 일별 손익 캘린더, 거래 내역, 월별 성적.</li>
-        <li><b>시그널 봇</b>: 누적 손익 그래프, 지금 가상 보유 중인 시그널, 마지막 시장 스캔, 종료된 시그널(누르면 차트 상세), 월별 성적.</li>
+        <li><b>현황</b>: 현황 결론과 자동매매 상태.</li>
+        <li><b>시그널</b>: 시장 스캐너 퍼널·탈락 이유, 지금 가상 보유 중인 시그널, 누적 곡선, 최근 종료.</li>
+        <li><b>성적</b>: 전략 섀도·차단 가상 검증 진행률, 등급 성적, 성적 분석, 월별 성적.</li>
         <li><b>연구</b>: 매매법을 어떻게 다듬고 있는지, 자동봇 기준이 실제로 효과가 있는지.</li>
         <li><b>업데이트</b>: 바뀐 내용과 이 안내.</li>
         <li>숫자 옆 <b>?</b> 를 누르면 뜻이 나와요. 위쪽 기간(24시간·7일·30일·전체)을 바꾸면 통계가 그 기간 기준으로 바뀌어요.</li></ul></div></details>
@@ -765,7 +802,11 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
         <li><b>최대 낙폭</b>: 가장 높았던 지점에서 가장 많이 떨어진 폭.</li>
         <li><b>ATR</b>: 최근 봉들의 평균 움직임 크기. 손절·목표 거리를 정할 때 써요.</li>
         <li><b>롱/숏</b>: 오르면 이익 / 내리면 이익. <b>레버리지</b>: 증거금의 몇 배로 거래하는지.</li>
-        <li><b>자동봇 기준</b>: 시그널 중 자동매매가 실제로 들어가는 더 엄격한 조건.</li></ul></div></details>
+        <li><b>자동봇 기준</b>: 시그널 중 자동매매가 실제로 들어가는 더 엄격한 조건.</li>
+        <li><b>전략 섀도</b>: 새 전략을 주문 없이 기록만 해 종료 100건부터 판정.</li>
+        <li><b>슬롯 초과 기록</b>: 슬롯이 가득 차 못 잡은 신호를 같은 규칙으로 재생한 기록.</li>
+        <li><b>차단 가상 검증</b>: 실제로 막지 않고 막았다면 어땠을지만 검증.</li>
+        <li><b>ICT 기록 전용</b>: ICT 스윕을 주문·알림 없이 따로 기록.</li></ul></div></details>
       <details><summary>실행 주기 · 데이터 출처</summary><div class="gb"><ul>
         <li>봇은 약 5분마다 자동으로 돌아가요(GitHub Actions). 이 화면의 기록은 5분마다, 보유 포지션 가격은 15초마다 새로 받아요.</li>
         <li>가격·캔들은 Gate.io 공개 API 에서 받아요.</li></ul></div></details>
@@ -798,7 +839,7 @@ const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();  //
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = { get(k) { try { return localStorage.getItem("gb2_" + k); } catch (_) { return null; } },
                 set(k, v) { try { localStorage.setItem("gb2_" + k, v); } catch (_) {} } };
-let tab = "auto", period = 30, ver = "cur", aflt = "all", sflt = "all", autoShow = 20, sigShow = 20;
+let tab = "home", period = 30, ver = "cur", aflt = "all", sflt = "all", autoShow = 20, sigShow = 20;
 let sigCur = [], calA = null, calS = null, charts = {}, prices = {}, liveSlots = null, liveScan = null;
 
 // ── 포맷 ──
@@ -813,6 +854,30 @@ const kDay = t => new Date(new Date(t).getTime() + KST).toISOString().slice(0, 1
 const kTime = t => { const d = new Date(new Date(t).getTime() + KST); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000)); return m < 1 ? "방금" : m < 60 ? m + "분 전" : m < 1440 ? Math.floor(m / 60) + "시간 전" : Math.floor(m / 1440) + "일 전"; };
 const held = t => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000)); return m < 60 ? m + "분" : m < 1440 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${Math.floor(m / 1440)}일 ${Math.floor(m % 1440 / 60)}시간`; };
+const fetchState = {};
+function setFetchStatus() {
+  const bad = Object.entries(fetchState).filter(([, v]) => v.error);
+  const el = $("fetchStatus"); if (!el) return;
+  if (!bad.length) { el.hidden = true; el.textContent = ""; return; }
+  el.hidden = false;
+  el.textContent = "⚠️ 일부 자료 조회에 실패했어요. 카드는 사라지지 않고 마지막으로 받은 내용을 그대로 보여줘요. " +
+    bad.map(([k, v]) => `${k}: ${v.okAt ? "마지막 성공 " + kTime(v.okAt) + " (" + ago(v.okAt) + ")" : "아직 성공한 조회 없음"}`).join(" · ");
+}
+async function fetchJson(url, label) {
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    fetchState[label] = { okAt: new Date().toISOString(), error: false };
+    setFetchStatus();
+    return j;
+  } catch (e) {
+    const prev = fetchState[label] || {};
+    fetchState[label] = { okAt: prev.okAt || null, error: true };
+    setFetchStatus();
+    throw e;
+  }
+}
 const WHY = { SL: "손절", TRAILING_STOP: "추적 익절", TP2_PROTECT: "2차 후 보호", TP1_PROTECT: "1차 후 보호", PROFIT_LOCK: "수익 잠금",
   TP3: "3차 목표", ROTATE: "회전 종료", TIME_STOP: "시간 종료", TP2: "2차 목표", BE: "본절", MANUAL: "수동 종료", EXTERNAL: "외부 종료" };
 const why = x => WHY[x] || x || "–";
@@ -1163,8 +1228,8 @@ function radarSvg(sc) {
     <text x="6" y="${Hh - 6}" fill="var(--pos)" font-size="9.5">● 롱</text><text x="34" y="${Hh - 6}" fill="var(--neg)" font-size="9.5">● 숏</text></svg>`;
 }
 function renderTeam() {
-  const T = DATA.team; $("teamCard").hidden = !T;
-  if (!T) return;
+  const T = DATA.team; $("teamCard").hidden = false;
+  if (!T) { $("teamSub").textContent = "조회 대기"; $("teamBody").innerHTML = `<div class="empty">등급 성적 자료를 아직 받지 못했어요.</div>`; return; }
   const g = T.g || {}, rows = ["A", "B", "C", "-"].filter(k => g[k]);
   const total = rows.reduce((t, k) => t + (g[k].n || 0), 0);
   $("teamSub").textContent = `종료 ${total}건 채점`;
@@ -1182,7 +1247,13 @@ function renderSlots() {
 }
 function renderScan() {
   const sc = liveScan || DATA.scan;
-  if (!sc || !sc.time) { $("scanInfo").innerHTML = ""; $("sgRadar").innerHTML = radarSvg(null); $("sgFunnel").innerHTML = ""; $("sgScanTxt").textContent = ""; return; }
+  if (!sc || !sc.time) {
+    $("sgRadar").innerHTML = radarSvg(null);
+    $("sgFunnel").innerHTML = `<div>움직인 종목<b>–</b></div><i>▶</i><div>분석<b>–</b></div><i>▶</i><div>통과<b>–</b></div>`;
+    $("scanInfo").innerHTML = `<b>스캐너 퍼널</b><div class="why">스캔 기록을 아직 받지 못했어요. 조회가 되면 움직인 종목 → 분석 → 통과와 탈락 이유가 채워져요.</div>`;
+    $("sgScanTxt").textContent = "조회 대기";
+    return;
+  }
   const ago = Math.max(0, Math.round((Date.now() - new Date(sc.time)) / 60000));
   const btc = { LONG: "상승", SHORT: "하락", FLAT: "횡보" }[sc.btc] || sc.btc;
   const f = Object.entries(sc.funnel || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -1191,11 +1262,18 @@ function renderScan() {
   let why = "";
   if (!sc.qualified && f.length && n) why = `💡 지금 신호가 없는 이유: 분석한 ${n}개 중 <b>${Math.round(f[0][1] / n * 100)}%</b>가 '${esc(f[0][0])}'에서 걸렸어요` +
     (sc.btc === "FLAT" ? " · BTC가 횡보라 추세가 뚜렷한 종목이 적어요" : "") + ". 조건을 낮추지 않고 맞는 자리가 올 때까지 쉬어요.";
-  else if (slotsN >= 8) why = "💡 슬롯 8개가 모두 차 있어요. 이때 나온 신호는 연구용 그림자 기록으로만 남겨요.";
+  else if (slotsN >= 8) why = "💡 슬롯 8개가 모두 차 있어요. 이때 나온 신호는 슬롯 초과 기록으로만 남겨요.";
   $("sgRadar").innerHTML = radarSvg(sc);
-  $("sgScanTxt").textContent = `${ago < 1 ? "방금" : ago + "분 전"} · BTC ${btc}`;
+  $("sgScanTxt").textContent = `스캔 ${kTime(sc.time)} · ${ago < 1 ? "방금" : ago + "분 전"} · BTC ${btc}`;
   $("sgFunnel").innerHTML = `<div>움직인 종목<b>${+sc.movers || 0}</b></div><i>▶</i><div>분석<b>${n}</b></div><i>▶</i><div class="${sc.qualified ? "hot" : ""}">통과<b>${+sc.qualified || 0}</b></div>`;
-  $("scanInfo").innerHTML = (f.length && n ? `<b>탈락 이유</b><div class="chips">${f.map(([k, v]) => `<span>${esc(k)} ${Math.round(v / n * 100)}%</span>`).join("")}</div>` : "") +
+  const rejRows = (DATA.reject && DATA.reject.rows) || [];
+  const postR = k => {
+    const x = rejRows.find(r => r.k === k) || rejRows.find(r => k.includes(r.k) || String(r.k).includes(k));
+    return x && x.n ? `사후 평균 ${fR(x.avg)} (${x.n}건)` : "사후 R 수집 중";
+  };
+  $("scanInfo").innerHTML = `<b>스캐너 퍼널</b> <span class="muted">움직인 종목 ${+sc.movers || 0} → 분석 ${n} → 통과 ${+sc.qualified || 0}</span>` +
+    (f.length && n ? `<div class="why"><b>탈락 이유</b> (분석 종목 기준)</div><div class="chips">${f.map(([k, v]) => `<span>${esc(k)} ${v}개 · ${Math.round(v / n * 100)}% · ${postR(k)}</span>`).join("")}</div>
+    <div class="why">사후 R은 탈락한 신호를 그때 들어갔다고 치고 계산한 기록이 있을 때만 연결해요. 없으면 수집 중으로 표시해요.</div>` : `<div class="why">탈락 이유 기록이 아직 없어요.</div>`) +
     (why ? `<div class="why">${why}</div>` : "");
 }
 
@@ -1204,7 +1282,7 @@ function renderExp() {
   const E = DATA.exp;
   if (!E || !E.list.length) { $("expBoard").innerHTML = '<div class="empty">진행 중인 실험이 없어요</div>'; $("expSub").textContent = ""; return; }
   const SH = DATA.shadow || { n: 0 };
-  $("expSub").textContent = `기록 ${E.rows}건 · 종료 ${E.closed}건` + (SH.n ? ` · 그림자 +${SH.n}건` : "");
+  $("expSub").textContent = `기록 ${E.rows}건 · 종료 ${E.closed}건` + (SH.n ? ` · 슬롯 초과 기록 +${SH.n}건` : "");
   // 단계: wip(1차 수집) → recheck(유망 → 새 데이터로 재확인) → adopt(채택 후보) / drop(치움). 끝난 것은 아래 접힘으로
   const st = x => x.st || "wip";
   const live = E.list.filter(x => st(x) === "wip" || st(x) === "recheck").sort((a, b) => (st(b) === "recheck") - (st(a) === "recheck") || b.np - a.np);
@@ -1218,7 +1296,7 @@ function renderExp() {
     else if (x.np >= 10 && x.ap != null && x.af != null) badge = x.ap - x.af > 0 ? '<span class="pill acc">좋은 출발</span>' : '<span class="pill warn">지켜보는 중</span>';
     const n = rc ? x.cp : x.np, pct = Math.min(100, n / 30 * 100);
     const main = rc ? `재확인 통과 <b class="num ${cls(x.cap)}">${x.cp}건 ${fR(x.cap)}</b> · 미달 <span class="num ${cls(x.caf)}">${x.cf}건 ${fR(x.caf)}</span> <span class="muted">(1차 ${fR(x.dap)} vs ${fR(x.daf)})</span>`
-      : `통과 <b class="num ${cls(x.ap)}">${x.np}건 ${fR(x.ap)}</b>${x.sp ? ` <span class="muted">(그림자 ${x.sp})</span>` : ""}${x.wp != null ? ` · 승률 ${Math.round(x.wp * 100)}%` : ""}</span><span>미달 <span class="num ${cls(x.af)}">${x.nf}건 ${fR(x.af)}</span>`;
+      : `통과 <b class="num ${cls(x.ap)}">${x.np}건 ${fR(x.ap)}</b>${x.sp ? ` <span class="muted">(슬롯 초과 기록 ${x.sp})</span>` : ""}${x.wp != null ? ` · 승률 ${Math.round(x.wp * 100)}%` : ""}</span><span>미달 <span class="num ${cls(x.af)}">${x.nf}건 ${fR(x.af)}</span>`;
     return `<div class="exp ${x.k.startsWith("unified") ? "uni" : ""}"><div class="h">${x.k.startsWith("unified") ? "🏁 " : ""}${esc(x.n)}<span class="sp"></span>${badge}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="m"><span>${main}</span>
@@ -1233,8 +1311,8 @@ function renderExp() {
 
 // ── 필터 검증: 필터에 걸려 탈락한 신호를 그대로 들어갔다고 치고 계산한 결과 ──
 function renderReject() {
-  const J = DATA.reject; $("rejCard").hidden = !J;
-  if (!J) return;
+  const J = DATA.reject; $("rejCard").hidden = false;
+  if (!J) { $("rejBody").innerHTML = `<div class="empty">필터 검증 기록을 아직 받지 못했어요. 탈락 이유별 사후 R은 기록이 있을 때만 연결해요.</div>`; $("rejNote").textContent = ""; return; }
   const rows = J.rows || [];
   const verdict = x => x.n < 30 ? '<span class="muted">수집 중</span>' : x.avg <= -0.1 ? '<span class="pos">잘 거름 ✅</span>' : x.avg >= 0.1 ? '<span class="neg">좋은 신호 막음 ⚠️</span>' : '<span class="muted">차이 작음</span>';
   $("rejBody").innerHTML = rows.length ? `<table class="gtable"><tr><th>필터</th><th>건수</th><th>승률</th><th>평균</th><th>판정</th></tr>` +
@@ -1510,7 +1588,7 @@ function boardProgress(it) {
   const SR = DATA.shadowRows || [];
   if (it.shadow) { const n = (DATA.shadow || {}).n || 0; return [n, it.target || 100, `기록 ${n}건 · 결과 나옴 ${SR.length}건` + (it.target ? ` (목표 ${it.target})` : "")]; }
   if (it.since && it.target) { const ns = SR.filter(r => r.e >= it.since).length, n = DATA.signal.filter(r => r.e >= it.since).length + ns;
-    return [n, it.target, `새 거래 ${n}/${it.target}건` + (ns ? ` (그림자 ${ns})` : "")]; }
+    return [n, it.target, `새 거래 ${n}/${it.target}건` + (ns ? ` (슬롯 초과 기록 ${ns})` : "")]; }
   return null;
 }
 function pipeSvg(cnt) {
@@ -1559,7 +1637,7 @@ document.addEventListener("click", e => { const b = e.target.closest("#boardTeam
 function renderLab() {
   renderBoard();
   renderExp(); renderReject(); renderAiLab();
-  // 그림자 기록 결과(슬롯 가득으로 못 잡은 신호, 같은 청산 규칙으로 재생)도 검증 표본에 합산
+  // 슬롯 초과 기록 결과(슬롯 가득으로 못 잡은 신호, 같은 청산 규칙으로 재생)도 검증 표본에 합산
   const SR = (DATA.shadowRows || []).map(r => ({ ...r, v: DATA.version, sh: 1 }));
   const cur = [...DATA.signal.filter(r => r.v >= 5), ...SR].sort((p, q) => p.t < q.t ? -1 : 1), ap = cur.filter(r => r.a === 1), am = cur.filter(r => r.a === 0);
   const shN = SR.filter(r => r.a === 1).length;
@@ -1568,7 +1646,7 @@ function renderLab() {
   const longs = summary(ap.filter(r => r.d === "L").map(r => r.r));
   const real = DATA.auto ? summary(DATA.auto.history.filter(r => r.r != null).map(r => r.r)) : summary([]);
   const crit = [
-    ["자동봇 기준 시그널 100건", s.n, 100, `${s.n}/100건` + (shN ? ` (그림자 ${shN})` : "")],
+    ["자동봇 기준 시그널 100건", s.n, 100, `${s.n}/100건` + (shN ? ` (슬롯 초과 기록 ${shN})` : "")],
     ["거래당 평균 +0.2R 이상", Math.max(0, s.avg), 0.2, fR(s.avg)],
     ["롱도 플러스", longs.sum > 0 ? 1 : 0, 1, `${longs.n}건 ${fR(longs.sum, 1)}`],
     ["자동봇 실거래 30건 · 플러스", Math.min(real.n, 30) / 30 * (real.sum > 0 ? 1 : 0.5), 1, `${real.n}/30건 ${fR(real.sum, 1)}`],
@@ -1579,10 +1657,10 @@ function renderLab() {
   const sm = summary(am.map(r => r.r));
   $("filterKpi").innerHTML = kpi("통과 · 평균", fR(s.avg), cls(s.avg), `${s.n}건 · 승률 ${Math.round(s.win * 100)}%`) +
     kpi("미달 · 평균", fR(sm.avg), cls(sm.avg), `${sm.n}건 · 승률 ${Math.round(sm.win * 100)}%`) + kpi("차이", fR(s.avg - sm.avg), cls(s.avg - sm.avg), "거래당");
-  $("filterNote").textContent = "v5 이후 전체 기간 · 점수·ADX·거래량·추격 제외 기준 (자동봇과 같은 계산)" + (SR.length ? ` · 그림자 기록 결과 ${SR.length}건 포함` : "");
+  $("filterNote").textContent = "v5 이후 전체 기간 · 점수·ADX·거래량·추격 제외 기준 (자동봇과 같은 계산)" + (SR.length ? ` · 슬롯 초과 기록 결과 ${SR.length}건 포함` : "");
   const ic = summary(DATA.ict.map(r => r.r)), ia = summary(DATA.ict.filter(r => r.g === "A").map(r => r.r));
   $("ictKpi").innerHTML = kpi("종료", ic.n + "건", "", `승률 ${ic.n ? Math.round(ic.win * 100) : 0}%`) + kpi("합계", fR(ic.sum, 1), cls(ic.sum)) + kpi("A급 (4H 오더블록)", fR(ia.sum, 1), cls(ia.sum), `${ia.n}건`);
-  $("ictNote").textContent = `기록 전용 실험 · 진행 중 ${DATA.ict_open}개 · 40건 쌓이면 시그널 봇과 비교해요`;
+  $("ictNote").textContent = `ICT 기록 전용 · 주문·알림 없음 · 진행 중 ${DATA.ict_open}개 · 종료 100건부터 확정 판정하고, 그전에는 임시 방향만 봐요. 전략 섀도·차단 가상 검증과 섞지 않아요`;
   const a = sigRows(), cnt = x => a.filter(r => r.x === x);
   const rs = [...new Set(a.map(r => r.x))].sort((p, q) => cnt(q).length - cnt(p).length);
   $("reasons").innerHTML = `<tr><th>종료 이유</th><th>건수</th><th>합계</th><th>평균</th></tr>` + rs.map(x => { const t = summary(cnt(x).map(r => r.r));
@@ -1592,9 +1670,13 @@ function renderLab() {
 
 // ── 현황 결론 카드 (표시만 · 운영 규칙 변경 없음) ──
 function renderConclusion() {
-  if (!DATA || !DATA.signal) return;
+  if (!DATA || !DATA.signal || !DATA.signal.filter(r => r.v === DATA.version).length) {
+    $("conclusionSub").textContent = "조회 대기";
+    $("conclusionBody").innerHTML = `<div class="empty">현황 자료를 아직 받지 못했어요. 조회가 되면 이 카드에 결론이 채워져요.</div>`;
+    $("conclusionCard").hidden = false;
+    return;
+  }
   const rows = DATA.signal.filter(r => r.v === DATA.version);
-  if (!rows.length) return;
   const all = summary(rows.map(r => r.r));
   const pass = summary(rows.filter(r => r.a === 1).map(r => r.r));
   const fail = summary(rows.filter(r => r.a === 0).map(r => r.r));
@@ -1621,11 +1703,11 @@ function renderConclusion() {
 // ── 전체 렌더 ──
 function render() {
   const _m = Math.max(0, Math.round((Date.now() - new Date(DATA.generated).getTime()) / 60000));
-  $("updated").textContent = "데이터 기준 " + kTime(DATA.generated) + " · " + (_m < 1 ? "방금" : _m + "분 전");
+  $("updated").textContent = "데이터 기준 " + kTime(DATA.generated) + " · " + (_m < 1 ? "방금" : _m + "분 전") + " · 갱신 " + kTime(new Date().toISOString());
   $("updated").style.color = _m > 10 ? "var(--warn)" : "";
   $("updated").style.fontWeight = _m > 10 ? "700" : "";
   renderConclusion();
-  if (tab === "auto") renderAuto(); else if (tab === "signal") renderSignal(); else renderLab();
+  if (tab === "home") renderAuto(); else if (tab === "signal" || tab === "score") renderSignal(); else if (tab === "lab") renderLab();
   setLive();
 }
 function setLive() {
@@ -1656,30 +1738,34 @@ function renderManual() {
 function syms() { return [...new Set([...((DATA.auto || {}).open || []), ...((DATA.auto || {}).manual || []), ...(liveSlots || DATA.slots || [])].map(p => p.sym))]; }
 async function pollPrices() {
   const list = syms(); if (!list.length || document.hidden) return;
-  await Promise.all(list.map(s => fetch(GATE + s, { cache: "no-store" }).then(r => r.json()).then(j => { const t = Array.isArray(j) ? j[0] : j; if (t && t.last) prices[s] = +t.last; }).catch(() => {})));
-  if (tab === "auto" && DATA.auto) renderManual();
-  if (tab === "auto" && DATA.auto) { $("openList").innerHTML = (DATA.auto.open || []).length ? DATA.auto.open.map(p => posCard(p, true)).join("") : $("openList").innerHTML; renderLadder(); }
+  let okN = 0;
+  await Promise.all(list.map(s => fetch(GATE + s, { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { const t = Array.isArray(j) ? j[0] : j; if (t && t.last) { prices[s] = +t.last; okN++; } }).catch(() => {})));
+  if (okN) { fetchState["실시간 가격"] = { okAt: new Date().toISOString(), error: false }; }
+  else { const prev = fetchState["실시간 가격"] || {}; fetchState["실시간 가격"] = { okAt: prev.okAt || null, error: true }; }
+  setFetchStatus();
+  if (tab === "home" && DATA.auto) renderManual();
+  if (tab === "home" && DATA.auto) { $("openList").innerHTML = (DATA.auto.open || []).length ? DATA.auto.open.map(p => posCard(p, true)).join("") : $("openList").innerHTML; renderLadder(); }
   if (tab === "signal") renderSlots();
   setLive();
 }
 async function pollSlots() {
   if (document.hidden) return;
   try {
-    const st = await fetch(REPO_RAW + "gate_state.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+    const st = await fetchJson(REPO_RAW + "gate_state.json?t=" + Date.now(), "시그널 보유·스캐너");
     liveSlots = Object.entries(st.active_slots || {}).map(([sym, p]) => { const stop0 = +(p.initial_stop || p.stop_loss);
       return { sym, s: sym.replace("_USDT", ""), d: p.direction === "LONG" ? "L" : "S", e: +p.entry_price, t: String(p.entry_time).slice(0, 19) + "Z", sl: +p.stop_loss,
         risk: Math.abs(p.entry_price - stop0), tp: [+p.tp1, +p.tp2, +p.tp3], lv: p.leverage, sc: p.score, rq: p.required_score, tp1: !!p.tp1_reached, tp2: !!p.tp2_reached,
         why: p.reasons || [], ai: (p.ai || {}).verdict || "", gr: (p.team || {}).grade || null }; });
     liveScan = st.last_scan || null;
     if (tab === "signal") renderSlots();
-    if (tab === "auto" && DATA.auto) { renderAgents(); renderLadder(); }
+    if (tab === "home" && DATA.auto) { renderAgents(); renderLadder(); }
     pollPrices();
   } catch (_) {}
 }
 async function pollData(force) {
   if (document.hidden && !force) return;
   try {
-    const d = await fetch("data.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+    const d = await fetchJson("data.json?t=" + Date.now(), "앱 기록");
     if (d && d.generated && (force || d.generated > DATA.generated)) { DATA = d; render(); }
   } catch (_) {}
 }
@@ -1703,7 +1789,7 @@ function virtualBlockHtml() {
   const bd = v.block_breakdown || {}, cmp = v.comparison || {};
   const diff = cmp.pass_minus_block_avg_r;
   const stageAvg = diff != null ? diff : (b.avg_r != null ? -b.avg_r : 0);
-  return `<div class="exp"><div class="h">C등급·저거래량 차단 가상 섀도<span class="sp"></span>${judgeStage(bn, stageAvg, window.__scoreGenerated, 1)}</div>
+  return `<div class="exp"><div class="h">차단 가상 검증 · C등급·저거래량<span class="sp"></span>${judgeStage(bn, stageAvg, window.__scoreGenerated, 1)}</div>
     <div class="bar"><i style="width:${Math.min(100, bn / target * 100)}%"></i></div>
     <div class="m"><span>진행률 <b>${bn}/${target}</b> (${Math.round(bn / target * 100)}%) · 남은 표본 <b>${left}건</b> · 시작 ${esc(String(v.started_at || "").slice(0, 16).replace("T", " "))} 이후 새 표본만</span>
     <span>차단 대상 ${bn}건${b.avg_r != null ? ` 평균 ${fR(b.avg_r)}` : ""} (C만 ${(bd.block_c_only || {}).n || 0} · 저거래량만 ${(bd.block_volume_only || {}).n || 0} · 둘 다 ${(bd.block_both || {}).n || 0}) · 통과분 ${ps.n || 0}건${ps.avg_r != null ? ` 평균 ${fR(ps.avg_r)}` : ""} · 확인 불가 ${un.n || 0}건</span>
@@ -1716,7 +1802,9 @@ function renderShadowCard() {
   const summaryHtml = ov && ov.n ? `<div class="exp"><div class="h">기존 성적표로 본 임시 판정 (전체 누적·전 버전)<span class="sp"></span><span class="pill ${ov.avg_r >= 0 ? "pos" : "neg"}">임시 방향 ${ov.avg_r >= 0 ? "양수" : "음수"}</span></div><div class="m"><span>코인 전체 종료 <b>${ov.n}건</b> · 평균 ${fR(ov.avg_r)} · PF ${ov.profit_factor ?? "–"}${vd.APPROVE ? ` · AI 승인 ${vd.APPROVE.n}건 ${fR(vd.APPROVE.avg_r)}` : ""}${vd.REJECT ? ` · 거절 ${vd.REJECT.n}건 ${fR(vd.REJECT.avg_r)}` : ""} — 현재 버전 성적과 범위가 달라요</span></div></div>` : "";
   const vb = virtualBlockHtml();
   if (!d) {
-    if (summaryHtml || vb) { $("shadowSub").textContent = "성적표 기준"; $("shadowBody").innerHTML = summaryHtml + vb; $("shadowCard").hidden = false; }
+    $("shadowSub").textContent = summaryHtml || vb ? "성적표 기준 · 전략 섀도 조회 대기" : "조회 대기";
+    $("shadowBody").innerHTML = (summaryHtml + vb) || `<div class="empty">전략 섀도 기록을 아직 받지 못했어요. 조회가 되면 이 카드에 진행률이 채워져요.</div>`;
+    $("shadowCard").hidden = false;
     return;
   }
   const rows = Object.entries(d.by_strategy_variant || {});
@@ -1737,7 +1825,7 @@ function renderShadowCard() {
 }
 async function loadScoreShadow() {
   try {
-    const d = await fetch(REPO_RAW + "team/scorecard.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+    const d = await fetchJson(REPO_RAW + "team/scorecard.json?t=" + Date.now(), "성적표·차단 가상 검증");
     const ap = ((d.crypto || {}).by_ai_verdict || {}).APPROVE, mt = (d.crypto || {}).matched_pairs || {};
     window.__scoreOverall = (d.crypto || {}).overall || (d.crypto || {}).total || null;
     window.__scoreVerdict = (d.crypto || {}).by_ai_verdict || {};
@@ -1751,8 +1839,8 @@ async function loadScoreShadow() {
     renderConclusion(); renderShadowCard();
   } catch (_) {}
   try {
-    const d = await fetch(REPO_RAW + "team/shadow_scorecard.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
-    if (!Object.keys(d.by_strategy_variant || {}).length) return;
+    const d = await fetchJson(REPO_RAW + "team/shadow_scorecard.json?t=" + Date.now(), "전략 섀도");
+    if (!Object.keys(d.by_strategy_variant || {}).length) { renderShadowCard(); return; }
     window.__shadowData = d;
     renderShadowCard();
   } catch (_) {}
@@ -1767,6 +1855,8 @@ function seg(id, cb, key) {
   if (b) { [...$(id).children].forEach(x => x.classList.toggle("on", x === b)); cb(v); }
 }
 function setTab(v) {
+  if (v === "auto") v = "home";
+  if (!["home", "signal", "score", "lab", "upd"].includes(v)) v = "home";
   tab = v; [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.v === v));
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   store.set("tab", v); document.querySelector(".toolbar").style.display = v === "upd" ? "none" : "";
@@ -1870,7 +1960,7 @@ const smallWarn = (id, n) => { const el = $(id); if (!el) return; el.hidden = n 
 
 // ── 시작 ──
 const q = new URLSearchParams(location.search);
-setTab(q.get("tab") || store.get("tab") || "auto");
+setTab(q.get("tab") || store.get("tab") || "home");
 pollSlots();
 setInterval(pollPrices, 15000);
 setInterval(pollSlots, 120000);
