@@ -1833,11 +1833,26 @@ function btcGoldHtml() {
   return block(v.btc || {}) + block(v.gold || {});
 }
 
+
+function trendlineHtml() {
+  const v = window.__trendline;
+  if (!v) return `<div class="exp"><div class="h">빗각 지지·저항 기록 전용 섀도<span class="sp"></span><span class="pill warn">집계 대기</span></div><div class="m"><span>성적표에 빗각 집계가 아직 없어요. 다음 성적표 생성부터 우호/역행 자리별 종료 건수·승률·평균·PF가 채워져요. 실제 신호는 바꾸지 않아요.</span></div></div>`;
+  const target = v.target_n || 100;
+  const line = (t, x) => `${t} 종료 ${x.n || 0}건 · 승률 ${x.win_rate != null ? Math.round(x.win_rate * 100) + "%" : "–"} · 합계 ${x.total_r != null ? fR(x.total_r, 1) : "–"} · 평균 ${x.avg_r != null ? fR(x.avg_r) : "–"} · PF ${x.profit_factor ?? "–"}`;
+  const al = v.aligned || {}, ag = v.against || {}, cmp = v.comparison || {};
+  const n = Math.min(al.n || 0, ag.n || 0);
+  return `<div class="exp"><div class="h">빗각 지지·저항 기록 전용 섀도<span class="sp"></span>${judgeStage(n, (cmp.aligned_minus_against_avg_r || 0), window.__scoreGenerated, 0)}</div>
+  <div class="bar"><i style="width:${Math.min(100, n / target * 100)}%"></i></div>
+  <div class="m"><span>판정 진행률 (우호·역행 중 적은 쪽) <b>${n}/${target}</b> · 우호 ${al.n || 0}건 · 역행 ${ag.n || 0}건</span>
+  <span>${line("빗각 우호", al)}<br>${line("빗각 역행", ag)}<br>${line("중립", v.neutral || {})} · ${line("확인 불가", v.unknown || {})}</span>
+  <span>우호-역행 평균 차이 ${cmp.aligned_minus_against_avg_r != null ? fR(cmp.aligned_minus_against_avg_r) : "–"}${cmp.aligned_minus_against_ci95_r ? ` (95% 구간 ${fR(cmp.aligned_minus_against_ci95_r[0])}~${fR(cmp.aligned_minus_against_ci95_r[1])})` : ""}. 각 ${target}건 미만은 판정 보류이고, 실제 신호 생성·차단은 하지 않아요.</span></div></div>`;
+}
+
 function renderShadowCard() {
   const d = window.__shadowData;
   const ov = window.__scoreOverall, vd = window.__scoreVerdict || {};
   const summaryHtml = ov && ov.n ? `<div class="exp"><div class="h">기존 성적표로 본 임시 판정 (전체 누적·전 버전)<span class="sp"></span><span class="pill ${ov.avg_r >= 0 ? "pos" : "neg"}">임시 방향 ${ov.avg_r >= 0 ? "양수" : "음수"}</span></div><div class="m"><span>코인 전체 종료 <b>${ov.n}건</b> · 평균 ${fR(ov.avg_r)} · PF ${ov.profit_factor ?? "–"}${vd.APPROVE ? ` · AI 승인 ${vd.APPROVE.n}건 ${fR(vd.APPROVE.avg_r)}` : ""}${vd.REJECT ? ` · 거절 ${vd.REJECT.n}건 ${fR(vd.REJECT.avg_r)}` : ""} — 현재 버전 성적과 범위가 달라요</span></div></div>` : "";
-  const vb = virtualBlockHtml() + ictHtml() + btcGoldHtml();
+  const vb = virtualBlockHtml() + ictHtml() + btcGoldHtml() + trendlineHtml();
   if (!d) {
     $("shadowSub").textContent = summaryHtml || vb ? "성적표 기준 · 전략 섀도 조회 대기" : "조회 대기";
     $("shadowBody").innerHTML = (summaryHtml + vb) || `<div class="empty">전략 섀도 기록을 아직 받지 못했어요. 조회가 되면 이 카드에 진행률이 채워져요.</div>`;
@@ -1873,6 +1888,7 @@ async function loadScoreShadow() {
     window.__virtualBlock = (d.crypto || {}).virtual_block_shadow || null;
     window.__ictRecord = (d.crypto || {}).ict_record || null;
     window.__btcGold = (d.crypto || {}).btc_gold_shadow || null;
+    window.__trendline = (d.crypto || {}).trendline_shadow || null;
     window.__scoreGenerated = d.generated_at || null;
     if (ap && ap.n) {
       const ci = mt.ci95_r || mt.ci95;

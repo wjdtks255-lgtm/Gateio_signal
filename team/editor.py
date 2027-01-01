@@ -739,6 +739,131 @@ def _ict_record(root: Path) -> Dict[str, Any]:
     }
 
 
+
+# 빗각 지지·저항 기록 전용 섀도 (2027-01-01 사용자 승인으로 시작, 기록 전용)
+# 실제 신호 생성·차단·진입·청산·주문·운영 규칙은 바꾸지 않는다. 진입 직전 완료
+# 일봉만으로 최근 피벗 고점 2개(저항 빗각)·피벗 저점 2개(지지 빗각)를 잇고
+# 진입 시점까지 연장해, 기존 신호가 빗각에 우호적인 자리였는지만 분리 집계한다.
+TRENDLINE_START = datetime(2027, 1, 1, 19, 29, tzinfo=KST)
+TRENDLINE_TARGET_N = 100  # 우호/역행 각 칸 종료 표본 판정 기준
+TRENDLINE_LOOKBACK = 90   # 피벗 탐색 일봉 수
+TRENDLINE_NEAR_ATR = 0.5  # 빗각 근접 판정 거리(ATR 배수)
+
+
+def _trendline_label(data: Optional[Dict[str, Any]],
+                     entry_when: Optional[datetime],
+                     direction: str) -> str:
+    """진입 자리 분류: aligned(빗각 우호)/against(역행)/neutral/unknown.
+
+    피벗은 좌우 2봉으로 확정되며 확정 봉까지 완료된 것만 쓴다(미래 정보 없음).
+    롱 우호 = 지지 빗각 근접 반등 자리 또는 저항 빗각 상향 돌파,
+    숏 우호 = 저항 빗각 근접 또는 지지 빗각 하향 이탈. 반대 조합은 against.
+    """
+    if not data or entry_when is None or direction not in ("long", "short"):
+        return "unknown"
+    bars = data["bars"]
+    idx = bisect.bisect_right([b["t"] + 86400 for b in bars],
+                              entry_when.timestamp()) - 1
+    if idx < 30:
+        return "unknown"
+    atr_pct = data["atr_pct"][idx]
+    close = data["closes"][idx]
+    if not atr_pct or not close:
+        return "unknown"
+    atr = atr_pct / 100 * close
+    start = max(2, idx - TRENDLINE_LOOKBACK)
+    highs, lows = [], []
+    for i in range(start, idx - 1):  # i+2 <= idx 인 피벗만 확정
+        h, l = bars[i]["high"], bars[i]["low"]
+        if h >= bars[i-1]["high"] and h >= bars[i-2]["high"] and \
+                h > bars[i+1]["high"] and h > bars[i+2]["high"]:
+            highs.append((i, h))
+        if l <= bars[i-1]["low"] and l <= bars[i-2]["low"] and \
+                l < bars[i+1]["low"] and l < bars[i+2]["low"]:
+            lows.append((i, l))
+    if len(highs) < 2 or len(lows) < 2:
+        return "unknown"
+
+    def project(points):
+        (x1, y1), (x2, y2) = points[-2], points[-1]
+        if x2 == x1:
+            return None
+        return y2 + (y2 - y1) / (x2 - x1) * (idx - x2)
+
+    resistance, support = project(highs), project(lows)
+    if not resistance or not support or resistance <= 0 or support <= 0:
+        return "unknown"
+    near = TRENDLINE_NEAR_ATR * atr
+    near_support = abs(close - support) <= near
+    near_resistance = abs(close - resistance) <= near
+    broke_up = close > resistance + near
+    broke_down = close < support - near
+    if direction == "long":
+        if near_support or broke_up:
+            return "aligned"
+        if near_resistance or broke_down:
+            return "against"
+    else:
+        if near_resistance or broke_down:
+            return "aligned"
+        if near_support or broke_up:
+            return "against"
+    return "neutral"
+
+
+def _trendline_shadow(classified: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """classified: 시작 이후 진입·종료 건의 {r, win, label, direction} 목록."""
+    keys = ("all_new", "aligned", "against", "neutral", "unknown",
+            "aligned_long", "aligned_short", "against_long", "against_short")
+    buckets = {k: _vbucket() for k in keys}
+    for row in classified:
+        _vadd(buckets["all_new"], row["r"], row["win"])
+        label = row.get("label") if row.get("label") in (
+            "aligned", "against", "neutral") else "unknown"
+        _vadd(buckets[label], row["r"], row["win"])
+        if label in ("aligned", "against") and row.get("direction") in ("long", "short"):
+            _vadd(buckets[f"{label}_{row['direction']}"], row["r"], row["win"])
+    al, ag = buckets["aligned"], buckets["against"]
+    diff = ci = None
+    if al["n"] and ag["n"]:
+        diff = round(al["sum_r"] / al["n"] - ag["sum_r"] / ag["n"], 3)
+        if al["n"] > 1 and ag["n"] > 1:
+            def _var(b):
+                return max(b["sum_r2"] / b["n"] - (b["sum_r"] / b["n"]) ** 2,
+                           0.0) * b["n"] / (b["n"] - 1)
+            half = 1.96 * math.sqrt(_var(al) / al["n"] + _var(ag) / ag["n"])
+            ci = [round(diff - half, 3), round(diff + half, 3)]
+    return {
+        "started_at": TRENDLINE_START.isoformat(),
+        "rule": "진입 직전 완료 일봉 최근 90봉 피벗(좌우 2봉 확정) 고점 2개 저항 빗각·"
+                "저점 2개 지지 빗각을 진입 시점까지 연장. 근접=0.5ATR 이내. "
+                "롱 우호=지지 근접/저항 상향 돌파, 숏 우호=저항 근접/지지 하향 이탈, "
+                "반대 조합=역행, 그 외 중립, 자료 부족=unknown",
+        "target_n": TRENDLINE_TARGET_N,
+        "progress_aligned": f"{al['n']}/{TRENDLINE_TARGET_N}",
+        "progress_against": f"{ag['n']}/{TRENDLINE_TARGET_N}",
+        "judgeable": al["n"] >= TRENDLINE_TARGET_N and ag["n"] >= TRENDLINE_TARGET_N,
+        "all_new_closed": _vfinish(buckets["all_new"]),
+        "aligned": _vfinish(al),
+        "against": _vfinish(ag),
+        "neutral": _vfinish(buckets["neutral"]),
+        "unknown": _vfinish(buckets["unknown"]),
+        "by_direction": {k: _vfinish(buckets[k]) for k in
+                         ("aligned_long", "aligned_short",
+                          "against_long", "against_short")},
+        "comparison": {
+            "aligned_minus_against_avg_r": diff,
+            "aligned_minus_against_ci95_r": ci,
+            "note": "빗각 우호 자리 대 역행 자리 평균 R 차이. unknown·중립 제외. "
+                    "평균 R은 수수료 차감 후, 슬리피지·펀딩비 미차감.",
+        },
+        "note": "기록 전용 빗각 지지·저항 섀도. 실제 신호 생성·차단·진입·청산·주문·"
+                "운영 규칙 변경 없음. 시작 시각 이후 진입해 종료된 새 표본만 집계하며, "
+                f"우호·역행 각 종료 {TRENDLINE_TARGET_N}건부터 판정한다"
+                "(그 전 judgeable=false, 판정 보류). 판정은 승률이 아니라 평균 R·"
+                "Profit Factor 중심이며, 판정 후에도 운영 반영은 별도 승인.",
+    }
+
 # BTC·골드 기록 전용 섀도 (2027-01-01 사용자 승인으로 시작, 기록 전용)
 # 실제 신호 생성·차단·진입·청산·주문·운영 규칙은 바꾸지 않는다. 기존 신호 기록에서
 # BTC와 골드만 분리 집계하되, 판정은 사전 등록 시각 이후 진입·종료한 새 표본만으로 한다.
@@ -951,6 +1076,7 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
     indicator_overlap: Dict[str, Dict[str, Dict[str, Any]]] = {}
     symbol_cache: Dict[str, Optional[Dict[str, Any]]] = {}
     virtual_classified: List[Dict[str, Any]] = []
+    trendline_classified: List[Dict[str, Any]] = []
     for row in rows:
         symbol = row["symbol"]
         if symbol not in symbol_cache:
@@ -961,6 +1087,15 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
             virtual_classified.append({
                 "r": row["r"], "win": row["win"], "grade": row.get("grade"),
                 "volume_ratio_band": labels.get("volume_ratio_band")})
+        closed_when = row.get("closed_when")
+        if (entry_when is not None and closed_when is not None
+                and entry_when >= TRENDLINE_START
+                and closed_when >= TRENDLINE_START):
+            trendline_classified.append({
+                "r": row["r"], "win": row["win"],
+                "direction": row["direction"],
+                "label": _trendline_label(symbol_cache[symbol], entry_when,
+                                          row["direction"])})
         for ind, label in labels.items():
             cell = indicator_overlap.setdefault(ind, {}).setdefault(
                 label, {"overall": _bucket(), "by_direction": {}, "by_verdict": {}})
@@ -1017,6 +1152,7 @@ def scorecard(ai_csv: Path, grade_log: Optional[Dict[str, Dict[str, str]]] = Non
         "virtual_block_shadow": _virtual_block_shadow(virtual_classified),
         "ict_record": _ict_record(ai_csv.parent),
         "btc_gold_shadow": _btc_gold_shadow(rows, open_signals),
+        "trendline_shadow": _trendline_shadow(trendline_classified),
         "members": {
             k: {"n": v["n"], "accuracy": round(v["correct"] / v["n"], 3) if v["n"] else None,
                 "enter_rate": round(v["enter"] / v["n"], 3) if v["n"] else None}
