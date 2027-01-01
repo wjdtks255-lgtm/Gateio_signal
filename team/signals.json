@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2027-01-02T02:35:13+09:00",
+ "generated_at": "2027-01-02T04:07:08+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,71 +8,70 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 7,
   "kr_stock": 13
  },
  "signals": [
   {
-   "id": "crypto-GT_USDT-2027-01-01T17:15:37.728652+00:00",
+   "id": "crypto-PEPE_USDT-2027-01-01T18:15:35.630595+00:00",
    "market": "crypto",
-   "symbol": "GT_USDT",
-   "name": "GT",
-   "direction": "long",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 83,
+   "symbol": "PEPE_USDT",
+   "name": "PEPE",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
    "similar_cases": {
-    "n": 34,
-    "win_rate": 0.471,
-    "avg_r": 0.021,
+    "n": 169,
+    "win_rate": 0.45,
+    "avg_r": -0.074,
     "basis": "v6"
    },
-   "rule_score": 5,
+   "rule_score": 4,
    "rule_score_max": 6,
-   "entry": 6.407,
-   "stop": 6.3439,
+   "entry": 0.0,
+   "stop": 0.0,
    "targets": [
-    6.4859,
-    6.5647,
-    6.6699
+    0.0,
+    0.0,
+    0.0
    ],
    "reasons": [
     "[필수] 1H EMA20/50/200 추세 정렬",
     "[필수] 15M EMA21 눌림 후 재돌파",
     "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 23.6 (+1)",
-    "거래량 급증 3.46배 (+2)",
-    "1H EMA20 기울기 +0.39% (+1)",
-    "15M 캔들 몸통 0.56 (+1)"
+    "1H ADX 26.1 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.69% (+1)",
+    "15M 캔들 몸통 0.86 (+1)"
    ],
    "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 74
+    "for": 1,
+    "against": 2,
+    "valid": 3,
+    "verdict": "SPLIT",
+    "avg_confidence": 70
    },
-   "dissent": "과거 동일 방향 승률이 41.6%로 낮고 수익팩터가 0.77로 불리합니다.",
+   "dissent": null,
    "members": {
     "Gemini": {
      "decision": "SKIP",
      "confidence": 72,
-     "reason": "거래량과 기술적 셋업은 양호하나 동일 방향 최근 성과가 부진함"
+     "reason": "거래량 동반이 부족하고 동일 방향 최근 성과가 부진함"
     },
     "Qwen": {
      "decision": "SKIP",
-     "confidence": 95,
-     "reason": "동일 방향 전략의 평균 R이 음수이고 승률이 42%로 부진하여 진입 가치가 낮음."
+     "confidence": 85,
+     "reason": "동일 방향 전략의 평균 수익률과 수익률 배율이 마이너스라 기대수익이 낮음."
     },
     "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "과거 동일 방향 승률이 41.6%로 낮고 수익팩터가 0.77로 불리합니다."
+     "decision": null,
+     "confidence": null,
+     "reason": null
     },
     "퀀트": {
-     "decision": "SKIP",
-     "confidence": 46,
-     "reason": "과거 1056건 학습: 이길 확률 46% (평균 48%)"
+     "decision": "ENTER",
+     "confidence": 52,
+     "reason": "과거 1058건 학습: 이길 확률 52% (평균 48%)"
     }
    },
    "status": "active",
@@ -82,78 +81,7 @@
    },
    "source": "bot.py",
    "strategy_version": 6,
-   "created_at": "2027-01-01T17:15:37.728652+00:00"
-  },
-  {
-   "id": "crypto-OP_USDT-2027-01-01T16:35:31.984588+00:00",
-   "market": "crypto",
-   "symbol": "OP_USDT",
-   "name": "OP",
-   "direction": "long",
-   "grade": "C",
-   "grade_at_entry": "C",
-   "score": 50,
-   "similar_cases": {
-    "n": 72,
-    "win_rate": 0.361,
-    "avg_r": -0.287,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 0.0648,
-   "stop": 0.0639,
-   "targets": [
-    0.0659,
-    0.0671,
-    0.0686
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 24.2 (+1)",
-    "1H EMA20 기울기 +0.88% (+1)",
-    "15M 캔들 몸통 0.80 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 4,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 78
-   },
-   "dissent": "최근 롱 포지션의 승률이 41.6%로 저조하고 수익성 지표(PF 0.77)가 너무 불리하다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "과거 동방향 전략 승률과 수익팩터가 저조하여 진입 가치가 없습니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 95,
-     "reason": "최근 롱 전략 성과가 부진하고 거래량 증가가 없어 리스크가 큼."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 92,
-     "reason": "최근 롱 포지션의 승률이 41.6%로 저조하고 수익성 지표(PF 0.77)가 너무 불리하다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 38,
-     "reason": "과거 1055건 학습: 이길 확률 38% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": false,
-    "tp2": false
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2027-01-01T16:35:31.984588+00:00"
+   "created_at": "2027-01-01T18:15:35.630595+00:00"
   },
   {
    "id": "crypto-MMT_USDT-2027-01-01T15:35:33.039389+00:00",
@@ -232,13 +160,13 @@
    "symbol": "NEAR_USDT",
    "name": "NEAR",
    "direction": "long",
-   "grade": "B",
+   "grade": "C",
    "grade_at_entry": "B",
    "score": 83,
    "similar_cases": {
-    "n": 34,
-    "win_rate": 0.471,
-    "avg_r": 0.021,
+    "n": 35,
+    "win_rate": 0.457,
+    "avg_r": -0.011,
     "basis": "v6"
    },
    "rule_score": 5,
