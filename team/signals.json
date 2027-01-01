@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2027-01-01T23:28:20+09:00",
+ "generated_at": "2027-01-01T23:41:29+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,7 +8,7 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 8,
+  "crypto": 7,
   "kr_stock": 13
  },
  "signals": [
@@ -101,7 +101,7 @@
    "rule_score": 3,
    "rule_score_max": 6,
    "entry": 50.26,
-   "stop": 50.5909,
+   "stop": 50.2186,
    "targets": [
     49.8464,
     49.4328,
@@ -147,7 +147,7 @@
    },
    "status": "active",
    "progress": {
-    "tp1": false,
+    "tp1": true,
     "tp2": false
    },
    "source": "bot.py",
@@ -223,78 +223,6 @@
    "source": "bot.py",
    "strategy_version": 6,
    "created_at": "2027-01-01T11:15:38.897977+00:00"
-  },
-  {
-   "id": "crypto-HYPE_USDT-2027-01-01T09:15:49.860426+00:00",
-   "market": "crypto",
-   "symbol": "HYPE_USDT",
-   "name": "HYPE",
-   "direction": "long",
-   "grade": "A",
-   "grade_at_entry": "A",
-   "score": 100,
-   "similar_cases": {
-    "n": 34,
-    "win_rate": 0.588,
-    "avg_r": 0.272,
-    "basis": "v6"
-   },
-   "rule_score": 6,
-   "rule_score_max": 6,
-   "entry": 70.597,
-   "stop": 71.7147,
-   "targets": [
-    71.6069,
-    72.6168,
-    73.9634
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 30.7 강한 추세 (+2)",
-    "거래량 급증 1.56배 (+2)",
-    "1H EMA20 기울기 +0.21% (+1)",
-    "15M 캔들 몸통 0.53 (+1)"
-   ],
-   "votes": {
-    "for": 0,
-    "against": 3,
-    "valid": 3,
-    "verdict": "REJECT",
-    "avg_confidence": 73
-   },
-   "dissent": "과거 동일 방향 승률이 41%에 불과하고 PF가 0.77로 손실 누적 우려가 크다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "해당 방향의 최근 승률과 수익팩터가 현저히 낮아 진입 가치가 없습니다."
-    },
-    "Qwen": {
-     "decision": null,
-     "confidence": null,
-     "reason": null
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 90,
-     "reason": "과거 동일 방향 승률이 41%에 불과하고 PF가 0.77로 손실 누적 우려가 크다."
-    },
-    "퀀트": {
-     "decision": "SKIP",
-     "confidence": 44,
-     "reason": "과거 1048건 학습: 이길 확률 44% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": true
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2027-01-01T09:15:49.860426+00:00"
   },
   {
    "id": "crypto-NG_USDT-2027-01-01T00:55:34.544003+00:00",
