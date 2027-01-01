@@ -2760,10 +2760,13 @@ async function loadScoreSummary(){
       const stale = sd.generated_at && Date.now() - new Date(sd.generated_at) > 72 * 3600e3;
       $("shadowprogress").innerHTML = `<details style="margin-top:8px"><summary style="cursor:pointer"><b>섀도 전략 ${strats.length}개</b> · 종료 ${closedTotal}건 · 진행 중 ${openTotal}건 · 판정 보류 <small>(눌러서 전략별 보기)</small></summary><div style="margin-top:8px"><small>${String(sd.generated_at || "").slice(0, 16).replace("T", " ")} 기준${stale ? " · ⚠️ 오래된 데이터" : ""} · 전략별 base 종료 100건부터 판정 · 변형 합계는 같은 신호의 청산 변형이라 중복 포함</small>` +
       strats.map(([strat, g]) => { const v = g.base || {}, name = NAMES[strat] || strat;
-        const last = v.last_signal_date || v.last_signal_at || v.last_entry_date || "";
+        const hasDates = Object.values(g).some(vv => "last_signal_date" in vv);
+        const lastSig = Object.values(g).map(vv => vv.last_signal_date || "").sort().pop() || "";
+        const lastEnt = Object.values(g).map(vv => vv.last_entry_date || "").sort().pop() || "";
+        const lastTxt = lastSig ? `마지막 신호일 ${esc(lastSig.slice(0, 10))}${lastEnt ? ` · 진입일 ${esc(lastEnt.slice(0, 10))}` : ""}` : hasDates ? "아직 기록된 신호 없음" : "마지막 신호일 집계 대기 (다음 섀도 집계부터 표시)";
         const verdict = (v.n || 0) >= 100 ? "확정 판정 가능" : (v.n || 0) > 0 ? `임시 방향 ${v.avg_net_r > 0 ? "양수" : "음수"}` : (v.open || 0) > 0 ? "기록 수집 중" : "신호 대기";
         const variants = Object.entries(g).map(([vn, vv]) => `${vn} 종료 ${vv.n || 0}·진행 ${vv.open || 0}${vv.avg_net_r != null ? `·평균 ${vv.avg_net_r > 0 ? "+" : ""}${vv.avg_net_r}R` : ""}`).join(" / ");
-        return `<div style="margin:8px 0"><span><b>${name}</b> base 종료 <b>${v.n || 0}/100</b>${v.avg_net_r != null ? ` · 평균 ${v.avg_net_r > 0 ? "+" : ""}${v.avg_net_r}R` : ""} · 진행 중 ${v.open || 0}건 · ${verdict}</span><br><small>마지막 신호일 ${last ? esc(String(last).slice(0, 10)) : "집계에 없음"} · 전 변형: ${esc(variants)}<br>판정되면 결정할 것: 이 전략을 실제 시그널 규칙 후보로 올릴지, 폐기할지</small><div style="height:6px;background:#e5e7eb;border-radius:99px"><div style="height:6px;width:${Math.min(100, v.n || 0)}%;background:#3b82f6;border-radius:99px"></div></div></div>`; }).join("") + "</div></details>";
+        return `<div style="margin:8px 0"><span><b>${name}</b> base 종료 <b>${v.n || 0}/100</b>${v.avg_net_r != null ? ` · 평균 ${v.avg_net_r > 0 ? "+" : ""}${v.avg_net_r}R` : ""} · 진행 중 ${v.open || 0}건 · ${verdict}</span><br><small>${lastTxt} · 전 변형: ${esc(variants)}<br>판정되면 결정할 것: 이 전략을 실제 시그널 규칙 후보로 올릴지, 폐기할지</small><div style="height:6px;background:#e5e7eb;border-radius:99px"><div style="height:6px;width:${Math.min(100, v.n || 0)}%;background:#3b82f6;border-radius:99px"></div></div></div>`; }).join("") + "</div></details>";
     }
   } catch (e) { warn("섀도 성적표 조회 실패 — 진행률을 확인할 수 없습니다."); }
 }

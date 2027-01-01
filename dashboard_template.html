@@ -1831,14 +1831,18 @@ function renderShadowCard() {
   for (const [k, v] of rows) {
     const p = k.split("|"), strat = p[p.length - 2], variant = p[p.length - 1], cohort = p[0] === "crypto" ? " 코호트 " + p[1] : "";
     const name = (SHADOW_NAMES[strat] || strat) + cohort;
-    const a = agg[name] || (agg[name] = { vars: {}, closed: 0, open: 0 });
+    const a = agg[name] || (agg[name] = { vars: {}, closed: 0, open: 0, hasDates: false, lastSig: "", lastEnt: "" });
     a.vars[variant] = v; a.closed += v.n || 0; a.open = Math.max(a.open, v.open || 0);
+    if ("last_signal_date" in v) a.hasDates = true;
+    if ((v.last_signal_date || "") > a.lastSig) a.lastSig = v.last_signal_date;
+    if ((v.last_entry_date || "") > a.lastEnt) a.lastEnt = v.last_entry_date;
   }
   $("shadowSub").textContent = "base 기준 진행률 · 열린 포지션 " + (d.open_positions || 0) + "건 · " + String(d.generated_at || "").slice(0, 16).replace("T", " ");
   $("shadowBody").innerHTML = summaryHtml + vb + Object.entries(agg).sort((x, y) => ((y[1].vars.base || {}).n || 0) - ((x[1].vars.base || {}).n || 0) || (y[1].open - x[1].open)).map(([name, a]) => {
     const base = a.vars.base || {}, bn = base.n || 0, bavg = base.avg_net_r;
     const detail = Object.entries(a.vars).map(([vn, v]) => `${vn} 종료 ${v.n || 0}/100${v.avg_net_r != null ? " 평균 " + fR(v.avg_net_r) : ""}`).join(" · ");
-    return `<div class="exp"><div class="h">${esc(name)}<span class="sp"></span>${judgeStage(bn, bavg || 0, d.generated_at, a.open)}</div><div class="bar"><i style="width:${Math.min(100, bn)}%"></i></div><div class="m"><span>판정 진행률 (base 기준) <b>${bn}/100</b> (${bn}%) · 남은 표본 ${Math.max(0, 100 - bn)}건 · 진행 중 ${a.open}건</span><span>전 변형 종료 합계 ${a.closed}건 (같은 신호의 청산 변형이라 중복 포함, 판정 표본 아님)<br>${esc(detail)}</span><span>판정되면 결정할 것: 이 전략을 운영 반영 후보로 올릴지, 버릴지. 반영은 별도 승인이 필요해요.</span></div></div>`;
+    const lastTxt = a.lastSig ? `마지막 신호일 ${esc(a.lastSig.slice(0, 10))}${a.lastEnt ? ` · 진입일 ${esc(a.lastEnt.slice(0, 10))}` : ""}` : a.hasDates ? "아직 기록된 신호 없음" : "마지막 신호일 집계 대기 (다음 섀도 집계부터 표시)";
+    return `<div class="exp"><div class="h">${esc(name)}<span class="sp"></span>${judgeStage(bn, bavg || 0, d.generated_at, a.open)}</div><div class="bar"><i style="width:${Math.min(100, bn)}%"></i></div><div class="m"><span>판정 진행률 (base 기준) <b>${bn}/100</b> (${bn}%) · 남은 표본 ${Math.max(0, 100 - bn)}건 · 진행 중 ${a.open}건 · ${lastTxt}</span><span>전 변형 종료 합계 ${a.closed}건 (같은 신호의 청산 변형이라 중복 포함, 판정 표본 아님)<br>${esc(detail)}</span><span>판정되면 결정할 것: 이 전략을 운영 반영 후보로 올릴지, 버릴지. 반영은 별도 승인이 필요해요.</span></div></div>`;
   }).join("");
   $("shadowCard").hidden = false;
 }

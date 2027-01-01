@@ -609,17 +609,37 @@ def append_trades(rows: List[Dict[str, Any]]) -> None:
         w.writerows(rows)
 
 
+def _scorecard_key(market: str, cohort: str, strategy: str, variant: str) -> str:
+    # 코인은 코호트별로 따로 센다. 섞어 100건을 채우지 않는다.
+    return (f"{market}|{cohort}|{strategy}|{variant}" if cohort
+            else f"{market}|{strategy}|{variant}")
+
+
 def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
     groups: Dict[str, List[float]] = {}
+    # 전략·변형별 마지막 신호일·진입일. 기록된 가상 진입(열린 포지션 +
+    # 종료 기록) 중 가장 최근 날짜다. 보유 중 겹쳐 기록되지 않은 신호는
+    # 포함되지 않으며, state의 last_signal_t는 소급 방지용 기준 시각이라
+    # 실제 신호일이 아니므로 쓰지 않는다. 기록이 없으면 None(신호 없음).
+    last_dates: Dict[str, Dict[str, Optional[str]]] = {}
+
+    def note_dates(key: str, signal_date: Any, entry_date: Any) -> None:
+        cur = last_dates.setdefault(
+            key, {"last_signal_date": None, "last_entry_date": None})
+        for field, value in (("last_signal_date", signal_date),
+                             ("last_entry_date", entry_date)):
+            text = str(value or "")[:10]
+            if len(text) == 10 and (cur[field] is None or text > cur[field]):
+                cur[field] = text
+
     if TRADES_FILE.exists():
         with TRADES_FILE.open(encoding="utf-8") as f:
             for row in csv.DictReader(f):
-                # 코인은 코호트별로 따로 센다. 섞어 100건을 채우지 않는다.
                 cohort = row.get("cohort") or ("A" if row["market"] == "crypto" else "")
-                key = (f"{row['market']}|{cohort}|{row['strategy']}|{row['variant']}"
-                       if cohort else
-                       f"{row['market']}|{row['strategy']}|{row['variant']}")
+                key = _scorecard_key(row["market"], cohort,
+                                     row["strategy"], row["variant"])
                 groups.setdefault(key, []).append(float(row["net_r"]))
+                note_dates(key, row.get("signal_date"), row.get("entry_date"))
     # 종료가 0건인 전략·변형도 진행률이 보이게 전부 씨앗으로 넣는다.
     for cohort in ("A", "B"):
         for strategy in ("vwap_breakout", "rsi50"):
@@ -634,14 +654,15 @@ def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
     open_counts: Dict[str, int] = {}
     for pos in state.get("open", {}).values():
         cohort = pos.get("cohort") or ("A" if pos.get("market") == "crypto" else "")
-        key = (f"{pos['market']}|{cohort}|{pos['strategy']}|{pos['variant']}"
-               if cohort else
-               f"{pos['market']}|{pos['strategy']}|{pos['variant']}")
+        key = _scorecard_key(pos["market"], cohort,
+                             pos["strategy"], pos["variant"])
         open_counts[key] = open_counts.get(key, 0) + 1
+        note_dates(key, pos.get("signal_date"), pos.get("entry_date"))
     summary = {}
     for key, rs in sorted(groups.items()):
         wins = [r for r in rs if r > 0]
         losses = [r for r in rs if r <= 0]
+        dates = last_dates.get(key, {})
         summary[key] = {
             "n": len(rs),
             "open": open_counts.get(key, 0),
@@ -650,9 +671,14 @@ def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
             "avg_net_r": round(sum(rs) / len(rs), 4) if rs else None,
             "profit_factor": (round(sum(wins) / -sum(losses), 4)
                               if losses and sum(losses) != 0 else None),
+            "last_signal_date": dates.get("last_signal_date"),
+            "last_entry_date": dates.get("last_entry_date"),
         }
     card = {"generated_at": datetime.now(KST).isoformat(timespec="seconds"),
             "min_sample": MIN_SAMPLE, "open_positions": len(state.get("open", {})),
+            "last_signal_date_note": ("기록된 가상 진입(열린 포지션+종료 기록) 중 "
+                                      "가장 최근 신호일·진입일. 보유 중 겹친 신호는 "
+                                      "기록되지 않으며, null이면 아직 기록된 신호 없음"),
             "by_strategy_variant": summary}
     SCORECARD_FILE.write_text(json.dumps(card, ensure_ascii=False, indent=2),
                               encoding="utf-8")
