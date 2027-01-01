@@ -129,3 +129,43 @@ def grade_signal(s: Dict[str, Any], live: Dict[str, Dict[str, Any]], quant_dir: 
         return {"grade": _close_grade(sim), "basis": "backtest" if sim else "backtest_pending", "similar_cases": sim}
     rec = live.get(kind) or {}
     return {"grade": _live_grade(rec), "basis": "live_record", "similar_cases": rec}
+
+
+def sector_record(active: List[Dict[str, Any]], closed: List[Dict[str, Any]],
+                  sector_map: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """업종 태그 기록 전용 집계. 실제 상한·차단에는 쓰지 않는다.
+
+    태그는 시그널 기록의 sector 를 먼저 쓰고, 없으면 sector_map 으로 보완한다.
+    둘 다 없으면 미분류로 센다(추측하지 않음).
+    """
+    sector_map = sector_map or {}
+
+    def tag(s: Dict[str, Any]) -> str:
+        return str(s.get("sector") or sector_map.get(str(s.get("code") or "")) or "미분류")
+
+    by: Dict[str, Dict[str, Any]] = {}
+    for s in active or []:
+        by.setdefault(tag(s), {"sector": tag(s), "active": 0, "closed": 0})["active"] += 1
+    for s in closed or []:
+        if s.get("status") in VOID:
+            continue
+        by.setdefault(tag(s), {"sector": tag(s), "active": 0, "closed": 0})["closed"] += 1
+    total_active = sum(v["active"] for v in by.values())
+    total_closed = sum(v["closed"] for v in by.values())
+    rows = sorted(by.values(), key=lambda v: (-v["active"], -v["closed"], v["sector"]))
+    for v in rows:
+        v["active_share"] = round(v["active"] / total_active, 3) if total_active else None
+        v["closed_share"] = round(v["closed"] / total_closed, 3) if total_closed else None
+    top = rows[0] if rows and total_active else None
+    return {
+        "record_only": True,
+        "note": "업종 집중도 기록 전용. 실제 상한·차단은 검증과 승인 전 적용하지 않는다.",
+        "active_total": total_active,
+        "closed_total": total_closed,
+        "unknown_active": by.get("미분류", {}).get("active", 0),
+        "unknown_closed": by.get("미분류", {}).get("closed", 0),
+        "top_active_sector": top["sector"] if top else None,
+        "top_active_count": top["active"] if top else 0,
+        "top_active_share": top["active_share"] if top else None,
+        "by_sector": rows,
+    }

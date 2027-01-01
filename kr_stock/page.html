@@ -1075,6 +1075,7 @@ const view = () => TYPE === "all" ? ROWS : ROWS.filter(r => r.type === TYPE);
 
 
 let SHADOW_SUMMARY = "섀도 진행률 불러오는 중";
+let SECTOR_SUMMARY = "업종 집중도 불러오는 중";
 function renderConclusion(){
   const box = $("conclusionbody"); if (!box || !ROWS.length) return;
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -1093,6 +1094,7 @@ function renderConclusion(){
     `<div>종료 표본<b>${closed.length}/100건</b>${closed.length < 100 ? "판정 보류 · 판정 전 규칙 변경 없음" : "판정 가능"}</div>` +
     `<div>유형별 종료 성적<b style="font-size:13px;line-height:1.6">${byType}</b></div>` +
     `<div>섀도 진행률<b style="font-size:14px">${esc(SHADOW_SUMMARY)}</b>전략별 종료 100건부터 판정</div>` +
+    `<div>업종 집중도<b style="font-size:14px">${esc(SECTOR_SUMMARY)}</b>기록 전용 · 실제 상한·차단 없음</div>` +
     `<div>데이터 기준<b style="font-size:14px">${esc(upd)}</b>${/불러오지 못/.test(upd) ? "⚠️ 데이터 정체·조회 실패" : ((upd.match(/(\d+)분 전/) || [])[1] > 180 ? "⚠️ 오래된 데이터입니다" : "상단 기준 시각 확인")}</div>`;
   $("scoresummary").hidden = false;
 }
@@ -2714,7 +2716,15 @@ async function loadScoreSummary(){
     const d = await r.json();
     const by = (d.kr_stock || {}).by_type || {};
     const n = Object.values(by).reduce((t, v) => t + (v.n || 0), 0);
-    $("scoresummarybody").innerHTML = `종료 표본 <b>${n}/100건</b> ${n < 100 ? '<span class="pill warn">판정 보류</span>' : '<span class="pill">판정 가능</span>'}`;
+    const sec = (d.kr_stock || {}).sector || {};
+    const secRows = (sec.by_sector || []).filter(v => v.active > 0).slice(0, 5)
+      .map(v => `${esc(v.sector)} 보유 ${v.active}건(${Math.round((v.active_share || 0) * 100)}%) · 종료 ${v.closed}건`).join("<br>");
+    SECTOR_SUMMARY = sec.active_total != null
+      ? `보유 ${sec.active_total}건 · 최대 ${esc(sec.top_active_sector || "–")} ${sec.top_active_count || 0}건(${Math.round((sec.top_active_share || 0) * 100)}%)${sec.unknown_active ? ` · 미분류 ${sec.unknown_active}건` : ""}`
+      : "집계 대기 (다음 성적표 생성부터 표시)";
+    renderConclusion();
+    $("scoresummarybody").innerHTML = `종료 표본 <b>${n}/100건</b> ${n < 100 ? '<span class="pill warn">판정 보류</span>' : '<span class="pill">판정 가능</span>'}`
+      + (secRows ? `<div style="margin-top:8px"><b>업종별 보유·종료 (기록 전용)</b><br><small>${secRows}</small></div>` : "");
     $("scoreprogress").innerHTML = `<div style="height:8px;background:#e5e7eb;border-radius:99px;margin:8px 0"><div style="height:8px;width:${Math.min(100, n)}%;background:#f59e0b;border-radius:99px"></div></div>`;
     $("scoresummaryat").textContent = (d.generated_at || "").slice(0, 16).replace("T", " ");
     if (d.generated_at && Date.now() - new Date(d.generated_at) > 72 * 3600e3) warn("성적표 데이터가 72시간 넘게 갱신되지 않았습니다.");

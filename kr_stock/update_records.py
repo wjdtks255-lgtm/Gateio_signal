@@ -5,6 +5,8 @@ signals.json 에 다음을 채운다 (있는 값은 덮어쓰지 않음, 현재�
 - 지수 비교용: index_prev[오늘] = 전일 종가, index_last[오늘] = 현재(장 마감 후 실행 시 종가)
   종목별 bench_base(시그널 전일 지수 종가), bench_last(보유 중 현재 지수), bench_exit(청산일 지수)
 - report_url: 발송 당시 원문 리포트의 커밋 고정 링크 (커밋된 리포트만)
+- sector / sector_active_count: sector_map.json 업종 태그와 동시 보유(active) 같은 업종 수.
+  기록 전용이며 실제 상한·차단에는 쓰지 않는다. 맵에 없으면 미분류.
 - entered: 진입 구간에 처음 닿은 시각 (시그널 시점 기준가가 구간 안이면 시그널 시각)
 - 자동 종료 (closed 로 이동):
   - 진입 구간에 한 번도 닿지 않은 채 1차 목표가 이상으로 오르면 closed_noentry (미진입, 통계 제외)
@@ -75,6 +77,26 @@ def num(s):
 def fetch(kind, codes):
     with urllib.request.urlopen(NAVER + f"{kind}/{','.join(codes)}", timeout=15) as r:
         return {x["itemCode"]: x for x in json.load(r)["datas"]}
+
+
+def sector_map():
+    try:
+        return json.loads((ROOT / "sector_map.json").read_text(encoding="utf-8")).get("sectors", {})
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def stamp_sectors(act, closed, now):
+    """업종 태그와 동시 보유 업종 수 기록(기록 전용, 상한·차단 없음)."""
+    smap = sector_map()
+    for s in act + closed:
+        s["sector"] = smap.get(str(s.get("code") or "")) or s.get("sector") or "미분류"
+    counts = {}
+    for s in act:
+        counts[s["sector"]] = counts.get(s["sector"], 0) + 1
+    for s in act:
+        s["sector_active_count"] = counts[s["sector"]]
+        s["sector_recorded_at"] = f"{now:%Y-%m-%d %H:%M}"
 
 
 def market_of(s):
@@ -219,6 +241,7 @@ def main():
             else:
                 close(s, act, closed, "closed_noentry", None, f"보유 기한 {hold_days}거래일 동안 진입 구간에 닿지 않음(미진입)", now)
 
+    stamp_sectors(act, closed, now)
     prev, last = d.get("index_prev", {}), d.get("index_last", {})
     for s in act + closed:
         m = market_of(s)
