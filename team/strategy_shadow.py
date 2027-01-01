@@ -23,6 +23,22 @@
     24종목(2027-01-01 사전 등록·고정, 교체 금지)을 같은 8전략으로 기록
     (2027-01-01 사용자 승인으로 추가. 코호트 A(기존 24)와 따로 세며
     섞어 100건을 채우지 않는다. 소급 기록 없음)
+  - 가속 코호트 C(2027-01-01 사용자 지시로 추가, 사전 등록·고정·교체 금지,
+    소급 기록 없음): 코인 36심볼(기존 24 제외, Gate.io USDT 무기한 중
+    주식·원자재 토큰/스테이블/레버리지 제외, 직전 30일 완료 일봉 거래대금
+    중앙값 상위)과 주식 36종목(기존 48 제외, 최근 60거래일 거래대금
+    중앙값 상위, 시총 1조원 이상·일봉 200거래일 이상, 코스닥 포함)을
+    같은 전략으로 기록한다. A/B와 따로 세며 섞어 100건을 채우지 않는다.
+    종목이 많아져도 3분 실행 제한 안에 들도록 시세 조회만 병렬로 하고
+    기록 처리는 순차로 한다.
+  - 코인 4시간봉 섀도(crypto4h, 2027-01-01 백테스트 후 추가): 일봉과 같은
+    봉 수 규칙(VWAP20·RSI14)을 4h 봉에 적용한 별개 지평 전략이다.
+    백테스트(2024-03~2026, 24심볼, 비용 반영·펀딩 미반영)에서 VWAP
+    hold20 평균 +0.023R·후반 음수, RSI -0.003R로 성과 기대가 아니라
+    종료 100건 도달이 코호트당 약 20~29일(일봉 125~163일)로 빨라
+    빠르게 판정·기각하려고 기록한다. 일봉 전략 판정을 대신하지 않으며
+    코호트 A/B/C·롱숏을 따로 센다. 청산 변형은 base(보유 20봉)와
+    hold60(보유 60봉)을 나란히 기록한다.
   - 주식: 느린 MACD(stock_slow_macd, MACD 48/104를 종가 대비 %로 환산해
     +0.5% 상향 돌파, -2% 아래에서 신호 청산)와 OBV 신고치
     (stock_obv_new_high, OBV 10일 평균이 직전 100일 최고를 넘고 종가가
@@ -55,6 +71,7 @@ import math
 import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -72,9 +89,20 @@ COINS_A = ["BTC_USDT", "ETH_USDT", "SOL_USDT", "XRP_USDT", "DOGE_USDT", "ADA_USD
 COINS_B = ["ZEC_USDT", "HYPE_USDT", "SUI_USDT", "BNB_USDT", "PEPE_USDT", "UNI_USDT",
            "WLD_USDT", "AAVE_USDT", "PUMP_USDT", "BTW_USDT", "XLM_USDT",
            "PIEVERSE_USDT"]
-COINS = COINS_A + COINS_B
+# 코호트 C: 2027-01-01 선정 고정(교체 금지). 기존 24 제외, 직전 30일
+# 완료 일봉 거래대금 중앙값 상위 36심볼. 선정 근거는 회의방 #145 기록.
+COINS_C = ["ONDO_USDT", "INJ_USDT", "TAO_USDT", "TRX_USDT", "STRK_USDT",
+           "BLESS_USDT", "APT_USDT", "TRUMP_USDT", "OP_USDT", "ENA_USDT",
+           "VVV_USDT", "TIA_USDT", "PENGU_USDT", "POWER_USDT", "INIT_USDT",
+           "EVAA_USDT", "SKYAI_USDT", "FIGHT_USDT", "FET_USDT", "ETC_USDT",
+           "WLFI_USDT", "HBAR_USDT", "ARB_USDT", "FARTCOIN_USDT", "O_USDT",
+           "VIRTUAL_USDT", "ETHFI_USDT", "ICP_USDT", "RIVER_USDT", "GT_USDT",
+           "SHIB_USDT", "FIL_USDT", "AKE_USDT", "EDEN_USDT", "WIF_USDT",
+           "ORDI_USDT"]
+COINS = COINS_A + COINS_B + COINS_C
 COIN_COHORT = {c: "A" for c in COINS_A}
 COIN_COHORT.update({c: "B" for c in COINS_B})
+COIN_COHORT.update({c: "C" for c in COINS_C})
 STOCKS_A = {  # 코호트 A: 재검증 24종목과 동일
     "005930": "삼성전자", "000660": "SK하이닉스", "035420": "네이버", "005380": "현대차",
     "373220": "LG에너지솔루션", "207940": "삼성바이오로직스", "005490": "POSCO홀딩스",
@@ -97,15 +125,45 @@ STOCKS_B = {
     "271560": "오리온", "000810": "삼성화재", "005830": "DB손해보험",
     "006800": "미래에셋증권", "039490": "키움증권", "071050": "한국금융지주",
 }
-STOCKS = {**STOCKS_A, **STOCKS_B}
+# 코호트 C: 2027-01-01 사전 등록·고정(교체 금지). 기존 48 제외, 최근
+# 60거래일 거래대금 중앙값 상위 36종목(시총 1조원 이상·일봉 200거래일
+# 이상). 코스닥은 Yahoo 심볼 접미사(.KQ)를 코드에 붙여 구분한다.
+STOCKS_C = {
+    "009150": "삼성전기", "402340": "SK스퀘어", "036930": "주성엔지니어링",
+    "353200": "대덕전자", "028050": "삼성E&A", "034020": "두산에너빌리티",
+    "042700": "한미반도체", "222800": "심텍", "298040": "효성중공업",
+    "267260": "HD현대일렉트릭", "010120": "LS ELECTRIC", "000150": "두산",
+    "064400": "LG씨엔에스", "030530": "원익홀딩스", "278470": "에이피알",
+    "053800": "안랩", "009830": "한화솔루션", "196170": "알테오젠",
+    "018260": "삼성에스디에스", "403870": "HPSP", "003490": "대한항공",
+    "108490": "로보티즈", "010170": "대한광통신", "007660": "이수페타시스",
+    "240810": "원익IPS", "079550": "LIG디펜스앤에어로스페이스",
+    "086520": "에코프로", "011070": "LG이노텍", "003670": "포스코퓨처엠",
+    "010140": "삼성중공업", "033780": "KT&G", "277810": "레인보우로보틱스",
+    "180640": "한진칼", "003230": "삼양식품", "080220": "제주반도체",
+    "007810": "코리아써키트",
+}
+KOSDAQ_CODES = {"036930", "222800", "030530", "053800", "196170", "403870",
+                "108490", "010170", "240810", "086520", "277810", "080220"}
+STOCKS = {**STOCKS_A, **STOCKS_B, **STOCKS_C}
 STOCK_COHORT = {c: "A" for c in STOCKS_A}
 STOCK_COHORT.update({c: "B" for c in STOCKS_B})
+STOCK_COHORT.update({c: "C" for c in STOCKS_C})
 VARIANTS = {"base": {"hold": 20, "stop_atr": 2.0},
             "hold40": {"hold": 40, "stop_atr": 2.0},
-            "stop15": {"hold": 20, "stop_atr": 1.5}}
+            "stop15": {"hold": 20, "stop_atr": 1.5},
+            # hold60은 코인 4시간봉 섀도 전용(보유 60봉=10일 상당).
+            "hold60": {"hold": 60, "stop_atr": 2.0}}
+DAILY_VARIANTS = ("base", "hold40", "stop15")
+H4_VARIANTS = ("base", "hold60")
 # 전략별 기록할 청산 변형. 없으면 전부 기록한다. RSI 과매도 두 전략은
 # 기본형 대 국면 필터형 비교가 목적이라 백테스트 기본 청산(base)만 쓴다.
-STRATEGY_VARIANTS = {"stock_rsi_oversold": ("base",),
+STRATEGY_VARIANTS = {"vwap_breakout": DAILY_VARIANTS,
+                     "rsi50": DAILY_VARIANTS,
+                     "macd_rsi": DAILY_VARIANTS,
+                     "prev_high_breakout": DAILY_VARIANTS,
+                     "prev_high_retest": DAILY_VARIANTS,
+                     "stock_rsi_oversold": ("base",),
                      "stock_rsi_oversold_regime": ("base",),
                      "stock_base_pullback": ("base",),
                      "stock_slow_macd": ("base",),
@@ -228,8 +286,8 @@ def signals(market: str, bars: List[Dict[str, float]],
     closes = [b["close"] for b in bars]
     r = rsi(closes)
     out: Dict[str, List[Tuple[int, int]]] = {}
-    if market == "crypto":
-        # 20일 롤링 VWAP (일봉 대용, 백테스트와 동일)
+    if market.startswith("crypto"):
+        # 20봉 롤링 VWAP (일봉은 20일, 4시간봉은 80시간) (일봉 대용, 백테스트와 동일)
         vwap: List[Optional[float]] = []
         for i in range(len(bars)):
             if i < 19:
@@ -429,14 +487,16 @@ def _get_json(url: str) -> Any:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_coin_bars(contract: str) -> List[Dict[str, float]]:
+def fetch_coin_bars(contract: str, interval: str = "1d",
+                    limit: int = 400) -> List[Dict[str, float]]:
+    bar_seconds = 14400 if interval == "4h" else 86400
     url = "https://api.gateio.ws/api/v4/futures/usdt/candlesticks?" + urllib.parse.urlencode(
-        {"contract": contract, "interval": "1d", "limit": 400})
+        {"contract": contract, "interval": interval, "limit": limit})
     now = int(time.time())
     bars = []
     for d in _get_json(url):
         t = int(d["t"])
-        if t + 86400 > now:  # 마감 안 된 봉 제외
+        if t + bar_seconds > now:  # 마감 안 된 봉 제외
             continue
         bars.append({"t": t, "open": float(d["o"]), "high": float(d["h"]),
                      "low": float(d["l"]), "close": float(d["c"]),
@@ -451,7 +511,12 @@ def fetch_funding(contract: str, since: int) -> List[Tuple[int, float]]:
 
 
 def fetch_stock_bars(code: str) -> List[Dict[str, float]]:
-    symbol = code if ("." in code or code.startswith("^")) else f"{code}.KS"
+    if "." in code or code.startswith("^"):
+        symbol = code
+    elif code in KOSDAQ_CODES:
+        symbol = f"{code}.KQ"
+    else:
+        symbol = f"{code}.KS"
     url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
            + urllib.parse.quote(symbol, safe=".") + "?range=2y&interval=1d")
     res = _get_json(url)["chart"]["result"][0]
@@ -498,7 +563,7 @@ def close_trade(pos: Dict[str, Any], exit_t: int, exit_price: float, reason: str
                 hold_bars: int, funding_pct: float) -> Dict[str, Any]:
     entry, direction = pos["entry"], pos["direction"]
     gross = direction * (exit_price - entry) / entry
-    if pos["market"] == "crypto":
+    if pos["market"].startswith("crypto"):
         net = gross - 2 * COIN_COST_SIDE - funding_pct
     else:
         net = gross - STOCK_COST_ROUNDTRIP
@@ -523,7 +588,8 @@ def process_symbol(market: str, symbol: str, bars: List[Dict[str, float]],
                    state: Dict[str, Any],
                    funding: Optional[List[Tuple[int, float]]] = None,
                    kospi_below_ma60: Optional[Dict[str, bool]] = None,
-                   cohort: str = ""
+                   cohort: str = "",
+                   variants: Optional[Sequence[str]] = None
                    ) -> List[Dict[str, Any]]:
     """새로 마감된 봉까지 신호 기록·가상 체결·청산을 진행한다. 종료 거래 목록 반환."""
     if len(bars) <= WARMUP + 1:
@@ -533,7 +599,8 @@ def process_symbol(market: str, symbol: str, bars: List[Dict[str, float]],
     closed: List[Dict[str, Any]] = []
     for strategy, entries in sigs.items():
         entry_by_idx = dict(entries)
-        for variant in STRATEGY_VARIANTS.get(strategy, tuple(VARIANTS)):
+        for variant in (variants or STRATEGY_VARIANTS.get(
+                strategy, DAILY_VARIANTS)):
             cfg = VARIANTS[variant]
             key = f"{market}|{symbol}|{strategy}|{variant}"
             pos = state["open"].get(key)
@@ -599,7 +666,7 @@ def process_symbol(market: str, symbol: str, bars: List[Dict[str, float]],
 
 def _funding_cost(pos: Dict[str, Any], exit_t: int,
                   funding: Optional[List[Tuple[int, float]]]) -> float:
-    if pos["market"] != "crypto" or not funding:
+    if not pos["market"].startswith("crypto") or not funding:
         return 0.0
     return pos["direction"] * sum(r for t, r in funding
                                    if pos["entry_t"] <= t <= exit_t)
@@ -661,11 +728,14 @@ def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
                 groups.setdefault(key, []).append(float(row["net_r"]))
                 note_dates(key, row.get("signal_date"), row.get("entry_date"))
     # 종료가 0건인 전략·변형도 진행률이 보이게 전부 씨앗으로 넣는다.
-    for cohort in ("A", "B"):
+    for cohort in ("A", "B", "C"):
         for strategy in ("vwap_breakout", "rsi50"):
-            for variant in VARIANTS:
+            for variant in DAILY_VARIANTS:
                 groups.setdefault(f"crypto|{cohort}|{strategy}|{variant}", [])
-    for cohort in ("A", "B"):
+            for variant in H4_VARIANTS:
+                groups.setdefault(
+                    f"crypto4h|{cohort}|{strategy}|{variant}", [])
+    for cohort in ("A", "B", "C"):
         for strategy in ("macd_rsi", "prev_high_breakout", "prev_high_retest",
                          "stock_rsi_oversold", "stock_rsi_oversold_regime",
                          "stock_base_pullback", "stock_slow_macd",
@@ -697,7 +767,7 @@ def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
         }
     card = {"generated_at": datetime.now(KST).isoformat(timespec="seconds"),
             "min_sample": MIN_SAMPLE,
-            "cohort_note": "코인·주식 모두 코호트 A/B 따로 집계, 섞어 100건 판정 금지", "open_positions": len(state.get("open", {})),
+            "cohort_note": "코인·주식 모두 코호트 A/B/C 따로 집계, 섞어 100건 판정 금지. crypto4h는 4시간봉 별개 지평으로 일봉 판정을 대신하지 않음", "open_positions": len(state.get("open", {})),
             "last_signal_date_note": ("기록된 가상 진입(열린 포지션+종료 기록) 중 "
                                       "가장 최근 신호일·진입일. 보유 중 겹친 신호는 "
                                       "기록되지 않으며, null이면 아직 기록된 신호 없음"),
@@ -711,29 +781,63 @@ def run(dry_run: bool = False) -> Dict[str, Any]:
     state = load_state()
     all_closed: List[Dict[str, Any]] = []
     errors = []
+    # 시세 조회만 병렬로 한다(종목 확대로 3분 실행 제한을 넘기지 않기
+    # 위함). 기록 처리는 상태 충돌을 막기 위해 아래에서 순차로 한다.
+    def coin_daily(contract: str):
+        since = min((p["entry_t"] for p in state["open"].values()
+                     if p["symbol"] == contract),
+                    default=int(time.time()) - 86400 * 60)
+        return (fetch_coin_bars(contract), fetch_funding(contract, since))
+
+    def coin_4h(contract: str):
+        return fetch_coin_bars(contract, interval="4h", limit=1000)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        daily_futs = {c: pool.submit(coin_daily, c) for c in COINS}
+        h4_futs = {c: pool.submit(coin_4h, c) for c in COINS}
+        stock_futs = {c: pool.submit(fetch_stock_bars, c) for c in STOCKS}
+        kospi_fut = pool.submit(fetch_kospi_below_ma60)
+        daily = {}
+        for contract, fut in daily_futs.items():
+            try:
+                daily[contract] = fut.result()
+            except Exception as exc:  # 한 종목 실패가 전체를 막지 않게
+                errors.append(f"{contract}: {exc}")
+        h4 = {}
+        for contract, fut in h4_futs.items():
+            try:
+                h4[contract] = fut.result()
+            except Exception as exc:
+                errors.append(f"{contract} 4h: {exc}")
+        stock_bars = {}
+        for code, fut in stock_futs.items():
+            try:
+                stock_bars[code] = fut.result()
+            except Exception as exc:
+                errors.append(f"{code}: {exc}")
+        try:
+            kospi_below_ma60: Optional[Dict[str, bool]] = kospi_fut.result()
+        except Exception as exc:  # 국면 데이터 실패 시 필터형만 쉬고 나머지는 기록
+            kospi_below_ma60 = None
+            errors.append(f"KOSPI: {exc}")
     for contract in COINS:
-        try:
-            bars = fetch_coin_bars(contract)
-            since = min((p["entry_t"] for p in state["open"].values()
-                         if p["symbol"] == contract), default=int(time.time()) - 86400 * 60)
-            funding = fetch_funding(contract, since)
-            all_closed += process_symbol("crypto", contract, bars, state, funding,
+        if contract in daily:
+            bars, funding = daily[contract]
+            all_closed += process_symbol("crypto", contract, bars, state,
+                                         funding,
                                          cohort=COIN_COHORT[contract])
-        except Exception as exc:  # 한 종목 실패가 전체를 막지 않게
-            errors.append(f"{contract}: {exc}")
-    try:
-        kospi_below_ma60: Optional[Dict[str, bool]] = fetch_kospi_below_ma60()
-    except Exception as exc:  # 국면 데이터 실패 시 필터형만 쉬고 나머지는 기록
-        kospi_below_ma60 = None
-        errors.append(f"KOSPI: {exc}")
+        if contract in h4 and contract in daily:
+            # 펀딩비는 일봉 조회분(같은 계약)을 그대로 쓴다.
+            all_closed += process_symbol("crypto4h", contract, h4[contract],
+                                         state, daily[contract][1],
+                                         cohort=COIN_COHORT[contract],
+                                         variants=H4_VARIANTS)
     for code in STOCKS:
-        try:
-            bars = fetch_stock_bars(code)
-            all_closed += process_symbol("kr_stock", code, bars, state,
+        if code in stock_bars:
+            all_closed += process_symbol("kr_stock", code, stock_bars[code],
+                                         state,
                                          kospi_below_ma60=kospi_below_ma60,
                                          cohort=STOCK_COHORT[code])
-        except Exception as exc:
-            errors.append(f"{code}: {exc}")
     if not dry_run:
         append_trades(all_closed)
         STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2),
