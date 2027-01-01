@@ -19,6 +19,10 @@
     거래대금 중앙값 상위 12심볼을 회의방 #145에 먼저 기록하고 고정했다.
     코호트 A(기존 12, 2026-12-20부터)와 따로 세며 섞어 100건을 채우지
     않는다. 소급 기록 없음)
+  - 주식 코호트 B: 기존 24종목 제외, 코스피 대형주 중 유동성 상위권
+    24종목(2027-01-01 사전 등록·고정, 교체 금지)을 같은 8전략으로 기록
+    (2027-01-01 사용자 승인으로 추가. 코호트 A(기존 24)와 따로 세며
+    섞어 100건을 채우지 않는다. 소급 기록 없음)
   - 주식: 느린 MACD(stock_slow_macd, MACD 48/104를 종가 대비 %로 환산해
     +0.5% 상향 돌파, -2% 아래에서 신호 청산)와 OBV 신고치
     (stock_obv_new_high, OBV 10일 평균이 직전 100일 최고를 넘고 종가가
@@ -71,7 +75,7 @@ COINS_B = ["ZEC_USDT", "HYPE_USDT", "SUI_USDT", "BNB_USDT", "PEPE_USDT", "UNI_US
 COINS = COINS_A + COINS_B
 COIN_COHORT = {c: "A" for c in COINS_A}
 COIN_COHORT.update({c: "B" for c in COINS_B})
-STOCKS = {  # 재검증 24종목과 동일
+STOCKS_A = {  # 코호트 A: 재검증 24종목과 동일
     "005930": "삼성전자", "000660": "SK하이닉스", "035420": "네이버", "005380": "현대차",
     "373220": "LG에너지솔루션", "207940": "삼성바이오로직스", "005490": "POSCO홀딩스",
     "035720": "카카오", "051910": "LG화학", "006400": "삼성SDI", "068270": "셀트리온",
@@ -80,6 +84,22 @@ STOCKS = {  # 재검증 24종목과 동일
     "015760": "한국전력", "032830": "삼성생명", "086790": "하나금융지주",
     "017670": "SK텔레콤", "030200": "KT",
 }
+# 코호트 B: 2027-01-01 사전 등록·고정(교체 금지). 선정 기준: 코호트 A 제외,
+# 코스피 상장 대형주 중 거래대금·시가총액 상위권 유동성 종목 24개.
+# 선정 근거는 회의방 #145 기록. A와 따로 세며 섞어 100건을 채우지 않는다.
+STOCKS_B = {
+    "000270": "기아", "012450": "한화에어로스페이스", "042660": "한화오션",
+    "329180": "HD현대중공업", "009540": "HD한국조선해양", "010130": "고려아연",
+    "011200": "HMM", "024110": "기업은행", "316140": "우리금융지주",
+    "138930": "BNK금융지주", "175330": "JB금융지주", "323410": "카카오뱅크",
+    "259960": "크래프톤", "251270": "넷마블", "036570": "엔씨소프트",
+    "090430": "아모레퍼시픽", "051900": "LG생활건강", "097950": "CJ제일제당",
+    "271560": "오리온", "000810": "삼성화재", "005830": "DB손해보험",
+    "006800": "미래에셋증권", "039490": "키움증권", "071050": "한국금융지주",
+}
+STOCKS = {**STOCKS_A, **STOCKS_B}
+STOCK_COHORT = {c: "A" for c in STOCKS_A}
+STOCK_COHORT.update({c: "B" for c in STOCKS_B})
 VARIANTS = {"base": {"hold": 20, "stop_atr": 2.0},
             "hold40": {"hold": 40, "stop_atr": 2.0},
             "stop15": {"hold": 20, "stop_atr": 1.5}}
@@ -495,7 +515,7 @@ def close_trade(pos: Dict[str, Any], exit_t: int, exit_price: float, reason: str
         "net_r": round(net / risk_pct, 4) if risk_pct > 0 else 0.0,
         "funding_pct": round(funding_pct * 100, 4), "regime": pos["regime"],
         # 코호트 도입 전 열린 코인 포지션은 전부 코호트 A다.
-        "cohort": pos.get("cohort", "A" if pos["market"] == "crypto" else ""),
+        "cohort": pos.get("cohort") or "A",
     }
 
 
@@ -596,7 +616,7 @@ def append_trades(rows: List[Dict[str, Any]]) -> None:
         if "cohort" not in old_fields:
             # 코호트 열 도입 전 기록은 코인=코호트 A로 채워 다시 쓴다.
             for row in old:
-                row["cohort"] = "A" if row.get("market") == "crypto" else ""
+                row["cohort"] = "A"  # 코호트 도입 전 기록은 코인·주식 모두 A
             with TRADES_FILE.open("w", newline="", encoding="utf-8") as f:
                 w = csv.DictWriter(f, fieldnames=FIELDS)
                 w.writeheader()
@@ -635,7 +655,7 @@ def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
     if TRADES_FILE.exists():
         with TRADES_FILE.open(encoding="utf-8") as f:
             for row in csv.DictReader(f):
-                cohort = row.get("cohort") or ("A" if row["market"] == "crypto" else "")
+                cohort = row.get("cohort") or "A"
                 key = _scorecard_key(row["market"], cohort,
                                      row["strategy"], row["variant"])
                 groups.setdefault(key, []).append(float(row["net_r"]))
@@ -645,15 +665,16 @@ def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
         for strategy in ("vwap_breakout", "rsi50"):
             for variant in VARIANTS:
                 groups.setdefault(f"crypto|{cohort}|{strategy}|{variant}", [])
-    for strategy in ("macd_rsi", "prev_high_breakout", "prev_high_retest",
-                     "stock_rsi_oversold", "stock_rsi_oversold_regime",
-                     "stock_base_pullback", "stock_slow_macd",
-                     "stock_obv_new_high"):
-        for variant in STRATEGY_VARIANTS.get(strategy, tuple(VARIANTS)):
-            groups.setdefault(f"kr_stock|{strategy}|{variant}", [])
+    for cohort in ("A", "B"):
+        for strategy in ("macd_rsi", "prev_high_breakout", "prev_high_retest",
+                         "stock_rsi_oversold", "stock_rsi_oversold_regime",
+                         "stock_base_pullback", "stock_slow_macd",
+                         "stock_obv_new_high"):
+            for variant in STRATEGY_VARIANTS.get(strategy, tuple(VARIANTS)):
+                groups.setdefault(f"kr_stock|{cohort}|{strategy}|{variant}", [])
     open_counts: Dict[str, int] = {}
     for pos in state.get("open", {}).values():
-        cohort = pos.get("cohort") or ("A" if pos.get("market") == "crypto" else "")
+        cohort = pos.get("cohort") or "A"
         key = _scorecard_key(pos["market"], cohort,
                              pos["strategy"], pos["variant"])
         open_counts[key] = open_counts.get(key, 0) + 1
@@ -675,7 +696,8 @@ def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
             "last_entry_date": dates.get("last_entry_date"),
         }
     card = {"generated_at": datetime.now(KST).isoformat(timespec="seconds"),
-            "min_sample": MIN_SAMPLE, "open_positions": len(state.get("open", {})),
+            "min_sample": MIN_SAMPLE,
+            "cohort_note": "코인·주식 모두 코호트 A/B 따로 집계, 섞어 100건 판정 금지", "open_positions": len(state.get("open", {})),
             "last_signal_date_note": ("기록된 가상 진입(열린 포지션+종료 기록) 중 "
                                       "가장 최근 신호일·진입일. 보유 중 겹친 신호는 "
                                       "기록되지 않으며, null이면 아직 기록된 신호 없음"),
@@ -708,7 +730,8 @@ def run(dry_run: bool = False) -> Dict[str, Any]:
         try:
             bars = fetch_stock_bars(code)
             all_closed += process_symbol("kr_stock", code, bars, state,
-                                         kospi_below_ma60=kospi_below_ma60)
+                                         kospi_below_ma60=kospi_below_ma60,
+                                         cohort=STOCK_COHORT[code])
         except Exception as exc:
             errors.append(f"{code}: {exc}")
     if not dry_run:
