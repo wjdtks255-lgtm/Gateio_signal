@@ -99,3 +99,15 @@ jobs:
             "확인 후 닫아 주세요.")
           gh api "repos/$REPO/issues" -f title="$TITLE" -f body="$BODY" -f "labels[]=$LABEL" >/dev/null
           echo "issue opened: $TITLE"
+
+      # 실행 누락 감시(healthchecks.io): 위 검사를 실제로 수행하고 성공한 실행만 신호를 보낸다. 본문 없음.
+      # 휴장일도 검사 단계가 돌면 보낸다. 보고서 누락(이슈 생성)도 감시 자체는 정상이므로 보낸다
+      - name: Healthchecks ping
+        if: steps.decide.outputs.run == 'true'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          HC_PING_KEY: ${{ secrets.HC_PING_KEY }}
+        run: |
+          if [ -z "$HC_PING_KEY" ]; then echo "HC_PING_KEY not set; skip"; exit 0; fi
+          curl -fsS -m 10 --retry 3 --retry-max-time 30 -o /dev/null "https://hc-ping.com/${HC_PING_KEY}/gate-kr-watchdog"

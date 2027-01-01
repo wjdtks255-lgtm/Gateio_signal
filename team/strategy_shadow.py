@@ -13,6 +13,19 @@
   - 주식: 기준봉 후 눌림 진입(stock_base_pullback) (매수만, 2026-12-23
     개미 털기 vs 세력 이탈 백테스트 후 사용자 승인으로 추가. 거래량 급감·
     중심선 지지 조건은 성적을 깎아 넣지 않고, base 청산만 기록한다)
+  - 코인 코호트 B: VWAP 돌파 확인, RSI 50선·과매도 (롱·숏, 2026-12-28
+    사용자 승인으로 추가. 기존 12심볼 제외, Gate.io USDT 무기한 선물 중
+    코인 계약만·상장 180일 이상·스테이블/레버리지 제외, 직전 30일 일별
+    거래대금 중앙값 상위 12심볼을 회의방 #145에 먼저 기록하고 고정했다.
+    코호트 A(기존 12, 2026-12-20부터)와 따로 세며 섞어 100건을 채우지
+    않는다. 소급 기록 없음)
+  - 주식: 느린 MACD(stock_slow_macd, MACD 48/104를 종가 대비 %로 환산해
+    +0.5% 상향 돌파, -2% 아래에서 신호 청산)와 OBV 신고치
+    (stock_obv_new_high, OBV 10일 평균이 직전 100일 최고를 넘고 종가가
+    200일선 위, OBV 10일 평균이 직전 100일 최저 아래에서 신호 청산)
+    (매수만, 2026-12-28 백테스팅연구소 설정 백테스트 후 사용자 승인으로
+    추가. 채널 방식(손절 없음·장기 보유)이 아니라 우리 표준 청산
+    base(보유 20봉·손절 2ATR, 신호 청산 병행)만 기록한다)
 백테스트와 같은 규칙: 일봉 종가 신호 → 다음 봉 시가 가상 체결, 미래 정보 없음,
 전략·종목·변형당 동시 1포지션. 청산 변형 3개를 나란히 기록한다.
   - base: 보유 20봉 · 손절 2ATR (백테스트 기본)
@@ -49,8 +62,15 @@ TRADES_FILE = TEAM_DIR / "shadow_trades.csv"
 SCORECARD_FILE = TEAM_DIR / "shadow_scorecard.json"
 UA = {"User-Agent": "Mozilla/5.0"}
 
-COINS = ["BTC_USDT", "ETH_USDT", "SOL_USDT", "XRP_USDT", "DOGE_USDT", "ADA_USDT",
-         "LINK_USDT", "AVAX_USDT", "LTC_USDT", "BCH_USDT", "DOT_USDT", "NEAR_USDT"]
+COINS_A = ["BTC_USDT", "ETH_USDT", "SOL_USDT", "XRP_USDT", "DOGE_USDT", "ADA_USDT",
+           "LINK_USDT", "AVAX_USDT", "LTC_USDT", "BCH_USDT", "DOT_USDT", "NEAR_USDT"]
+# 코호트 B: 2026-12-28 선정 고정(교체 금지). 선정 근거는 회의방 #145 순위표.
+COINS_B = ["ZEC_USDT", "HYPE_USDT", "SUI_USDT", "BNB_USDT", "PEPE_USDT", "UNI_USDT",
+           "WLD_USDT", "AAVE_USDT", "PUMP_USDT", "BTW_USDT", "XLM_USDT",
+           "PIEVERSE_USDT"]
+COINS = COINS_A + COINS_B
+COIN_COHORT = {c: "A" for c in COINS_A}
+COIN_COHORT.update({c: "B" for c in COINS_B})
 STOCKS = {  # 재검증 24종목과 동일
     "005930": "삼성전자", "000660": "SK하이닉스", "035420": "네이버", "005380": "현대차",
     "373220": "LG에너지솔루션", "207940": "삼성바이오로직스", "005490": "POSCO홀딩스",
@@ -67,7 +87,9 @@ VARIANTS = {"base": {"hold": 20, "stop_atr": 2.0},
 # 기본형 대 국면 필터형 비교가 목적이라 백테스트 기본 청산(base)만 쓴다.
 STRATEGY_VARIANTS = {"stock_rsi_oversold": ("base",),
                      "stock_rsi_oversold_regime": ("base",),
-                     "stock_base_pullback": ("base",)}
+                     "stock_base_pullback": ("base",),
+                     "stock_slow_macd": ("base",),
+                     "stock_obv_new_high": ("base",)}
 COIN_COST_SIDE = 0.0010          # 수수료+슬리피지 편도
 STOCK_COST_ROUNDTRIP = 0.0031    # 수수료·슬리피지·매도세금 왕복
 MIN_SAMPLE = 100                 # 판정 기준
@@ -75,7 +97,7 @@ WARMUP = 60                      # 지표 워밍업 봉 수
 FIELDS = ["closed_at", "market", "symbol", "strategy", "variant", "direction",
           "signal_date", "entry_date", "entry", "stop", "exit_date", "exit",
           "exit_reason", "hold_bars", "gross_pct", "net_pct", "net_r",
-          "funding_pct", "regime"]
+          "funding_pct", "regime", "cohort"]
 
 
 # ---------- 지표 (백테스트와 같은 계산, 표준 라이브러리만) ----------
@@ -158,6 +180,25 @@ def regime_at(bars: List[Dict[str, float]], idx: int,
     return "전환/불명확"
 
 
+def slow_macd_pct(closes: Sequence[float]) -> List[float]:
+    """느린 MACD 48/104를 종가 대비 %로 환산 (2026-12-28 백테스트와 동일)."""
+    fast, slow = ema(closes, 48), ema(closes, 104)
+    return [(a - b) / c * 100 if c > 0 else 0.0
+            for a, b, c in zip(fast, slow, closes)]
+
+
+def obv_ma10(bars: List[Dict[str, float]]) -> List[float]:
+    """OBV(종가 방향×거래량 누적)의 10봉 평균 (백테스트와 동일)."""
+    obv, cur = [], 0.0
+    for i, b in enumerate(bars):
+        if i > 0:
+            d = b["close"] - bars[i - 1]["close"]
+            cur += (1.0 if d > 0 else -1.0 if d < 0 else 0.0) * b["volume"]
+        obv.append(cur)
+    return [sum(obv[max(0, i - 9):i + 1]) / len(obv[max(0, i - 9):i + 1])
+            for i in range(len(obv))]
+
+
 # ---------- 신호 (백테스트 규칙 그대로) ----------
 
 def signals(market: str, bars: List[Dict[str, float]],
@@ -222,6 +263,19 @@ def signals(market: str, bars: List[Dict[str, float]],
         out["stock_rsi_oversold"] = rsi_os
         out["stock_rsi_oversold_regime"] = rsi_os_regime
         out["stock_base_pullback"] = base_pullback_signals(bars)
+        # 느린 MACD·OBV 신고치 (2026-12-28 백테스트와 동일, 매수만).
+        # 백테스트가 210봉부터 신호를 봤으므로 같은 워밍업을 적용한다.
+        macdp = slow_macd_pct(closes)
+        out["stock_slow_macd"] = [
+            (i, 1) for i in range(210, len(bars))
+            if macdp[i - 1] <= 0.5 < macdp[i]]
+        obv10 = obv_ma10(bars)
+        obv_sig = []
+        for i in range(210, len(bars)):
+            ma200 = sum(closes[i - 199:i + 1]) / 200
+            if obv10[i] > max(obv10[i - 100:i]) and closes[i] > ma200:
+                obv_sig.append((i, 1))
+        out["stock_obv_new_high"] = obv_sig
     return out
 
 
@@ -336,6 +390,14 @@ def exit_signal(market: str, strategy: str, bars: List[Dict[str, float]],
         macd, sig, r = _EXIT_CACHE[cache_key]
         cross_dn = idx > 0 and macd[idx - 1] >= sig[idx - 1] and macd[idx] < sig[idx]
         return cross_dn or (r[idx] is not None and r[idx] < 50)
+    if strategy == "stock_slow_macd":
+        macdp = _EXIT_CACHE.setdefault(cache_key, slow_macd_pct(closes))
+        return macdp[idx] < -2
+    if strategy == "stock_obv_new_high":
+        if idx < 100:
+            return False
+        obv10 = _EXIT_CACHE.setdefault(cache_key, obv_ma10(bars))
+        return obv10[idx] < min(obv10[idx - 100:idx])
     return False
 
 
@@ -432,13 +494,16 @@ def close_trade(pos: Dict[str, Any], exit_t: int, exit_price: float, reason: str
         "gross_pct": round(gross * 100, 4), "net_pct": round(net * 100, 4),
         "net_r": round(net / risk_pct, 4) if risk_pct > 0 else 0.0,
         "funding_pct": round(funding_pct * 100, 4), "regime": pos["regime"],
+        # 코호트 도입 전 열린 코인 포지션은 전부 코호트 A다.
+        "cohort": pos.get("cohort", "A" if pos["market"] == "crypto" else ""),
     }
 
 
 def process_symbol(market: str, symbol: str, bars: List[Dict[str, float]],
                    state: Dict[str, Any],
                    funding: Optional[List[Tuple[int, float]]] = None,
-                   kospi_below_ma60: Optional[Dict[str, bool]] = None
+                   kospi_below_ma60: Optional[Dict[str, bool]] = None,
+                   cohort: str = ""
                    ) -> List[Dict[str, Any]]:
     """새로 마감된 봉까지 신호 기록·가상 체결·청산을 진행한다. 종료 거래 목록 반환."""
     if len(bars) <= WARMUP + 1:
@@ -503,6 +568,7 @@ def process_symbol(market: str, symbol: str, bars: List[Dict[str, float]],
                         "entry": nxt["open"],
                         "stop": nxt["open"] - direction * risk,
                         "hold_bars": 0, "regime": regime_at(bars, i, atrs, adxs),
+                        "cohort": cohort,
                     }
                     state["open"][key] = pos
                     state["last_signal_t"][key] = bar["t"]
@@ -522,6 +588,19 @@ def _funding_cost(pos: Dict[str, Any], exit_t: int,
 def append_trades(rows: List[Dict[str, Any]]) -> None:
     if not rows:
         return
+    if TRADES_FILE.exists():
+        with TRADES_FILE.open(encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            old = list(reader)
+            old_fields = reader.fieldnames or []
+        if "cohort" not in old_fields:
+            # 코호트 열 도입 전 기록은 코인=코호트 A로 채워 다시 쓴다.
+            for row in old:
+                row["cohort"] = "A" if row.get("market") == "crypto" else ""
+            with TRADES_FILE.open("w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=FIELDS)
+                w.writeheader()
+                w.writerows(old)
     new = not TRADES_FILE.exists()
     with TRADES_FILE.open("a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
@@ -535,14 +614,37 @@ def write_scorecard(state: Dict[str, Any]) -> Dict[str, Any]:
     if TRADES_FILE.exists():
         with TRADES_FILE.open(encoding="utf-8") as f:
             for row in csv.DictReader(f):
-                key = f"{row['market']}|{row['strategy']}|{row['variant']}"
+                # 코인은 코호트별로 따로 센다. 섞어 100건을 채우지 않는다.
+                cohort = row.get("cohort") or ("A" if row["market"] == "crypto" else "")
+                key = (f"{row['market']}|{cohort}|{row['strategy']}|{row['variant']}"
+                       if cohort else
+                       f"{row['market']}|{row['strategy']}|{row['variant']}")
                 groups.setdefault(key, []).append(float(row["net_r"]))
+    # 종료가 0건인 전략·변형도 진행률이 보이게 전부 씨앗으로 넣는다.
+    for cohort in ("A", "B"):
+        for strategy in ("vwap_breakout", "rsi50"):
+            for variant in VARIANTS:
+                groups.setdefault(f"crypto|{cohort}|{strategy}|{variant}", [])
+    for strategy in ("macd_rsi", "prev_high_breakout", "prev_high_retest",
+                     "stock_rsi_oversold", "stock_rsi_oversold_regime",
+                     "stock_base_pullback", "stock_slow_macd",
+                     "stock_obv_new_high"):
+        for variant in STRATEGY_VARIANTS.get(strategy, tuple(VARIANTS)):
+            groups.setdefault(f"kr_stock|{strategy}|{variant}", [])
+    open_counts: Dict[str, int] = {}
+    for pos in state.get("open", {}).values():
+        cohort = pos.get("cohort") or ("A" if pos.get("market") == "crypto" else "")
+        key = (f"{pos['market']}|{cohort}|{pos['strategy']}|{pos['variant']}"
+               if cohort else
+               f"{pos['market']}|{pos['strategy']}|{pos['variant']}")
+        open_counts[key] = open_counts.get(key, 0) + 1
     summary = {}
     for key, rs in sorted(groups.items()):
         wins = [r for r in rs if r > 0]
         losses = [r for r in rs if r <= 0]
         summary[key] = {
             "n": len(rs),
+            "open": open_counts.get(key, 0),
             "judgeable": len(rs) >= MIN_SAMPLE,
             "win_rate": round(len(wins) / len(rs), 4) if rs else None,
             "avg_net_r": round(sum(rs) / len(rs), 4) if rs else None,
@@ -567,7 +669,8 @@ def run(dry_run: bool = False) -> Dict[str, Any]:
             since = min((p["entry_t"] for p in state["open"].values()
                          if p["symbol"] == contract), default=int(time.time()) - 86400 * 60)
             funding = fetch_funding(contract, since)
-            all_closed += process_symbol("crypto", contract, bars, state, funding)
+            all_closed += process_symbol("crypto", contract, bars, state, funding,
+                                         cohort=COIN_COHORT[contract])
         except Exception as exc:  # 한 종목 실패가 전체를 막지 않게
             errors.append(f"{contract}: {exc}")
     try:

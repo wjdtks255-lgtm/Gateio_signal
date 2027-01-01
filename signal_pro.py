@@ -94,7 +94,8 @@ def track_record_line(direction: str, auto_ok: Optional[bool]) -> str:
             grp = _summ([r for r in rows if _auto_pass(r) == int(bool(auto_ok))])
             if grp["n"]:
                 parts.append(f"{'기준통과' if auto_ok else '기준미달'} {grp['n']:.0f}건 {grp['avg']:+.2f}R")
-        return "📚 같은 전략 실적 · " + " · ".join(parts)
+        judge = " · 판정 보류(100건 미만)" if alls["n"] < 100 else ""
+        return "📚 같은 전략 실적 · " + " · ".join(parts) + judge
     except Exception:
         logging.exception("track record failed")
         return ""
@@ -122,9 +123,11 @@ def signal_card(symbol: str, category: str, direction: str, price: float, stop: 
     head = "🟢 <b>LONG</b>" if direction == "LONG" else "🔴 <b>SHORT</b>"
     rr = b.r_move(direction, price, tp2, risk)
     lev_note = f"격리, 최대 {max_leverage}배" + (" · " + ", ".join(lev_reasons) if lev_reasons else "")
-    reasons = "\n".join(f"• {html.escape(str(x))}" for x in analysis["reasons"])
+    reasons = "\n".join(f"• {html.escape(str(x))}" for x in analysis["reasons"][:5])
     record = track_record_line(direction, auto_ok)
+    kst = (datetime.now(timezone.utc) + timedelta(hours=9)).strftime("%m-%d %H:%M")
     lines = [
+        f"<b>[코인·선물] 신규 시그널</b> <i>{kst} KST</i>",
         f"{head} · <a href='{b.chart_link(symbol)}'><b>{symbol.replace('_USDT', '')}</b></a> "
         f"<i>[{category}]</i>{'  ⭐ 강한 신호' if strong else ''}",
         f"{badge} · 점수 <b>{analysis['score']}/{max_score}</b> (기준 {analysis['required_score']})",
@@ -148,8 +151,8 @@ def signal_card(symbol: str, category: str, direction: str, price: float, stop: 
     if record:
         lines += ["", record]
     msg = "\n".join(lines) + (ai_block or "")
-    msg += (f"\n\n📊 <a href='{SIGNAL_DASH}'>대시보드</a> · 📈 <a href='{b.chart_link(symbol)}'>Gate 차트</a>"
-            f"\n<i>v{version} 가상 추적 전용 · 이후 TP/종료 알림은 이 메시지에 답장으로 옵니다</i>")
+    msg += (f"\n\n📊 <a href='{SIGNAL_DASH}'>대시보드</a>"
+            f"\n<i>v{version} 가상 추적 전용 · TP/종료 알림은 이 메시지에 답장으로 옵니다</i>")
     return msg
 
 
@@ -301,7 +304,7 @@ def weekly_report() -> str:
     if not rows:
         return ""
     s = _summ(rows)
-    lines = [f"🗓️ <b>주간 시그널 리포트</b> (최근 7일)", LINE,
+    lines = [f"🗓️ <b>[코인] 주간 시그널 리포트</b> <i>최근 7일 · {(now + timedelta(hours=9)).strftime('%m-%d')} KST 기준</i>", LINE,
              f"종료 <b>{s['n']:.0f}건</b> · 합계 <code>{s['sum']:+.1f}R</code> · 평균 <code>{s['avg']:+.2f}R</code>",
              f"승률 {s['wr']:.0f}% · PF {s['pf']:.2f}"]
     for label, cond in (("🟢 롱", lambda r: r.get("direction") == "LONG"),
@@ -323,5 +326,39 @@ def weekly_report() -> str:
     missed = [r for r in rows if float(r["net_r"]) < 0 and b.safe_float(r.get("mfe_r")) >= 0.8]
     if missed:
         lines.append(f"💡 +0.8R 이상 갔다가 손실로 끝난 건 {len(missed)}건")
+    lines.extend(_research_lines())
     lines.append(f"\n📊 <a href='{SIGNAL_DASH}'>대시보드에서 자세히</a>")
     return "\n".join(lines)
+
+
+EXP_ST_KO = {"wip": "1차", "recheck": "재확인", "adopt": "채택 후보", "drop": "치움"}
+
+
+def _research_lines() -> List[str]:
+    """주간 리포트 끝: 실험 단계(1차·재확인·채택·치움) + 필터 검증 한 줄 (12/23 연구 개선 대기열 a)."""
+    try:
+        import dashboard
+        exp = dashboard.experiment_board() or {}
+        rej = dashboard.reject_board() or {}
+    except Exception:
+        logging.exception("weekly research lines failed")
+        return []
+    out = []
+    items = exp.get("list") or []
+    if items:
+        parts = []
+        for x in items:
+            st = x.get("st", "wip")
+            n = x.get("cp") if st in ("recheck", "adopt") else x.get("np")
+            parts.append(f"{x.get('n', x.get('k'))} {EXP_ST_KO.get(st, st)}({n or 0}/{30})")
+        out.append("🧪 실험: " + " · ".join(parts))
+    rows = [r for r in (rej.get("rows") or []) if r.get("n", 0) >= 30]
+    if rows:
+        good = [f"{r['k']} {r['avg']:+.2f}R" for r in rows if r["avg"] <= -0.1]
+        bad = [f"{r['k']} {r['avg']:+.2f}R" for r in rows if r["avg"] >= 0.1]
+        line = "🔎 필터 검증(걸러진 신호가 들어갔다면): "
+        line += ("잘 거름 " + ", ".join(good)) if good else "잘 거름 없음"
+        if bad:
+            line += " / 좋은 신호 막음 " + ", ".join(bad)
+        out.append(line)
+    return out

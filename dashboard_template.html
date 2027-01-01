@@ -511,6 +511,8 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
     <div class="seg" id="period"><button data-v="1">24시간</button><button data-v="7">7일</button><button data-v="30" class="on">30일</button><button data-v="0">전체</button></div>
     <span class="muted" style="font-size:12px" id="updated"></span>
   </div>
+  <div class="warnbox" id="approveWarn" hidden></div>
+  <div class="card" id="shadowCard" hidden><h2>섀도 판정까지 <span class="sub" id="shadowSub"></span></h2><div id="shadowBody"></div><div class="note">기록 전용 섀도 · 종료 100건부터 확정 판정, 그 전에는 진행률과 임시 판정(기존 성적표·섀도 변형 합산)을 보여줘요.</div></div>
 
   <!-- 자동매매 -->
   <section class="view on" id="v-auto">
@@ -1157,7 +1159,7 @@ function renderTeam() {
   const total = rows.reduce((t, k) => t + (g[k].n || 0), 0);
   $("teamSub").textContent = `종료 ${total}건 채점`;
   const S = T.s || {};
-  const summary = S.n ? `<div class="note" style="margin-bottom:8px">시그널 성적표 요약 · 표본 <b>${S.n}건</b> · 승률 <b>${S.win_rate != null ? (S.win_rate * 100).toFixed(1) + "%" : "–"}</b> · Profit Factor <b>${S.profit_factor != null ? S.profit_factor.toFixed(3) : "측정 중"}</b> · <a href="https://signal-scoreboard-wjdtks255-lgtm.vercel.app" target="_blank" rel="noopener">자세한 성적표 보기</a></div>` : "";
+  const summary = S.n ? `<div class="note" style="margin-bottom:8px">시그널 성적표 요약 · 표본 <b>${S.n}건</b> · 승률 <b>${S.win_rate != null ? (S.win_rate * 100).toFixed(1) + "%" : "–"}</b> · Profit Factor <b>${S.profit_factor != null ? S.profit_factor.toFixed(3) : "측정 중"}</b> · <a href="https://wjdtks255-lgtm.github.io/Gateio_signal/kr/scoreboard.html" target="_blank" rel="noopener">자세한 성적표 보기</a></div>` : "";
   $("teamBody").innerHTML = summary + (total ? `<table class="gtable"><tr><th>등급</th><th>건수</th><th>승률</th><th>거래당 평균</th></tr>` +
     rows.map(k => `<tr><td>${k === "-" ? "등급 없음" : gradePill(k)}</td><td class="num">${g[k].n}건</td><td class="num">${g[k].win_rate != null ? Math.round(g[k].win_rate * 100) + "%" : "–"}</td><td class="num ${cls(g[k].avg)}">${g[k].avg != null ? fR(g[k].avg) : "–"}</td></tr>`).join("") + "</table>"
     : `<div class="empty">아직 채점된 거래가 없어요 · 등급을 매긴 신호가 끝나면 여기에 쌓여요</div>`);
@@ -1190,7 +1192,7 @@ function renderScan() {
 // ── 실험 현황 ──
 function renderExp() {
   const E = DATA.exp;
-  if (!E || !E.list.length) { $("expBoard").innerHTML = '<div class="empty">실험 기록이 아직 없어요</div>'; $("expSub").textContent = ""; return; }
+  if (!E || !E.list.length) { $("expBoard").innerHTML = '<div class="empty">진행 중인 실험이 없어요</div>'; $("expSub").textContent = ""; return; }
   const SH = DATA.shadow || { n: 0 };
   $("expSub").textContent = `기록 ${E.rows}건 · 종료 ${E.closed}건` + (SH.n ? ` · 그림자 +${SH.n}건` : "");
   // 단계: wip(1차 수집) → recheck(유망 → 새 데이터로 재확인) → adopt(채택 후보) / drop(치움). 끝난 것은 아래 접힘으로
@@ -1579,7 +1581,10 @@ function renderLab() {
 
 // ── 전체 렌더 ──
 function render() {
-  $("updated").textContent = "기록 " + kTime(DATA.generated) + " 기준";
+  const _m = Math.max(0, Math.round((Date.now() - new Date(DATA.generated).getTime()) / 60000));
+  $("updated").textContent = "데이터 기준 " + kTime(DATA.generated) + " · " + (_m < 1 ? "방금" : _m + "분 전");
+  $("updated").style.color = _m > 10 ? "var(--warn)" : "";
+  $("updated").style.fontWeight = _m > 10 ? "700" : "";
   if (tab === "auto") renderAuto(); else if (tab === "signal") renderSignal(); else renderLab();
   setLive();
 }
@@ -1638,6 +1643,50 @@ async function pollData(force) {
     if (d && d.generated && (force || d.generated > DATA.generated)) { DATA = d; render(); }
   } catch (_) {}
 }
+
+
+// ── 성적표·섀도 진행률 (표시만) ──
+const SHADOW_NAMES = {vwap_breakout:"코인 VWAP 돌파 확인", rsi50:"코인 RSI 50선·과매도", macd_rsi:"주식 MACD×RSI", prev_high_breakout:"주식 전고점 돌파", prev_high_retest:"주식 돌파 재시험", stock_rsi_oversold:"주식 RSI 과매도", stock_rsi_oversold_regime:"주식 RSI 과매도(국면)", stock_base_pullback:"주식 기준봉 눌림", stock_slow_macd:"주식 느린 MACD", stock_obv_new_high:"주식 OBV 신고치"};
+async function loadScoreShadow() {
+  try {
+    const d = await fetch(REPO_RAW + "team/scorecard.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+    const ap = ((d.crypto || {}).by_ai_verdict || {}).APPROVE, mt = (d.crypto || {}).matched_pairs || {};
+    window.__scoreOverall = (d.crypto || {}).overall || (d.crypto || {}).total || null;
+    window.__scoreVerdict = (d.crypto || {}).by_ai_verdict || {};
+    if (ap && ap.n) {
+      const ci = mt.ci95_r || mt.ci95;
+      $("approveWarn").hidden = false;
+      $("approveWarn").innerHTML = `⚠️ AI 승인 <b>${ap.n}건</b> 평균 <b>${fR(ap.avg_r)}</b>${ap.avg_r < 0 ? " (본전 아래)" : ""} · 확정 판정은 아니에요${ci ? ` (매칭 차이 신뢰구간 ${fR(ci[0])}~${fR(ci[1])}, 0 포함)` : ""}. 운영 규칙은 바꾸지 않고 새 표본으로 검증 중이에요.`;
+    }
+  } catch (_) {}
+  try {
+    const d = await fetch(REPO_RAW + "team/shadow_scorecard.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+    const rows = Object.entries(d.by_strategy_variant || {});
+    if (!rows.length) return;
+    const agg = {};
+    for (const [k, v] of rows) {
+      const p = k.split("|"), strat = p[p.length - 2], variant = p[p.length - 1], cohort = p[0] === "crypto" ? " 코호트 " + p[1] : "";
+      const name = (SHADOW_NAMES[strat] || strat) + cohort;
+      const a = agg[name] || (agg[name] = { vars: {}, closed: 0, open: 0 });
+      a.vars[variant] = v; a.closed += v.n || 0; a.open = Math.max(a.open, v.open || 0);
+    }
+    const ov = window.__scoreOverall, vd = window.__scoreVerdict || {};
+    const summary = ov && ov.n ? `<div class="exp"><div class="h">기존 성적표로 본 임시 판정<span class="sp"></span><span class="pill ${ov.avg_r >= 0 ? "pos" : "neg"}">${ov.avg_r >= 0 ? "임시 양수" : "임시 음수"}</span></div><div class="m"><span>코인 전체 종료 <b>${ov.n}건</b> · 평균 ${fR(ov.avg_r)} · PF ${ov.profit_factor ?? "–"}${vd.APPROVE ? ` · AI 승인 ${vd.APPROVE.n}건 ${fR(vd.APPROVE.avg_r)}` : ""}${vd.REJECT ? ` · 거절 ${vd.REJECT.n}건 ${fR(vd.REJECT.avg_r)}` : ""} — 섀도 확정 판정 전에는 이 기록으로 판단해요</span></div></div>` : "";
+    $("shadowSub").textContent = "전 변형 합산 · 열린 포지션 " + (d.open_positions || 0) + "건 · " + String(d.generated_at || "").slice(0, 16).replace("T", " ");
+    $("shadowBody").innerHTML = summary + Object.entries(agg).sort((x, y) => (y[1].closed - x[1].closed) || (y[1].open - x[1].open)).map(([name, a]) => {
+      const vars = Object.entries(a.vars);
+      const best = vars.reduce((m, [vn, v]) => (v.n || 0) > (m[1].n || 0) ? [vn, v] : m, vars[0]);
+      const bn = best[1].n || 0, bavg = best[1].avg_net_r;
+      const pill = bn >= 100 ? '<span class="pill pos">확정 판정 가능</span>'
+        : a.closed > 0 ? `<span class="pill ${bavg >= 0 ? "pos" : "neg"}">임시 판정 ${bavg >= 0 ? "양수" : "음수"}</span>`
+        : a.open > 0 ? '<span class="pill warn">기록 수집 중</span>' : '<span class="pill">신호 대기</span>';
+      const detail = vars.map(([vn, v]) => `${vn} 종료 ${v.n || 0}/100${v.avg_net_r != null ? " 평균 " + fR(v.avg_net_r) : ""}`).join(" · ");
+      return `<div class="exp"><div class="h">${esc(name)}<span class="sp"></span>${pill}</div><div class="bar"><i style="width:${Math.min(100, bn)}%"></i></div><div class="m"><span>진행률 <b>${bn}/100</b> (${bn}%) · 전 변형 종료 합계 ${a.closed}건 · 진행 중 ${a.open}건<br>${esc(detail)}</span></div></div>`;
+    }).join("");
+    $("shadowCard").hidden = false;
+  } catch (_) {}
+}
+loadScoreShadow();
 
 // ── 조작 ──
 function seg(id, cb, key) {

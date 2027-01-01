@@ -520,9 +520,9 @@ def build_stats_line(stats: Dict[str, Any]) -> str:
     first_closed = str(stats.get("first_closed_at", ""))[:10]
     last_closed = str(stats.get("last_closed_at", ""))[:10]
     period = f"{first_closed}~{last_closed} UTC" if first_closed else f"신규 v{STRATEGY_VERSION} 거래 대기"
+    judge = " · 판정 보류(100건 미만)" if total < 100 else ""
     return "\n".join([
-        f"📈 <b>[전략 v{int(stats.get('strategy_version', STRATEGY_VERSION))}]</b>",
-        f"<code>집계 {period} | CSV {int(stats.get('csv_rows', total))}건 중 이전버전 {int(stats.get('excluded_other_versions', 0))}건 제외</code>",
+        f"📈 <b>[코인] 전략 v{int(stats.get('strategy_version', STRATEGY_VERSION))} 성적</b> <i>{period}{judge}</i>",
         f"<code>{total}전 {wins}승 {draws}무 {losses}패</code>",
         f"<code>승률 {win_rate:.1f}% (무 제외)</code>",
         f"<code>순플러스 종료 {positive_rate:.1f}% | 평균 R {avg_r:+.2f} | PF {pf:.2f}</code>",
@@ -845,6 +845,30 @@ def get_hourly_bias(symbol: str, now_ts: int) -> Optional[Dict[str, Any]]:
 SCAN_FUNNEL: "collections.Counter[str]" = collections.Counter()
 # 마지막 analyze_signal 탈락 정보 (필터 탈락 그림자 기록용 — 판단 로직에는 영향 없음)
 LAST_REJECT: Dict[str, Any] = {}
+
+
+# 이번 스캔에서 'BTC 방향 충돌'로 탈락한 후보 (symbol, direction, price) — record_btc_only 가 스캔 뒤에 씀
+BTC_CONFLICTS: List[Tuple[str, str, float]] = []
+BTC_ONLY_MAX_PER_RUN = 5
+BTC_ONLY_STAGE = "BTC 충돌만 걸림(나머지 통과)"
+
+
+def record_btc_only(state: Dict[str, Any], now: datetime, now_ts: int, start_time: float) -> int:
+    """BTC 방향 충돌 말고는 모든 필터를 통과한 신호를 따로 기록 (2026-12-30 연구, 기록 전용 — 진입·알림 영향 없음).
+    기존 'BTC 방향 충돌' 기록은 뒤쪽 15M 조건을 보기 전 단계라 필터 완화 효과를 그대로 말해주지 않는다."""
+    import shadow as shadow_mod
+    n = 0
+    k = (now_ts // 300) * BTC_ONLY_MAX_PER_RUN % max(1, len(BTC_CONFLICTS))   # 많을 때 앞쪽 종목만 보지 않게 시작 위치를 돌림
+    for symbol, direction, price in (BTC_CONFLICTS[k:] + BTC_CONFLICTS[:k])[:BTC_ONLY_MAX_PER_RUN]:
+        if time.time() - start_time > SCAN_BUDGET_SEC:
+            break
+        try:
+            if analyze_signal(symbol, direction, now_ts, price, "FLAT"):
+                info = {"stage": BTC_ONLY_STAGE, "h1": LAST_REJECT.get("h1")}
+                n += shadow_mod.record_reject(state, now, symbol, direction, price, info, dedupe_key=f"{symbol}|btc_only")
+        except Exception:
+            logging.exception("btc-only shadow failed for %s", symbol)
+    return n
 
 
 def _reject(stage: str) -> None:
@@ -1203,10 +1227,10 @@ def build_event_message(symbol: str, info: Dict[str, Any], event: str) -> str:
     pct = pct_move(direction, entry, target)
     stop = safe_float(info["stop_loss"])
     if event == "TP1":
-        title = "🎯 <b>TP1 도달 (50% 분할 익절 반영)</b>"
+        title = "🎯 <b>[코인·선물] TP1 도달 (50% 분할 익절 반영)</b>"
         detail = f"본절 보정 스탑: <code>{fmt_price(stop)}</code> + 15M EMA21 트레일링 가동"
     else:
-        title = "🎯🎯 <b>TP2 도달</b>"
+        title = "🎯🎯 <b>[코인·선물] TP2 도달</b>"
         detail = f"수익 보호 스탑: <code>{fmt_price(stop)}</code>"
     return (
         f"{title} | {dir_tag(direction)}\n"
@@ -1225,16 +1249,16 @@ def build_close_message(symbol: str, info: Dict[str, Any], trade: Dict[str, Any]
     leverage = safe_float(info.get("leverage"), 1.0)
     price_pct = pct_move(direction, entry, exit_price)
     labels = {
-        "SL": "🛑 <b>손절 종료</b>",
-        "TRAILING_STOP": "💰 <b>트레일링 스탑 수익 청산</b>",
-        "TP2_PROTECT": "✅ <b>TP2 이후 수익 보호 종료</b>",
-        "TP3": "🏆 <b>TP3 최종 목표 도달</b>",
-        "ROTATE": "🔄 <b>회전 종료</b>",
-        "TIME_STOP": "⏳ <b>타임스탑 종료</b>",
+        "SL": "🛑 <b>[코인·선물] 손절 종료</b>",
+        "TRAILING_STOP": "💰 <b>[코인·선물] 트레일링 스탑 수익 청산</b>",
+        "TP2_PROTECT": "✅ <b>[코인·선물] TP2 이후 수익 보호 종료</b>",
+        "TP3": "🏆 <b>[코인·선물] TP3 최종 목표 도달</b>",
+        "ROTATE": "🔄 <b>[코인·선물] 회전 종료</b>",
+        "TIME_STOP": "⏳ <b>[코인·선물] 타임스탑 종료</b>",
     }
     result_label = {"win": "승", "draw": "무", "loss": "패"}[trade["outcome"]]
     return (
-        f"{labels.get(trade['reason'], '📌 <b>포지션 종료</b>')} | {dir_tag(direction)}\n"
+        f"{labels.get(trade['reason'], '📌 <b>[코인·선물] 포지션 종료</b>')} | {dir_tag(direction)}\n"
         f"<a href='{chart_link(symbol)}'>[{get_asset_category(symbol)}] {symbol}</a>\n\n"
         f"진입 <code>{fmt_price(entry)}</code> → 종료 <code>{fmt_price(exit_price)}</code>\n"
         f"가격 변동 <code>{price_pct:+.2f}%</code> ({leverage:g}배 참고값: <code>{price_pct * leverage:+.1f}%</code>)\n"
@@ -1414,6 +1438,7 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
     candidates.sort(key=lambda item: item[0], reverse=True)
     qualified: List[Dict[str, Any]] = []
     SCAN_FUNNEL.clear()
+    BTC_CONFLICTS.clear()
     analyzed = 0
     reject_n = 0
     for volume, symbol, price, change, direction in candidates[:MAX_CANDIDATES]:
@@ -1428,6 +1453,8 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
             analyzed += 1
             analysis = analyze_signal(symbol, direction, now_ts, price, btc_bias)
             if not analysis:
+                if LAST_REJECT.get("stage") == "BTC 방향 충돌":
+                    BTC_CONFLICTS.append((symbol, direction, price))
                 # 필터 탈락 신호도 결과를 기록 → 필터가 나쁜 거래를 거르는지, 좋은 거래를 막는지 검증 (기록만)
                 if reject_n < REJECT_SHADOW_MAX_PER_RUN:
                     try:
@@ -1567,6 +1594,16 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
                 ai_block = (ai_block or "") + team_history.telegram_block(team_stats)
             except Exception:
                 logging.exception("team grade failed for %s", symbol)
+            # 손실 구간 경고 (2026-12-31 성적표: 롱 390건 -0.133R, C등급 229건 -0.207R).
+            # 표시 전용 위험 축소: 신호·슬롯·기록은 그대로 두고 카드에 경고를 붙인다.
+            risk_flags = []
+            if direction == "LONG":
+                risk_flags.append("롱 과거 성적 음수 구간")
+            if (active[symbol].get("team") or {}).get("grade") == "C":
+                risk_flags.append("C등급 과거 성적 음수 구간")
+            active[symbol]["risk_flags"] = risk_flags
+            if risk_flags:
+                ai_block = (ai_block or "") + "\n⚠️ <b>손실 구간 경고:</b> " + " · ".join(risk_flags) + " — 비중 축소·신중 진입 구간입니다."
 
             exp_block = ""
             exp_result = None
@@ -1596,7 +1633,7 @@ def identify_new_signals(state: Dict[str, Any], raw_tickers: List[Dict[str, Any]
                 logging.exception("signal card failed for %s; using plain card", symbol)
                 signal_pro = None
                 message = (
-                    f"🛡️ <b>신규 시그널 (v{STRATEGY_VERSION}) | 점수 {analysis['score']}/{MAX_SCORE}</b> | {dir_tag(direction)}\n"
+                    f"🛡️ <b>[코인·선물] 신규 시그널 (v{STRATEGY_VERSION}) | 점수 {analysis['score']}/{MAX_SCORE}</b> | {dir_tag(direction)}\n"
                     f"<a href='{chart_link(symbol)}'>[{category}] {symbol}</a>\n\n"
                     f"{exp_block}\n\n"
                     f"진입가 <code>{fmt_price(price)}</code> | 권장 레버리지 <code>{leverage}배</code>\n"
@@ -1624,7 +1661,8 @@ def build_slot_status_message(state: Dict[str, Any], tickers: Dict[str, float],
     symbols = list(active.keys())
     longs = sum(1 for symbol in symbols if active[symbol].get("direction") == "LONG")
     shorts = len(symbols) - longs
-    lines = [f"📊 <b>슬롯 현황 ({len(symbols)} / {MAX_SLOTS}) | 🟢 롱 {longs} / 🔴 숏 {shorts}</b>\n"]
+    kst = (utcnow() + timedelta(hours=9)).strftime("%m-%d %H:%M")
+    lines = [f"📊 <b>[코인] 슬롯 현황 ({len(symbols)} / {MAX_SLOTS}) | 🟢 롱 {longs} / 🔴 숏 {shorts}</b>", f"<i>기준 {kst} KST</i>\n"]
 
     for index in range(MAX_SLOTS):
         icon = NUM_EMOJI[index] if index < len(NUM_EMOJI) else f"{index + 1}."
@@ -1675,7 +1713,7 @@ def maybe_send_daily_report(state: Dict[str, Any], tickers: Dict[str, float],
     try:
         import signal_pro
         scanner = signal_pro.scanner_block(state)
-        report = (f"🌅 <b>일일 리포트</b>\n{signal_pro.period_summary_line()}\n\n{report}"
+        report = (f"🌅 <b>[코인] 일일 리포트</b> <i>{(now + timedelta(hours=9)).strftime('%m-%d')} KST</i>\n{signal_pro.period_summary_line()}\n\n{report}"
                   + (f"\n\n{scanner}" if scanner else ""))
         state["scan_agg"] = {"since": now.isoformat(), "runs": 0, "analyzed": 0,
                              "qualified": 0, "funnel": {}, "btc": {}}
@@ -1716,7 +1754,7 @@ def run_bot() -> None:
             failures > FAIL_ALERT_THRESHOLD and (failures - FAIL_ALERT_THRESHOLD) % 12 == 0
         ):
             send_telegram_message(
-                f"⚠️ <b>봇 오류 경고</b>\nGate.io 시세 조회가 {failures}회 연속 실패했습니다."
+                f"⚠️ <b>[운영·코인] 봇 오류 경고</b>\nGate.io 시세 조회가 {failures}회 연속 실패했습니다."
             )
         sync_stats_from_csv(state)
         save_state(state)
@@ -1743,10 +1781,16 @@ def run_bot() -> None:
     changed_new = identify_new_signals(state, raw_tickers, now, start_time, btc_bias)
 
     stats = sync_stats_from_csv(state)
+    # 슬롯 현황은 포지션 변경(신규·종료·이벤트) 때마다 매번 보낸다 (2026-12-28 강정산 지시로 복원)
     if changed_positions or changed_new:
         send_telegram_message(build_slot_status_message(state, tickers, stats))
     maybe_send_daily_report(state, tickers, now, stats)
     save_state(state)
+    try:   # 알림·진입·상태 저장이 모두 끝난 뒤 기록만 (여기서 멈춰도 신호 상태는 이미 저장됨)
+        if record_btc_only(state, now, int(now.timestamp()), start_time):
+            save_state(state)   # 중복 기록 방지 시각 저장
+    except Exception:
+        logging.exception("btc-only shadow failed")
 
 
 if __name__ == "__main__":

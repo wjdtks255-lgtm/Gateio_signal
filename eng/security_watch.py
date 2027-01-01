@@ -220,11 +220,11 @@ def main() -> int:
         print("CHECK ERROR", e)
     # 감시가 고장 난 것도 알려야 함 (하루 한 번, 한국 시간 오전 9시대 실행에서만)
     if errors and datetime.now(KST).hour == 9 and os.getenv("DRY_RUN") != "1":
-        notify("🛡 보안 감시 일일 점검: 출금 감시가 작동하지 않음\n" + "\n".join(f"• {e}" for e in errors))
+        notify("🛡 [보안] 일일 점검: 출금 감시가 작동하지 않음\n기준 " + datetime.now(KST).strftime("%m-%d %H:%M") + " KST\n" + "\n".join(f"• {e}" for e in errors))
     if not lines:
         print("보안 점검 이상 없음" + (" (출금 점검은 건너뜀: 읽기 키 없음)" if not os.getenv("GATE_API_KEY") else ""))
         return 0
-    text = "🛡 보안 감시 경보\n\n" + "\n\n".join(lines)
+    text = "🛡 [보안] 감시 경보\n기준 " + datetime.now(KST).strftime("%Y-%m-%d %H:%M") + " KST\n\n" + "\n\n".join(lines)
     print(text)
     if os.getenv("DRY_RUN") != "1":
         notify(text)

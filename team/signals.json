@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2026-12-23T13:33:43+09:00",
+ "generated_at": "2027-01-01T08:44:41+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,42 +8,183 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 2,
-  "kr_stock": 8
+  "crypto": 8,
+  "kr_stock": 13
  },
  "signals": [
   {
-   "id": "crypto-POWER_USDT-2026-12-23T02:45:37.347507+00:00",
+   "id": "crypto-VIRTUAL_USDT-2026-12-31T23:40:39.514326+00:00",
    "market": "crypto",
-   "symbol": "POWER_USDT",
-   "name": "POWER",
-   "direction": "long",
-   "grade": "A",
-   "grade_at_entry": "A",
+   "symbol": "VIRTUAL_USDT",
+   "name": "VIRTUAL",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
    "score": 100,
    "similar_cases": {
-    "n": 25,
-    "win_rate": 0.6,
-    "avg_r": 0.276,
+    "n": 28,
+    "win_rate": 0.321,
+    "avg_r": -0.24,
     "basis": "v6"
    },
    "rule_score": 6,
    "rule_score_max": 6,
-   "entry": 0.1552,
-   "stop": 0.1458,
+   "entry": 0.2848,
+   "stop": 0.2902,
    "targets": [
-    0.167,
-    0.1787,
-    0.1944
+    0.2781,
+    0.2714,
+    0.2624
    ],
    "reasons": [
     "[필수] 1H EMA20/50/200 추세 정렬",
     "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (LONG)",
-    "1H ADX 41.6 강한 추세 (+2)",
-    "거래량 급증 2.25배 (+2)",
-    "1H EMA20 기울기 +0.70% (+1)",
-    "15M 캔들 몸통 0.82 (+1)"
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 25.6 강한 추세 (+2)",
+    "거래량 급증 2.89배 (+2)",
+    "1H EMA20 기울기 -1.97% (+1)",
+    "15M 캔들 몸통 0.62 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 76
+   },
+   "dissent": "1시간봉 RSI가 36.8로 과매도권에 인접하여 추격 숏 손실 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 75,
+     "reason": "24시간 동안 이미 -7% 이상 급락하여 숏 추격 진입 리스크가 큽니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "숏 전략의 최근 승률 45.7%와 평균 손실 구조가 부진하여 리스크 대비 수익성이 낮음."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1시간봉 RSI가 36.8로 과매도권에 인접하여 추격 숏 손실 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 59,
+     "reason": "과거 1045건 학습: 이길 확률 59% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-31T23:40:39.514326+00:00"
+  },
+  {
+   "id": "crypto-NBIS_USDT-2026-12-31T21:15:40.005820+00:00",
+   "market": "crypto",
+   "symbol": "NBIS_USDT",
+   "name": "NBIS",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 83,
+   "similar_cases": {
+    "n": 58,
+    "win_rate": 0.431,
+    "avg_r": -0.065,
+    "basis": "v6"
+   },
+   "rule_score": 5,
+   "rule_score_max": 6,
+   "entry": 85.96,
+   "stop": 87.1321,
+   "targets": [
+    84.4949,
+    83.0298,
+    81.0763
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 21.7 (+1)",
+    "거래량 급증 2.70배 (+2)",
+    "1H EMA20 기울기 -1.05% (+1)",
+    "15M 캔들 몸통 0.53 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 2,
+    "valid": 3,
+    "verdict": "SPLIT",
+    "avg_confidence": 70
+   },
+   "dissent": "1H RSI가 32.4로 과매도 구간에 임박하여 숏 추격 진입 시 반등 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 72,
+     "reason": "1H RSI가 과매도권에 가깝고 최근 숏 전략 성과가 부진함"
+    },
+    "Qwen": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1H RSI가 32.4로 과매도 구간에 임박하여 숏 추격 진입 시 반등 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 53,
+     "reason": "과거 1044건 학습: 이길 확률 53% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-31T21:15:40.005820+00:00"
+  },
+  {
+   "id": "crypto-MU_USDT-2026-12-31T20:45:36.660216+00:00",
+   "market": "crypto",
+   "symbol": "MU_USDT",
+   "name": "MU",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 165,
+    "win_rate": 0.448,
+    "avg_r": -0.071,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 681.34,
+   "stop": 687.54,
+   "targets": [
+    673.5901,
+    665.8401,
+    655.5069
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "1H ADX 28.0 강한 추세 (+2)",
+    "1H EMA20 기울기 -0.77% (+1)",
+    "15M 캔들 몸통 0.97 (+1)"
    ],
    "votes": {
     "for": 0,
@@ -52,27 +193,27 @@
     "verdict": "REJECT",
     "avg_confidence": 64
    },
-   "dissent": "최근 롱 포지션의 승률이 낮고 손익비가 불리하여 진입하기에 위험합니다.",
+   "dissent": "1시간 RSI가 32.2로 과매도 근처여서 추가 하락 여력이 부족하다.",
    "members": {
     "Gemini": {
      "decision": "SKIP",
      "confidence": 40,
-     "reason": "동일 방향 전략의 승률이 낮고 수익팩터가 부진하여 진입을 보류합니다."
+     "reason": "1H RSI가 32.2로 과매도 구간에 인접해 있어 숏 진입 리스크가 큽니다."
     },
     "Qwen": {
      "decision": "SKIP",
      "confidence": 85,
-     "reason": "동일 방향 전략의 평균 손익비가 마이너스인 부진한 성과가 확인되어 진입을 보류합니다."
+     "reason": "숏인데 RSI 32 과매도 영역에 거래량 부진, 최근 전략 손실 우위."
     },
     "반론위원": {
      "decision": "SKIP",
      "confidence": 85,
-     "reason": "최근 롱 포지션의 승률이 낮고 손익비가 불리하여 진입하기에 위험합니다."
+     "reason": "1시간 RSI가 32.2로 과매도 근처여서 추가 하락 여력이 부족하다."
     },
     "퀀트": {
      "decision": "SKIP",
-     "confidence": 46,
-     "reason": "과거 846건 학습: 이길 확률 46% (평균 50%)"
+     "confidence": 47,
+     "reason": "과거 1044건 학습: 이길 확률 47% (평균 48%)"
     }
    },
    "status": "active",
@@ -82,68 +223,139 @@
    },
    "source": "bot.py",
    "strategy_version": 6,
-   "created_at": "2026-12-23T02:45:37.347507+00:00"
+   "created_at": "2026-12-31T20:45:36.660216+00:00"
   },
   {
-   "id": "crypto-SNDK_USDT-2026-12-23T02:15:42.957779+00:00",
+   "id": "crypto-POPCAT_USDT-2026-12-31T20:15:44.524842+00:00",
    "market": "crypto",
-   "symbol": "SNDK_USDT",
-   "name": "SNDK",
-   "direction": "short",
+   "symbol": "POPCAT_USDT",
+   "name": "POPCAT",
+   "direction": "long",
    "grade": "C",
    "grade_at_entry": "C",
-   "score": 83,
+   "score": 67,
    "similar_cases": {
-    "n": 40,
-    "win_rate": 0.375,
-    "avg_r": -0.131,
+    "n": 161,
+    "win_rate": 0.398,
+    "avg_r": -0.185,
     "basis": "v6"
    },
-   "rule_score": 5,
+   "rule_score": 4,
    "rule_score_max": 6,
-   "entry": 86.02,
-   "stop": 87.3674,
+   "entry": 0.0266,
+   "stop": 0.0255,
    "targets": [
-    84.3358,
-    82.6516,
-    80.4059
+    0.0279,
+    0.0293,
+    0.0311
    ],
    "reasons": [
     "[필수] 1H EMA20/50/200 추세 정렬",
     "[필수] 15M EMA21 눌림 후 재돌파",
-    "1H ADX 34.1 강한 추세 (+2)",
-    "거래량 증가 1.14배 (+1)",
-    "1H EMA20 기울기 -0.21% (+1)",
-    "15M 캔들 몸통 0.61 (+1)"
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 50.3 강한 추세 (+2)",
+    "1H EMA20 기울기 +0.09% (+1)",
+    "15M 캔들 몸통 1.00 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 4,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 76
+   },
+   "dissent": "과거 동일 방향 승률이 41.8%에 불과하고 PF가 0.78로 기대치가 너무 낮습니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "최근 롱 전략의 승률과 수익팩터(PF)가 저조하여 진입하기에 리스크가 큽니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 95,
+     "reason": "동일 방향 전략의 평균 손실과 낮은 승률로 기대수익이 음수임."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 90,
+     "reason": "과거 동일 방향 승률이 41.8%에 불과하고 PF가 0.78로 기대치가 너무 낮습니다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 34,
+     "reason": "과거 1044건 학습: 이길 확률 34% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-31T20:15:44.524842+00:00"
+  },
+  {
+   "id": "crypto-FARTCOIN_USDT-2026-12-31T19:00:58.620049+00:00",
+   "market": "crypto",
+   "symbol": "FARTCOIN_USDT",
+   "name": "FARTCOIN",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 165,
+    "win_rate": 0.448,
+    "avg_r": -0.071,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.0595,
+   "stop": 0.0615,
+   "targets": [
+    0.057,
+    0.0545,
+    0.0512
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 27.3 강한 추세 (+2)",
+    "1H EMA20 기울기 -3.76% (+1)",
+    "15M 캔들 몸통 0.69 (+1)"
    ],
    "votes": {
     "for": 1,
     "against": 3,
     "valid": 4,
     "verdict": "REJECT",
-    "avg_confidence": 67
+    "avg_confidence": 77
    },
-   "dissent": "이미 6퍼센트 이상 하락하여 추격 매도 위험이 크고 비트코인도 상승세입니다.",
+   "dissent": "1시간 RSI가 30.9로 과매도 구간이라 추가 하락 여력이 제한적이다.",
    "members": {
     "Gemini": {
      "decision": "SKIP",
-     "confidence": 40,
-     "reason": "BTC의 1시간 롱 방향성과 숏 진입이 충돌하며 최근 숏 전략 승률이 낮습니다."
+     "confidence": 85,
+     "reason": "RSI가 과매도권에 인접해 있고 과거 쇼트 전략의 승률과 PF가 저조하여 진입을 배제합니다."
     },
     "Qwen": {
      "decision": "SKIP",
      "confidence": 85,
-     "reason": "BTC 롱 바이어스 충돌 및 24시간 급락 추격 리스크로 진입 부적절"
+     "reason": "숏 전략 수익률 부진과 거래량 부재로 리스크 대비 기대수익이 낮음."
     },
     "반론위원": {
      "decision": "SKIP",
      "confidence": 85,
-     "reason": "이미 6퍼센트 이상 하락하여 추격 매도 위험이 크고 비트코인도 상승세입니다."
+     "reason": "1시간 RSI가 30.9로 과매도 구간이라 추가 하락 여력이 제한적이다."
     },
     "퀀트": {
      "decision": "ENTER",
-     "confidence": 58,
-     "reason": "과거 846건 학습: 이길 확률 58% (평균 50%)"
+     "confidence": 54,
+     "reason": "과거 1041건 학습: 이길 확률 54% (평균 48%)"
     }
    },
    "status": "active",
@@ -153,7 +365,604 @@
    },
    "source": "bot.py",
    "strategy_version": 6,
-   "created_at": "2026-12-23T02:15:42.957779+00:00"
+   "created_at": "2026-12-31T19:00:58.620049+00:00"
+  },
+  {
+   "id": "crypto-SHIB_USDT-2026-12-31T19:00:58.620049+00:00",
+   "market": "crypto",
+   "symbol": "SHIB_USDT",
+   "name": "SHIB",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 165,
+    "win_rate": 0.448,
+    "avg_r": -0.071,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 0.0,
+   "stop": 0.0,
+   "targets": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 27.7 강한 추세 (+2)",
+    "1H EMA20 기울기 -1.28% (+1)",
+    "15M 캔들 몸통 0.87 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 64
+   },
+   "dissent": "과거 동방향 숏 전략의 승률이 45.6%로 낮고 프로핏팩터가 1 미만이라 손실 위험이 큽니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 35,
+     "reason": "과거 동방향 전략 성과가 부진하고 거래량 증가세가 부족합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략 수익률 부진과 거래량 부재로 리스크 대비 기대수익이 낮음."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "과거 동방향 숏 전략의 승률이 45.6%로 낮고 프로핏팩터가 1 미만이라 손실 위험이 큽니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 52,
+     "reason": "과거 1041건 학습: 이길 확률 52% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-31T19:00:58.620049+00:00"
+  },
+  {
+   "id": "crypto-BASED_USDT-2026-12-31T16:10:41.901343+00:00",
+   "market": "crypto",
+   "symbol": "BASED_USDT",
+   "name": "BASED",
+   "direction": "short",
+   "grade": "B",
+   "grade_at_entry": "B",
+   "score": 33,
+   "similar_cases": {
+    "n": 34,
+    "win_rate": 0.529,
+    "avg_r": 0.056,
+    "basis": "v5~v6"
+   },
+   "rule_score": 2,
+   "rule_score_max": 6,
+   "entry": 0.0559,
+   "stop": 0.0575,
+   "targets": [
+    0.054,
+    0.0521,
+    0.0495
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 22.9 (+1)",
+    "1H EMA20 기울기 -1.02% (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 76
+   },
+   "dissent": "이미 24시간 동안 9.6퍼센트 하락하여 추가 하락 여력이 부족합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "거래량 부족 및 낮은 ADX 속 숏 전략의 부진한 수익성(PF 0.95)"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "ADX 22.9로 추세 약하고 거래량 미증가, 최근 숏 전략 수익률 부진."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 24시간 동안 9.6퍼센트 하락하여 추가 하락 여력이 부족합니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 48,
+     "reason": "과거 1041건 학습: 이길 확률 48% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-31T16:10:41.901343+00:00"
+  },
+  {
+   "id": "crypto-XCU_USDT-2026-12-31T15:30:46.370122+00:00",
+   "market": "crypto",
+   "symbol": "XCU_USDT",
+   "name": "XCU",
+   "direction": "long",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 67,
+   "similar_cases": {
+    "n": 161,
+    "win_rate": 0.398,
+    "avg_r": -0.185,
+    "basis": "v6"
+   },
+   "rule_score": 4,
+   "rule_score_max": 6,
+   "entry": 6.077,
+   "stop": 5.9642,
+   "targets": [
+    6.218,
+    6.359,
+    6.547
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (LONG)",
+    "1H ADX 38.2 강한 추세 (+2)",
+    "1H EMA20 기울기 +0.72% (+1)",
+    "15M 캔들 몸통 0.63 (+1)"
+   ],
+   "votes": {
+    "for": 0,
+    "against": 3,
+    "valid": 3,
+    "verdict": "REJECT",
+    "avg_confidence": 70
+   },
+   "dissent": "승률 41.8%와 수익팩터 0.78로 과거 동방향 성과가 너무 부진하다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략 승률과 PF가 낮아 진입 기대치가 음수이므로 스킵합니다."
+    },
+    "Qwen": {
+     "decision": null,
+     "confidence": null,
+     "reason": null
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "승률 41.8%와 수익팩터 0.78로 과거 동방향 성과가 너무 부진하다."
+    },
+    "퀀트": {
+     "decision": "SKIP",
+     "confidence": 41,
+     "reason": "과거 1041건 학습: 이길 확률 41% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2026-12-31T15:30:46.370122+00:00"
+  },
+  {
+   "id": "kr_stock-178320-2026-12-30",
+   "market": "kr_stock",
+   "symbol": "178320",
+   "name": "서진시스템",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": "A",
+   "score": null,
+   "grade_basis": "backtest",
+   "similar_cases": {
+    "n": 281,
+    "win": 52.3,
+    "avg": 0.85,
+    "basis": "상승률·거래량 배수·고가 근처 여부가 같은 경우 · 같은 시장",
+    "result": "PASS"
+   },
+   "type": "close",
+   "entry": [
+    37350,
+    38100
+   ],
+   "stop": 36600,
+   "targets": [
+    38850,
+    39950
+   ],
+   "reasons": [
+    "반도체 장비·ESS·연료전지 수주",
+    "거래량 평균 4.2배",
+    "고가 근처 마감"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 38000,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1507_closing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-30T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-035900-2026-12-30",
+   "market": "kr_stock",
+   "symbol": "035900",
+   "name": "JYP Ent.",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": "B",
+   "score": null,
+   "grade_basis": "backtest",
+   "similar_cases": {
+    "n": 310,
+    "win": 41.9,
+    "avg": 0.44,
+    "basis": "상승률·거래량 배수·고가 근처 여부가 같은 경우 · 같은 시장",
+    "result": "PASS"
+   },
+   "type": "close",
+   "entry": [
+    52600,
+    53600
+   ],
+   "stop": 51500,
+   "targets": [
+    54700,
+    56300
+   ],
+   "reasons": [
+    "한중 문화교류 확대 기대 엔터 업종 강세",
+    "거래량 평균 3.4배",
+    "고가 근처 마감"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 52800,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1507_closing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-30T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-0126Z0-2026-12-30",
+   "market": "kr_stock",
+   "symbol": "0126Z0",
+   "name": "삼성에피스홀딩스",
+   "exchange": "KOSPI",
+   "direction": "long",
+   "grade": "B",
+   "score": null,
+   "grade_basis": "backtest",
+   "similar_cases": {
+    "n": 263,
+    "win": 41.8,
+    "avg": 0.21,
+    "basis": "상승률·거래량 배수·고가 근처 여부가 같은 경우 · 같은 시장",
+    "result": "PASS"
+   },
+   "type": "close",
+   "entry": [
+    485000,
+    494500
+   ],
+   "stop": 475000,
+   "targets": [
+    504000,
+    519000
+   ],
+   "reasons": [
+    "미국 바이오시밀러 규제 완화",
+    "거래량 평균 3.1배",
+    "고가 근처 마감"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 490000,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1507_closing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-30T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-263860-2026-12-30",
+   "market": "kr_stock",
+   "symbol": "263860",
+   "name": "지니언스",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "단기",
+    "n": 14,
+    "win_rate": 0.214,
+    "avg_pct": -3.09,
+    "avg_excess_pct": -3.09,
+    "excess_n": 14,
+    "gross_win_pct": 15.823,
+    "gross_loss_pct": 59.057,
+    "profit_factor": 0.268
+   },
+   "type": "swing",
+   "entry": [
+    89500,
+    91300
+   ],
+   "stop": 75300,
+   "targets": [
+    120800,
+    135900
+   ],
+   "reasons": [
+    "전고점 77,700원 16.4% 돌파",
+    "거래대금 평소 2.5배",
+    "보안주 강세"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 94300,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1508_swing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-30T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-086520-2026-12-30",
+   "market": "kr_stock",
+   "symbol": "086520",
+   "name": "에코프로",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "단기",
+    "n": 14,
+    "win_rate": 0.214,
+    "avg_pct": -3.09,
+    "avg_excess_pct": -3.09,
+    "excess_n": 14,
+    "gross_win_pct": 15.823,
+    "gross_loss_pct": 59.057,
+    "profit_factor": 0.268
+   },
+   "type": "swing",
+   "entry": [
+    78000,
+    79500
+   ],
+   "stop": 72300,
+   "targets": [
+    91800,
+    98300
+   ],
+   "reasons": [
+    "전고점 74,600원 5.6% 돌파",
+    "거래대금 평소 2.5배",
+    "중국 배터리 공급과잉 완화 기대"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 78700,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/5f3666c8001990836494eda7eea7f651e2cfe20d/kr_stock/reports/2026-12-30/1508_swing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-30T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-009830-2026-12-29",
+   "market": "kr_stock",
+   "symbol": "009830",
+   "name": "한화솔루션",
+   "exchange": "KOSPI",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "단기",
+    "n": 14,
+    "win_rate": 0.214,
+    "avg_pct": -3.09,
+    "avg_excess_pct": -3.09,
+    "excess_n": 14,
+    "gross_win_pct": 15.823,
+    "gross_loss_pct": 59.057,
+    "profit_factor": 0.268
+   },
+   "type": "swing",
+   "entry": [
+    26700,
+    27250
+   ],
+   "stop": 24600,
+   "targets": [
+    31650,
+    34000
+   ],
+   "reasons": [
+    "전고점 25,400원을 6.1% 위로 돌파",
+    "거래대금 평소의 6.7배",
+    "정부 변전소 확대·중국 태양광 감산 기대"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 27200,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-29T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-060720-2026-12-29",
+   "market": "kr_stock",
+   "symbol": "060720",
+   "name": "KH바텍",
+   "exchange": "KOSDAQ",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "단기",
+    "n": 14,
+    "win_rate": 0.214,
+    "avg_pct": -3.09,
+    "avg_excess_pct": -3.09,
+    "excess_n": 14,
+    "gross_win_pct": 15.823,
+    "gross_loss_pct": 59.057,
+    "profit_factor": 0.268
+   },
+   "type": "swing",
+   "entry": [
+    20500,
+    20950
+   ],
+   "stop": 18220,
+   "targets": [
+    25700,
+    28150
+   ],
+   "reasons": [
+    "전고점 18,790원을 10.2% 위로 돌파",
+    "거래대금 평소의 5.7배",
+    "CES 2027 기대감"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 21150,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-29T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-010060-2026-12-29",
+   "market": "kr_stock",
+   "symbol": "010060",
+   "name": "OCI홀딩스",
+   "exchange": "KOSPI",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "단기",
+    "n": 14,
+    "win_rate": 0.214,
+    "avg_pct": -3.09,
+    "avg_excess_pct": -3.09,
+    "excess_n": 14,
+    "gross_win_pct": 15.823,
+    "gross_loss_pct": 59.057,
+    "profit_factor": 0.268
+   },
+   "type": "swing",
+   "entry": [
+    231500,
+    236000
+   ],
+   "stop": 194900,
+   "targets": [
+    309500,
+    347500
+   ],
+   "reasons": [
+    "전고점 201,000원을 15.9% 위로 돌파",
+    "거래대금 평소의 4.0배",
+    "태양광 정책 기대감"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 234000,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c9aa272bc5f1d7695164ae5b415d65d0a4107158/kr_stock/reports/2026-12-29/1508_swing.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-29T15:07:00+09:00"
+  },
+  {
+   "id": "kr_stock-036460-2026-12-28",
+   "market": "kr_stock",
+   "symbol": "036460",
+   "name": "한국가스공사",
+   "exchange": "KOSPI",
+   "direction": "long",
+   "grade": null,
+   "score": null,
+   "grade_basis": "live_record",
+   "similar_cases": {
+    "label": "중장기",
+    "n": 1,
+    "win_rate": 0.0,
+    "avg_pct": -10.2,
+    "avg_excess_pct": -12.14,
+    "excess_n": 1,
+    "gross_win_pct": 0,
+    "gross_loss_pct": 10.204,
+    "profit_factor": 0.0
+   },
+   "type": "long",
+   "entry": [
+    36450,
+    37950
+   ],
+   "stop": 33450,
+   "targets": [
+    44700,
+    48450
+   ],
+   "reasons": [
+    "3분기 영업이익 5,878억원(1년 전보다 51% 증가), 2분기도 67% 증가",
+    "매출 7조 5,059억원으로 1년 전보다 18% 증가",
+    "PER 약 4.6배·PBR 약 0.3배(실적 개선 종목 PER 중앙값 약 12.6배)",
+    "현대차증권 목표주가 49,000원으로 상향(11/27)"
+   ],
+   "votes": null,
+   "dissent": null,
+   "status": "active",
+   "last_price": 36150,
+   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/bd628dd4cc54b7021c09b33922c05f9c95ee3d46/kr_stock/reports/2026-12-28/0823_long.md",
+   "source": "kr_stock/signals.json",
+   "created_at": "2026-12-28T08:23:00+09:00"
   },
   {
    "id": "kr_stock-083650-2026-12-22",
@@ -167,13 +976,14 @@
    "grade_basis": "live_record",
    "similar_cases": {
     "label": "단기",
-    "n": 10,
-    "win_rate": 0.2,
-    "avg_pct": -2.63,
-    "avg_excess_pct": -2.16,
-    "gross_win_pct": 14.441,
-    "gross_loss_pct": 40.733,
-    "profit_factor": 0.355
+    "n": 14,
+    "win_rate": 0.214,
+    "avg_pct": -3.09,
+    "avg_excess_pct": -3.09,
+    "excess_n": 14,
+    "gross_win_pct": 15.823,
+    "gross_loss_pct": 59.057,
+    "profit_factor": 0.268
    },
    "type": "swing",
    "entry": [
@@ -193,49 +1003,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 47350,
-   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/dc53af2f532b88f2b124bd471f5943d7e4b98541/kr_stock/reports/2026-12-22/1508_swing.md",
-   "source": "kr_stock/signals.json",
-   "created_at": "2026-12-22T15:07:00+09:00"
-  },
-  {
-   "id": "kr_stock-129920-2026-12-22",
-   "market": "kr_stock",
-   "symbol": "129920",
-   "name": "대성하이텍",
-   "exchange": "KOSDAQ",
-   "direction": "long",
-   "grade": null,
-   "score": null,
-   "grade_basis": "live_record",
-   "similar_cases": {
-    "label": "단기",
-    "n": 10,
-    "win_rate": 0.2,
-    "avg_pct": -2.63,
-    "avg_excess_pct": -2.16,
-    "gross_win_pct": 14.441,
-    "gross_loss_pct": 40.733,
-    "profit_factor": 0.355
-   },
-   "type": "swing",
-   "entry": [
-    13120,
-    13390
-   ],
-   "stop": 12570,
-   "targets": [
-    14640,
-    15330
-   ],
-   "reasons": [
-    "저점 상승 중 전고점 12,960원 종가 돌파",
-    "거래대금 평소 수준"
-   ],
-   "votes": null,
-   "dissent": null,
-   "status": "active",
-   "last_price": 13320,
+   "last_price": 46900,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/dc53af2f532b88f2b124bd471f5943d7e4b98541/kr_stock/reports/2026-12-22/1508_swing.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-22T15:07:00+09:00"
@@ -252,13 +1020,14 @@
    "grade_basis": "live_record",
    "similar_cases": {
     "label": "단기",
-    "n": 10,
-    "win_rate": 0.2,
-    "avg_pct": -2.63,
-    "avg_excess_pct": -2.16,
-    "gross_win_pct": 14.441,
-    "gross_loss_pct": 40.733,
-    "profit_factor": 0.355
+    "n": 14,
+    "win_rate": 0.214,
+    "avg_pct": -3.09,
+    "avg_excess_pct": -3.09,
+    "excess_n": 14,
+    "gross_win_pct": 15.823,
+    "gross_loss_pct": 59.057,
+    "profit_factor": 0.268
    },
    "type": "swing",
    "entry": [
@@ -278,7 +1047,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 446500,
+   "last_price": 464000,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/c6770f3e557675b263fa3092b6d7c4619a380413/kr_stock/reports/2026-12-21/0849_signal.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:47:00+09:00"
@@ -295,13 +1064,14 @@
    "grade_basis": "live_record",
    "similar_cases": {
     "label": "중장기",
-    "n": 0,
-    "win_rate": null,
-    "avg_pct": null,
-    "avg_excess_pct": null,
+    "n": 1,
+    "win_rate": 0.0,
+    "avg_pct": -10.2,
+    "avg_excess_pct": -12.14,
+    "excess_n": 1,
     "gross_win_pct": 0,
-    "gross_loss_pct": 0,
-    "profit_factor": null
+    "gross_loss_pct": 10.204,
+    "profit_factor": 0.0
    },
    "type": "long",
    "entry": [
@@ -322,7 +1092,7 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 65800,
+   "last_price": 65300,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
@@ -339,13 +1109,14 @@
    "grade_basis": "live_record",
    "similar_cases": {
     "label": "중장기",
-    "n": 0,
-    "win_rate": null,
-    "avg_pct": null,
-    "avg_excess_pct": null,
+    "n": 1,
+    "win_rate": 0.0,
+    "avg_pct": -10.2,
+    "avg_excess_pct": -12.14,
+    "excess_n": 1,
     "gross_win_pct": 0,
-    "gross_loss_pct": 0,
-    "profit_factor": null
+    "gross_loss_pct": 10.204,
+    "profit_factor": 0.0
    },
    "type": "long",
    "entry": [
@@ -366,139 +1137,10 @@
    "votes": null,
    "dissent": null,
    "status": "active",
-   "last_price": 26750,
+   "last_price": 27500,
    "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/975cca879e77e55b7e0ea1f787e97e3e0faf5f0e/kr_stock/reports/2026-12-21/0823_long.md",
    "source": "kr_stock/signals.json",
    "created_at": "2026-12-21T08:23:00+09:00"
-  },
-  {
-   "id": "kr_stock-009150-2026-12-17",
-   "market": "kr_stock",
-   "symbol": "009150",
-   "name": "삼성전기",
-   "exchange": "KOSPI",
-   "direction": "long",
-   "grade": null,
-   "score": null,
-   "grade_basis": "live_record",
-   "similar_cases": {
-    "label": "단기",
-    "n": 10,
-    "win_rate": 0.2,
-    "avg_pct": -2.63,
-    "avg_excess_pct": -2.16,
-    "gross_win_pct": 14.441,
-    "gross_loss_pct": 40.733,
-    "profit_factor": 0.355
-   },
-   "type": "swing",
-   "entry": [
-    945000,
-    970000
-   ],
-   "stop": 905000,
-   "targets": [
-    1063000,
-    1115000
-   ],
-   "reasons": [
-    "미국 반도체지수 6% 급등과 애플·마이크론 메모리 계약으로 반도체 부품 수요 기대 확대",
-    "전일 4.07% 상승 마감, 기관 순매수 코스피 상위 2위",
-    "맥쿼리 목표주가 240만원(현재가 대비 큰 상승 여력), 장전 시간외 거래 99만원대"
-   ],
-   "votes": null,
-   "dissent": null,
-   "status": "active",
-   "last_price": 923000,
-   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/8003d75df9ab35874bab3d13f3c33aa0de09c089/kr_stock/reports/2026-12-17/0851_signal.md",
-   "source": "kr_stock/signals.json",
-   "created_at": "2026-12-17T08:47:00+09:00"
-  },
-  {
-   "id": "kr_stock-034730-2026-12-14",
-   "market": "kr_stock",
-   "symbol": "034730",
-   "name": "SK",
-   "exchange": "KOSPI",
-   "direction": "long",
-   "grade": null,
-   "score": null,
-   "grade_basis": "live_record",
-   "similar_cases": {
-    "label": "중장기",
-    "n": 0,
-    "win_rate": null,
-    "avg_pct": null,
-    "avg_excess_pct": null,
-    "gross_win_pct": 0,
-    "gross_loss_pct": 0,
-    "profit_factor": null
-   },
-   "type": "long",
-   "entry": [
-    555000,
-    578000
-   ],
-   "stop": 510000,
-   "targets": [
-    680000,
-    735000
-   ],
-   "reasons": [
-    "2·3분기 연속 영업이익·매출 성장(3분기 영업이익 5.03조, 1년 전 0.71조)",
-    "흥국증권 목표주가 79만원으로 상향(12/11)",
-    "최근 4개 분기 PER 약 3배대, 120일 평균선 위"
-   ],
-   "votes": null,
-   "dissent": null,
-   "status": "active",
-   "last_price": 533000,
-   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/8bc5f8a929a6dc2a053a67ee3193ac1db4083ce9/kr_stock/reports/2026-12-14/0823_long.md",
-   "source": "kr_stock/signals.json",
-   "created_at": "2026-12-14T08:23:00+09:00"
-  },
-  {
-   "id": "kr_stock-277810-2026-12-10",
-   "market": "kr_stock",
-   "symbol": "277810",
-   "name": "레인보우로보틱스",
-   "exchange": "KOSDAQ",
-   "direction": "long",
-   "grade": null,
-   "score": null,
-   "grade_basis": "live_record",
-   "similar_cases": {
-    "label": "단기",
-    "n": 10,
-    "win_rate": 0.2,
-    "avg_pct": -2.63,
-    "avg_excess_pct": -2.16,
-    "gross_win_pct": 14.441,
-    "gross_loss_pct": 40.733,
-    "profit_factor": 0.355
-   },
-   "type": "swing",
-   "entry": [
-    523000,
-    532000
-   ],
-   "stop": 497000,
-   "targets": [
-    589000,
-    619000
-   ],
-   "reasons": [
-    "로봇주 강세 속 전날 상승, 기관 약 86억원 순매수",
-    "iM증권 목표주가 65만→68만원 상향(현재가 대비 약 29% 위)",
-    "삼성전자향 매출 분기 최대, CES 2027 앞둔 로봇 업종 강세"
-   ],
-   "votes": null,
-   "dissent": null,
-   "status": "active",
-   "last_price": 523000,
-   "report_url": "https://github.com/wjdtks255-lgtm/Gateio_signal/blob/86ff0072d94581ee95855580e273435af94bacb9/kr_stock/reports/2026-12-10/0848_signal.md",
-   "source": "kr_stock/signals.json",
-   "created_at": "2026-12-10T08:47:00+09:00"
   }
  ]
 }
