@@ -53,15 +53,21 @@ def download(day):
             return
         for x in out:
             rows.append([x["ISU_CD"], m, x["TDD_CLSPRC"], x["TDD_OPNPRC"], x["TDD_HGPRC"], x["TDD_LWPRC"], x["ACC_TRDVOL"], x["ACC_TRDVAL"], x["FLUC_RT"]])
+    if not rows:  # 휴장일이거나 아직 집계 전: 빈 파일을 만들지 않는다
+        return
     json.dump(rows, open(p, "w"), separators=(",", ":"))
 
 
 def main():
     os.makedirs(CACHE, exist_ok=True)
     today = datetime.date.today()
+    try:  # KRX 휴장일(kr_stock/holidays.json)은 받지 않는다
+        hol = set(json.load(open(os.path.join(HERE, "..", "holidays.json")))["holidays"])
+    except Exception:
+        hol = set()
     days, d = [], START
     while d <= today:
-        if d.weekday() < 5:
+        if d.weekday() < 5 and d.isoformat() not in hol:
             days.append(d.strftime("%Y%m%d"))
         d += datetime.timedelta(days=1)
     if "--no-download" not in sys.argv:
