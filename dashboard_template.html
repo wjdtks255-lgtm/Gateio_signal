@@ -209,6 +209,15 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 32px}
 .kpis .k .t .q{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--chip);color:var(--faint);font-size:10px;margin-left:3px;cursor:pointer;vertical-align:1px}
 #tip{position:fixed;z-index:60;max-width:260px;background:var(--text);color:var(--surface);font-size:12px;line-height:1.5;padding:8px 10px;border-radius:10px;box-shadow:var(--shadow);pointer-events:none}
 .warnbox{background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn);font-size:12px;border-radius:12px;padding:9px 12px}
+.concl{border-color:var(--accent)}
+main>.card,main>.warnbox{margin-bottom:12px}
+.concl .lead{font-size:15px;font-weight:700;line-height:1.45;margin-bottom:10px}
+.concl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.concl-grid .c{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-width:0}
+.concl-grid .t{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concl-grid .v{font-size:20px;font-weight:800;margin-top:2px;white-space:nowrap}
+.concl-grid .s{font-size:11.5px;color:var(--muted);line-height:1.45}
+@media (max-width:640px){.concl-grid{grid-template-columns:1fr}.concl-grid .v{font-size:18px}}
 .mon{width:100%;border-collapse:collapse;font-size:13px}.mon td,.mon th{padding:8px 4px;border-top:1px solid var(--border);text-align:right;white-space:nowrap}
 .mon th{color:var(--muted);font-weight:500;font-size:12px;border-top:0}.mon td:first-child,.mon th:first-child{text-align:left}
 .qbox{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:8px}
@@ -511,8 +520,9 @@ body:has(.view.on) .seg button.on{background:var(--accentbg);color:var(--accent)
     <div class="seg" id="period"><button data-v="1">24시간</button><button data-v="7">7일</button><button data-v="30" class="on">30일</button><button data-v="0">전체</button></div>
     <span class="muted" style="font-size:12px" id="updated"></span>
   </div>
+  <div class="card concl" id="conclusionCard" hidden><h2>현황 결론 <span class="sub" id="conclusionSub"></span></h2><div id="conclusionBody"></div></div>
   <div class="warnbox" id="approveWarn" hidden></div>
-  <div class="card" id="shadowCard" hidden><h2>섀도 판정까지 <span class="sub" id="shadowSub"></span></h2><div id="shadowBody"></div><div class="note">기록 전용 섀도 · 종료 100건부터 확정 판정, 그 전에는 진행률과 임시 판정(기존 성적표·섀도 변형 합산)을 보여줘요.</div></div>
+  <div class="card" id="shadowCard" hidden><h2>섀도 판정까지 <span class="sub" id="shadowSub"></span></h2><div id="shadowBody"></div><div class="note">기록 전용 섀도 · 판정 진행률은 기준 청산(base) 종료 건수 기준이에요. hold40·stop15는 같은 신호의 청산 변형이라 합산하면 표본이 중복돼, 전 변형 합계는 참고로만 따로 보여줘요. 종료 100건부터 확정 판정해요.</div></div>
 
   <!-- 자동매매 -->
   <section class="view on" id="v-auto">
@@ -1579,12 +1589,42 @@ function renderLab() {
     return `<tr><td>${why(x)}</td><td class="num">${t.n}</td><td class="num ${cls(t.sum)}">${fR(t.sum, 1)}</td><td class="num ${cls(t.avg)}">${fR(t.avg)}</td></tr>`; }).join("");
 }
 
+
+// ── 현황 결론 카드 (표시만 · 운영 규칙 변경 없음) ──
+function renderConclusion() {
+  if (!DATA || !DATA.signal) return;
+  const rows = DATA.signal.filter(r => r.v === DATA.version);
+  if (!rows.length) return;
+  const all = summary(rows.map(r => r.r));
+  const pass = summary(rows.filter(r => r.a === 1).map(r => r.r));
+  const fail = summary(rows.filter(r => r.a === 0).map(r => r.r));
+  const unk = rows.length - pass.n - fail.n;
+  const long = summary(rows.filter(r => r.d === "L").map(r => r.r));
+  const short = summary(rows.filter(r => r.d === "S").map(r => r.r));
+  const first = rows[0].t, last = rows[rows.length - 1].t;
+  const ov = window.__scoreOverall;
+  const lead = all.avg < 0 && pass.avg > 0
+    ? `v${DATA.version} 전체는 음수예요. 자동봇 기준으로 걸러낸 것만 간신히 양수라, 전체를 그대로 받으면 안 돼요.`
+    : all.avg < 0 ? `v${DATA.version} 전체가 음수예요. 걸러낸 구간도 아직 양수로 확인되지 않았어요.`
+    : `v${DATA.version} 전체는 양수예요. 다만 통과·미달 차이를 함께 봐야 해요.`;
+  const cell = (t, x) => `<div class="c"><div class="t">${t}</div><div class="v num ${cls(x.sum)}">${fR(x.sum, 1)}</div><div class="s">종료 ${x.n}건 · 평균 ${fR(x.avg)} · 승률 ${x.n ? Math.round(x.win * 100) : 0}% · PF ${pf(x.pf)}</div></div>`;
+  $("conclusionSub").textContent = `v${DATA.version} · ${kDay(first)} ~ ${kDay(last)}`;
+  $("conclusionBody").innerHTML = `<div class="lead">${lead}</div>
+    <div class="concl-grid">${cell(`v${DATA.version} 전체 시그널`, all)}${cell("자동봇 기준 통과", pass)}${cell("자동봇 기준 미달", fail)}</div>
+    ${long.avg < 0 ? `<div class="warnbox" style="margin-top:10px">⚠️ 롱 손실 구간: 롱 ${long.n}건 합계 ${fR(long.sum, 1)} · 평균 ${fR(long.avg)} (숏 ${short.n}건 ${fR(short.sum, 1)} · 평균 ${fR(short.avg)}). 롱 제한·차단은 검증과 승인 전에는 적용하지 않아요.</div>` : ""}
+    <div class="note">표본·기간 고정: 현재 버전 v${DATA.version} 종료 ${all.n}건 (${kDay(first)} ~ ${kDay(last)}), 기간 선택과 무관해요${unk ? ` · 자동봇 기준 확인 불가 ${unk}건은 통과·미달에서 제외` : ""}.<br>
+    전체 누적(전 버전·성적표)은 다른 범위예요: ${ov && ov.n ? `종료 ${ov.n}건 · 평균 ${fR(ov.avg_r)} · PF ${ov.profit_factor ?? "–"}` : "성적표 불러오는 중"} — v${DATA.version} 성적과 섞어 보지 마세요.<br>
+    비용 기준: 수수료 차감 후, 슬리피지·펀딩비 미차감이라 순기대수익이 아니에요. 통과 평균이 작게 양수여도 실제 비용을 빼면 본전 아래일 수 있어요.</div>`;
+  $("conclusionCard").hidden = false;
+}
+
 // ── 전체 렌더 ──
 function render() {
   const _m = Math.max(0, Math.round((Date.now() - new Date(DATA.generated).getTime()) / 60000));
   $("updated").textContent = "데이터 기준 " + kTime(DATA.generated) + " · " + (_m < 1 ? "방금" : _m + "분 전");
   $("updated").style.color = _m > 10 ? "var(--warn)" : "";
   $("updated").style.fontWeight = _m > 10 ? "700" : "";
+  renderConclusion();
   if (tab === "auto") renderAuto(); else if (tab === "signal") renderSignal(); else renderLab();
   setLive();
 }
@@ -1647,43 +1687,74 @@ async function pollData(force) {
 
 // ── 성적표·섀도 진행률 (표시만) ──
 const SHADOW_NAMES = {vwap_breakout:"코인 VWAP 돌파 확인", rsi50:"코인 RSI 50선·과매도", macd_rsi:"주식 MACD×RSI", prev_high_breakout:"주식 전고점 돌파", prev_high_retest:"주식 돌파 재시험", stock_rsi_oversold:"주식 RSI 과매도", stock_rsi_oversold_regime:"주식 RSI 과매도(국면)", stock_base_pullback:"주식 기준봉 눌림", stock_slow_macd:"주식 느린 MACD", stock_obv_new_high:"주식 OBV 신고치"};
+function judgeStage(n, avg, generatedAt, open) {
+  const stale = generatedAt && (Date.now() - new Date(generatedAt).getTime() > 72 * 3600000);
+  if (n >= 100) return '<span class="pill pos">확정 판정 가능</span>';
+  if (stale) return '<span class="pill neg">정체</span>';
+  if (n >= 80) return '<span class="pill warn">판정 임박</span>';
+  if (n > 0) return `<span class="pill ${avg >= 0 ? "pos" : "neg"}">임시 방향 ${avg >= 0 ? "양수" : "음수"}</span>`;
+  return `<span class="pill warn">수집 중${open ? "" : " · 신호 대기"}</span>`;
+}
+function virtualBlockHtml() {
+  const v = window.__virtualBlock;
+  if (!v) return "";
+  const b = v.would_block || {}, ps = v.would_pass || {}, un = v.unknown || {};
+  const target = v.target_blocked_n || 100, bn = b.n || 0, left = Math.max(0, target - bn);
+  const bd = v.block_breakdown || {}, cmp = v.comparison || {};
+  const diff = cmp.pass_minus_block_avg_r;
+  const stageAvg = diff != null ? diff : (b.avg_r != null ? -b.avg_r : 0);
+  return `<div class="exp"><div class="h">C등급·저거래량 차단 가상 섀도<span class="sp"></span>${judgeStage(bn, stageAvg, window.__scoreGenerated, 1)}</div>
+    <div class="bar"><i style="width:${Math.min(100, bn / target * 100)}%"></i></div>
+    <div class="m"><span>진행률 <b>${bn}/${target}</b> (${Math.round(bn / target * 100)}%) · 남은 표본 <b>${left}건</b> · 시작 ${esc(String(v.started_at || "").slice(0, 16).replace("T", " "))} 이후 새 표본만</span>
+    <span>차단 대상 ${bn}건${b.avg_r != null ? ` 평균 ${fR(b.avg_r)}` : ""} (C만 ${(bd.block_c_only || {}).n || 0} · 저거래량만 ${(bd.block_volume_only || {}).n || 0} · 둘 다 ${(bd.block_both || {}).n || 0}) · 통과분 ${ps.n || 0}건${ps.avg_r != null ? ` 평균 ${fR(ps.avg_r)}` : ""} · 확인 불가 ${un.n || 0}건</span>
+    ${diff != null ? `<span>통과 − 차단 평균 차이 ${fR(diff)}${cmp.pass_minus_block_ci95_r ? ` (95% 신뢰구간 ${fR(cmp.pass_minus_block_ci95_r[0])}~${fR(cmp.pass_minus_block_ci95_r[1])})` : ""}</span>` : ""}
+    <span>판정되면 결정할 것: C등급·저거래량 신호를 실제로 차단하는 승인 후보로 올릴지. 실제 차단은 아직 하지 않아요.</span></div></div>`;
+}
+function renderShadowCard() {
+  const d = window.__shadowData;
+  const ov = window.__scoreOverall, vd = window.__scoreVerdict || {};
+  const summaryHtml = ov && ov.n ? `<div class="exp"><div class="h">기존 성적표로 본 임시 판정 (전체 누적·전 버전)<span class="sp"></span><span class="pill ${ov.avg_r >= 0 ? "pos" : "neg"}">임시 방향 ${ov.avg_r >= 0 ? "양수" : "음수"}</span></div><div class="m"><span>코인 전체 종료 <b>${ov.n}건</b> · 평균 ${fR(ov.avg_r)} · PF ${ov.profit_factor ?? "–"}${vd.APPROVE ? ` · AI 승인 ${vd.APPROVE.n}건 ${fR(vd.APPROVE.avg_r)}` : ""}${vd.REJECT ? ` · 거절 ${vd.REJECT.n}건 ${fR(vd.REJECT.avg_r)}` : ""} — 현재 버전 성적과 범위가 달라요</span></div></div>` : "";
+  const vb = virtualBlockHtml();
+  if (!d) {
+    if (summaryHtml || vb) { $("shadowSub").textContent = "성적표 기준"; $("shadowBody").innerHTML = summaryHtml + vb; $("shadowCard").hidden = false; }
+    return;
+  }
+  const rows = Object.entries(d.by_strategy_variant || {});
+  const agg = {};
+  for (const [k, v] of rows) {
+    const p = k.split("|"), strat = p[p.length - 2], variant = p[p.length - 1], cohort = p[0] === "crypto" ? " 코호트 " + p[1] : "";
+    const name = (SHADOW_NAMES[strat] || strat) + cohort;
+    const a = agg[name] || (agg[name] = { vars: {}, closed: 0, open: 0 });
+    a.vars[variant] = v; a.closed += v.n || 0; a.open = Math.max(a.open, v.open || 0);
+  }
+  $("shadowSub").textContent = "base 기준 진행률 · 열린 포지션 " + (d.open_positions || 0) + "건 · " + String(d.generated_at || "").slice(0, 16).replace("T", " ");
+  $("shadowBody").innerHTML = summaryHtml + vb + Object.entries(agg).sort((x, y) => ((y[1].vars.base || {}).n || 0) - ((x[1].vars.base || {}).n || 0) || (y[1].open - x[1].open)).map(([name, a]) => {
+    const base = a.vars.base || {}, bn = base.n || 0, bavg = base.avg_net_r;
+    const detail = Object.entries(a.vars).map(([vn, v]) => `${vn} 종료 ${v.n || 0}/100${v.avg_net_r != null ? " 평균 " + fR(v.avg_net_r) : ""}`).join(" · ");
+    return `<div class="exp"><div class="h">${esc(name)}<span class="sp"></span>${judgeStage(bn, bavg || 0, d.generated_at, a.open)}</div><div class="bar"><i style="width:${Math.min(100, bn)}%"></i></div><div class="m"><span>판정 진행률 (base 기준) <b>${bn}/100</b> (${bn}%) · 남은 표본 ${Math.max(0, 100 - bn)}건 · 진행 중 ${a.open}건</span><span>전 변형 종료 합계 ${a.closed}건 (같은 신호의 청산 변형이라 중복 포함, 판정 표본 아님)<br>${esc(detail)}</span><span>판정되면 결정할 것: 이 전략을 운영 반영 후보로 올릴지, 버릴지. 반영은 별도 승인이 필요해요.</span></div></div>`;
+  }).join("");
+  $("shadowCard").hidden = false;
+}
 async function loadScoreShadow() {
   try {
     const d = await fetch(REPO_RAW + "team/scorecard.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
     const ap = ((d.crypto || {}).by_ai_verdict || {}).APPROVE, mt = (d.crypto || {}).matched_pairs || {};
     window.__scoreOverall = (d.crypto || {}).overall || (d.crypto || {}).total || null;
     window.__scoreVerdict = (d.crypto || {}).by_ai_verdict || {};
+    window.__virtualBlock = (d.crypto || {}).virtual_block_shadow || null;
+    window.__scoreGenerated = d.generated_at || null;
     if (ap && ap.n) {
       const ci = mt.ci95_r || mt.ci95;
       $("approveWarn").hidden = false;
       $("approveWarn").innerHTML = `⚠️ AI 승인 <b>${ap.n}건</b> 평균 <b>${fR(ap.avg_r)}</b>${ap.avg_r < 0 ? " (본전 아래)" : ""} · 확정 판정은 아니에요${ci ? ` (매칭 차이 신뢰구간 ${fR(ci[0])}~${fR(ci[1])}, 0 포함)` : ""}. 운영 규칙은 바꾸지 않고 새 표본으로 검증 중이에요.`;
     }
+    renderConclusion(); renderShadowCard();
   } catch (_) {}
   try {
     const d = await fetch(REPO_RAW + "team/shadow_scorecard.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
-    const rows = Object.entries(d.by_strategy_variant || {});
-    if (!rows.length) return;
-    const agg = {};
-    for (const [k, v] of rows) {
-      const p = k.split("|"), strat = p[p.length - 2], variant = p[p.length - 1], cohort = p[0] === "crypto" ? " 코호트 " + p[1] : "";
-      const name = (SHADOW_NAMES[strat] || strat) + cohort;
-      const a = agg[name] || (agg[name] = { vars: {}, closed: 0, open: 0 });
-      a.vars[variant] = v; a.closed += v.n || 0; a.open = Math.max(a.open, v.open || 0);
-    }
-    const ov = window.__scoreOverall, vd = window.__scoreVerdict || {};
-    const summary = ov && ov.n ? `<div class="exp"><div class="h">기존 성적표로 본 임시 판정<span class="sp"></span><span class="pill ${ov.avg_r >= 0 ? "pos" : "neg"}">${ov.avg_r >= 0 ? "임시 양수" : "임시 음수"}</span></div><div class="m"><span>코인 전체 종료 <b>${ov.n}건</b> · 평균 ${fR(ov.avg_r)} · PF ${ov.profit_factor ?? "–"}${vd.APPROVE ? ` · AI 승인 ${vd.APPROVE.n}건 ${fR(vd.APPROVE.avg_r)}` : ""}${vd.REJECT ? ` · 거절 ${vd.REJECT.n}건 ${fR(vd.REJECT.avg_r)}` : ""} — 섀도 확정 판정 전에는 이 기록으로 판단해요</span></div></div>` : "";
-    $("shadowSub").textContent = "전 변형 합산 · 열린 포지션 " + (d.open_positions || 0) + "건 · " + String(d.generated_at || "").slice(0, 16).replace("T", " ");
-    $("shadowBody").innerHTML = summary + Object.entries(agg).sort((x, y) => (y[1].closed - x[1].closed) || (y[1].open - x[1].open)).map(([name, a]) => {
-      const vars = Object.entries(a.vars);
-      const best = vars.reduce((m, [vn, v]) => (v.n || 0) > (m[1].n || 0) ? [vn, v] : m, vars[0]);
-      const bn = best[1].n || 0, bavg = best[1].avg_net_r;
-      const pill = bn >= 100 ? '<span class="pill pos">확정 판정 가능</span>'
-        : a.closed > 0 ? `<span class="pill ${bavg >= 0 ? "pos" : "neg"}">임시 판정 ${bavg >= 0 ? "양수" : "음수"}</span>`
-        : a.open > 0 ? '<span class="pill warn">기록 수집 중</span>' : '<span class="pill">신호 대기</span>';
-      const detail = vars.map(([vn, v]) => `${vn} 종료 ${v.n || 0}/100${v.avg_net_r != null ? " 평균 " + fR(v.avg_net_r) : ""}`).join(" · ");
-      return `<div class="exp"><div class="h">${esc(name)}<span class="sp"></span>${pill}</div><div class="bar"><i style="width:${Math.min(100, bn)}%"></i></div><div class="m"><span>진행률 <b>${bn}/100</b> (${bn}%) · 전 변형 종료 합계 ${a.closed}건 · 진행 중 ${a.open}건<br>${esc(detail)}</span></div></div>`;
-    }).join("");
-    $("shadowCard").hidden = false;
+    if (!Object.keys(d.by_strategy_variant || {}).length) return;
+    window.__shadowData = d;
+    renderShadowCard();
   } catch (_) {}
 }
 loadScoreShadow();
