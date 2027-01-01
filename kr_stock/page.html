@@ -1076,6 +1076,7 @@ const view = () => TYPE === "all" ? ROWS : ROWS.filter(r => r.type === TYPE);
 
 let SHADOW_SUMMARY = "섀도 진행률 불러오는 중";
 let SECTOR_SUMMARY = "업종 집중도 불러오는 중";
+let CHASE_SUMMARY = "추격 섀도 불러오는 중";
 function renderConclusion(){
   const box = $("conclusionbody"); if (!box || !ROWS.length) return;
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -1095,6 +1096,7 @@ function renderConclusion(){
     `<div>유형별 종료 성적<b style="font-size:13px;line-height:1.6">${byType}</b></div>` +
     `<div>섀도 진행률<b style="font-size:14px">${esc(SHADOW_SUMMARY)}</b>전략별 종료 100건부터 판정</div>` +
     `<div>업종 집중도<b style="font-size:14px">${esc(SECTOR_SUMMARY)}</b>기록 전용 · 실제 상한·차단 없음</div>` +
+    `<div>추격 진입 섀도<b style="font-size:14px">${esc(CHASE_SUMMARY)}</b>기록 전용 · 실제 차단 없음 · 각 종료 100건부터 판정</div>` +
     `<div>데이터 기준<b style="font-size:14px">${esc(upd)}</b>${/불러오지 못/.test(upd) ? "⚠️ 데이터 정체·조회 실패" : ((upd.match(/(\d+)분 전/) || [])[1] > 180 ? "⚠️ 오래된 데이터입니다" : "상단 기준 시각 확인")}</div>`;
   $("scoresummary").hidden = false;
 }
@@ -2722,9 +2724,13 @@ async function loadScoreSummary(){
     SECTOR_SUMMARY = sec.active_total != null
       ? `보유 ${sec.active_total}건 · 최대 ${esc(sec.top_active_sector || "–")} ${sec.top_active_count || 0}건(${Math.round((sec.top_active_share || 0) * 100)}%)${sec.unknown_active ? ` · 미분류 ${sec.unknown_active}건` : ""}`
       : "집계 대기 (다음 성적표 생성부터 표시)";
+    const ch = (d.kr_stock || {}).chase_shadow || {};
+    const fmtCh = v => v && v.closed != null ? `종료 ${v.closed}/100건${v.avg_pct != null ? ` · 평균 ${pct(v.avg_pct)}` : ""}${v.win_rate != null ? ` · 승률 ${Math.round(v.win_rate * 100)}%` : ""}` : "집계 대기";
+    CHASE_SUMMARY = ch.chase ? `추격 ${fmtCh(ch.chase)} · 비추격 ${fmtCh(ch.non_chase)}${ch.unknown && ch.unknown.closed ? ` · 확인 불가 종료 ${ch.unknown.closed}건` : ""}` : "집계 대기 (다음 성적표 생성부터 표시)";
     renderConclusion();
     $("scoresummarybody").innerHTML = `종료 표본 <b>${n}/100건</b> ${n < 100 ? '<span class="pill warn">판정 보류</span>' : '<span class="pill">판정 가능</span>'}`
-      + (secRows ? `<div style="margin-top:8px"><b>업종별 보유·종료 (기록 전용)</b><br><small>${secRows}</small></div>` : "");
+      + (secRows ? `<div style="margin-top:8px"><b>업종별 보유·종료 (기록 전용)</b><br><small>${secRows}</small></div>` : "")
+      + (ch.chase ? `<div style="margin-top:8px"><b>추격 진입 섀도 (기록 전용 · 실제 차단 없음)</b><br><small>추격 ${fmtCh(ch.chase)} · 보유 ${ch.chase.active || 0}건<br>비추격 ${fmtCh(ch.non_chase)} · 보유 ${ch.non_chase.active || 0}건${ch.avg_diff_pct != null ? `<br>평균 차이(추격−비추격) ${pct(ch.avg_diff_pct)}${ch.avg_diff_ci95_pct ? ` · 95% 신뢰구간 ${pct(ch.avg_diff_ci95_pct[0])}~${pct(ch.avg_diff_ci95_pct[1])}` : ""}` : ""}<br>${esc(ch.judgment || "판정 보류")}</small></div>` : "");
     $("scoreprogress").innerHTML = `<div style="height:8px;background:#e5e7eb;border-radius:99px;margin:8px 0"><div style="height:8px;width:${Math.min(100, n)}%;background:#f59e0b;border-radius:99px"></div></div>`;
     $("scoresummaryat").textContent = (d.generated_at || "").slice(0, 16).replace("T", " ");
     if (d.generated_at && Date.now() - new Date(d.generated_at) > 72 * 3600e3) warn("성적표 데이터가 72시간 넘게 갱신되지 않았습니다.");

@@ -7,6 +7,9 @@ signals.json 에 다음을 채운다 (있는 값은 덮어쓰지 않음, 현재�
 - report_url: 발송 당시 원문 리포트의 커밋 고정 링크 (커밋된 리포트만)
 - sector / sector_active_count: sector_map.json 업종 태그와 동시 보유(active) 같은 업종 수.
   기록 전용이며 실제 상한·차단에는 쓰지 않는다. 맵에 없으면 미분류.
+- chase_entry / chase_shadow_*: 진입구간 상단 위 추격·갭 진입을 가상으로 기록해
+  비추격 진입과 성적을 비교하는 기록 전용 섀도. 실제 진입·차단·종료 규칙은 바꾸지 않는다.
+  추격 가상 청산은 같은 손절가·1차 목표가·보유 기한을 쓰고, 종료 100건부터 판정한다.
 - entered: 진입 구간에 처음 닿은 시각 (시그널 시점 기준가가 구간 안이면 시그널 시각)
 - 자동 종료 (closed 로 이동):
   - 진입 구간에 한 번도 닿지 않은 채 1차 목표가 이상으로 오르면 closed_noentry (미진입, 통계 제외)
@@ -97,6 +100,81 @@ def stamp_sectors(act, closed, now):
     for s in act:
         s["sector_active_count"] = counts[s["sector"]]
         s["sector_recorded_at"] = f"{now:%Y-%m-%d %H:%M}"
+
+
+def update_chase_shadow(s, x, now, today, hhmm, n_days):
+    """추격·갭 진입 기록 전용 섀도. 실제 entered/종료 판정에는 영향을 주지 않는다."""
+    if s.get("chase_shadow_status") == "closed":
+        return
+    try:
+        hi_e = float(s["entry"][1])
+    except Exception:  # noqa: BLE001
+        return
+    cur = num(x["closePrice"])
+    typ = kind_of(s)
+    if not s.get("chase_shadow_entry_price"):
+        ref = s.get("ref_price")
+        if ref and float(ref) > hi_e:
+            s["chase_shadow_entry_price"] = int(float(ref))
+            s["chase_shadow_entered_at"] = f"{s.get('signal_date')} {s.get('signal_time') or ''}".strip()
+            s["chase_shadow_basis"] = "signal_ref_above_zone"
+        elif not s.get("entered") and cur > hi_e and (typ != "close" or (s.get("signal_date") == today and hhmm >= CLOSE_BET_FIX)):
+            s["chase_shadow_entry_price"] = int(cur)
+            s["chase_shadow_entered_at"] = f"{today} {hhmm}"
+            s["chase_shadow_basis"] = "observed_above_zone"
+        if s.get("chase_shadow_entry_price"):
+            s["chase_entry"] = True
+            s["chase_pct"] = round((s["chase_shadow_entry_price"] / hi_e - 1) * 100, 2)
+            s["chase_shadow_status"] = "open"
+    if s.get("entered") and not s.get("chase_shadow_entry_price"):
+        s["chase_entry"] = False
+        s["chase_pct"] = None
+    if not s.get("chase_shadow_entry_price"):
+        return
+    entered_day = str(s.get("chase_shadow_entered_at") or "")[:10]
+    lo = num(x.get("lowPrice") if x.get("lowPrice") not in (None, "", "-") else x["closePrice"])
+    hi = num(x.get("highPrice") if x.get("highPrice") not in (None, "", "-") else x["closePrice"])
+    # 진입 당일 고가·저가는 진입 전 움직임이 섞일 수 있어 현재가로만 청산을 본다.
+    stop_hit = cur <= s["stop"] if entered_day == today else lo <= s["stop"]
+    t1_hit = cur >= s["t1"] if entered_day == today else hi >= s["t1"]
+    exit_price = exit_reason = None
+    if stop_hit:
+        exit_price, exit_reason = s["stop"], "추격 섀도 손절가 도달"
+    elif t1_hit:
+        exit_price, exit_reason = s["t1"], "추격 섀도 1차 목표가 도달"
+    elif typ == "close" and n_days >= HOLD["close"] and hhmm >= CLOSE_OPEN_AT:
+        op = num(x.get("openPriceRaw") or x.get("openPrice") or 0)
+        if op > 0 and x.get("marketSessionType") != "preMarket":
+            exit_price, exit_reason = int(op), "추격 섀도 다음 거래일 시가 정리"
+    elif typ != "close" and n_days >= HOLD[typ] and hhmm >= CLOSE_AFTER:
+        exit_price, exit_reason = int(cur), "추격 섀도 보유 기한 경과"
+    if exit_price:
+        s["chase_shadow_status"] = "closed"
+        s["chase_shadow_exit_price"] = int(exit_price)
+        s["chase_shadow_exit_reason"] = exit_reason
+        s["chase_shadow_closed_at"] = f"{now:%Y-%m-%d %H:%M}"
+
+
+def stamp_chase_classification(act, closed):
+    """과거 기록은 확인 가능한 범위만 분류하고, 모르면 unknown 으로 남긴다."""
+    for s in act + closed:
+        if s.get("chase_shadow_entry_price"):
+            s["chase_entry"] = True
+            continue
+        if "chase_entry" in s:
+            continue
+        try:
+            hi_e = float(s["entry"][1])
+        except Exception:  # noqa: BLE001
+            continue
+        ref = s.get("ref_price") or s.get("entry_price")
+        if ref and float(ref) > hi_e:
+            s["chase_entry"] = True
+            s["chase_pct"] = round((float(ref) / hi_e - 1) * 100, 2)
+            s.setdefault("chase_shadow_basis", "historical_ref_above_zone_outcome_unknown")
+        elif s.get("entered"):
+            s["chase_entry"] = False
+            s["chase_pct"] = None
 
 
 def market_of(s):
@@ -190,6 +268,7 @@ def main():
         lo_e, hi_e = s["entry"]
         typ = kind_of(s)
         n = trading_days_after(datetime.strptime(s["signal_date"], "%Y-%m-%d").date(), now.date(), hol)
+        update_chase_shadow(s, x, now, today, hhmm, n)
         if typ == "close":
             cur = num(x["closePrice"])
             if s["signal_date"] == today:
@@ -242,6 +321,7 @@ def main():
                 close(s, act, closed, "closed_noentry", None, f"보유 기한 {hold_days}거래일 동안 진입 구간에 닿지 않음(미진입)", now)
 
     stamp_sectors(act, closed, now)
+    stamp_chase_classification(act, closed)
     prev, last = d.get("index_prev", {}), d.get("index_last", {})
     for s in act + closed:
         m = market_of(s)
