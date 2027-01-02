@@ -164,6 +164,35 @@ def auto_data():
                        for k, v in (st.get("foreign_info") or {}).items() if k in (st.get("foreign") or {})]}
 
 
+VS_BTC_MIN = 30        # 실거래 30건부터 비교
+VS_BTC_RISK_PCT = 1.0  # 현재 건당 위험(%) — 입출금이 잦아 계좌 잔고 대신 R 합계를 이 값으로 환산
+
+
+def vs_btc(auto):
+    """자동봇 실거래 R 합계(건당 1% 환산) vs 같은 기간 BTC 를 그냥 들고 있었을 때. 실거래가 적거나 시세를 못 받으면 None."""
+    rows = [h for h in (auto or {}).get("history", []) if h.get("r") is not None]
+    if len(rows) < VS_BTC_MIN:
+        return None
+    try:
+        start = min(h["et"] or h["t"] for h in rows)
+        t0 = int(bot.parse_iso(start).timestamp())
+        now = int(datetime.now(timezone.utc).timestamp())
+        cs = bot.parse_candles(bot.api_get("/candlesticks", {"contract": "BTC_USDT", "interval": "4h", "from": t0 // 14400 * 14400, "to": now}))
+        if len(cs) < 2 or cs[0]["t"] > t0 + 14400 or cs[-1]["t"] < now - 86400:
+            return None
+        px = [c["c"] for c in cs]
+        peak, dd = px[0], 0.0
+        for v in px:
+            peak = max(peak, v); dd = min(dd, v / peak - 1)
+        cum = top = bdd = 0.0
+        for h in sorted(rows, key=lambda x: x["t"]):
+            cum += h["r"]; top = max(top, cum); bdd = min(bdd, cum - top)
+        return {"n": len(rows), "from": start, "last": max(h["t"] for h in rows), "bot": round(cum * VS_BTC_RISK_PCT, 2), "bdd": round(bdd * VS_BTC_RISK_PCT, 2),
+                "btc": round((px[-1] / cs[0]["o"] - 1) * 100, 2), "dd": round(dd * 100, 2)}
+    except Exception:
+        return None
+
+
 def signal_slots():
     """시그널 봇 현재 가상 보유 (gate_state.json). 앱은 실행 중에 저장소의 최신 파일로 다시 읽는다."""
     try:
@@ -401,6 +430,7 @@ def main():
             "version": bot.STRATEGY_VERSION, "signal": signal_rows(), "ict": ict_rows(), "ict_open": ict_open(),
             "auto": auto_data(), "slots": signal_slots(), "scan": signal_scan(), "updates": load_updates(), "exp": experiment_board(), "board": load_board(),
             "team": team_grades(), "shadow": shadow_info(), "reject": reject_board(), "meetings": load_meetings()}
+    data["vsBtc"] = vs_btc(data["auto"])
     data["shadowRows"] = [{k: v for k, v in r.items() if k != "tags"} for r in shadow_results()]
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = Path(__file__).with_name("dashboard_template.html").read_text(encoding="utf-8")

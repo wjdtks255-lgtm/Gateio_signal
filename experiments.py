@@ -608,3 +608,43 @@ def _no_m15_fvg(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
 
 # 2026-12-30 치움: 1차 통과 30건 -0.18R vs 미달 -0.15R (차이 -0.03R), 그 뒤 통과 94건 -0.44R vs 미달 46건 -0.01R → 과거 피할점이 새 데이터에선 반대
 # EXPERIMENTS.append(Experiment(key="no_m15_fvg", name="15M 최근 FVG 없음(추격 피하기)", since="2026-12-26", check=_no_m15_fvg))
+
+
+# ── 지친 자리 아님 (2027-01-02 연구): 15M 일목 구름 안 · 1H 되돌림 재시도 3회 이상 · 1H ADX 40 초과 중 하나라도 해당하면 미달 ──
+# lab 시그널 1061건(11/12~1/1): 통과 634건 +0.111R vs 미달 427건 -0.138R (앞 절반 차이 +0.15 / 뒤 +0.34 / 4구간 모두 같은 방향 / 자동기준 92건 +0.24 vs 70건 -0.08)
+#   피할점 여러 개 중 골라 묶은 것이라 우연일 수 있음 → 새 데이터 30건으로 판정. 기록만.
+def _retry_count(cs: List[Dict[str, float]], s: int, n: int = 20) -> int:
+    """되돌림 뒤 재시도 횟수 (알 브룩스 H1/H2…, 숏은 거울). n봉 신고가가 나오면 0 으로 초기화."""
+    hi = [c["h"] * s if s > 0 else c["l"] * s for c in cs]   # 숏은 부호를 뒤집어 같은 식으로 계산
+    cnt, pulled = 0, False
+    for i in range(n - 1, len(hi)):
+        if hi[i] >= max(hi[i - n + 1:i + 1]):
+            cnt, pulled = 0, False
+        elif hi[i] < hi[i - 1]:
+            pulled = True
+        elif hi[i] > hi[i - 1] and pulled:
+            cnt, pulled = cnt + 1, False
+    return cnt
+
+
+def _in_cloud(cs: List[Dict[str, float]]) -> bool:
+    """종가가 일목 구름(9/26/52, 26봉 선행) 안에 있는지. 캔들 78개 이상 필요."""
+    past = cs[:-26]
+    mid = lambda n: (max(c["h"] for c in past[-n:]) + min(c["l"] for c in past[-n:])) / 2
+    a, b = (mid(9) + mid(26)) / 2, mid(52)
+    return min(a, b) <= cs[-1]["c"] <= max(a, b)
+
+
+def _not_tired(ctx: Dict[str, Any]) -> Tuple[Optional[bool], str]:
+    import bot
+    m15 = bot.fetch_completed_candles(ctx["symbol"], "15m", 900, ctx["now_ts"], limit=100)
+    h1 = bot.fetch_completed_candles(ctx["symbol"], "1h", 3600, ctx["now_ts"], limit=220)
+    adx = bot.adx_value(h1, 14) if len(h1) >= 60 else None
+    if len(m15) < 78 or adx is None:
+        return None, "캔들 부족"
+    n = _retry_count(h1, 1 if ctx["direction"] == "LONG" else -1)
+    bad = [t for t, x in (("15M 구름 안", _in_cloud(m15)), (f"1H 재시도 {n}회", n >= 3), (f"1H ADX {adx:.0f}", adx > 40)) if x]
+    return not bad, " · ".join(bad) if bad else "지친 신호 없음"
+
+
+EXPERIMENTS.append(Experiment(key="not_tired", name="지친 자리 아님(구름 안·3차 재시도·ADX40 제외)", since="2027-01-02", check=_not_tired))

@@ -738,6 +738,11 @@ button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{o
         <div class="note" id="filterNote"></div>
       </div>
     </div>
+    <div class="card" id="vsCard" hidden>
+      <h2>자동봇 vs BTC 보유 <span class="sub">실거래 기간 동안</span></h2>
+      <div class="kpis" id="vsKpi"></div>
+      <div class="note" id="vsNote"></div>
+    </div>
     <div class="card" id="rejCard">
       <h2>필터 검증 <span class="sub">탈락한 신호가 들어갔다면</span></h2>
       <div id="rejBody"></div>
@@ -1315,6 +1320,16 @@ function renderExp() {
     (done.length ? `<details class="bstage"><summary>끝난 실험 <span class="muted" style="font-weight:400">${done.length}</span></summary>${done.map(doneRow).join("")}</details>` : "");
 }
 
+// ── 자동봇 실거래(건당 1% 환산) vs BTC 보유 ──
+function renderVsBtc() {
+  const V = DATA.vsBtc; $("vsCard").hidden = !V;
+  if (!V) return;
+  const pc = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%", d = V.bot - V.btc, day = t => { const k = new Date(new Date(t).getTime() + 9 * 3600e3); return `${k.getUTCMonth() + 1}/${k.getUTCDate()}`; };
+  $("vsKpi").innerHTML = kpi("자동봇", pc(V.bot), cls(V.bot), `낙폭 ${pc(V.bdd)}`) +
+    kpi("BTC 보유", pc(V.btc), cls(V.btc), `낙폭 ${pc(V.dd)}`) + kpi("봇 − BTC", pc(d) + "p", cls(d), d > 0 ? "자동봇 우세" : "BTC 우세");
+  $("vsNote").textContent = `첫 실거래 ${day(V.from)}부터 지금까지예요 (실거래 ${V.n}건, 마지막 ${day(V.last)}). 낙폭은 가장 좋았던 때보다 얼마나 내려갔는지예요. 자동봇은 입출금 영향을 빼려고 실거래 R 합계를 건당 위험 1%로 환산했어요. 실제 계좌 수익률과는 달라요.`;
+}
+
 // ── 필터 검증: 필터에 걸려 탈락한 신호를 그대로 들어갔다고 치고 계산한 결과 ──
 function renderReject() {
   const J = DATA.reject; $("rejCard").hidden = false;
@@ -1322,7 +1337,7 @@ function renderReject() {
   const rows = J.rows || [];
   const verdict = x => x.n < 30 ? '<span class="muted">수집 중</span>' : x.avg <= -0.1 ? '<span class="pos">잘 거름 ✅</span>' : x.avg >= 0.1 ? '<span class="neg">좋은 신호 막음 ⚠️</span>' : '<span class="muted">차이 작음</span>';
   $("rejBody").innerHTML = rows.length ? `<table class="gtable"><tr><th>필터</th><th>건수</th><th>승률</th><th>평균</th><th>판정</th></tr>` +
-    rows.map(x => `<tr><td>${esc(x.k)}</td><td class="num">${x.n}</td><td class="num">${Math.round(x.w * 100)}%</td><td class="num ${cls(x.avg)}">${fR(x.avg)}</td><td>${verdict(x)}</td></tr>`).join("") + "</table>"
+    rows.map(x => `<tr><td style="white-space:normal;word-break:keep-all">${esc(x.k)}</td><td class="num">${x.n}</td><td class="num">${Math.round(x.w * 100)}%</td><td class="num ${cls(x.avg)}">${fR(x.avg)}</td><td>${verdict(x)}</td></tr>`).join("") + "</table>"
     : `<div class="empty">결과 계산 중이에요 (신호 뒤 최대 24시간)</div>`;
   $("rejNote").textContent = `필터에 걸려 탈락한 신호도 "그때 들어갔다면" 결과를 현행 청산 규칙으로 계산해요. 평균이 마이너스면 필터가 나쁜 거래를 잘 거르는 것, 플러스면 좋은 신호까지 막고 있을 수 있어요. 30건 이상부터 판정.` + (J.pending ? ` · 결과 대기 ${J.pending}건` : "");
 }
@@ -1642,7 +1657,7 @@ document.addEventListener("click", e => { const b = e.target.closest("#boardTeam
 // ── 연구 ──
 function renderLab() {
   renderBoard();
-  renderExp(); renderReject(); renderAiLab();
+  renderExp(); renderVsBtc(); renderReject(); renderAiLab();
   // 슬롯 초과 기록 결과(슬롯 가득으로 못 잡은 신호, 같은 청산 규칙으로 재생)도 검증 표본에 합산
   const SR = (DATA.shadowRows || []).map(r => ({ ...r, v: DATA.version, sh: 1 }));
   const cur = [...DATA.signal.filter(r => r.v >= 5), ...SR].sort((p, q) => p.t < q.t ? -1 : 1), ap = cur.filter(r => r.a === 1), am = cur.filter(r => r.a === 0);
