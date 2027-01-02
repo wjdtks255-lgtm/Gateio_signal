@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2027-01-02T08:38:14+09:00",
+ "generated_at": "2027-01-02T09:06:40+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -12,6 +12,78 @@
   "kr_stock": 13
  },
  "signals": [
+  {
+   "id": "crypto-BASED_USDT-2027-01-01T23:45:34.174004+00:00",
+   "market": "crypto",
+   "symbol": "BASED_USDT",
+   "name": "BASED",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 83,
+   "similar_cases": {
+    "n": 59,
+    "win_rate": 0.441,
+    "avg_r": -0.052,
+    "basis": "v6"
+   },
+   "rule_score": 5,
+   "rule_score_max": 6,
+   "entry": 0.0523,
+   "stop": 0.0533,
+   "targets": [
+    0.051,
+    0.0497,
+    0.0479
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (FLAT)",
+    "1H ADX 32.6 강한 추세 (+2)",
+    "거래량 증가 1.46배 (+1)",
+    "1H EMA20 기울기 -0.59% (+1)",
+    "15M 캔들 몸통 0.52 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 66
+   },
+   "dissent": "이미 24시간 동안 4.6% 하락하여 과매도 구간에 진입해 추가 하락 여력이 부족합니다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 40,
+     "reason": "동일 방향 전략의 승률과 수익팩터(PF)가 저조하여 진입을 보류합니다."
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략의 평균 수익률과 수익률 배율이 마이너스라 기대수익이 낮음."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "이미 24시간 동안 4.6% 하락하여 과매도 구간에 진입해 추가 하락 여력이 부족합니다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 54,
+     "reason": "과거 1064건 학습: 이길 확률 54% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2027-01-01T23:45:34.174004+00:00"
+  },
   {
    "id": "crypto-TURBO_USDT-2027-01-01T23:15:39.419556+00:00",
    "market": "crypto",
@@ -172,7 +244,7 @@
    "rule_score": 6,
    "rule_score_max": 6,
    "entry": 1.133,
-   "stop": 1.1232,
+   "stop": 1.1139,
    "targets": [
     1.0666,
     1.0002,
@@ -227,77 +299,6 @@
    "created_at": "2027-01-01T21:30:42.569977+00:00"
   },
   {
-   "id": "crypto-MMT_USDT-2027-01-01T15:35:33.039389+00:00",
-   "market": "crypto",
-   "symbol": "MMT_USDT",
-   "name": "MMT",
-   "direction": "short",
-   "grade": "B",
-   "grade_at_entry": "B",
-   "score": 50,
-   "similar_cases": {
-    "n": 105,
-    "win_rate": 0.533,
-    "avg_r": 0.136,
-    "basis": "v6"
-   },
-   "rule_score": 3,
-   "rule_score_max": 6,
-   "entry": 0.142,
-   "stop": 0.1387,
-   "targets": [
-    0.139,
-    0.136,
-    0.132
-   ],
-   "reasons": [
-    "[필수] 1H EMA20/50/200 추세 정렬",
-    "[필수] 15M EMA21 눌림 후 재돌파",
-    "[필수] BTC 방향 충돌 없음 (FLAT)",
-    "1H ADX 21.4 (+1)",
-    "1H EMA20 기울기 -0.55% (+1)",
-    "15M 캔들 몸통 1.00 (+1)"
-   ],
-   "votes": {
-    "for": 1,
-    "against": 3,
-    "valid": 4,
-    "verdict": "REJECT",
-    "avg_confidence": 74
-   },
-   "dissent": "과거 동방향 전략의 승률이 45.5%로 낮고 수익팩터가 1 미만이라 진입이 위험합니다.",
-   "members": {
-    "Gemini": {
-     "decision": "SKIP",
-     "confidence": 75,
-     "reason": "최근 숏 전략의 승률과 수익팩터(PF)가 저조하여 진입하기에 리스크가 큽니다."
-    },
-    "Qwen": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "ADX 21로 추세 약하고, 동일 방향 전략 수익률이 마이너스라 리스크 큼."
-    },
-    "반론위원": {
-     "decision": "SKIP",
-     "confidence": 85,
-     "reason": "과거 동방향 전략의 승률이 45.5%로 낮고 수익팩터가 1 미만이라 진입이 위험합니다."
-    },
-    "퀀트": {
-     "decision": "ENTER",
-     "confidence": 53,
-     "reason": "과거 1054건 학습: 이길 확률 53% (평균 48%)"
-    }
-   },
-   "status": "active",
-   "progress": {
-    "tp1": true,
-    "tp2": true
-   },
-   "source": "bot.py",
-   "strategy_version": 6,
-   "created_at": "2027-01-01T15:35:33.039389+00:00"
-  },
-  {
    "id": "crypto-ARM_USDT-2027-01-01T11:15:38.897977+00:00",
    "market": "crypto",
    "symbol": "ARM_USDT",
@@ -315,7 +316,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 171.41,
-   "stop": 170.2548,
+   "stop": 170.0965,
    "targets": [
     170.4189,
     169.4277,
