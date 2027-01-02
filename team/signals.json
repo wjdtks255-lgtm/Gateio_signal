@@ -1,6 +1,6 @@
 {
  "team_version": "1.3",
- "generated_at": "2027-01-02T15:35:45+09:00",
+ "generated_at": "2027-01-02T16:03:29+09:00",
  "grade_rule": {
   "crypto": "같은 버전·방향·점수 과거 거래 20건 이상일 때 평균 +0.2R 이상 A, 0R 이상 B, 미만 C. 부족하면 null",
   "crypto_score": "규칙 점수(0~6)를 100점 환산 (참고용, 등급과 무관). AI 의견은 votes에만 기록",
@@ -8,10 +8,82 @@
   "kr_stock_swing_long": "단기·중장기: 같은 유형 실전 종료 20건 이상일 때 거래당 평균 +1.0% 이상 A, 0% 이상 B, 미만 C. 부족하면 null"
  },
  "count": {
-  "crypto": 7,
+  "crypto": 8,
   "kr_stock": 13
  },
  "signals": [
+  {
+   "id": "crypto-SHIB_USDT-2027-01-02T06:45:37.290051+00:00",
+   "market": "crypto",
+   "symbol": "SHIB_USDT",
+   "name": "SHIB",
+   "direction": "short",
+   "grade": "C",
+   "grade_at_entry": "C",
+   "score": 83,
+   "similar_cases": {
+    "n": 60,
+    "win_rate": 0.45,
+    "avg_r": -0.035,
+    "basis": "v6"
+   },
+   "rule_score": 5,
+   "rule_score_max": 6,
+   "entry": 0.0,
+   "stop": 0.0,
+   "targets": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "reasons": [
+    "[필수] 1H EMA20/50/200 추세 정렬",
+    "[필수] 15M EMA21 눌림 후 재돌파",
+    "[필수] BTC 방향 충돌 없음 (SHORT)",
+    "1H ADX 29.2 강한 추세 (+2)",
+    "거래량 증가 1.28배 (+1)",
+    "1H EMA20 기울기 -1.05% (+1)",
+    "15M 캔들 몸통 0.70 (+1)"
+   ],
+   "votes": {
+    "for": 1,
+    "against": 3,
+    "valid": 4,
+    "verdict": "REJECT",
+    "avg_confidence": 73
+   },
+   "dissent": "1H RSI가 32.2로 과매도 구간에 근접해 추가 하락 여력이 부족하다.",
+   "members": {
+    "Gemini": {
+     "decision": "SKIP",
+     "confidence": 68,
+     "reason": "1H RSI가 32선으로 과매도에 근접했고 최근 숏 전략 성과가 부진함"
+    },
+    "Qwen": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "동일 방향 전략의 평균 수익률과 수익률이 마이너스인 부진한 성과가 확인되어 리스크가 큼."
+    },
+    "반론위원": {
+     "decision": "SKIP",
+     "confidence": 85,
+     "reason": "1H RSI가 32.2로 과매도 구간에 근접해 추가 하락 여력이 부족하다."
+    },
+    "퀀트": {
+     "decision": "ENTER",
+     "confidence": 54,
+     "reason": "과거 1069건 학습: 이길 확률 54% (평균 48%)"
+    }
+   },
+   "status": "active",
+   "progress": {
+    "tp1": false,
+    "tp2": false
+   },
+   "source": "bot.py",
+   "strategy_version": 6,
+   "created_at": "2027-01-02T06:45:37.290051+00:00"
+  },
   {
    "id": "crypto-BNB_USDT-2027-01-02T04:15:40.124898+00:00",
    "market": "crypto",
@@ -101,7 +173,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 141.4,
-   "stop": 142.3548,
+   "stop": 140.9184,
    "targets": [
     140.2065,
     139.0129,
@@ -147,7 +219,7 @@
    },
    "status": "active",
    "progress": {
-    "tp1": false,
+    "tp1": true,
     "tp2": false
    },
    "source": "bot.py",
@@ -172,7 +244,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 82.33,
-   "stop": 82.1023,
+   "stop": 81.9542,
    "targets": [
     81.5186,
     80.7072,
@@ -242,7 +314,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 133.2,
-   "stop": 132.813,
+   "stop": 132.5511,
    "targets": [
     132.1427,
     131.0855,
@@ -312,7 +384,7 @@
    "rule_score": 4,
    "rule_score_max": 6,
    "entry": 13.107,
-   "stop": 13.0307,
+   "stop": 12.9856,
    "targets": [
     12.8458,
     12.5846,
@@ -454,7 +526,7 @@
    "rule_score": 6,
    "rule_score_max": 6,
    "entry": 1.133,
-   "stop": 1.0363,
+   "stop": 1.0331,
    "targets": [
     1.0666,
     1.0002,
