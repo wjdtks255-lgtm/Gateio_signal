@@ -11,6 +11,7 @@
 import csv
 import json
 import math
+import multiprocessing
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -80,6 +81,9 @@ def ind(d, tf):
     o["cci"] = K.cci(d)
     o["legL"], o["legS"], _, _ = K.leg_count(d)
     o["ten"], o["kij"], o["ktop"], o["kbot"] = K.ichimoku(d)
+    o["psar"], _ = K.psar(d)
+    o["sqz"], o["mom"] = K.ttm(d); o["sqz"] = o["sqz"].astype(float)
+    o["kca"] = A.atr(d, 20)
     return o
 
 
@@ -243,6 +247,18 @@ def conds(s, I, t_entry):
         out[f"{p}_kumo_side"] = bool(c_ > kt if s > 0 else c_ < kb)
         out[f"{p}_kumo_in"] = bool(kb <= c_ <= kt)
         out[f"{p}_tk_side"] = bool((tn - kj) * s > 0)
+    # 파라볼릭 SAR · TTM 스퀴즈 · 켈트너 (1/2)
+    for tf, p in (("15m", "m15"), ("1h", "h1"), ("4h", "h4")):
+        c_, m_, a_, e_ = g(tf, "c"), g(tf, "mom"), g(tf, "kca"), g(tf, "e20")
+        if any(math.isnan(v) for v in (c_, m_, a_, e_)) or a_ <= 0:
+            continue
+        out[f"{p}_psar_side"] = bool(g(tf, "psar") == s)
+        out[f"{p}_ttm_side"] = bool(m_ * s > 0)
+        if tf != "4h":
+            q = [g(tf, "sqz", b) for b in range(6)]
+            out[f"{p}_ttm_on"] = bool(q[0] == 1)
+            out[f"{p}_ttm_fired"] = bool(q[0] == 0 and any(v == 1 for v in q[1:]))
+            out[f"{p}_kc_outside"] = bool((c_ - e_) * s > 1.5 * a_)
     # 1H 전용
     c = g("1h", "c")
     e20, e50, e200 = g("1h", "e20"), g("1h", "e50"), g("1h", "e200")
@@ -365,6 +381,18 @@ def idx_before(o, tf, ts):
     return int(np.searchsorted(t + SEC[tf], ts, side="right")) - 1
 
 
+def _sym_ind(args):
+    sym, t_min, t_max = args
+    got = {}
+    for tf in ("15m", "1h", "4h"):
+        a = fetch(sym, tf, t_min - BACK[tf] * 86400, t_max + 3600)
+        if len(a) < 60:
+            continue
+        d = arr(a); o = ind(d, tf); o["_t"] = d["t"]
+        got[tf] = o
+    return sym, got
+
+
 def main():
     import dashboard
     rows = [r for r in bot.read_trade_csv() if int(bot.safe_float(r.get("strategy_version"))) >= 5
@@ -374,16 +402,12 @@ def main():
     syms = sorted({r["symbol"] for r in rows})
     t_min, t_max = min(ts.values()), max(ts.values())
     cache = {}
-    for n, sym in enumerate(syms + ["BTC_USDT"]):
-        cache[sym] = {}
-        for tf in ("15m", "1h", "4h"):
-            a = fetch(sym, tf, t_min - BACK[tf] * 86400, t_max + 3600)
-            if len(a) < 60:
-                continue
-            d = arr(a); o = ind(d, tf); o["_t"] = d["t"]
-            cache[sym][tf] = o
-        if n % 20 == 0:
-            print(f"  데이터 {n}/{len(syms)}", flush=True)
+    # 지표 계산은 CPU 작업이라 프로세스 3개로 나눔 (결과는 순차 계산과 같음)
+    with multiprocessing.get_context("fork").Pool(3) as pool:
+        for n, (sym, got) in enumerate(pool.imap(_sym_ind, [(s_, t_min, t_max) for s_ in syms + ["BTC_USDT"]])):
+            cache[sym] = got
+            if n % 40 == 0:
+                print(f"  데이터 {n}/{len(syms)}", flush=True)
 
     stats = {}
     for sym in syms:

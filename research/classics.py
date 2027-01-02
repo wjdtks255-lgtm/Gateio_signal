@@ -466,6 +466,76 @@ def s_ichimoku(d, tf):
     return simulate(d, sig, make)
 
 
+def psar(d, step=0.02, cap=0.2):
+    """파라볼릭 SAR (와일더 기본 0.02/0.2). 반환: 방향(+1 상승/-1 하락), SAR. 각 봉 값은 그 봉 마감까지의 정보만 사용."""
+    h, l, c = d["h"], d["l"], d["c"]; n = len(c)
+    dr = np.zeros(n, dtype=int); sar = np.full(n, np.nan)
+    if n < 3:
+        return dr, sar
+    up = bool(c[1] >= c[0]); ep = max(h[0], h[1]) if up else min(l[0], l[1]); cur = min(l[0], l[1]) if up else max(h[0], h[1]); af = step
+    dr[1] = 1 if up else -1; sar[1] = cur
+    for i in range(2, n):
+        cur = cur + af * (ep - cur)
+        if up:
+            cur = min(cur, l[i - 1], l[i - 2])
+            if l[i] < cur:
+                up, cur, ep, af = False, ep, l[i], step
+            elif h[i] > ep:
+                ep, af = h[i], min(cap, af + step)
+        else:
+            cur = max(cur, h[i - 1], h[i - 2])
+            if h[i] > cur:
+                up, cur, ep, af = True, ep, h[i], step
+            elif l[i] < ep:
+                ep, af = l[i], min(cap, af + step)
+        dr[i] = 1 if up else -1; sar[i] = cur
+    return dr, sar
+
+
+def ttm(d, n=20):
+    """TTM 스퀴즈 (존 카터): 볼밴(20,2)이 켈트너(20,1.5ATR) 안 = 압축. 모멘텀 = (종가 - (돈치안중간+SMA)/2) 의 20봉 선형회귀 끝값."""
+    h, l, c = d["h"], d["l"], d["c"]; a = atr(d, n); mid = sma(c, n)
+    sd = (sma(c * c, n) - mid * mid).clip(min=0) ** 0.5
+    on = 2 * sd < 1.5 * a
+    x = c - ((highest(h, n) + lowest(l, n)) / 2 + mid) / 2
+    k = np.arange(n) - (n - 1) / 2
+    w = 1 / n + k * ((n - 1) / 2) / (k * k).sum()
+    m = np.full(len(c), np.nan)
+    if len(c) >= n:
+        m[n - 1:] = np.convolve(x, w[::-1], "valid")
+    return on, m
+
+
+def s_psar(d, tf):
+    """파라볼릭 SAR 반전 (1/2): 방향이 바뀐 봉 종가 진입(200EMA 방향만), 손절 = SAR(최소 1ATR), 다시 바뀌면 청산."""
+    c = d["c"]; a = atr(d, 14); dr, sar = psar(d); e = ema(c, 200); p = np.roll(dr, 1)
+    sig = np.where((dr == 1) & (p == -1) & (c > e), 1, np.where((dr == -1) & (p == 1) & (c < e), -1, 0))
+    sig[np.isnan(a)] = 0; sig[:210] = 0
+
+    def make(i, s):
+        stop = min(sar[i], c[i] - a[i]) if s > 0 else max(sar[i], c[i] + a[i])
+        return Trade(i, s, c[i], stop, exit_sig=lambda j, s: dr[j] == -s)
+    return simulate(d, sig, make)
+
+
+def s_keltner(d, tf):
+    """켈트너 채널 돌파 (1/2): 종가가 EMA20±2ATR 밖으로 처음 나가면 그 방향, 손절·청산 = EMA20."""
+    c = d["c"]; a = atr(d, 20); m = ema(c, 20); z = np.where(c > m + 2 * a, 1, np.where(c < m - 2 * a, -1, 0)); p = np.roll(z, 1)
+    sig = np.where((z != 0) & (p != z), z, 0); sig[np.isnan(a)] = 0; sig[:60] = 0
+    return simulate(d, sig, lambda i, s: Trade(i, s, c[i], m[i], exit_sig=lambda j, s: (c[j] - m[j]) * s < 0))
+
+
+def s_ttm(d, tf):
+    """TTM 스퀴즈 해제 (1/2): 5봉 이상 압축 뒤 풀린 첫 봉, 모멘텀 방향 진입. 손절 1.5ATR, 모멘텀이 2봉 연속 약해지면 청산."""
+    c = d["c"]; a = atr(d, 14); on, m = ttm(d); run = np.zeros(len(c), dtype=int)
+    for i in range(1, len(c)):
+        run[i] = run[i - 1] + 1 if on[i] else 0
+    fired = (~on) & (np.roll(run, 1) >= 5)
+    sig = np.where(fired & (m > 0), 1, np.where(fired & (m < 0), -1, 0)); sig[np.isnan(a) | np.isnan(m)] = 0; sig[:60] = 0
+    weak = lambda j, s: (m[j] - m[j - 1]) * s < 0 and (m[j - 1] - m[j - 2]) * s < 0
+    return simulate(d, sig, lambda i, s: Trade(i, s, c[i], c[i] - s * 1.5 * a[i], exit_sig=weak))
+
+
 CLASSICS = {
     "EMA_CROSS": s_ema_cross,
     "TURTLE20": s_turtle,
@@ -485,6 +555,9 @@ CLASSICS = {
     "VCP": s_vcp,
     "SECOND_ENTRY": s_second_entry,
     "ICHIMOKU": s_ichimoku,
+    "PSAR": s_psar,
+    "KELTNER": s_keltner,
+    "TTM_SQUEEZE": s_ttm,
 }
 
 
